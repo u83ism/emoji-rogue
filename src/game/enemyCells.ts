@@ -49,13 +49,19 @@ const DISGUISE_CELLS: Readonly<Record<XerocDisguise, Cell>> = {
 	amulet: AMULET_CELL,
 };
 
-/** A disguised xeroc draws as its disguise (outranking hallucination, which would otherwise give it away) — otherwise the hallucinated decoy or the real glyph. */
+/**
+ * A disguised xeroc in sight draws as its disguise (outranking hallucination,
+ * which would otherwise give it away) — otherwise the hallucinated decoy or
+ * the real glyph. One shown only by detection (out of sight) draws its real
+ * form, as original Rogue's turn_see() and chase.c draw t_type, not t_disguise.
+ */
 export const resolveEnemyCell = (
 	enemy: Enemy,
+	inSight: boolean,
 	hallucinating: boolean,
 	turnsOnCurrentFloor: number,
 ): Cell => {
-	if (enemy.disguise !== undefined) {
+	if (enemy.disguise !== undefined && inSight) {
 		return DISGUISE_CELLS[enemy.disguise];
 	}
 	return hallucinating

@@ -2051,7 +2051,7 @@ idea側の議論・経緯は`idea`リポジトリ`ideas/ai-program-skill-rules-s
 - **資料**: `docs/rogue-5.4-spec.md`の「emoji-rogueの対応」を今の実装に合わせ、`game-notes.md`の旧バックログに片付いた旨を追記した
 - セーブ形式は94〜98、リプレイ形式は23〜27
 
-**見つけたが直していない点**: 索敵の薬(detect monster)の効果中、本家は敵を本当の姿で映すが、emoji-rogueでは化けたゼロックは化けたまま映る(以前からの挙動)。
+**後から直した点(2026-11-28)**: 索敵の薬(detect monster)で視界の外に映る化けたゼロックは、本家どおり本当の姿で描く(`potions.c`の`turn_see()`と`chase.c`は`t_type`を描く)。視界の中では化けた姿のまま。
 
 **BOT測定・実機確認は未実施**。
 

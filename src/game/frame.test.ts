@@ -555,6 +555,34 @@ describe("buildFrameGrid", () => {
 		expect(buildFrameGrid(state)[2]?.[20]?.glyph).toBe("💰");
 	});
 
+	it("a disguised xeroc shown only by detection draws its real form (original Rogue's turn_see())", () => {
+		const wide = buildArenaGameState(30, 5, 1);
+		const xeroc = {
+			kind: "xeroc",
+			hp: 4,
+			maxHp: 4,
+			awake: false,
+			speed: "normal" as const,
+			held: false,
+			carried: [],
+			mean: false,
+			gazeUsed: false,
+			confused: false,
+			cancelled: false,
+			invisible: false,
+			disguise: "gold",
+		} as const;
+		const far = {
+			...wide,
+			rooms: [],
+			detectMonstersTurnsRemaining: 5,
+			enemies: [{ ...xeroc, x: 27, y: 2 }] /* distance 12, out of sight */,
+		};
+		expect(buildFrameGrid(far)[2]?.[27]?.glyph).toBe("🪙");
+		const near = { ...far, enemies: [{ ...xeroc, x: 16, y: 2 }] };
+		expect(buildFrameGrid(near)[2]?.[16]?.glyph).toBe("💰");
+	});
+
 	it("a xeroc without a disguise (unmasked or cancelled) draws its real glyph", () => {
 		const wide = buildArenaGameState(30, 5, 1);
 		const xeroc = {

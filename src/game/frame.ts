@@ -156,21 +156,17 @@ export const buildFrameGrid = (state: GameState): Cell[][] => {
 	const hallucinating = state.hallucinatingTurnsRemaining > 0;
 	const seesInvisible = canSeeInvisible(state);
 	for (const enemy of state.enemies) {
-		const isHiddenPhantom =
-			enemy.invisible && !detectingMonsters && !seesInvisible;
-		if (isHiddenPhantom) {
-			continue;
-		}
-		if (
-			!detectingMonsters &&
-			!visiblePoints.has(encodePointKey(enemy.x, enemy.y))
-		) {
+		const inSight =
+			visiblePoints.has(encodePointKey(enemy.x, enemy.y)) &&
+			(!enemy.invisible || seesInvisible);
+		if (!inSight && !detectingMonsters) {
 			continue;
 		}
 		const enemyRow = grid[enemy.y];
 		if (enemyRow !== undefined) {
 			enemyRow[enemy.x] = resolveEnemyCell(
 				enemy,
+				inSight,
 				hallucinating,
 				state.turnsOnCurrentFloor,
 			);

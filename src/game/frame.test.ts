@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { advanceTurn } from "./advanceTurn.js";
+import { ENEMY_GLYPHS } from "./enemyGlyphs.js";
 import { buildFrameGrid } from "./frame.js";
 import { buildArenaGameState } from "./initialState.js";
 import { deriveExploredState } from "./vision.js";
@@ -605,7 +606,7 @@ describe("buildFrameGrid", () => {
 		expect(buildFrameGrid(state)[2]?.[20]?.glyph).toBe("🪙");
 	});
 
-	it("a disguised xeroc still draws as gold while hallucinating — the decoy would give it away", () => {
+	it("a disguised xeroc in sight draws as a different thing each turn while hallucinating, never a monster (original Rogue's visuals())", () => {
 		const wide = buildArenaGameState(30, 5, 1);
 		const xeroc = {
 			kind: "xeroc",
@@ -629,7 +630,20 @@ describe("buildFrameGrid", () => {
 			enemies: [xeroc],
 			hallucinatingTurnsRemaining: 5,
 		};
-		expect(buildFrameGrid(state)[2]?.[20]?.glyph).toBe("💰");
+		const monsterGlyphs = Object.values(ENEMY_GLYPHS).map((cell) => cell.glyph);
+		const drawn = new Set(
+			Array.from(
+				{ length: 26 },
+				(_, turn) =>
+					buildFrameGrid({ ...state, turnsOnCurrentFloor: turn })[2]?.[20]
+						?.glyph,
+			),
+		);
+		expect(drawn.size).toBeGreaterThan(1);
+		for (const glyph of drawn) {
+			expect(glyph).toBeDefined();
+			expect(monsterGlyphs).not.toContain(glyph);
+		}
 	});
 
 	it("hallucination decoy glyphs change as turnsOnCurrentFloor advances", () => {

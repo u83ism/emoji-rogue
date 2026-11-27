@@ -164,12 +164,12 @@ export const buildFrameGrid = (state: GameState): Cell[][] => {
 		}
 		const enemyRow = grid[enemy.y];
 		if (enemyRow !== undefined) {
-			enemyRow[enemy.x] = resolveEnemyCell(
-				enemy,
+			enemyRow[enemy.x] = resolveEnemyCell(enemy, {
 				inSight,
 				hallucinating,
-				state.turnsOnCurrentFloor,
-			);
+				turnsOnCurrentFloor: state.turnsOnCurrentFloor,
+				floor: state.floor,
+			});
 		}
 	}
 

@@ -18,14 +18,16 @@ sleep 1
 tmux -L verify_emoji_rogue capture-pane -t main -p   # full pane text, incl. emoji grid
 tmux -L verify_emoji_rogue send-keys -t main "l"     # one key per send-keys call
 sleep 0.3
-tmux -L verify_emoji_rogue send-keys -t main "q"     # quit and exit
+tmux -L verify_emoji_rogue send-keys -t main "Q"     # "really quit?"
+tmux -L verify_emoji_rogue send-keys -t main "y"     # quit the run → title
 tmux -L verify_emoji_rogue kill-server
 ```
 
-- `--seed=<n>` makes runs reproducible for comparison (two processes with
-  the same seed must render an identical initial dungeon).
-- State lands in `~/.emoji-rogue/` — `save.json` (suspend-save, consumed on
-  load) and `replay.json` (full action log, overwritten each run, **not**
+- `--seed=<n>` skips the title and makes runs reproducible for comparison
+  (two processes with the same seed must render an identical initial
+  dungeon). Without it the title comes first (Enter → 冒険の準備 → Enter).
+- State lands in `~/.emoji-rogue/` — `save.json` (suspend-save, consumed
+  when つづきから resumes it) and `replay.json` (full action log, overwritten each run, **not**
   consumed on load). Inspect these directly after a session instead of
   re-deriving state from the pane capture.
 - `npx unrun scripts/replay-verify.ts` reconstructs the last session's
@@ -54,10 +56,19 @@ Chromium). On Windows neither exists:
   lower-case one (`c:...`, or `cd /c/...` in Git Bash) every Vitest file
   fails with `Cannot read properties of undefined (reading 'config')`. Use
   `cd /C/Users/...` or PowerShell's `Set-Location C:...`.
-- **CLI**: there is no PTY to drive Ink from an agent session. Cover what
-  you can with `ink-testing-library` tests and a headless reducer script
-  against `dist/game/index.mjs`, then hand the interactive check to the
-  human (Windows Terminal) and record it as pending in the tracker rather
+- **CLI**: there is no PTY to drive Ink from an agent session. The closest
+  stand-in for a real session is a temporary, never-committed harness:
+  copy `src/main.tsx` to `src/appHarness.tmp.tsx` with the final
+  `render(<App />)` replaced by `export { App }`, render it with
+  `ink-testing-library` from a `src/appHarness.tmp.test.tsx`, and feed real
+  key sequences through `stdin.write` (`""` Enter, `""` Esc,
+  `"[B"` ↓; wait ~80 ms after each, longer after Esc). Dump
+  `lastFrame()` to a scratch file to look at the screens — Vitest hides a
+  passing test's console output. The harness touches the real
+  `~/.emoji-rogue/` (it writes `replay.json`, saves and resumes), so back
+  that folder up first and restore it afterwards; delete both harness files
+  before committing (2026-11-28, milestone 122). Then hand the interactive
+  check to the human (Windows Terminal) and record it as pending rather
   than claiming it was done.
 - **Browser demo**: Playwright with the installed Edge
   (`channel: "msedge"`, `npm install --no-save playwright-core`) — see

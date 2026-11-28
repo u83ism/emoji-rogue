@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import {
+	ENEMY_KIND_VALUES,
+	ITEM_KIND_VALUES,
+	TRAP_KIND_VALUES,
+} from "../../game/events.js";
+import {
+	buildCatalogSections,
+	parseCatalogSections,
+} from "./catalogEntries.js";
+
+describe("parseCatalogSections", () => {
+	it("splits a section into its paragraphs and one entry per table row", () => {
+		const markdown = [
+			"# title",
+			"",
+			"## 敵一覧",
+			"",
+			"intro",
+			"",
+			"| 絵文字 | 名前 | レベル | 備考 | 習性 |",
+			"|---|---|---|---|---|",
+			"| 🧟 | ゾンビ | 2 |  | 追ってくる |",
+		].join("\n");
+		expect(parseCatalogSections(markdown)).toEqual([
+			{
+				title: "敵",
+				paragraphs: ["intro"],
+				entries: [
+					{
+						glyph: "🧟",
+						name: "ゾンビ",
+						fields: ["レベル 2"],
+						description: "追ってくる",
+					},
+				],
+			},
+		]);
+	});
+
+	it("leaves the glyph undefined for a table without an emoji column", () => {
+		const markdown = [
+			"## 罠一覧",
+			"| 名前 | 出現 |",
+			"|---|---|",
+			"| 落とし穴 | 常に |",
+		].join("\n");
+		const [section] = parseCatalogSections(markdown);
+		expect(section?.entries[0]).toEqual({
+			glyph: undefined,
+			name: "落とし穴",
+			fields: ["出現 常に"],
+			description: undefined,
+		});
+	});
+});
+
+describe("buildCatalogSections", () => {
+	it("has every enemy, item and trap of the game, from docs/catalog.md's document", () => {
+		const sections = buildCatalogSections();
+		const countOf = (title: string): number =>
+			sections.find((section) => section.title === title)?.entries.length ?? 0;
+		expect(sections.map((section) => section.title)).toEqual([
+			"敵",
+			"アイテム",
+			"武器",
+			"防具",
+			"罠",
+		]);
+		expect(countOf("敵")).toBe(ENEMY_KIND_VALUES.length);
+		expect(countOf("アイテム")).toBe(ITEM_KIND_VALUES.length);
+		expect(countOf("罠")).toBe(TRAP_KIND_VALUES.length);
+	});
+});

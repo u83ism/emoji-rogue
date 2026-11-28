@@ -1,0 +1,70 @@
+import { render } from "ink-testing-library";
+import { describe, expect, it } from "vitest";
+import { buildArenaGameState } from "../../game/initialState.js";
+import type { Screen } from "./screenTypes.js";
+import { ScreenView } from "./screenView.js";
+
+const session = { state: buildArenaGameState(9, 3, 1), replay: undefined };
+const closedInventory = {
+	isOpen: false,
+	selectedItem: undefined,
+	pendingTargetFor: undefined,
+	pendingDirectionFor: undefined,
+};
+
+const renderScreen = (screen: Screen): string =>
+	render(
+		<ScreenView
+			screen={screen}
+			session={session}
+			inventory={closedInventory}
+			hasSave={false}
+			titleNotice={undefined}
+			showFullWidthWarning={false}
+			manualPages={[[{ text: "マップ", tone: "heading" }]]}
+			catalogPages={[
+				{
+					sectionTitle: "敵",
+					sectionPage: 0,
+					sectionPageCount: 2,
+					lines: [{ glyph: "🧟", text: "ゾンビ", tone: "heading" }],
+				},
+			]}
+			terminalProfile="standard"
+		/>,
+	).lastFrame() ?? "";
+
+describe("ScreenView", () => {
+	it("draws the title on its own", () => {
+		const frame = renderScreen({ kind: "title", cursor: 0 });
+		expect(frame).toContain("はじめから");
+		expect(frame).not.toContain("💓");
+	});
+
+	it("draws the manual opened mid-run in the map's place, under the status bar", () => {
+		const frame = renderScreen({
+			kind: "manual",
+			page: 0,
+			returnTo: "playing",
+		});
+		expect(frame).toContain("操作方法");
+		expect(frame).toContain("💓");
+	});
+
+	it("draws the 図鑑 opened from the title without a run around it", () => {
+		const frame = renderScreen({ kind: "catalog", page: 0, returnTo: "title" });
+		expect(frame).toContain("図鑑: 敵 (1/2)");
+		expect(frame).toContain("🧟 ゾンビ");
+		expect(frame).not.toContain("💓");
+	});
+
+	it("asks before quitting, over the map", () => {
+		expect(renderScreen({ kind: "confirming-quit" })).toContain(
+			"本当にやめますか",
+		);
+	});
+
+	it("tells how to go back once the run has ended", () => {
+		expect(renderScreen({ kind: "run-ended" })).toContain("タイトルに戻ります");
+	});
+});

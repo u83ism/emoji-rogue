@@ -64,8 +64,10 @@ export const toDirection = (input: string, key: Key): Direction | undefined => {
  * Maps one keypress (as Ink's `useInput` reports it) to an `Action`.
  * Arrow keys, vi keys (hjkl, yubn for the diagonals) and the number pad all move; `.` or space waits one turn;
  * `>`/`<` take the stairs and `s` searches (original Rogue's keys);
- * `S` suspend-saves (also the original's); `q` quits. Unbound keys map to `undefined` so the
- * shell can ignore them without consuming a turn.
+ * `S` suspend-saves (also the original's). Quitting is not here: the shell asks first on `Q`,
+ * like the original's "really quit?", and only then dispatches the `quit` action
+ * (shell/screens/screen.ts). Unbound keys map to `undefined` so the shell can ignore
+ * them without consuming a turn.
  */
 export const toAction = (input: string, key: Key): Action | undefined => {
 	const direction = toDirection(input, key);
@@ -86,9 +88,6 @@ export const toAction = (input: string, key: Key): Action | undefined => {
 	}
 	if (input === "S") {
 		return { type: "save" };
-	}
-	if (input === "q") {
-		return { type: "quit" };
 	}
 	return undefined;
 };

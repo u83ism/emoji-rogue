@@ -3,7 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildDungeonGameState } from "../game/initialState.js";
-import { loadSavedGameState, saveGameState } from "./saveFile.js";
+import {
+	deleteSavedGame,
+	loadSavedGameState,
+	saveGameState,
+} from "./saveFile.js";
 
 let testDirectory: string;
 let testFilePath: string;
@@ -17,8 +21,8 @@ afterEach(() => {
 	rmSync(testDirectory, { recursive: true, force: true });
 });
 
-describe("saveGameState / loadSavedGameState", () => {
-	it("round-trips a state and consumes the file on load", () => {
+describe("saveGameState / loadSavedGameState / deleteSavedGame", () => {
+	it("round-trips a state and keeps the file until it is resumed", () => {
 		const state = buildDungeonGameState(20, 12, 7);
 		saveGameState(state, testFilePath);
 		expect(existsSync(testFilePath)).toBe(true);
@@ -27,7 +31,9 @@ describe("saveGameState / loadSavedGameState", () => {
 			kind: "loaded",
 			state,
 		});
-		expect(existsSync(testFilePath)).toBe(false); /* resumes exactly once */
+		/* the title only offers つづきから — はじめから must not lose the save */
+		expect(existsSync(testFilePath)).toBe(true);
+		deleteSavedGame(testFilePath);
 		expect(loadSavedGameState(testFilePath)).toEqual({ kind: "none" });
 	});
 

@@ -2,8 +2,6 @@ import { advanceTurn } from "../game/advanceTurn.js";
 import type { Replay } from "../game/format/replay.js";
 import { buildDungeonGameState } from "../game/initialState.js";
 import type { Action, GameState } from "../game/state.js";
-import { parseSeedArgument } from "./cliArgs.js";
-import { loadSavedGameState } from "./saveFile.js";
 
 const MAP_WIDTH = 40;
 const MAP_HEIGHT = 20;
@@ -17,23 +15,30 @@ export interface Session {
 	 * unrecorded (docs/tasks/game-history.md milestone 18).
 	 */
 	readonly replay: Replay | undefined;
-	/** Whether a save file existed but failed to load — shown once as a warning. */
-	readonly saveWasCorrupted: boolean;
 }
 
-/** Resumes from the suspend save if one loaded cleanly, else starts a fresh dungeon. */
-export const createSession = (): Session => {
-	const outcome = loadSavedGameState();
-	if (outcome.kind === "loaded") {
-		return { state: outcome.state, replay: undefined, saveWasCorrupted: false };
-	}
-	const seed = parseSeedArgument(process.argv.slice(2)) ?? Date.now();
+/**
+ * A fresh dungeon — はじめから, or `--seed=` skipping the title. A missing
+ * seed falls back to the wall clock, which is why this is an effect.
+ */
+export const createNewSession = (seed: number | undefined): Session => {
+	const resolvedSeed = seed ?? Date.now();
 	return {
-		state: buildDungeonGameState(MAP_WIDTH, MAP_HEIGHT, seed),
-		replay: { width: MAP_WIDTH, height: MAP_HEIGHT, seed, actions: [] },
-		saveWasCorrupted: outcome.kind === "corrupted",
+		state: buildDungeonGameState(MAP_WIDTH, MAP_HEIGHT, resolvedSeed),
+		replay: {
+			width: MAP_WIDTH,
+			height: MAP_HEIGHT,
+			seed: resolvedSeed,
+			actions: [],
+		},
 	};
 };
+
+/** つづきから: the suspend save's state, left unrecorded (see Session.replay). */
+export const toResumedSession = (state: GameState): Session => ({
+	state,
+	replay: undefined,
+});
 
 /** Advances the reducer and, if this session is recording one, appends to the replay. */
 export const recordAction = (session: Session, action: Action): Session => ({

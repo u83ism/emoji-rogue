@@ -9,11 +9,22 @@ export const FULL_WIDTH_INPUT_WARNING =
 
 /** Shown once the shell is writing the suspend save and about to exit. */
 export const GAME_SAVED_MESSAGE =
-	"セーブしました。次回起動時に続きから再開します";
+	"セーブしました。次に起動したとき「つづきから」で再開できます";
 
-/** Shown once at boot when a save existed but couldn't be loaded (corrupted, or from an incompatible version). */
+/** Shown once at boot when a save existed but couldn't be loaded (corrupted, or from an incompatible version). Browser version — it starts a fresh run right away. */
 export const SAVE_LOAD_WARNING_MESSAGE =
 	"保存データを読み込めませんでした(壊れているか、対応していない形式です)。新しく開始します";
+
+/** The CLI's twin of SAVE_LOAD_WARNING_MESSAGE, shown on the title — the unreadable file was deleted there, and the player picks what's next. */
+export const SAVE_DISCARDED_NOTICE =
+	"保存データを読み込めなかったので削除しました(壊れているか、対応していない形式です)";
+
+/** Original Rogue's "really quit?" (`Q`), over the map. */
+export const QUIT_CONFIRM_PROMPT =
+	"本当にやめますか? セーブはされません(yでやめる、ほかのキーで続ける)";
+
+/** Shown under the score once the run has ended (dead or won). */
+export const RUN_ENDED_PROMPT = "何かキーを押すとタイトルに戻ります";
 
 /** Title line atop the inventory overlay while it's open. */
 export const INVENTORY_TITLE = "持ち物(Escで閉じる)";

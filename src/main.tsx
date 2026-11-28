@@ -1,64 +1,97 @@
-import { Box, render, Text, useApp, useInput } from "ink";
+import { render, useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
-import type { GameEvent } from "./game/events.js";
-import { buildFrameGrid } from "./game/frame.js";
 import { isFullWidthInput, toAction, toDirection } from "./game/keymap.js";
-import { calculateScore } from "./game/score.js";
-import { GameScreen, parseTerminalProfile } from "./renderer/index.js";
-import { formatEvent } from "./shell/eventMessages.js";
+import type { GameState } from "./game/state.js";
+import { parseTerminalProfile } from "./renderer/index.js";
+import { buildCatalogSections } from "./shell/catalog/catalogEntries.js";
+import { parseSeedArgument } from "./shell/cliArgs.js";
 import { useInventoryInteraction } from "./shell/inventoryInteraction.js";
-import { InventoryOverlay } from "./shell/inventoryOverlay.js";
-import { formatScoreSummary } from "./shell/messages.js";
 import { saveReplay } from "./shell/replayFile.js";
-import { saveGameState } from "./shell/saveFile.js";
-import { createSession, recordAction } from "./shell/session.js";
-import { StatusBar } from "./shell/statusBar.js";
 import {
-	FULL_WIDTH_INPUT_WARNING,
-	GAME_SAVED_MESSAGE,
-	resolveStairsHint,
-	SAVE_LOAD_WARNING_MESSAGE,
-} from "./shell/systemMessages.js";
+	deleteSavedGame,
+	loadSavedGameState,
+	saveGameState,
+} from "./shell/saveFile.js";
+import {
+	buildCatalogPages,
+	findCatalogSectionStarts,
+} from "./shell/screens/catalogPages.js";
+import { buildManualPages } from "./shell/screens/manualPages.js";
+import { advanceScreen } from "./shell/screens/screen.js";
+import {
+	PLAYING_SCREEN,
+	type Screen,
+	type ScreenEffect,
+	TITLE_SCREEN,
+} from "./shell/screens/screenTypes.js";
+import { ScreenView } from "./shell/screens/screenView.js";
+import {
+	createNewSession,
+	recordAction,
+	type Session,
+	toResumedSession,
+} from "./shell/session.js";
+import { SAVE_DISCARDED_NOTICE } from "./shell/systemMessages.js";
 
-// The imperative shell: reads keys, dispatches actions into the pure reducer,
-// hands the resulting frame to Ink. All game logic lives in src/game/; all
-// human-readable wording comes from src/shell/. Session bootstrapping
-// (resume-from-save vs. fresh dungeon) lives in shell/session.ts.
+// The imperative shell: reads keys, moves between screens (title, manual,
+// 図鑑 — shell/screens/), dispatches actions into the pure reducer while a
+// run is on screen, and carries out the file effects. All game logic lives
+// in src/game/; all human-readable wording comes from src/shell/.
 
-const MAP_WIDTH = 40;
-const MAP_HEIGHT = 20;
-const LOG_LINE_COUNT = 3;
-// Read once at startup: the terminal doesn't change mid-run.
+// Read once at startup: the terminal, the arguments and the text pages
+// don't change mid-run.
 const TERMINAL_PROFILE = parseTerminalProfile(process.env.TERM_PROGRAM);
+const SEED_ARGUMENT = parseSeedArgument(process.argv.slice(2));
+const MANUAL_PAGES = buildManualPages();
+const CATALOG_PAGES = buildCatalogPages(buildCatalogSections());
+const CATALOG_SECTION_STARTS = findCatalogSectionStarts(CATALOG_PAGES);
 
-/** Death and victory get their own color to stand out from ordinary log lines. */
-const resolveLogLineStyle = (
-	event: GameEvent,
-): { readonly color?: string; readonly bold?: boolean } => {
-	if (event.type === "player-died") {
-		return { color: "red", bold: true };
-	}
-	if (event.type === "game-won") {
-		return { color: "green", bold: true };
-	}
-	return {};
-};
+/** `--seed=` skips the title and starts that dungeon right away (reproducing a run). */
+const createInitialSession = (): Session | undefined =>
+	SEED_ARGUMENT === undefined ? undefined : createNewSession(SEED_ARGUMENT);
 
 const App = () => {
 	const { exit } = useApp();
-	const [session, setSession] = useState(createSession);
-	const { state, replay } = session;
-	const [showFullWidthWarning, setShowFullWidthWarning] = useState(false);
-	const [showSaveLoadWarning, setShowSaveLoadWarning] = useState(
-		() => session.saveWasCorrupted,
+	const [session, setSession] = useState(createInitialSession);
+	const [screen, setScreen] = useState<Screen>(() =>
+		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
 	);
+	const [boot] = useState(loadSavedGameState);
+	const [savedState, setSavedState] = useState<GameState | undefined>(() =>
+		boot.kind === "loaded" ? boot.state : undefined,
+	);
+	const [showFullWidthWarning, setShowFullWidthWarning] = useState(false);
 	/* The inventory overlay's open/selected-row/pending-target state machine —
-	 * purely a display concern, not part of the simulated world, so it lives
-	 * here (via the hook) instead of in GameState. See inventoryInteraction.ts. */
+	 * display state, not part of the run (see inventoryInteraction.ts). */
 	const inventory = useInventoryInteraction();
 
+	const carryOut = (effect: ScreenEffect): void => {
+		switch (effect.type) {
+			case "start-run":
+				setSession(createNewSession(effect.seed));
+				return;
+			case "resume-run":
+				if (savedState !== undefined) {
+					deleteSavedGame();
+					setSession(toResumedSession(savedState));
+					setSavedState(undefined);
+				}
+				return;
+			case "quit-run":
+				setSession(
+					(current) => current && recordAction(current, { type: "quit" }),
+				);
+				return;
+			case "exit-app":
+				exit();
+				return;
+		}
+	};
+
 	useInput((input, key) => {
-		if (inventory.isOpen) {
+		const state = session?.state;
+		const isPlaying = screen.kind === "playing" && state !== undefined;
+		if (isPlaying && inventory.isOpen) {
 			const action = inventory.handleInput(
 				input,
 				key.escape,
@@ -66,111 +99,72 @@ const App = () => {
 				toDirection(input, key),
 			);
 			if (action !== undefined) {
-				setSession((current) => recordAction(current, action));
+				setSession((current) => current && recordAction(current, action));
 			}
 			return;
 		}
-		if (input === "i") {
-			if (state.status === "playing") {
-				inventory.open();
+		if (isPlaying && input === "i") {
+			inventory.open();
+			return;
+		}
+		const step = advanceScreen(screen, input, key, {
+			hasSave: savedState !== undefined,
+			manualPageCount: MANUAL_PAGES.length,
+			catalogPageCount: CATALOG_PAGES.length,
+			catalogSectionStarts: CATALOG_SECTION_STARTS,
+		});
+		if (step !== undefined) {
+			setShowFullWidthWarning(false);
+			setScreen(step.screen);
+			if (step.effect !== undefined) {
+				carryOut(step.effect);
 			}
 			return;
 		}
 		const action = toAction(input, key);
 		if (action === undefined) {
-			if (isFullWidthInput(input)) {
-				setShowFullWidthWarning(true);
-			}
+			setShowFullWidthWarning(isFullWidthInput(input));
 			return;
 		}
 		setShowFullWidthWarning(false);
-		setShowSaveLoadWarning(false);
-		setSession((current) => recordAction(current, action));
+		setSession((current) => current && recordAction(current, action));
 	});
 
+	const status = session?.state.status;
 	useEffect(() => {
-		if (state.status === "suspended") {
+		if (session === undefined || status === "playing") {
+			return;
+		}
+		if (status === "suspended") {
 			/* the file must record an in-progress run, ready to resume */
-			saveGameState({ ...state, status: "playing" });
-		}
-		if (state.status !== "playing") {
-			if (replay !== undefined) {
-				saveReplay(replay);
-			}
+			saveGameState({ ...session.state, status: "playing" });
 			exit();
+			return;
 		}
-	}, [state, replay, exit]);
-
-	/* keyed by position in the full log so React keys stay stable per event */
-	const stairsHint = resolveStairsHint(state);
-	const logLines = state.events
-		.map((event, eventIndex) => ({ eventIndex, event }))
-		.slice(-LOG_LINE_COUNT);
+		if (session.replay !== undefined) {
+			saveReplay(session.replay);
+		}
+		if (status === "exited") {
+			setSession(undefined);
+			return;
+		}
+		setScreen({ kind: "run-ended" });
+	}, [session, status, exit]);
 
 	return (
-		<Box flexDirection="column">
-			{/* Status above the map, ログ類 below — the 不思議のダンジョン layout
-			 * ratified in milestone 68. The inventory panel replaces the map
-			 * while open (milestone 70), pinned to the map's height so the
-			 * status bar and log lines never shift. */}
-			<StatusBar state={state} />
-			{inventory.isOpen ? (
-				/* Pinned to the map's exact footprint (width AND height): a
-				 * full-terminal-width border row is exactly as wide as the
-				 * viewport, and one mis-measured column there wraps the line
-				 * and scrolls the status bar off the top. */
-				<Box height={MAP_HEIGHT} width={MAP_WIDTH * 2} flexDirection="column">
-					<InventoryOverlay
-						state={state}
-						selectedItem={inventory.selectedItem}
-						pendingTargetFor={inventory.pendingTargetFor}
-						pendingDirectionFor={inventory.pendingDirectionFor}
-					/>
-				</Box>
-			) : (
-				<GameScreen
-					grid={buildFrameGrid(state)}
-					terminalProfile={TERMINAL_PROFILE}
-				/>
-			)}
-			{logLines.map(({ eventIndex, event }) => (
-				<Text key={eventIndex} {...resolveLogLineStyle(event)}>
-					{formatEvent(event, state.identifiedItemKinds, state.appearances)}
-				</Text>
-			))}
-			{(state.status === "dead" || state.status === "won") && (
-				<>
-					<Text bold color="yellow">
-						{formatScoreSummary(
-							calculateScore(state),
-							state.floor,
-							state.playerLevel,
-							state.goldCollected,
-							state.hasAmulet,
-						)}
-					</Text>
-				</>
-			)}
-			{/* System notices (app/session concerns — never game events, never
-			 * saved), kept visually apart from the log by a blank line. */}
-			{(showFullWidthWarning ||
-				showSaveLoadWarning ||
-				stairsHint !== undefined ||
-				state.status === "suspended") && (
-				<Box marginTop={1} flexDirection="column">
-					{stairsHint !== undefined && <Text color="cyan">{stairsHint}</Text>}
-					{showFullWidthWarning && (
-						<Text color="yellow">{FULL_WIDTH_INPUT_WARNING}</Text>
-					)}
-					{showSaveLoadWarning && (
-						<Text color="yellow">{SAVE_LOAD_WARNING_MESSAGE}</Text>
-					)}
-					{state.status === "suspended" && (
-						<Text color="cyan">{GAME_SAVED_MESSAGE}</Text>
-					)}
-				</Box>
-			)}
-		</Box>
+		<ScreenView
+			screen={screen}
+			session={session}
+			inventory={inventory}
+			hasSave={savedState !== undefined}
+			titleNotice={
+				boot.kind === "corrupted" ? SAVE_DISCARDED_NOTICE : undefined
+			}
+			showFullWidthWarning={showFullWidthWarning}
+			manualPages={MANUAL_PAGES}
+			catalogPages={CATALOG_PAGES}
+			terminalProfile={TERMINAL_PROFILE}
+		/>
 	);
 };
 

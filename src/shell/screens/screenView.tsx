@@ -1,0 +1,177 @@
+import { Text } from "ink";
+import type { ReactNode } from "react";
+import type { TerminalProfile } from "../../renderer/index.js";
+import type { Session } from "../session.js";
+import {
+	FULL_WIDTH_INPUT_WARNING,
+	GAME_SAVED_MESSAGE,
+	QUIT_CONFIRM_PROMPT,
+	RUN_ENDED_PROMPT,
+	resolveStairsHint,
+} from "../systemMessages.js";
+import type { CatalogPage } from "./catalogPages.js";
+import { type GameNotice, GameView, type InventoryView } from "./gameView.js";
+import type { PageLine } from "./pagination.js";
+import { CATALOG_KEY, MANUAL_KEY } from "./screen.js";
+import type { Screen } from "./screenTypes.js";
+import { TextPage } from "./textPage.js";
+import { SetupScreen, TitleScreen } from "./titleScreen.js";
+
+// Picks what to draw for the current screen. The title and text screens
+// take the map's footprint (80 × 20); the manual and 図鑑 opened mid-run
+// are drawn in the map's place like the inventory overlay, so the status
+// bar and log lines stay where they are.
+
+const MAP_WIDTH = 40;
+const MAP_HEIGHT = 20;
+const PAGE_WIDTH = MAP_WIDTH * 2;
+
+const MANUAL_TITLE = "操作方法";
+const CATALOG_TITLE = "図鑑";
+const MANUAL_FOOTER = `←→(h l)でページ / Escか${MANUAL_KEY}で閉じる`;
+const CATALOG_FOOTER = `←→(h l)でページ / ↑↓(j k)で種類 / Escか${CATALOG_KEY}で閉じる`;
+
+export interface ScreenViewProps {
+	readonly screen: Screen;
+	readonly session: Session | undefined;
+	readonly inventory: InventoryView;
+	readonly hasSave: boolean;
+	readonly titleNotice: string | undefined;
+	readonly showFullWidthWarning: boolean;
+	readonly manualPages: readonly (readonly PageLine[])[];
+	readonly catalogPages: readonly CatalogPage[];
+	readonly terminalProfile: TerminalProfile;
+}
+
+const formatPageLabel = (index: number, count: number): string | undefined =>
+	count > 1 ? `${index + 1}/${count}` : undefined;
+
+const collectNotices = (
+	screen: Screen,
+	session: Session,
+	showFullWidthWarning: boolean,
+): readonly GameNotice[] => {
+	const stairsHint = resolveStairsHint(session.state);
+	return [
+		...(stairsHint === undefined
+			? []
+			: [{ text: stairsHint, color: "cyan" as const }]),
+		...(showFullWidthWarning
+			? [{ text: FULL_WIDTH_INPUT_WARNING, color: "yellow" as const }]
+			: []),
+		...(session.state.status === "suspended"
+			? [{ text: GAME_SAVED_MESSAGE, color: "cyan" as const }]
+			: []),
+		...(screen.kind === "confirming-quit"
+			? [{ text: QUIT_CONFIRM_PROMPT, color: "yellow" as const }]
+			: []),
+		...(screen.kind === "run-ended"
+			? [{ text: RUN_ENDED_PROMPT, color: "cyan" as const }]
+			: []),
+	];
+};
+
+/** The manual's or 図鑑's current page — undefined on every other screen. */
+const renderTextPage = (
+	screen: Screen,
+	manualPages: ScreenViewProps["manualPages"],
+	catalogPages: ScreenViewProps["catalogPages"],
+	terminalProfile: TerminalProfile,
+): ReactNode => {
+	const frame = { width: PAGE_WIDTH, height: MAP_HEIGHT, terminalProfile };
+	if (screen.kind === "manual") {
+		return (
+			<TextPage
+				{...frame}
+				title={MANUAL_TITLE}
+				pageLabel={formatPageLabel(screen.page, manualPages.length)}
+				lines={manualPages[screen.page] ?? []}
+				footer={MANUAL_FOOTER}
+			/>
+		);
+	}
+	if (screen.kind !== "catalog") {
+		return undefined;
+	}
+	const page = catalogPages[screen.page];
+	return (
+		<TextPage
+			{...frame}
+			title={
+				page === undefined
+					? CATALOG_TITLE
+					: `${CATALOG_TITLE}: ${page.sectionTitle}`
+			}
+			pageLabel={
+				page === undefined
+					? undefined
+					: formatPageLabel(page.sectionPage, page.sectionPageCount)
+			}
+			lines={page?.lines ?? []}
+			footer={CATALOG_FOOTER}
+		/>
+	);
+};
+
+export const ScreenView = ({
+	screen,
+	session,
+	inventory,
+	hasSave,
+	titleNotice,
+	showFullWidthWarning,
+	manualPages,
+	catalogPages,
+	terminalProfile,
+}: ScreenViewProps) => {
+	const textPage = renderTextPage(
+		screen,
+		manualPages,
+		catalogPages,
+		terminalProfile,
+	);
+	const renderRun = (mapOverlay: ReactNode) =>
+		/* a run is always set up before a run screen is entered */
+		session === undefined ? (
+			<Text> </Text>
+		) : (
+			<GameView
+				state={session.state}
+				inventory={inventory}
+				notices={collectNotices(screen, session, showFullWidthWarning)}
+				mapOverlay={mapOverlay}
+				mapWidth={MAP_WIDTH}
+				mapHeight={MAP_HEIGHT}
+				terminalProfile={terminalProfile}
+			/>
+		);
+	switch (screen.kind) {
+		case "title":
+			return (
+				<TitleScreen
+					width={PAGE_WIDTH}
+					height={MAP_HEIGHT}
+					terminalProfile={terminalProfile}
+					cursor={screen.cursor}
+					hasSave={hasSave}
+					notice={titleNotice}
+				/>
+			);
+		case "setup":
+			return (
+				<SetupScreen
+					width={PAGE_WIDTH}
+					height={MAP_HEIGHT}
+					seedText={screen.seedText}
+					showsSeedError={screen.showsSeedError}
+				/>
+			);
+		case "manual":
+		case "catalog":
+			return screen.returnTo === "playing" ? renderRun(textPage) : textPage;
+		case "playing":
+		case "confirming-quit":
+		case "run-ended":
+			return renderRun(undefined);
+	}
+};

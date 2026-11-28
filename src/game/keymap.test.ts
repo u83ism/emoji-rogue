@@ -129,8 +129,9 @@ describe("toAction", () => {
 		expect(toAction("S", buildKey())).toEqual({ type: "save" });
 	});
 
-	it("maps q to quit and leaves unbound keys undefined", () => {
-		expect(toAction("q", buildKey())).toEqual({ type: "quit" });
+	it("leaves quitting to the shell's confirmation and unbound keys undefined", () => {
+		expect(toAction("q", buildKey())).toBeUndefined();
+		expect(toAction("Q", buildKey())).toBeUndefined();
 		expect(toAction("x", buildKey())).toBeUndefined();
 		expect(toAction("", buildKey({ escape: true }))).toBeUndefined();
 	});

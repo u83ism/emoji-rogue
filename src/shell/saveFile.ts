@@ -33,11 +33,12 @@ export type LoadSaveOutcome =
 	| { readonly kind: "corrupted" };
 
 /**
- * Read and consume the suspend save. The file is deleted as soon as it is
- * read — roguelike suspend semantics: a save resumes exactly once and never
- * survives the run it resumed. Invalid or unreadable content also consumes
- * the file and starts a fresh run, but is reported back as "corrupted" so
- * the shell can warn the player instead of silently discarding it.
+ * Read the suspend save. A readable save stays on disk until the player
+ * actually resumes it (deleteSavedGame) — the title offers つづきから from
+ * it, and はじめから leaves it alone, like original Rogue's separate save
+ * file. Invalid or unreadable content is deleted right away (no retry loop
+ * on the next boot) and reported back as "corrupted" so the shell can warn
+ * the player instead of silently discarding it.
  */
 export const loadSavedGameState = (
 	filePath: string = SAVE_FILE_PATH,
@@ -48,9 +49,19 @@ export const loadSavedGameState = (
 	} catch {
 		return { kind: "none" }; /* no save file — the normal first-boot case */
 	}
-	rmSync(filePath, { force: true });
 	const parsed = parseSaveFileContent(content);
-	return parsed.ok
-		? { kind: "loaded", state: parsed.value }
-		: { kind: "corrupted" };
+	if (!parsed.ok) {
+		rmSync(filePath, { force: true });
+		return { kind: "corrupted" };
+	}
+	return { kind: "loaded", state: parsed.value };
+};
+
+/**
+ * Consume the suspend save once its run is resumed — roguelike suspend
+ * semantics: a save resumes exactly once and never survives the run it
+ * resumed.
+ */
+export const deleteSavedGame = (filePath: string = SAVE_FILE_PATH): void => {
+	rmSync(filePath, { force: true });
 };

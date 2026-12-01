@@ -160,11 +160,11 @@ describe("buildFrameGrid", () => {
 		const moved = advanceTurn(advanceTurn(corridor, west), west); /* (13,1) */
 		const layered = buildFrameGrid(moved);
 
-		/* visible layer: emoji */
-		expect(layered[1]?.[12]?.glyph).toBe("🟫");
+		/* visible layer: emoji (outside every room, the floor is a passage) */
+		expect(layered[1]?.[12]?.glyph).toBe("⬛");
 		expect(layered[1]?.[13]?.glyph).toBe("🧑");
 		/* remembered layer: silhouettes (next to the start, now out of sight) */
-		expect(layered[1]?.[16]).toEqual({ glyph: "　", bg: "#262626" });
+		expect(layered[1]?.[16]).toEqual({ glyph: "　", bg: "#3d3d3d" });
 		expect(layered[0]?.[16]).toEqual({ glyph: "　", bg: "#666666" });
 		/* unexplored layer: darkness */
 		expect(layered[1]?.[29]).toEqual({ glyph: "　" });
@@ -696,5 +696,29 @@ describe("doors", () => {
 			glyph: "　",
 			bg: "#5a3a1a",
 		});
+	});
+
+	it("draws a passage apart from a room's floor, seen and remembered", () => {
+		/* the 2026-12-01 report: two passages side by side read as a dark room */
+		const start = buildArenaGameState(30, 5, 1);
+		const room = { x1: 1, y1: 1, x2: 10, y2: 3, dark: false };
+		const withRoom = deriveExploredState({
+			...start,
+			rooms: [room],
+			player: { x: 9, y: 2 },
+			explored: start.explored.map((column) => column.map(() => false)),
+		});
+		const inRoom = buildFrameGrid(withRoom);
+		expect(inRoom[2]?.[5]?.glyph).toBe("🟫");
+		/* the room's wall ring is the room's, not a passage */
+		expect(inRoom[2]?.[11]?.glyph).not.toBe("⬛");
+		const east = { type: "move", payload: { direction: "east" } } as const;
+		const moved = advanceTurn(
+			advanceTurn(advanceTurn(advanceTurn(withRoom, east), east), east),
+			east,
+		); /* (13,2), out in the passage */
+		const outside = buildFrameGrid(moved);
+		expect(outside[2]?.[14]?.glyph).toBe("⬛");
+		expect(outside[2]?.[5]).toEqual({ glyph: "　", bg: "#262626" });
 	});
 });

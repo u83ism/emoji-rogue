@@ -7,6 +7,10 @@ export const TERRAIN_GLYPHS: TileGlyphs = {
 	0: { glyph: "🟫" },
 	1: { glyph: "🧱" },
 };
+/* A passage (original Rogue's '#', apart from a room floor's '.'), so two
+ * passages side by side never read as a room (本人, 2026-12-01). Single
+ * codepoint, emoji presentation (no VS16), EAW Wide, Unicode 5.1. */
+export const PASSAGE_CELL: Cell = { glyph: "⬛" };
 export const FALLBACK_CELL: Cell = { glyph: "⚠️" };
 export const PLAYER_CELL: Cell = { glyph: "🧑" };
 /* Single-codepoint, Unicode 6.0 — inside the "technically stable" emoji
@@ -171,6 +175,8 @@ export const EQUIPPED_GLYPH = "✅";
 export const UNEXPLORED_CELL: Cell = { glyph: "　" };
 export const REMEMBERED_WALL_CELL: Cell = { glyph: "　", bg: "#666666" };
 export const REMEMBERED_FLOOR_CELL: Cell = { glyph: "　", bg: "#262626" };
+/* A remembered passage: between the room floor and the wall, so the two stay apart from memory too. */
+export const REMEMBERED_PASSAGE_CELL: Cell = { glyph: "　", bg: "#3d3d3d" };
 /* A landmark worth remembering: once seen, the staircase keeps its own
  * silhouette color so the player can navigate back to it. */
 export const REMEMBERED_STAIRS_CELL: Cell = { glyph: "　", bg: "#26454a" };

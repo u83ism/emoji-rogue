@@ -10,9 +10,11 @@ import {
 	GOLD_CELL,
 	ITEM_GLYPHS,
 	MAGIC_CELL,
+	PASSAGE_CELL,
 	PLAYER_CELL,
 	REMEMBERED_DOOR_CELL,
 	REMEMBERED_FLOOR_CELL,
+	REMEMBERED_PASSAGE_CELL,
 	REMEMBERED_STAIRS_CELL,
 	REMEMBERED_WALL_CELL,
 	STAIRS_CELL,
@@ -22,7 +24,11 @@ import {
 	WON_PLAYER_CELL,
 } from "./glyphs.js";
 import type { GameState, GameStatus } from "./state.js";
-import { canSeeInvisible, computePlayerVisiblePoints } from "./vision.js";
+import {
+	canSeeInvisible,
+	computePlayerVisiblePoints,
+	findRoomAt,
+} from "./vision.js";
 
 const toCell = (
 	state: GameState,
@@ -33,11 +39,17 @@ const toCell = (
 ): Cell => {
 	const value = state.terrain[x]?.[y];
 	const isDoor = doors.has(encodePointKey(x, y));
+	/* original Rogue's '#' apart from a room's '.': floor outside every
+	 * room, its walls included — a gone room's junction too */
+	const isPassage =
+		value === 0 && !isDoor && findRoomAt(state.rooms, { x, y }) === undefined;
 	if (visiblePoints.has(encodePointKey(x, y))) {
-		return isDoor
-			? DOOR_CELL
-			: ((value !== undefined ? TERRAIN_GLYPHS[value] : undefined) ??
-					FALLBACK_CELL);
+		if (isDoor || isPassage) {
+			return isDoor ? DOOR_CELL : PASSAGE_CELL;
+		}
+		return (
+			(value !== undefined ? TERRAIN_GLYPHS[value] : undefined) ?? FALLBACK_CELL
+		);
 	}
 	if (state.explored[x]?.[y]) {
 		if (x === state.stairs.x && y === state.stairs.y) {
@@ -45,6 +57,9 @@ const toCell = (
 		}
 		if (isDoor) {
 			return REMEMBERED_DOOR_CELL;
+		}
+		if (isPassage) {
+			return REMEMBERED_PASSAGE_CELL;
 		}
 		return value === 1 ? REMEMBERED_WALL_CELL : REMEMBERED_FLOOR_CELL;
 	}

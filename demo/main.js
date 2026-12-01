@@ -1,14 +1,14 @@
 // Browser shell for emoji-rogue. Imports the built game layer directly —
 // no bundler, no build step of its own (see docs/tasks/game-history.md milestone 17).
-// Deliberately does not wire quit (no process to exit). Save uses localStorage
-// as the CLI's suspend-save comment anticipated, but auto-saves every turn
-// instead of on an explicit key — a browser tab can be closed at any moment
-// with no equivalent of the CLI's "press s before you quit" (milestone 79).
+// Deliberately does not wire quit (no process to exit). Save is the CLI's
+// suspend-save on `S`, kept in localStorage instead of a file — like
+// original Rogue 5.4, there is no per-turn autosave.
 import {
 	AMULET_FLOOR,
 	advanceTurn,
 	asksZapDirection,
 	BLINDNESS_GLYPH,
+	BROWSER_GAME_SAVED_MESSAGE,
 	buildDungeonGameState,
 	buildFrameGrid,
 	buildSaveFileContent,
@@ -87,6 +87,9 @@ const toAction = (key) => {
 	if (key === "s") {
 		return { type: "search" };
 	}
+	if (key === "S") {
+		return { type: "save" };
+	}
 	if (key === ">") {
 		return { type: "descend" };
 	}
@@ -124,16 +127,16 @@ const loadSavedState = () => {
 };
 
 /**
- * Auto-saves after every turn (unlike the CLI's explicit `s` key) since a
- * tab can be closed at any moment. Clears the slot once the run is no
- * longer playing so a finished run's save can't be resumed (same
- * save-scumming guard as the CLI never suspend-saving a dead/won state).
+ * Write the suspend save once `S` has marked the run "suspended" — the same
+ * moment the CLI writes its file (main.tsx). The slot records an
+ * in-progress run, ready to resume, so its status goes back to "playing".
  */
 const persistSaveState = (currentState) => {
-	if (currentState.status === "playing") {
-		localStorage.setItem(SAVE_STORAGE_KEY, buildSaveFileContent(currentState));
-	} else {
-		localStorage.removeItem(SAVE_STORAGE_KEY);
+	if (currentState.status === "suspended") {
+		localStorage.setItem(
+			SAVE_STORAGE_KEY,
+			buildSaveFileContent({ ...currentState, status: "playing" }),
+		);
 	}
 };
 
@@ -310,6 +313,12 @@ const renderLog = () => {
 		hint.textContent = stairsHint;
 		logElement.appendChild(hint);
 	}
+	if (state.status === "suspended") {
+		const saved = document.createElement("div");
+		saved.className = "log-saved";
+		saved.textContent = BROWSER_GAME_SAVED_MESSAGE;
+		logElement.appendChild(saved);
+	}
 };
 
 const appendHeldItemRow = (item, index) => {
@@ -388,6 +397,10 @@ const closeInventory = () => {
 };
 
 window.addEventListener("keydown", (event) => {
+	/* the CLI exits here; the page stays put, so it just stops taking keys */
+	if (state.status === "suspended") {
+		return;
+	}
 	if (isInventoryOpen) {
 		if (pendingDirectionFor !== undefined) {
 			const direction = KEY_TO_DIRECTION[event.key];

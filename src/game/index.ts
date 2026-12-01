@@ -16,6 +16,7 @@ export {
 	resolveItemVerbPrompt,
 } from "../shell/inventoryLabels.js";
 export {
+	BROWSER_GAME_SAVED_MESSAGE,
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	resolveStairsHint,

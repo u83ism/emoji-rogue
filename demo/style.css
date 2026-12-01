@@ -120,6 +120,10 @@ body {
 	font-weight: bold;
 }
 
+.log-saved {
+	color: #6ff;
+}
+
 .inventory {
 	margin-top: 0.5em;
 	border: 1px solid #555;

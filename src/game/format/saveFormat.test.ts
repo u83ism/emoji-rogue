@@ -26,7 +26,7 @@ describe("save file shape guard", () => {
 		 *   2. update the expected shape below.
 		 * (GameEvent payloads are pinned by validateGameState tests instead —
 		 * a fresh state's event log is empty.) */
-		const dungeon = buildDungeonGameState(20, 12, 42);
+		const dungeon = buildDungeonGameState(40, 20, 42);
 		/* floor 1 is usually trap-free (a 1-in-10 roll), so one is put in to pin its shape */
 		const written = buildSaveFileContent({
 			...dungeon,
@@ -153,7 +153,7 @@ describe("save file round trip", () => {
 	});
 
 	it("rejects a different format version", () => {
-		const state = buildDungeonGameState(20, 12, 1);
+		const state = buildDungeonGameState(40, 20, 1);
 		const tampered = JSON.stringify({ formatVersion: 999, state });
 		expect(parseSaveFileContent(tampered)).toEqual({
 			ok: false,
@@ -162,7 +162,7 @@ describe("save file round trip", () => {
 	});
 
 	it("rejects a tampered state and names the field", () => {
-		const state = buildDungeonGameState(20, 12, 1);
+		const state = buildDungeonGameState(40, 20, 1);
 		const tampered = buildSaveFileContent(state).replace(
 			`"playerHp":${state.playerHp}`,
 			'"playerHp":9999',

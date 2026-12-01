@@ -9,16 +9,16 @@ import { buildReplayGameState, type Replay } from "./replay.js";
 
 describe("buildReplayGameState", () => {
 	it("with no actions, reproduces the initial dungeon exactly", () => {
-		const replay: Replay = { width: 20, height: 12, seed: 42, actions: [] };
+		const replay: Replay = { width: 40, height: 20, seed: 42, actions: [] };
 		expect(buildReplayGameState(replay)).toEqual(
-			buildDungeonGameState(20, 12, 42),
+			buildDungeonGameState(40, 20, 42),
 		);
 	});
 
 	it("is deterministic: the same replay always reproduces the same result", () => {
 		const replay: Replay = {
-			width: 20,
-			height: 12,
+			width: 40,
+			height: 20,
 			seed: 42,
 			actions: [{ type: "wait" }, { type: "wait" }, { type: "quit" }],
 		};
@@ -31,12 +31,12 @@ describe("buildReplayGameState", () => {
 			{ type: "wait" },
 			{ type: "move", payload: { direction: "east" } },
 		];
-		let expected = buildDungeonGameState(20, 12, 42);
+		let expected = buildDungeonGameState(40, 20, 42);
 		for (const action of actions) {
 			expected = advanceTurn(expected, action);
 		}
 
-		const replay: Replay = { width: 20, height: 12, seed: 42, actions };
+		const replay: Replay = { width: 40, height: 20, seed: 42, actions };
 		expect(buildReplayGameState(replay)).toEqual(expected);
 	});
 

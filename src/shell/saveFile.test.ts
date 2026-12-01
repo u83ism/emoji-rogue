@@ -23,7 +23,7 @@ afterEach(() => {
 
 describe("saveGameState / loadSavedGameState / deleteSavedGame", () => {
 	it("round-trips a state and keeps the file until it is resumed", () => {
-		const state = buildDungeonGameState(20, 12, 7);
+		const state = buildDungeonGameState(40, 20, 7);
 		saveGameState(state, testFilePath);
 		expect(existsSync(testFilePath)).toBe(true);
 
@@ -39,7 +39,7 @@ describe("saveGameState / loadSavedGameState / deleteSavedGame", () => {
 
 	it("creates missing directories on save", () => {
 		const nested = join(testDirectory, "deeper", "save.json");
-		saveGameState(buildDungeonGameState(20, 12, 7), nested);
+		saveGameState(buildDungeonGameState(40, 20, 7), nested);
 		expect(existsSync(nested)).toBe(true);
 	});
 

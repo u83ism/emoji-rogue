@@ -3,7 +3,7 @@ import { buildDungeonGameState } from "../initialState.js";
 import { validateGameState } from "./validateGameState.js";
 
 const buildValidState = (): Record<string, unknown> => {
-	const state = buildDungeonGameState(20, 12, 42);
+	const state = buildDungeonGameState(40, 20, 42);
 	const serialized: unknown = JSON.parse(JSON.stringify(state));
 	if (typeof serialized !== "object" || serialized === null) {
 		throw new Error("unreachable: a serialized GameState is an object");
@@ -21,7 +21,7 @@ const expectRejected = (tampered: unknown, field: string): void => {
 
 describe("validateGameState", () => {
 	it("accepts a serialized real game state and rebuilds it exactly", () => {
-		const state = buildDungeonGameState(20, 12, 42);
+		const state = buildDungeonGameState(40, 20, 42);
 		const result = validateGameState(JSON.parse(JSON.stringify(state)));
 		expect(result.ok).toBe(true);
 		if (result.ok) {
@@ -232,7 +232,7 @@ describe("validateGameState", () => {
 	});
 
 	it("accepts a well-formed equipment item identity and rejects a broken or missing one", () => {
-		const { x, y } = buildDungeonGameState(20, 12, 42).stairs;
+		const { x, y } = buildDungeonGameState(40, 20, 42).stairs;
 		const floorSpot = { x, y };
 
 		const accepted = validateGameState({
@@ -1196,7 +1196,7 @@ describe("validateGameState", () => {
 
 	it("accepts well-formed gold piles and a gold-collected event, rejects broken ones", () => {
 		/* the staircase tile is always floor, wherever this dungeon put it */
-		const { x, y } = buildDungeonGameState(20, 12, 42).stairs;
+		const { x, y } = buildDungeonGameState(40, 20, 42).stairs;
 		const floorSpot = { x, y };
 
 		const accepted = validateGameState({
@@ -1236,7 +1236,7 @@ describe("validateGameState", () => {
 	});
 
 	it("accepts well-formed hidden traps and a trap-triggered event, rejects broken ones", () => {
-		const { x, y } = buildDungeonGameState(20, 12, 42).stairs;
+		const { x, y } = buildDungeonGameState(40, 20, 42).stairs;
 		const floorSpot = { x, y };
 
 		const accepted = validateGameState({

@@ -1,5 +1,5 @@
 import { render } from "ink-testing-library";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SetupScreen, TitleScreen } from "./titleScreen.js";
 
 describe("TitleScreen", () => {
@@ -11,12 +11,10 @@ describe("TitleScreen", () => {
 					hasSave
 					notice={undefined}
 					width={80}
-					height={20}
 					terminalProfile="standard"
 				/>,
 			).lastFrame() ?? "";
-		expect(withSave).toContain("絵文字ローグ");
-		expect(withSave).toContain("▶ つづきから");
+		expect(withSave).toContain("» つづきから «");
 		const withoutSave =
 			render(
 				<TitleScreen
@@ -24,12 +22,47 @@ describe("TitleScreen", () => {
 					hasSave={false}
 					notice={undefined}
 					width={80}
-					height={20}
 					terminalProfile="standard"
 				/>,
 			).lastFrame() ?? "";
-		expect(withoutSave).toContain("▶ はじめから");
+		expect(withoutSave).toContain("» はじめから «");
 		expect(withoutSave).not.toContain("つづきから");
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("lays the logo tile by tile, then shows the subtitle", async () => {
+		vi.useFakeTimers();
+		const view = render(
+			<TitleScreen
+				cursor={0}
+				hasSave={false}
+				notice={undefined}
+				width={80}
+				terminalProfile="standard"
+			/>,
+		);
+		expect(view.lastFrame()).not.toContain("💎");
+		expect(view.lastFrame()).not.toContain("Rogue 5.4");
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(view.lastFrame()).toContain("💎💎💎💎");
+		expect(view.lastFrame()).toContain("Rogue 5.4");
+		view.unmount();
+	});
+
+	it("shows the whole logo at once when the cursor moves", async () => {
+		const props = {
+			hasSave: false,
+			notice: undefined,
+			width: 80,
+			terminalProfile: "standard" as const,
+		};
+		const view = render(<TitleScreen cursor={0} {...props} />);
+		view.rerender(<TitleScreen cursor={1} {...props} />);
+		await vi.waitFor(() => expect(view.lastFrame()).toContain("Rogue 5.4"));
+		view.unmount();
 	});
 
 	it("shows a notice under the menu", () => {
@@ -40,7 +73,6 @@ describe("TitleScreen", () => {
 					hasSave={false}
 					notice="読み込めませんでした"
 					width={80}
-					height={20}
 					terminalProfile="standard"
 				/>,
 			).lastFrame() ?? "";

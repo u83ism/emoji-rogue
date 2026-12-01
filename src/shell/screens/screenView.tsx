@@ -151,7 +151,6 @@ export const ScreenView = ({
 			return (
 				<TitleScreen
 					width={PAGE_WIDTH}
-					height={MAP_HEIGHT}
 					terminalProfile={terminalProfile}
 					cursor={screen.cursor}
 					hasSave={hasSave}

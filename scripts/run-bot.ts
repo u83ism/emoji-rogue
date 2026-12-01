@@ -30,6 +30,8 @@ import {
 	advanceTurn,
 	buildDungeonGameState,
 	calculateScore,
+	DUNGEON_HEIGHT,
+	DUNGEON_WIDTH,
 	type ItemKind,
 } from "../src/game/index.js";
 
@@ -61,8 +63,8 @@ const parseDisabledKinds = (argv: readonly string[]): ReadonlySet<ItemKind> => {
 
 const argv = process.argv.slice(2);
 const seed = parseNumberArgument(argv, "seed", Date.now());
-const width = parseNumberArgument(argv, "width", 40);
-const height = parseNumberArgument(argv, "height", 20);
+const width = parseNumberArgument(argv, "width", DUNGEON_WIDTH);
+const height = parseNumberArgument(argv, "height", DUNGEON_HEIGHT);
 const maxTurns = parseNumberArgument(argv, "max-turns", 20000);
 const disabledItemKinds = parseDisabledKinds(argv);
 const summaryOnly = argv.includes("--summary-only");

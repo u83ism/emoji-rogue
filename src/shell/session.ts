@@ -1,10 +1,11 @@
 import { advanceTurn } from "../game/advanceTurn.js";
 import type { Replay } from "../game/format/replay.js";
-import { buildDungeonGameState } from "../game/initialState.js";
+import {
+	buildDungeonGameState,
+	DUNGEON_HEIGHT,
+	DUNGEON_WIDTH,
+} from "../game/initialState.js";
 import type { Action, GameState } from "../game/state.js";
-
-const MAP_WIDTH = 40;
-const MAP_HEIGHT = 20;
 
 /** A run in progress, plus the bookkeeping main.tsx needs but GameState doesn't. */
 export interface Session {
@@ -24,10 +25,10 @@ export interface Session {
 export const createNewSession = (seed: number | undefined): Session => {
 	const resolvedSeed = seed ?? Date.now();
 	return {
-		state: buildDungeonGameState(MAP_WIDTH, MAP_HEIGHT, resolvedSeed),
+		state: buildDungeonGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, resolvedSeed),
 		replay: {
-			width: MAP_WIDTH,
-			height: MAP_HEIGHT,
+			width: DUNGEON_WIDTH,
+			height: DUNGEON_HEIGHT,
 			seed: resolvedSeed,
 			actions: [],
 		},

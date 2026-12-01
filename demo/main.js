@@ -16,6 +16,8 @@ import {
 	calculatePlayerDefense,
 	canThrowItem,
 	DETECT_MONSTER_GLYPH,
+	DUNGEON_HEIGHT,
+	DUNGEON_WIDTH,
 	filterScrollTargets,
 	formatEvent,
 	formatHeldItemLabel,
@@ -41,8 +43,8 @@ import {
 	ZAP_DIRECTION_PROMPT,
 } from "../dist/game/index.mjs";
 
-const WIDTH = 40;
-const HEIGHT = 20;
+const WIDTH = DUNGEON_WIDTH;
+const HEIGHT = DUNGEON_HEIGHT;
 const LOG_LINE_COUNT = 3;
 const LOW_HP_THRESHOLD = 3;
 
@@ -187,6 +189,7 @@ const renderMap = () => {
 	mapElement.hidden = isInventoryOpen;
 	const grid = buildFrameGrid(state);
 	mapElement.style.gridTemplateColumns = `repeat(${state.width}, 1.4em)`;
+	mapElement.style.setProperty("--columns", String(state.width));
 	mapElement.textContent = "";
 	for (const row of grid) {
 		for (const cell of row) {

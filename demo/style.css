@@ -72,11 +72,15 @@ body {
 	color: #888;
 }
 
+/* The whole level shows at once, as in original Rogue (80 tiles across):
+ * the map's font shrinks with the window so all of it fits, never
+ * growing past the page's own size. --columns is set by main.js. */
 .map {
 	display: grid;
 	grid-auto-rows: 1.4em;
 	background: #000;
 	line-height: 1.4em;
+	font-size: min(1rem, calc((100vw - 2rem) / (var(--columns, 80) * 1.4)));
 }
 
 /* `.map`'s `display: grid` (author stylesheet) otherwise beats the

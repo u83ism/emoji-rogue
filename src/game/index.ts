@@ -50,7 +50,12 @@ export {
 	LEVITATION_GLYPH,
 	PARALYSIS_GLYPH,
 } from "./glyphs.js";
-export { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
+export {
+	buildArenaGameState,
+	buildDungeonGameState,
+	DUNGEON_HEIGHT,
+	DUNGEON_WIDTH,
+} from "./initialState.js";
 export {
 	asksZapDirection,
 	canThrowItem,

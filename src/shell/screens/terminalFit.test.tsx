@@ -1,0 +1,34 @@
+import { render } from "ink-testing-library";
+import { describe, expect, it } from "vitest";
+import {
+	calculateFits,
+	REQUIRED_COLUMNS,
+	REQUIRED_ROWS,
+	TerminalTooSmall,
+} from "./terminalFit.js";
+
+describe("calculateFits", () => {
+	it("needs the whole 80x22 map at two columns a tile, plus the rows around it", () => {
+		expect(REQUIRED_COLUMNS).toBe(160);
+		expect(REQUIRED_ROWS).toBe(30);
+		expect(calculateFits({ columns: 160, rows: 30 })).toBe(true);
+		expect(calculateFits({ columns: 159, rows: 30 })).toBe(false);
+		expect(calculateFits({ columns: 200, rows: 29 })).toBe(false);
+	});
+
+	it("lets an unknown size (not a terminal) through", () => {
+		expect(calculateFits(undefined)).toBe(true);
+	});
+});
+
+describe("TerminalTooSmall", () => {
+	it("says the current size and the size needed", () => {
+		const frame =
+			render(
+				<TerminalTooSmall size={{ columns: 120, rows: 30 }} />,
+			).lastFrame() ?? "";
+		const text = frame.replaceAll("\n", "");
+		expect(text).toContain("120桁×30行");
+		expect(text).toContain("160桁×30行以上");
+	});
+});

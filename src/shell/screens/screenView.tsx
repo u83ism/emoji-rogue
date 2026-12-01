@@ -1,5 +1,6 @@
 import { Text } from "ink";
 import type { ReactNode } from "react";
+import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.js";
 import type { TerminalProfile } from "../../renderer/index.js";
 import type { Session } from "../session.js";
 import {
@@ -18,12 +19,12 @@ import { TextPage } from "./textPage.js";
 import { SetupScreen, TitleScreen } from "./titleScreen.js";
 
 // Picks what to draw for the current screen. The title and text screens
-// take the map's footprint (80 × 20); the manual and 図鑑 opened mid-run
+// take the map's footprint (160 × 22); the manual and 図鑑 opened mid-run
 // are drawn in the map's place like the inventory overlay, so the status
 // bar and log lines stay where they are.
 
-const MAP_WIDTH = 40;
-const MAP_HEIGHT = 20;
+const MAP_WIDTH = DUNGEON_WIDTH;
+const MAP_HEIGHT = DUNGEON_HEIGHT;
 const PAGE_WIDTH = MAP_WIDTH * 2;
 
 const MANUAL_TITLE = "操作方法";

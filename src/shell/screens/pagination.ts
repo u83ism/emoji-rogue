@@ -8,11 +8,13 @@
 // such as "−" counted as 2 but drawn as 1 just ends the line early), so a
 // wrapped line never overflows and gets wrapped a second time by Ink.
 
+import { DUNGEON_HEIGHT } from "../../game/initialState.js";
+
 const WIDE_CHARACTER_START = 0x1100;
 
-/** Body lines per page: the map-height box (20) less the page's title, blank and footer lines. */
-export const PAGE_BODY_LINES = 17;
-/** Columns text is wrapped to: the map's 80, less margin for a carried-over kinsoku character. */
+/** Body lines per page: the map-height box less the page's title, blank and footer lines. */
+export const PAGE_BODY_LINES = DUNGEON_HEIGHT - 3;
+/** Columns text is wrapped to: 80 (half the map's 160, for line length that reads well), less margin for a carried-over kinsoku character. */
 export const PAGE_WRAP_WIDTH = 76;
 
 /** One display line of a text page. `glyph` (an emoji) is drawn before `text`, padded per terminal. */

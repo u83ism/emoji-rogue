@@ -26,6 +26,11 @@ import {
 } from "./shell/screens/screenTypes.js";
 import { ScreenView } from "./shell/screens/screenView.js";
 import {
+	calculateFits,
+	TerminalTooSmall,
+	useTerminalSize,
+} from "./shell/screens/terminalFit.js";
+import {
 	createNewSession,
 	recordAction,
 	type Session,
@@ -64,6 +69,8 @@ const App = () => {
 	/* The inventory overlay's open/selected-row/pending-target state machine —
 	 * display state, not part of the run (see inventoryInteraction.ts). */
 	const inventory = useInventoryInteraction();
+	const terminalSize = useTerminalSize();
+	const fits = calculateFits(terminalSize);
 
 	const carryOut = (effect: ScreenEffect): void => {
 		switch (effect.type) {
@@ -89,6 +96,10 @@ const App = () => {
 	};
 
 	useInput((input, key) => {
+		/* keys pressed blind, on the "make room" note, are not played */
+		if (!fits) {
+			return;
+		}
 		const state = session?.state;
 		const isPlaying = screen.kind === "playing" && state !== undefined;
 		if (isPlaying && inventory.isOpen) {
@@ -151,6 +162,9 @@ const App = () => {
 		setScreen({ kind: "run-ended" });
 	}, [session, status, exit]);
 
+	if (terminalSize !== undefined && !fits) {
+		return <TerminalTooSmall size={terminalSize} />;
+	}
 	return (
 		<ScreenView
 			screen={screen}

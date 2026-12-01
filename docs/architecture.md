@@ -111,6 +111,8 @@ npm run check       # 上の5つを順に全部(コミット前はこれ1本)
 
 **cwdのドライブ文字が小文字(`c:...`、Git Bashなら`cd /c/...`)だと`npm test`は全テストファイルが`Cannot read properties of undefined (reading 'config')`で失敗する**(2026-11-12、同じファイルが`/c/`で失敗・`/C/`で成功することを確認)。大文字のドライブ文字で入り直すこと(`cd /C/Users/...`、またはPowerShellで`Set-Location C:...`)。発動条件は詰め切れていない(2026-11-21、同じ`/c/`から通ることもあった)ので、次に踏んだら`node -e "console.log(process.cwd(), process.env.PWD)"`の出力を一緒に記録すること。
 
+**`npm test`は`scripts/run-with-deadline.ts`越しに120秒で打ち切る**(普段は全体で10秒弱)。Vitestのテストごとの時間制限は同期の無限ループを止められず、外から止めるとワーカーの`node.exe`が残るため、時間切れでプロセスごと消す(2026-12-01、地図生成の引き直しループが終わらず10分固まった)。打ち切られたら、変えたテストファイルだけを`npx vitest run <ファイル>`で流して犯人を探す。新しいループを書いたら、全体より先にそのファイルのテストを流すこと。
+
 CI(`.github/workflows/ci.yml`)はPRと`main`へのpushでだけ同じ5つを走らせる。無料枠のプロジェクトなので日常の`develop`作業ではCIを回さず、**ローカルの`npm run check`が正**(2026-11-12本人決定)。
 
 実機確認の手段: `npm run build && npm start`(Windows TerminalかVS Codeの内蔵ターミナル)、`npx unrun scripts/demo-renderer.ts`(レンダラー単体)、`npx unrun scripts/replay-verify.ts`(リプレイ再構築)、`demo/`(ブラウザ版)。

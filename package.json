@@ -31,7 +31,7 @@
 		"lint:fix": "biome check --write .",
 		"knip": "knip",
 		"check": "unrun scripts/check-drive-letter.ts && npm run typecheck && npm run lint && npm run knip && npm test && npm run build",
-		"test": "unrun scripts/check-drive-letter.ts && vitest run",
+		"test": "unrun scripts/check-drive-letter.ts && unrun scripts/run-with-deadline.ts 120 vitest run",
 		"test:watch": "vitest"
 	},
 	"dependencies": {

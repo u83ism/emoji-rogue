@@ -6,8 +6,10 @@
 		"scripts/demo-renderer.ts",
 		"scripts/generate-catalog.ts",
 		"scripts/replay-verify.ts",
-		"scripts/run-bot.ts"
+		"scripts/run-bot.ts",
+		"scripts/run-with-deadline.ts"
 	],
 	"project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
-	"ignoreExportsUsedInFile": true
+	"ignoreExportsUsedInFile": true,
+	"ignoreBinaries": ["taskkill"]
 }

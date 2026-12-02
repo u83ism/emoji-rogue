@@ -54,7 +54,7 @@ describe("toSelectedHeldItem", () => {
 	it("maps i to the 9th row like any other letter", () => {
 		const nineItems: readonly HeldItem[] = [
 			potion(1),
-			{ itemId: 2, kind: "poison" },
+			{ itemId: 2, kind: "poison-potion" },
 			{ itemId: 3, kind: "food-ration" },
 			weapon(4),
 			{
@@ -81,12 +81,12 @@ describe("filterScrollTargets", () => {
 		const held: HeldItem[] = [
 			potion(1),
 			weapon(2),
-			{ itemId: 3, kind: "blindness" },
+			{ itemId: 3, kind: "blindness-potion" },
 			{ itemId: 4, kind: "food-ration" },
 		];
 		expect(filterScrollTargets("identify-potion-scroll", held)).toEqual([
 			potion(1),
-			{ itemId: 3, kind: "blindness" },
+			{ itemId: 3, kind: "blindness-potion" },
 		]);
 		expect(filterScrollTargets("identify-potion-scroll", [weapon(2)])).toEqual(
 			[],
@@ -95,9 +95,9 @@ describe("filterScrollTargets", () => {
 
 	it("returns undefined for a kind that takes no target — the enchant scrolls act on what is worn", () => {
 		for (const kind of [
-			"enchant-weapon",
-			"enchant-armor",
-			"protect-armor",
+			"enchant-weapon-scroll",
+			"enchant-armor-scroll",
+			"protect-armor-scroll",
 			"heal-potion",
 			"weapon",
 		] as const) {

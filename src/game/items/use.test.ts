@@ -52,7 +52,7 @@ describe("applyUseItem dispatch", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [
 				{ itemId: 1, kind: "heal-potion" as const },
-				{ itemId: 2, kind: "poison" as const },
+				{ itemId: 2, kind: "poison-potion" as const },
 			],
 		};
 		const next = advanceTurn(state, {

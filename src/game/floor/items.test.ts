@@ -39,7 +39,9 @@ describe("drawFloorItems", () => {
 			true,
 		);
 		expect(drawn.items).toHaveLength(ITEM_DRAW_ATTEMPTS_PER_FLOOR);
-		expect(drawn.items.every((item) => item.kind === "confusion")).toBe(true);
+		expect(drawn.items.every((item) => item.kind === "confusion-potion")).toBe(
+			true,
+		);
 		/* no food this floor: the drought counter goes up by one */
 		expect(drawn.floorsWithoutFood).toBe(1);
 	});

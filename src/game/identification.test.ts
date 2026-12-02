@@ -35,7 +35,7 @@ describe("revealsItemKind", () => {
 			false,
 		);
 		expect(revealsItemKind("see-invisible-potion", state, state)).toBe(false);
-		expect(revealsItemKind("enchant-armor", state, state)).toBe(false);
+		expect(revealsItemKind("enchant-armor-scroll", state, state)).toBe(false);
 		expect(revealsItemKind("remove-curse-scroll", state, state)).toBe(false);
 	});
 
@@ -44,14 +44,14 @@ describe("revealsItemKind", () => {
 			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true }],
 			enemies: [zombie(7, 3)],
 		});
-		expect(revealsItemKind("detect-monster", dark, dark)).toBe(false);
+		expect(revealsItemKind("detect-monster-potion", dark, dark)).toBe(false);
 	});
 
 	it("names a confusion potion unless the player was hallucinating", () => {
 		const state = arena();
-		expect(revealsItemKind("confusion", state, state)).toBe(true);
+		expect(revealsItemKind("confusion-potion", state, state)).toBe(true);
 		const tripping = arena({ hallucinatingTurnsRemaining: 5 });
-		expect(revealsItemKind("confusion", tripping, tripping)).toBe(false);
+		expect(revealsItemKind("confusion-potion", tripping, tripping)).toBe(false);
 	});
 
 	it("names a hold monster scroll only when something froze, a teleport scroll only in another room", () => {

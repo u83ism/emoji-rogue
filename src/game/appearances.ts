@@ -2,7 +2,7 @@ import type { Rng } from "../rng.js";
 import {
 	POTION_KIND_VALUES,
 	type PotionKind,
-	RING_KINDS,
+	RING_KIND_VALUES,
 	type RingKind,
 	SCROLL_KIND_VALUES,
 	type ScrollKind,
@@ -100,7 +100,11 @@ export const rollItemAppearances = (rng: Rng): ItemAppearances => {
 	const scrollTitles = Object.fromEntries(
 		SCROLL_KIND_VALUES.map((kind) => [kind, drawTitle(rng)]),
 	) as Record<ScrollKind, readonly (readonly number[])[]>;
-	const ringStones = drawDistinct(rng, RING_KINDS, RING_STONE_VALUES.length);
+	const ringStones = drawDistinct(
+		rng,
+		RING_KIND_VALUES,
+		RING_STONE_VALUES.length,
+	);
 	const wandMaterials = drawMaterials(rng);
 	return { potionColors, scrollTitles, ringStones, wandMaterials };
 };

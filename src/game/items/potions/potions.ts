@@ -88,7 +88,7 @@ export const applyUsePotion = (
 		case "heal-potion":
 		case "extra-healing-potion":
 			return applyHealingPotion(state, kind);
-		case "poison": {
+		case "poison-potion": {
 			/* original Rogue: strength drops 1-3 and any hallucination ends (come_down) — no HP lost */
 			const lossRoll = rollDamageDice(
 				state.rng,
@@ -112,7 +112,7 @@ export const applyUsePotion = (
 				],
 			);
 		}
-		case "strength": {
+		case "gain-strength-potion": {
 			const stronger = applyStrengthChange(
 				state,
 				STRENGTH_POTION_STRENGTH_GAIN,
@@ -136,14 +136,14 @@ export const applyUsePotion = (
 			);
 		case "haste-self-potion":
 			return applyHastePotion(state);
-		case "confusion":
-		case "levitation":
-		case "blindness":
-		case "detect-monster":
-		case "hallucination":
+		case "confusion-potion":
+		case "levitation-potion":
+		case "blindness-potion":
+		case "detect-monster-potion":
+		case "hallucination-potion":
 		case "see-invisible-potion":
 			return applyTimedPotion(state, kind);
-		case "raise-level":
+		case "raise-level-potion":
 			return applyLevelUp(state);
 		case "magic-detection-potion":
 			return applyMagicDetectionPotion(state);

@@ -44,7 +44,7 @@ export const applyScrollWasted = (
 export const applyUseEnchantWeaponScroll = (state: GameState): GameState => {
 	const target = findEquippedWeapon(state);
 	if (target === undefined) {
-		return applyScrollWasted(state, "enchant-weapon");
+		return applyScrollWasted(state, "enchant-weapon-scroll");
 	}
 	const coinFlip = stepUniform(state.rng);
 	const stat = coinFlip.value < 0.5 ? "hit" : "damage";
@@ -71,7 +71,7 @@ export const applyUseEnchantWeaponScroll = (state: GameState): GameState => {
 export const applyUseEnchantArmorScroll = (state: GameState): GameState => {
 	const target = findEquippedArmor(state);
 	if (target === undefined) {
-		return applyScrollWasted(state, "enchant-armor");
+		return applyScrollWasted(state, "enchant-armor-scroll");
 	}
 	return {
 		...state,
@@ -94,7 +94,7 @@ export const applyUseEnchantArmorScroll = (state: GameState): GameState => {
 export const applyUseProtectArmorScroll = (state: GameState): GameState => {
 	const target = findEquippedArmor(state);
 	if (target === undefined) {
-		return applyScrollWasted(state, "protect-armor");
+		return applyScrollWasted(state, "protect-armor-scroll");
 	}
 	return {
 		...state,

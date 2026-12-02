@@ -87,8 +87,8 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			playerHp: PLAYER_MAX_HP,
 			inventory: [
-				{ itemId: 1, kind: "poison" as const },
-				{ itemId: 2, kind: "poison" as const },
+				{ itemId: 1, kind: "poison-potion" as const },
+				{ itemId: 2, kind: "poison-potion" as const },
 			],
 		};
 		const next = advanceTurn(state, {
@@ -100,7 +100,7 @@ describe("items/potions", () => {
 		expect(strengthLost).toBeGreaterThanOrEqual(1);
 		expect(strengthLost).toBeLessThanOrEqual(3);
 		expect(next.playerMaxStrength).toBe(state.playerMaxStrength);
-		expect(next.inventory).toEqual([{ itemId: 2, kind: "poison" }]);
+		expect(next.inventory).toEqual([{ itemId: 2, kind: "poison-potion" }]);
 		expect(next.events).toEqual([
 			{ type: "player-poisoned", payload: { strengthLost } },
 		]);
@@ -111,7 +111,7 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			playerStrength: 3,
 			hallucinatingTurnsRemaining: 20,
-			inventory: [{ itemId: 1, kind: "poison" as const }],
+			inventory: [{ itemId: 1, kind: "poison-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
@@ -128,7 +128,7 @@ describe("items/potions", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
 			playerHp: 1,
-			inventory: [{ itemId: 1, kind: "poison" as const }],
+			inventory: [{ itemId: 1, kind: "poison-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
@@ -142,8 +142,8 @@ describe("items/potions", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [
-				{ itemId: 1, kind: "strength" as const },
-				{ itemId: 2, kind: "strength" as const },
+				{ itemId: 1, kind: "gain-strength-potion" as const },
+				{ itemId: 2, kind: "gain-strength-potion" as const },
 			],
 		};
 		const next = advanceTurn(state, {
@@ -152,7 +152,9 @@ describe("items/potions", () => {
 		});
 		expect(next.playerStrength).toBe(state.playerStrength + 1);
 		expect(next.playerMaxStrength).toBe(state.playerStrength + 1);
-		expect(next.inventory).toEqual([{ itemId: 2, kind: "strength" }]);
+		expect(next.inventory).toEqual([
+			{ itemId: 2, kind: "gain-strength-potion" },
+		]);
 		expect(next.events).toEqual([
 			{
 				type: "player-strengthened",
@@ -164,7 +166,7 @@ describe("items/potions", () => {
 	it("using a held confusion potion sets confusedTurnsRemaining and logs player-confused", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
-			inventory: [{ itemId: 1, kind: "confusion" as const }],
+			inventory: [{ itemId: 1, kind: "confusion-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
@@ -186,7 +188,7 @@ describe("items/potions", () => {
 	it("using a held levitation potion sets levitationTurnsRemaining and logs player-levitated", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
-			inventory: [{ itemId: 1, kind: "levitation" as const }],
+			inventory: [{ itemId: 1, kind: "levitation-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
@@ -207,7 +209,7 @@ describe("items/potions", () => {
 	it("using a held blindness potion sets blindTurnsRemaining and logs player-blinded", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
-			inventory: [{ itemId: 1, kind: "blindness" as const }],
+			inventory: [{ itemId: 1, kind: "blindness-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
@@ -228,7 +230,7 @@ describe("items/potions", () => {
 	it("using a held raise-level potion levels up without touching playerExperience", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
-			inventory: [{ itemId: 1, kind: "raise-level" as const }],
+			inventory: [{ itemId: 1, kind: "raise-level-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
@@ -248,7 +250,7 @@ describe("items/potions", () => {
 	it("using a held detect-monster potion sets detectMonstersTurnsRemaining and logs player-detected-monsters", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
-			inventory: [{ itemId: 1, kind: "detect-monster" as const }],
+			inventory: [{ itemId: 1, kind: "detect-monster-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
@@ -271,7 +273,7 @@ describe("items/potions", () => {
 	it("using a held hallucination potion sets hallucinatingTurnsRemaining and logs player-hallucinated", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
-			inventory: [{ itemId: 1, kind: "hallucination" as const }],
+			inventory: [{ itemId: 1, kind: "hallucination-potion" as const }],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",

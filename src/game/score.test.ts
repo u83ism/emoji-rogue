@@ -91,6 +91,8 @@ describe("calculateItemWorth", () => {
 		};
 		expect(calculateItemWorth(ring, [])).toBe(235);
 		expect(calculateItemWorth(ring, ["stealth-ring"])).toBe(470);
-		expect(calculateItemWorth({ itemId: 2, kind: "poison" }, [])).toBe(2);
+		expect(calculateItemWorth({ itemId: 2, kind: "poison-potion" }, [])).toBe(
+			2,
+		);
 	});
 });

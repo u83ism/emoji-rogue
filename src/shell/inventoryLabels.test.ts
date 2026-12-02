@@ -113,7 +113,7 @@ describe("formatHeldItemLabel", () => {
 
 	it("shows an unidentified potion, ring or wand by its run's color, stone or material", () => {
 		const { appearances } = buildArenaGameState(3, 3, 1);
-		const potion: HeldItem = { itemId: 1, kind: "poison" };
+		const potion: HeldItem = { itemId: 1, kind: "poison-potion" };
 		expect(formatHeldItemLabel(potion, [], appearances)).toMatch(/の薬$/);
 		expect(formatHeldItemLabel(potion, [], appearances)).not.toBe("未鑑定の薬");
 		const wand: HeldItem = { itemId: 2, kind: "slow-wand", charges: 3 };

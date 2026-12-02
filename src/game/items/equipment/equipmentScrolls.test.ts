@@ -45,7 +45,9 @@ const readScroll = (kind: ItemKind, held: readonly HeldItem[]) => {
 
 describe("items/equipmentScrolls", () => {
 	it("an enchant weapon scroll raises one of the wielded weapon's two bonuses and lifts its curse", () => {
-		const { state, next } = readScroll("enchant-weapon", [sword(true, true)]);
+		const { state, next } = readScroll("enchant-weapon-scroll", [
+			sword(true, true),
+		]);
 		const [enchantedEvent] = next.events;
 		if (enchantedEvent?.type !== "weapon-enchanted") {
 			throw new Error("unreachable: the scroll logs weapon-enchanted");
@@ -69,7 +71,10 @@ describe("items/equipmentScrolls", () => {
 				{
 					...buildArenaGameState(9, 3, 1),
 					rng,
-					inventory: [sword(true), { itemId: 2, kind: "enchant-weapon" }],
+					inventory: [
+						sword(true),
+						{ itemId: 2, kind: "enchant-weapon-scroll" },
+					],
 				},
 				{ type: "use-item", payload: { itemId: 2 } },
 			);
@@ -83,15 +88,15 @@ describe("items/equipmentScrolls", () => {
 	});
 
 	it("an enchant weapon scroll leaves a weapon that is only carried alone, and is wasted", () => {
-		const { next } = readScroll("enchant-weapon", [sword(false)]);
+		const { next } = readScroll("enchant-weapon-scroll", [sword(false)]);
 		expect(next.inventory).toEqual([sword(false)]); /* scroll used up */
 		expect(next.events).toEqual([
-			{ type: "scroll-wasted", payload: { kind: "enchant-weapon" } },
+			{ type: "scroll-wasted", payload: { kind: "enchant-weapon-scroll" } },
 		]);
 	});
 
 	it("an enchant armor scroll raises the worn armor's defenseBonus and lifts its curse — never a carried one", () => {
-		const { state, next } = readScroll("enchant-armor", [
+		const { state, next } = readScroll("enchant-armor-scroll", [
 			ringMail(1, false),
 			ringMail(2, true, true),
 		]);
@@ -106,7 +111,10 @@ describe("items/equipmentScrolls", () => {
 	});
 
 	it("an enchant armor or protect armor scroll with no armor worn is wasted", () => {
-		for (const kind of ["enchant-armor", "protect-armor"] as const) {
+		for (const kind of [
+			"enchant-armor-scroll",
+			"protect-armor-scroll",
+		] as const) {
 			const { next } = readScroll(kind, [ringMail(1, false)]);
 			expect(next.inventory).toEqual([ringMail(1, false)]);
 			expect(next.events).toEqual([
@@ -117,7 +125,7 @@ describe("items/equipmentScrolls", () => {
 
 	it("a protect armor scroll makes the worn armor rust-proof — again on armor already protected", () => {
 		for (const alreadyProtected of [false, true]) {
-			const { next } = readScroll("protect-armor", [
+			const { next } = readScroll("protect-armor-scroll", [
 				ringMail(1, true, false, alreadyProtected),
 			]);
 			expect(next.inventory).toEqual([ringMail(1, true, false, true)]);

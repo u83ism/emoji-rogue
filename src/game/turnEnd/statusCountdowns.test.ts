@@ -21,7 +21,7 @@ describe("applyTimedPotion", () => {
 			...buildArenaGameState(5, 5, 1),
 			confusedTurnsRemaining: 7,
 		};
-		const next = applyTimedPotion(confused, "confusion");
+		const next = applyTimedPotion(confused, "confusion-potion");
 		const [event] = next.events;
 		if (event?.type !== "player-confused") {
 			throw new Error("expected player-confused");

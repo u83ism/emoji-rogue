@@ -85,27 +85,27 @@ export const applyStatusCountdownTicks = (state: GameState): GameState => {
 
 /** The potions (items/potions/potions.ts) that only start one of these timed statuses: which countdown, for how long, and the event that says so. */
 const TIMED_POTIONS = {
-	confusion: {
+	"confusion-potion": {
 		field: "confusedTurnsRemaining",
 		turns: CONFUSION_POTION_DURATION,
 		event: "player-confused",
 	},
-	levitation: {
+	"levitation-potion": {
 		field: "levitationTurnsRemaining",
 		turns: LEVITATION_POTION_DURATION,
 		event: "player-levitated",
 	},
-	blindness: {
+	"blindness-potion": {
 		field: "blindTurnsRemaining",
 		turns: BLIND_POTION_DURATION,
 		event: "player-blinded",
 	},
-	"detect-monster": {
+	"detect-monster-potion": {
 		field: "detectMonstersTurnsRemaining",
 		turns: DETECT_MONSTER_POTION_DURATION,
 		event: "player-detected-monsters",
 	},
-	hallucination: {
+	"hallucination-potion": {
 		field: "hallucinatingTurnsRemaining",
 		turns: HALLUCINATION_POTION_DURATION,
 		event: "player-hallucinated",
@@ -119,10 +119,10 @@ const TIMED_POTIONS = {
 
 /** The potions whose time original Rogue's do_pot() spreads (spread()); the detect monster potion's fuse is exact. */
 const SPREAD_POTIONS: ReadonlySet<keyof typeof TIMED_POTIONS> = new Set([
-	"confusion",
-	"levitation",
-	"blindness",
-	"hallucination",
+	"confusion-potion",
+	"levitation-potion",
+	"blindness-potion",
+	"hallucination-potion",
 	"see-invisible-potion",
 ]);
 

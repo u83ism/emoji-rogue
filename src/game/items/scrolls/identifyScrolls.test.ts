@@ -4,7 +4,7 @@ import type { HeldItem } from "../../state.js";
 import { applyUseIdentifyScroll } from "./identifyScrolls.js";
 
 const held: readonly HeldItem[] = [
-	{ itemId: 1, kind: "poison" },
+	{ itemId: 1, kind: "poison-potion" },
 	{ itemId: 2, kind: "mapping-scroll" },
 ];
 
@@ -18,7 +18,7 @@ describe("applyUseIdentifyScroll", () => {
 		expect(
 			applyUseIdentifyScroll(state, "identify-potion-scroll", 1)
 				.identifiedItemKinds,
-		).toEqual(["poison"]);
+		).toEqual(["poison-potion"]);
 		/* a scroll scroll pointed at a potion is wasted */
 		const wasted = applyUseIdentifyScroll(state, "identify-scroll-scroll", 1);
 		expect(wasted.identifiedItemKinds).toEqual([]);

@@ -26,7 +26,7 @@ import {
 	isValuedRingKind,
 	isWandKind,
 	POTION_KIND_VALUES,
-	RING_KINDS,
+	RING_KIND_VALUES,
 	SCROLL_KIND_VALUES,
 	TRAP_KIND_VALUES,
 	type TrapKind,
@@ -589,7 +589,7 @@ const isIndexRecord = (
 const isAppearances = (value: unknown): value is ItemAppearances =>
 	isRecord(value) &&
 	isIndexRecord(value.potionColors, POTION_KIND_VALUES, POTION_COLOR_COUNT) &&
-	isIndexRecord(value.ringStones, RING_KINDS, RING_STONE_VALUES.length) &&
+	isIndexRecord(value.ringStones, RING_KIND_VALUES, RING_STONE_VALUES.length) &&
 	isIndexRecord(
 		value.wandMaterials,
 		WAND_KIND_VALUES,

@@ -158,7 +158,7 @@ export const formatItemUseEvent = (
 			 * and kinds not held looked like vanished items). */
 			return `${nameOf(event.payload.kind)}がどれか判明した。以後この種類は実名で表示される`;
 		case "player-strengthened":
-			return `${nameOf("strength")}を飲んだ。力が${event.payload.strength}になった!`;
+			return `${nameOf("gain-strength-potion")}を飲んだ。力が${event.payload.strength}になった!`;
 		case "ring-equipped": {
 			const effect = RING_EQUIPPED_EFFECT[event.payload.kind];
 			if (effect === undefined) {
@@ -172,20 +172,20 @@ export const formatItemUseEvent = (
 				: `${nameOf(event.payload.kind)}を身につけた`;
 		}
 		case "weapon-enchanted":
-			return `${nameOf("enchant-weapon")}を読んだ。装備中の武器の${event.payload.stat === "hit" ? "命中" : "ダメージ"}が${event.payload.bonus}上がった!`;
+			return `${nameOf("enchant-weapon-scroll")}を読んだ。装備中の武器の${event.payload.stat === "hit" ? "命中" : "ダメージ"}が${event.payload.bonus}上がった!`;
 		case "armor-enchanted":
-			return `${nameOf("enchant-armor")}を読んだ。装備中の防具の防御力が${event.payload.bonus}上がった!`;
+			return `${nameOf("enchant-armor-scroll")}を読んだ。装備中の防具の防御力が${event.payload.bonus}上がった!`;
 		case "armor-protected":
-			return `${nameOf("protect-armor")}を読んだ。装備中の防具が錆びなくなった!`;
+			return `${nameOf("protect-armor-scroll")}を読んだ。装備中の防具が錆びなくなった!`;
 		case "player-confused":
-			return `${nameOf("confusion")}を飲んだ。頭がくらくらする!`;
+			return `${nameOf("confusion-potion")}を飲んだ。頭がくらくらする!`;
 		case "player-levitated":
-			return `${nameOf("levitation")}を飲んだ。体がふわりと浮いた!`;
+			return `${nameOf("levitation-potion")}を飲んだ。体がふわりと浮いた!`;
 		case "player-blinded":
-			return `${nameOf("blindness")}を飲んだ。目の前が真っ暗になった!`;
+			return `${nameOf("blindness-potion")}を飲んだ。目の前が真っ暗になった!`;
 		case "player-detected-monsters":
-			return `${nameOf("detect-monster")}を飲んだ。敵の気配を感じ取れるようになった!`;
+			return `${nameOf("detect-monster-potion")}を飲んだ。敵の気配を感じ取れるようになった!`;
 		case "player-hallucinated":
-			return `${nameOf("hallucination")}を飲んだ。景色が歪んで見える!`;
+			return `${nameOf("hallucination-potion")}を飲んだ。景色が歪んで見える!`;
 	}
 };

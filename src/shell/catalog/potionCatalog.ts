@@ -28,52 +28,52 @@ export const POTION_CATALOG: Readonly<Record<PotionKind, ItemCatalogEntry>> = {
 		spawn: itemDrawShare("heal-potion"),
 		effect: `HPを「レベル」個の${HEAL_POTION_DICE_SIDES}面ダイス分回復する。最大HPを超える分は捨てられる代わりに、最大HPが1増える`,
 	},
-	poison: {
+	"poison-potion": {
 		catalogName: "毒薬",
 		category: "薬",
-		spawn: itemDrawShare("poison"),
+		spawn: itemDrawShare("poison-potion"),
 		effect: `力が1〜${POISON_POTION_STRENGTH_LOSS_MAX}下がる(ダメージは無い)。幻覚が治る`,
 	},
-	strength: {
+	"gain-strength-potion": {
 		catalogName: "怪力の薬",
 		category: "薬",
-		spawn: itemDrawShare("strength"),
+		spawn: itemDrawShare("gain-strength-potion"),
 		effect: `力が${STRENGTH_POTION_STRENGTH_GAIN}上がる(力は命中とダメージに効く)`,
 	},
-	confusion: {
+	"confusion-potion": {
 		catalogName: "混乱の薬",
 		category: "薬",
-		spawn: itemDrawShare("confusion"),
+		spawn: itemDrawShare("confusion-potion"),
 		effect: `${CONFUSION_POTION_DURATION}ターンの間、移動方向がランダムになる`,
 	},
-	levitation: {
+	"levitation-potion": {
 		catalogName: "浮遊の薬",
 		category: "薬",
-		spawn: itemDrawShare("levitation"),
+		spawn: itemDrawShare("levitation-potion"),
 		effect: `${LEVITATION_POTION_DURATION}ターンの間、罠を踏まなくなる`,
 	},
-	blindness: {
+	"blindness-potion": {
 		catalogName: "盲目の薬",
 		category: "薬",
-		spawn: itemDrawShare("blindness"),
+		spawn: itemDrawShare("blindness-potion"),
 		effect: `約${BLIND_POTION_DURATION}ターンの間、何も見えなくなる(地図に新しく何も記録されない)。治癒の薬で治る`,
 	},
-	"raise-level": {
+	"raise-level-potion": {
 		catalogName: "レベルアップの薬",
 		category: "薬",
-		spawn: itemDrawShare("raise-level"),
+		spawn: itemDrawShare("raise-level-potion"),
 		effect: "レベルが1上がる(経験値は消費しない)",
 	},
-	"detect-monster": {
+	"detect-monster-potion": {
 		catalogName: "索敵の薬",
 		category: "薬",
-		spawn: itemDrawShare("detect-monster"),
+		spawn: itemDrawShare("detect-monster-potion"),
 		effect: `${DETECT_MONSTER_POTION_DURATION}ターンの間、視界外の敵も見える。飲んでも正体は分からない`,
 	},
-	hallucination: {
+	"hallucination-potion": {
 		catalogName: "幻覚の薬",
 		category: "薬",
-		spawn: itemDrawShare("hallucination"),
+		spawn: itemDrawShare("hallucination-potion"),
 		effect: `${HALLUCINATION_POTION_DURATION}ターンの間、敵の見た目だけが惑わされる(実際の種類・強さ・行動は変わらない)`,
 	},
 	"restore-strength-potion": {

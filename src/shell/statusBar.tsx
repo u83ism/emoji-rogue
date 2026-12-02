@@ -25,7 +25,7 @@ const HUNGER_STAGE_LABELS: Readonly<
 	fed: null,
 	hungry: { text: "空腹", color: "yellow" },
 	weak: { text: "衰弱", color: "redBright" },
-	faint: { text: "気絶", color: "red" },
+	faint: { text: "飢餓", color: "red" },
 };
 
 const HungerStageLabel = ({ stage }: { readonly stage: HungerStage }) => {

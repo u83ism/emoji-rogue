@@ -15,8 +15,8 @@ import type { HeldItem, Item } from "../state.js";
 // one from a save — switches exhaustively over `shape` instead of listing
 // every wand or ring kind again (docs/review-2026-12-02.md, ④).
 
-type PlainRingKind = Exclude<RingKind, ValuedRingKind>;
-type ConsumableKind = Exclude<
+export type PlainRingKind = Exclude<RingKind, ValuedRingKind>;
+export type ConsumableKind = Exclude<
 	ItemKind,
 	"weapon" | "armor" | RingKind | WandKind
 >;
@@ -24,8 +24,24 @@ type ConsumableKind = Exclude<
 type HeldItemOf<Kind extends ItemKind> = Extract<HeldItem, { kind: Kind }>;
 type FloorItemOf<Kind extends ItemKind> = Extract<Item, { kind: Kind }>;
 
-const isPlainRingKind = (kind: ItemKind): kind is PlainRingKind =>
+export const isPlainRingKind = (kind: ItemKind): kind is PlainRingKind =>
 	isRingKind(kind) && !isValuedRingKind(kind);
+
+/** Which shape a kind takes as a floor Item (held, the scare monster scroll is a plain consumable). */
+export const shapeOfKind = (kind: ItemKind): FloorItemView["shape"] => {
+	if (kind === "weapon" || kind === "armor") return kind;
+	if (kind === "scare-monster-scroll") return kind;
+	if (isWandKind(kind)) return "wand";
+	if (isValuedRingKind(kind)) return "valued-ring";
+	if (isRingKind(kind)) return "plain-ring";
+	return "consumable";
+};
+
+/** Whether `kind` is one of the consumables — everything shapeOfKind leaves over (the scare monster scroll included). */
+export const isConsumableKind = (kind: ItemKind): kind is ConsumableKind => {
+	const shape = shapeOfKind(kind);
+	return shape === "consumable" || shape === "scare-monster-scroll";
+};
 
 export type HeldItemView =
 	| { readonly shape: "weapon"; readonly item: HeldItemOf<"weapon"> }

@@ -1,12 +1,8 @@
 import { err, ok, type Result } from "../../result.js";
 import { DIRECTION_VALUES } from "../directions.js";
 import type { Action, Direction } from "../state.js";
+import { isFiniteNumber, isPositiveInteger, isRecord } from "./primitives.js";
 import type { Replay } from "./replay.js";
-import {
-	isFiniteNumber,
-	isPositiveInteger,
-	isRecord,
-} from "./validateGameState.js";
 
 const isDirection = (value: unknown): value is Direction =>
 	DIRECTION_VALUES.some((direction) => direction === value);

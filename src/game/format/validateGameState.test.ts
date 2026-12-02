@@ -1159,7 +1159,7 @@ describe("validateGameState", () => {
 				{ type: "player-fainted", payload: { turns: 5 } },
 				{
 					type: "player-ate",
-					payload: { kind: "food-ration", amount: 50, awful: false },
+					payload: { kind: "food-ration", awful: false },
 				},
 				{ type: "player-died", payload: { by: "hunger" } },
 			],
@@ -1179,11 +1179,15 @@ describe("validateGameState", () => {
 				events: [
 					{
 						type: "player-ate",
-						payload: { kind: "food-ration", amount: -1, awful: false },
+						payload: { kind: "food-ration", awful: "yes" },
 					},
 				],
 			},
 			"events",
+		);
+		expectRejected(
+			{ ...buildValidState(), hungerStage: "starving" },
+			"hungerStage",
 		);
 		expectRejected(
 			{

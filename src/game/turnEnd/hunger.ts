@@ -13,6 +13,17 @@ import { findWornRings } from "../items/rings/rings.js";
 import type { GameState } from "../state.js";
 
 /**
+ * Original Rogue's hungry_state, which io.c's status() shows as
+ * "" / "Hungry" / "Weak" / "Faint". It is kept, not read off playerFood:
+ * stomach() sets it only as food crosses a threshold going down or the
+ * player faints, and eat() puts it back to "fed" — so two slow digestion
+ * rings nudging the food back up do not clear it, and "faint" comes with the
+ * first faint rather than with an empty stomach.
+ */
+export const HUNGER_STAGES = ["fed", "hungry", "weak", "faint"] as const;
+export type HungerStage = (typeof HUNGER_STAGES)[number];
+
+/**
  * A turn with an empty stomach, as in original Rogue's stomach(): playerFood
  * keeps counting down below zero, and the turn after it has passed
  * -STARVATION_TURNS the player starves to death (player-died, by: "hunger"). Until then every
@@ -45,8 +56,9 @@ const applyStarvationTurn = (state: GameState): GameState => {
 		playerFood,
 		paralyzedTurnsRemaining: turns,
 		frozen: false,
-		/* the hunger stage changed (stomach()): the run flag goes off */
-		playerRunFlag: false,
+		hungerStage: "faint",
+		/* stomach(): only a change of hunger stage takes the run flag away */
+		playerRunFlag: state.hungerStage === "faint" ? state.playerRunFlag : false,
 		rng: rng.getState(),
 		events: buildEventLog(state.events, [
 			{ type: "player-fainted", payload: { turns } },
@@ -95,17 +107,20 @@ export const applyHungerTick = (state: GameState): GameState => {
 
 	const playerFood = state.playerFood - cost;
 	const events: GameEvent[] = [];
-	if (
-		state.playerFood > PLAYER_HUNGER_WARNING_THRESHOLD &&
-		playerFood <= PLAYER_HUNGER_WARNING_THRESHOLD
-	) {
-		events.push({ type: "player-hungry", payload: {} });
-	}
+	let hungerStage = state.hungerStage;
+	/* stomach()'s else-if: Weak is checked first, so one tick sets one stage */
 	if (
 		state.playerFood > PLAYER_WEAK_THRESHOLD &&
 		playerFood <= PLAYER_WEAK_THRESHOLD
 	) {
+		hungerStage = "weak";
 		events.push({ type: "player-weak", payload: {} });
+	} else if (
+		state.playerFood > PLAYER_HUNGER_WARNING_THRESHOLD &&
+		playerFood <= PLAYER_HUNGER_WARNING_THRESHOLD
+	) {
+		hungerStage = "hungry";
+		events.push({ type: "player-hungry", payload: {} });
 	}
 	if (cost === 0 && rngState === state.rng) {
 		return state;
@@ -113,8 +128,10 @@ export const applyHungerTick = (state: GameState): GameState => {
 	return {
 		...state,
 		playerFood,
-		/* a new hunger stage (stomach()) takes the run flag away */
-		playerRunFlag: events.length > 0 ? false : state.playerRunFlag,
+		hungerStage,
+		/* only a change of hunger stage (stomach()) takes the run flag away */
+		playerRunFlag:
+			hungerStage === state.hungerStage ? state.playerRunFlag : false,
 		rng: rngState,
 		events: buildEventLog(state.events, events),
 	};

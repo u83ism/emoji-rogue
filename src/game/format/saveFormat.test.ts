@@ -108,6 +108,7 @@ describe("save file shape guard", () => {
 				goldCollected: "number",
 				traps: [{ x: "number", y: "number", kind: "string", seen: "boolean" }],
 				hiddenTiles: [],
+				hungerStage: "string",
 				floor: "number",
 				deepestFloor: "number",
 				turnsOnCurrentFloor: "number",

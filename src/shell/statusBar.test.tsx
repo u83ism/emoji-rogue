@@ -4,6 +4,19 @@ import { buildArenaGameState } from "../game/initialState.js";
 import { StatusBar } from "./statusBar.js";
 
 describe("StatusBar", () => {
+	it("shows the hunger stage by name, and nothing while fed — never the food number", () => {
+		const base = buildArenaGameState(9, 3, 1);
+		const fed = render(<StatusBar state={base} />).lastFrame() ?? "";
+		expect(fed).not.toContain("🍖");
+		expect(fed).not.toContain(String(base.playerFood));
+		const weak =
+			render(
+				<StatusBar state={{ ...base, playerFood: 120, hungerStage: "weak" }} />,
+			).lastFrame() ?? "";
+		expect(weak).toContain("🍖 衰弱");
+		expect(weak).not.toContain("120");
+	});
+
 	it("shows an ice monster's freeze with the ice glyph, any other paralysis with ⚡", () => {
 		const base = {
 			...buildArenaGameState(9, 3, 1),

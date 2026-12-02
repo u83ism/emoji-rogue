@@ -1,5 +1,5 @@
 import { UNARMORED_ARMOR_CLASS } from "../game/balance.js";
-import type { GameEvent, ItemKind } from "../game/events.js";
+import type { FoodKind, GameEvent, ItemKind } from "../game/events.js";
 import type { ItemAppearances } from "../game/items/appearances.js";
 import {
 	ENEMY_NAMES,
@@ -31,6 +31,14 @@ const RING_EQUIPPED_EFFECT: Readonly<Partial<Record<ItemKind, string>>> = {
 	"maintain-armor-ring": "鎧が錆びにくくなった",
 	"see-invisible-ring": "透明なものが見えるようになった",
 	"searching-ring": "まわりの気配に敏感になった",
+};
+
+/** Original Rogue's eat(): "my, that was a yummy <fruit>", or a ration's "yum, that tasted good" / "yuk, this food tastes awful". */
+const resolveTasteText = (kind: FoodKind, awful: boolean): string => {
+	if (kind === "fruit") {
+		return "とてもおいしかった";
+	}
+	return awful ? "ひどい味だ" : "おいしかった";
 };
 
 /** The events about the player's own items — picking up, wearing, drinking, reading, zapping. */
@@ -140,11 +148,8 @@ export const formatItemUseEvent = (
 		case "items-decursed":
 			return `${nameOf("remove-curse-scroll")}を読んだ。呪いが解け、${event.payload.count}個のアイテムを外せるようになった!`;
 		case "player-ate":
-			return `${
-				event.payload.amount > 0
-					? `${nameOf(event.payload.kind)}を食べた。満腹度が${event.payload.amount}回復した`
-					: `${nameOf(event.payload.kind)}を食べたが、もう腹に入らなかった`
-			}${event.payload.awful ? "。ひどい味だった" : ""}`;
+			/* original Rogue's eat(): how it tasted, never how much it filled */
+			return `${nameOf(event.payload.kind)}を食べた。${resolveTasteText(event.payload.kind, event.payload.awful)}`;
 		case "player-poisoned":
 			return event.payload.strengthLost > 0
 				? `毒薬を飲んでしまった。力が${event.payload.strengthLost}下がった`

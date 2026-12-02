@@ -1,9 +1,5 @@
 import { Box, Text } from "ink";
 import {
-	PLAYER_HUNGER_WARNING_THRESHOLD,
-	PLAYER_WEAK_THRESHOLD,
-} from "../game/balance.js";
-import {
 	BLINDNESS_GLYPH,
 	CONFUSION_GLYPH,
 	DETECT_MONSTER_GLYPH,
@@ -14,27 +10,30 @@ import {
 } from "../game/emoji/glyphs.js";
 import { calculatePlayerDefense } from "../game/items/equipment/equipmentStats.js";
 import type { GameState } from "../game/state.js";
+import type { HungerStage } from "../game/turnEnd/hunger.js";
 import { formatPlayerStrength } from "./inventoryLabels.js";
 
 const LOW_HP_THRESHOLD = 3;
 
 /**
- * Three stages: yellow once food dips to the warning threshold, brighter red
- * once it dips to the weak threshold (PLAYER_WEAK_THRESHOLD), full
- * red once it hits 0 (starving).
+ * The hunger stage by name, as original Rogue's status() shows "Hungry" /
+ * "Weak" / "Faint" and nothing at all while fed — never the food number.
  */
-const resolveFoodTextStyle = (
-	playerFood: number,
-): { readonly color?: string } => {
-	if (playerFood <= 0) {
-		return { color: "red" };
+const HUNGER_STAGE_LABELS: Readonly<
+	Record<HungerStage, { readonly text: string; readonly color: string } | null>
+> = {
+	fed: null,
+	hungry: { text: "空腹", color: "yellow" },
+	weak: { text: "衰弱", color: "redBright" },
+	faint: { text: "気絶", color: "red" },
+};
+
+const HungerStageLabel = ({ stage }: { readonly stage: HungerStage }) => {
+	const label = HUNGER_STAGE_LABELS[stage];
+	if (label === null) {
+		return null;
 	}
-	if (playerFood <= PLAYER_WEAK_THRESHOLD) {
-		return { color: "redBright" };
-	}
-	return playerFood <= PLAYER_HUNGER_WARNING_THRESHOLD
-		? { color: "yellow" }
-		: {};
+	return <Text color={label.color}>🍖 {label.text} </Text>;
 };
 
 /**
@@ -108,7 +107,7 @@ const STATUS_CHIPS: readonly {
 
 /**
  * The one-line chrome row ABOVE the map (the 不思議のダンジョン layout):
- * floor, level, HP, food, attack and defense, gold, and a chip per active
+ * floor, level, HP, the hunger stage (only once hungry), strength and armor, gold, and a chip per active
  * temporary status. Chrome emoji are allowed under the same stability bar as
  * map tiles — single codepoint, no variation selector, East Asian Width
  * Wide, verified on a real terminal (milestone 68 amended milestone 5's
@@ -128,10 +127,7 @@ export const StatusBar = ({ state }: { readonly state: GameState }) => (
 			💓 {state.playerHp}/{state.playerMaxHp}
 		</Text>
 		<Text> </Text>
-		<Text {...resolveFoodTextStyle(state.playerFood)}>
-			🍖 {Math.max(0, state.playerFood)}
-		</Text>
-		<Text> </Text>
+		<HungerStageLabel stage={state.hungerStage} />
 		<Text>
 			💪 {formatPlayerStrength(state)} 🦺{" "}
 			{calculatePlayerDefense(state.inventory)}

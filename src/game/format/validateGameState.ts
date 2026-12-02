@@ -14,6 +14,7 @@ import type {
 	SensedItem,
 	Trap,
 } from "../state.js";
+import { HUNGER_STAGES } from "../turnEnd/hunger.js";
 import { isAppearances } from "./appearanceCheck.js";
 import { findMisplacedField } from "./crossFieldChecks.js";
 import { isGameEvent } from "./eventPayloads.js";
@@ -98,6 +99,7 @@ const GAME_STATE = objectOf<GameState>({
 	playerMaxStrength: integer({ min: STRENGTH_MIN, max: STRENGTH_MAX }),
 	playerStrength: integer({ min: STRENGTH_MIN }),
 	playerFood: integer({ min: -STARVATION_TURNS - 1, max: PLAYER_MAX_FOOD }),
+	hungerStage: guarded((value) => isOneOf(HUNGER_STAGES, value)),
 	confusedTurnsRemaining: count,
 	levitationTurnsRemaining: count,
 	blindTurnsRemaining: count,

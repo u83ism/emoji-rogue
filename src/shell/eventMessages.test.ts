@@ -148,30 +148,23 @@ describe("formatEvent", () => {
 			[
 				{
 					type: "player-ate",
-					payload: { kind: "food-ration", amount: 50, awful: false },
+					payload: { kind: "food-ration", awful: false },
 				},
-				"食料を食べた。満腹度が50回復した",
+				"食料を食べた。おいしかった",
 			],
 			[
 				{
 					type: "player-ate",
-					payload: { kind: "food-ration", amount: 50, awful: true },
+					payload: { kind: "food-ration", awful: true },
 				},
-				"食料を食べた。満腹度が50回復した。ひどい味だった",
+				"食料を食べた。ひどい味だ",
 			],
 			[
 				{
 					type: "player-ate",
-					payload: { kind: "food-ration", amount: 0, awful: false },
+					payload: { kind: "fruit", awful: false },
 				},
-				"食料を食べたが、もう腹に入らなかった",
-			],
-			[
-				{
-					type: "player-ate",
-					payload: { kind: "fruit", amount: 50, awful: false },
-				},
-				"りんごを食べた。満腹度が50回復した",
+				"りんごを食べた。とてもおいしかった",
 			],
 			[
 				{ type: "gold-collected", payload: { amount: 7 } },

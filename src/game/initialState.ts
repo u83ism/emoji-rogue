@@ -38,6 +38,7 @@ const INITIAL_RUN_STATE = {
 	playerStrength: PLAYER_START_STRENGTH,
 	playerMaxStrength: PLAYER_START_STRENGTH,
 	playerFood: PLAYER_START_FOOD,
+	hungerStage: "fed",
 	confusedTurnsRemaining: 0,
 	levitationTurnsRemaining: 0,
 	blindTurnsRemaining: 0,

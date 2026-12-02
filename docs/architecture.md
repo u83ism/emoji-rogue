@@ -79,7 +79,7 @@ BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関
 
 `docs/design.md` の核心制約「**絵文字の実行時幅計測を信用しない**」をInk採用と両立させるためのハイブリッド:
 
-- セル単位の `<Box>` は使罠い(Inkの過去の絵文字幅バグ ink#733 の震源地。修正済みだが防御的に避ける)
+- セル単位の `<Box>` は使わない(Inkの過去の絵文字幅バグ ink#733 の震源地。修正済みだが防御的に避ける)
 - 代わりに `groupIntoRuns()` で同色連続セルを文字列に事前結合し、1行 = `<Box flexDirection="row">` 内の少数の `<Text>` として描画
 - `TILE_W = 2`(1論理セル=1絵文字=2カラム)は設計判断の明文化であって、実測はしない
 - **端末ごとの幅の表**(`terminalProfile.ts`): VS Codeの内蔵ターミナル(xterm.js)は幅の表がUnicode 12.1までなので、13.0以降の絵文字を1カラムと数える。`main.tsx`が起動時に`TERM_PROGRAM`から`TerminalProfile`を決め、`groupIntoRuns`がその絵文字の後ろに空白を1つ足す。これも実測ではなく、端末ごとの既知の挙動の決め打ち(`docs/emoji-policy.md`の2026-11-20のADR)
@@ -94,7 +94,7 @@ BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関
 - **Result vs throw**: 「正常系の失敗」はResult、型が正しければ到達不能な箇所はthrow(`throw new Error("unreachable: ...")`)
 - **unionの分岐はlookupテーブルか網羅switch**(`balance.ts`の`ENEMY_MAX_HP`イディオム / `items/use.ts`のdefaultなしswitch)。3分岐超のif連鎖は禁止
 - **union要素名は文脈なしで自己記述的に**(`"teleport-scroll"`。カテゴリ1号が汎用名を占拠しない)
-- **`noUncheckedIndexedAccess` 対応**: 範囲内が証明済みの添字アクセスは `src/indexing.ts` の `at()`(素の `!` や `as` は使罠い)
+- **`noUncheckedIndexedAccess` 対応**: 範囲内が証明済みの添字アクセスは `src/indexing.ts` の `at()`(素の `!` や `as` は使わない)
 - **座標キー**: `src/pointkey.ts` の `encodePointKey/decodePointKey`(`"x,y"`形式)。直書き禁止
 - **構造lint(正当化ベース)**: `scripts/check-structure.ts` が`npm run lint`で、ファイル200行(目安150)とフォルダ15ファイル(目安10、非テスト)を強制。hint→error→justifiedの3段で、超過の容認は**人間裁可の正当化**(ファイル=先頭の`file-size-exception:`コメント、フォルダ=`scripts/structure-exceptions.json`)のみ。フォルダ分割=ドメインモデリングはAIが提案し人間が命名を裁可する(`.claude/rules/file-structure.md`)
 - **構造lintの逆方向(監査hint)**: 上記2チェックは肥大化→分割の一方向にしか反応しない。軸の切り直し・過剰分割の集約はサイズでは検出できないため、`scripts/structure-audit-state.json`の最終監査コミットからの差分規模(ファイル数/行数)に応じてhintのみを出す第3チェックがある(常にhint止まり、errorには昇格しない)。hint発火時や依頼時は`structure-audit`スキルで人間主導のレビューを行う(`.claude/rules/file-structure.md`「The reverse direction」節)

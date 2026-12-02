@@ -64,10 +64,7 @@ The two recipes above assume a Linux sandbox (tmux, a pre-installed
 Chromium). On Windows neither exists:
 
 - **Automated checks**: `npm run check` (typecheck, lint, knip, test,
-  build). Run it from a cwd whose drive letter is upper-case — with a
-  lower-case one (`c:...`, or `cd /c/...` in Git Bash) every Vitest file
-  fails with `Cannot read properties of undefined (reading 'config')`. Use
-  `cd /C/Users/...` or PowerShell's `Set-Location C:...`.
+  build).
 - **CLI**: there is no PTY to drive Ink from an agent session. To look at
   the screens, prefer the browser page above (same app, real rendering).
   For text-level checks, render `App` (src/shell/screens/app.tsx) with a

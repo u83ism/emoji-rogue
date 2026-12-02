@@ -107,4 +107,4 @@ npx vite preview --config web/vite.config.ts
 
 ## ライセンス
 
-原本rot.jsと同じ [BSD-3-Clause](license.txt)。rot.jsの作者は [Ondřej Žára](https://github.com/ondras)。
+[BSD-3-Clause](license.txt)(© 2026 ゆうやみ)。[license.txt](license.txt)には、元になったものの表示も載せている: フォーク元の[rot.js](https://github.com/ondras/rot.js)(© Ondřej Žára、BSD-3-Clause)、ルールと一部のゲームロジックの移植元の[Rogue 5.4](https://github.com/lcn2/rogue5.4)(© Michael Toy, Ken Arnold and Glenn Wichman、BSD-3-Clause)、乱数のAlea(© Johannes Baagøe、MIT)。ブラウザ版はページ上部の「ライセンス」から、同梱しているnpmパッケージのライセンス一覧(`third-party-licenses.md`、ビルド時にViteが書き出す)と合わせて読める。

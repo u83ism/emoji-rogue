@@ -71,7 +71,7 @@ const updateFontSizeToFit = (
 	if (screen === null) {
 		return;
 	}
-	const top = container.getBoundingClientRect().top + window.scrollY;
+	const top = screen.getBoundingClientRect().top + window.scrollY;
 	for (
 		let fontSize = LARGEST_FONT_SIZE;
 		fontSize >= SMALLEST_FONT_SIZE;

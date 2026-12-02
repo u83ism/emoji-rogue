@@ -47,7 +47,10 @@ export const ITEM_GLYPHS: Readonly<Record<ItemKind, Cell>> = {
 	weapon: { glyph: "🔪" },
 	armor: { glyph: "🦺" },
 	"food-ration": { glyph: "🍖" },
-	fruit: { glyph: "🍎" },
+	/* Same glyph as the ration: original Rogue draws all FOOD as ':', and the
+	 * fruit is told apart only by its name once picked up (the developer's
+	 * decision, 2026-12-03 — it had been 🍎). */
+	fruit: { glyph: "🍖" },
 	/* Same glyph as heal-potion, on purpose — poison is unidentified until drunk. */
 	"poison-potion": { glyph: "💊" },
 	/* Also the same glyph — strength is unidentified until drunk too. */
@@ -58,12 +61,10 @@ export const ITEM_GLYPHS: Readonly<Record<ItemKind, Cell>> = {
 	"levitation-potion": { glyph: "💊" },
 	/* Same glyph again — blindness is unidentified until drunk too. */
 	"blindness-potion": { glyph: "💊" },
-	/* Same glyph again — paralysis is unidentified until drunk too. */
 	/* Same glyph again — raise-level is unidentified until drunk too. */
 	"raise-level-potion": { glyph: "💊" },
 	/* Same glyph again — detect-monster is unidentified until drunk too. */
 	"detect-monster-potion": { glyph: "💊" },
-	/* Same glyph again — life is unidentified until drunk too. */
 	/* Same glyph again — hallucination is unidentified until drunk too. */
 	"hallucination-potion": { glyph: "💊" },
 	/* Scroll: single-codepoint, Unicode 6.0. Every scroll kind shares this

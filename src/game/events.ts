@@ -456,11 +456,10 @@ export type GameEvent =
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** amount is the actual food gained — clipped at PLAYER_MAX_FOOD. awful: it tasted awful, and the player gained 1 experience for it (original Rogue's eat()). */
+			/** awful: it tasted awful, and the player gained 1 experience for it (original Rogue's eat(), which never says how much food it was). */
 			readonly type: "player-ate";
 			readonly payload: {
 				readonly kind: FoodKind;
-				readonly amount: number;
 				readonly awful: boolean;
 			};
 	  }

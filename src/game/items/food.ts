@@ -13,7 +13,8 @@ import type { GameState } from "../state.js";
  * Eating a food ration or the fruit, as in original Rogue's eat(): a starving stomach
  * (playerFood below 0) first comes back to 0, then gains
  * FOOD_RATION_RESTORE_MIN..MAX (rolled on state.rng), capped at
- * PLAYER_MAX_FOOD, the same for both. Then FOOD_AWFUL_CHANCE_PERCENT of the time a ration tastes
+ * PLAYER_MAX_FOOD, the same for both (what does not fit is simply lost),
+ * and the hunger stage goes back to "fed". Then FOOD_AWFUL_CHANCE_PERCENT of the time a ration tastes
  * awful, which is worth 1 experience (and whatever level-up that brings —
  * check_level()). Consumption from inventory happens in the dispatcher
  * (items/use.ts).
@@ -25,8 +26,10 @@ export const applyUseFood = (state: GameState, kind: FoodKind): GameState => {
 		Math.floor(
 			roll.value * (FOOD_RATION_RESTORE_MAX - FOOD_RATION_RESTORE_MIN + 1),
 		);
-	const before = Math.max(0, state.playerFood);
-	const playerFood = Math.min(PLAYER_MAX_FOOD, before + restoreAmount);
+	const playerFood = Math.min(
+		PLAYER_MAX_FOOD,
+		Math.max(0, state.playerFood) + restoreAmount,
+	);
 	/* the fruit is always yummy: only a ration rolls its taste */
 	const tasteRoll =
 		kind === "food-ration" ? stepUniform(roll.state) : undefined;
@@ -36,11 +39,12 @@ export const applyUseFood = (state: GameState, kind: FoodKind): GameState => {
 	const eaten: GameState = {
 		...state,
 		playerFood,
+		hungerStage: "fed",
 		rng: tasteRoll?.state ?? roll.state,
 		events: buildEventLog(state.events, [
 			{
 				type: "player-ate",
-				payload: { kind, amount: playerFood - before, awful },
+				payload: { kind, awful },
 			},
 		]),
 	};

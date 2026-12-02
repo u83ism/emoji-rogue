@@ -46,9 +46,7 @@ export const ITEM_EVENT_PAYLOAD_VALIDATORS = {
 		isOneOf(ARMOR_KIND_VALUES, payload.armorKind) &&
 		isInteger(payload.armorClass),
 	"player-ate": (payload) =>
-		isOneOf(FOOD_KINDS, payload.kind) &&
-		isNonNegativeInteger(payload.amount) &&
-		isBooleanValue(payload.awful),
+		isOneOf(FOOD_KINDS, payload.kind) && isBooleanValue(payload.awful),
 	"player-poisoned": (payload) => isNonNegativeInteger(payload.strengthLost),
 	"floor-mapped": emptyPayload,
 	"item-kind-identified": (payload) => isItemKind(payload.kind),

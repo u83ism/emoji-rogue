@@ -62,6 +62,60 @@ describe("applyHungerTick", () => {
 		expect(applyHungerTick(steady).playerRunFlag).toBe(true);
 	});
 
+	it("keeps original Rogue's hungry_state: Hungry below 300, Weak below 150, Faint only once the player faints", () => {
+		expect(buildArenaGameState(5, 5, 1).hungerStage).toBe("fed");
+		const hungry = applyHungerTick(
+			buildState(PLAYER_HUNGER_WARNING_THRESHOLD + 1),
+		);
+		expect(hungry.hungerStage).toBe("hungry");
+		const weak = applyHungerTick({
+			...buildState(PLAYER_WEAK_THRESHOLD + 1),
+			hungerStage: "hungry",
+		});
+		expect(weak.hungerStage).toBe("weak");
+		/* an empty stomach alone is still Weak: Faint comes with the faint */
+		const empty = applyHungerTick({ ...weak, playerFood: 0 });
+		const fainted = tickUntil(
+			{ ...empty, events: [] },
+			(state) => state.paralyzedTurnsRemaining > 0,
+		);
+		expect(fainted.hungerStage).toBe("faint");
+	});
+
+	it("two slow digestion rings nudging the food back over a threshold do not clear the stage", () => {
+		const state: GameState = {
+			...buildState(PLAYER_HUNGER_WARNING_THRESHOLD),
+			hungerStage: "hungry",
+			inventory: [
+				equippedRing("sustenance-ring"),
+				{ ...equippedRing("sustenance-ring"), itemId: 2 },
+			],
+		};
+		const back = tickUntil(
+			state,
+			(current) => current.playerFood > PLAYER_HUNGER_WARNING_THRESHOLD,
+		);
+		expect(back.hungerStage).toBe("hungry");
+	});
+
+	it("fainting again while already Faint leaves the run flag alone — the stage did not change", () => {
+		const start: GameState = {
+			...buildState(-10),
+			hungerStage: "faint",
+			playerRunFlag: true,
+		};
+		const fainted = tickUntil(
+			start,
+			(state) => state.paralyzedTurnsRemaining > 0,
+		);
+		expect(fainted.playerRunFlag).toBe(true);
+		const first = tickUntil(
+			{ ...start, hungerStage: "weak" },
+			(state) => state.paralyzedTurnsRemaining > 0,
+		);
+		expect(first.playerRunFlag).toBe(false);
+	});
+
 	it("carrying the amulet takes the base 1 food away (original Rogue's `+ 1 - amulet`)", () => {
 		const carrying = { ...buildState(1000), hasAmulet: true };
 		expect(applyHungerTick(carrying).playerFood).toBe(1000);

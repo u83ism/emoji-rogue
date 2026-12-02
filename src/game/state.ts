@@ -14,6 +14,7 @@ import type {
 	WeaponKind,
 } from "./events.js";
 import type { ItemAppearances } from "./items/appearances.js";
+import type { HungerStage } from "./turnEnd/hunger.js";
 
 export type Direction =
 	| "north"
@@ -347,6 +348,8 @@ export interface GameState {
 	readonly playerMaxStrength: number;
 	/** Starts at PLAYER_START_FOOD and drops every turn; once empty it keeps counting below zero toward starvation at -STARVATION_TURNS. See turnEnd/hunger.ts. */
 	readonly playerFood: number;
+	/** Original Rogue's hungry_state — what the status bar shows instead of playerFood. See turnEnd/hunger.ts's HUNGER_STAGES. */
+	readonly hungerStage: HungerStage;
 	/** Turns left of randomized movement — see applyStatusCountdownTicks and applyMove. 0 means not confused. */
 	readonly confusedTurnsRemaining: number;
 	/** Turns left of floating over traps unharmed — see applyStatusCountdownTicks and applyTrapTrigger. */

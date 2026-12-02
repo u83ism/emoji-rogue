@@ -16,35 +16,25 @@ const buildState = (playerFood: number): GameState => ({
 });
 
 describe("applyUseFood", () => {
-	it("adds 1100-1499 food, as original Rogue's ration does, and logs what was gained", () => {
-		const state = buildState(100);
+	it("adds 1100-1499 food, as original Rogue's ration does, and logs only how it tasted", () => {
+		const state = { ...buildState(100), hungerStage: "weak" as const };
 		const next = applyUseFood(state, "food-ration");
 		const gained = next.playerFood - state.playerFood;
 		expect(gained).toBeGreaterThanOrEqual(FOOD_RATION_RESTORE_MIN);
 		expect(gained).toBeLessThanOrEqual(FOOD_RATION_RESTORE_MAX);
+		expect(next.hungerStage).toBe("fed");
 		expect(next.events[0]).toEqual({
 			type: "player-ate",
-			payload: {
-				kind: "food-ration",
-				amount: gained,
-				awful: expect.any(Boolean),
-			},
+			payload: { kind: "food-ration", awful: expect.any(Boolean) },
 		});
 		expect(next.rng).not.toEqual(state.rng);
 	});
 
-	it("never fills past PLAYER_MAX_FOOD", () => {
+	it("never fills past PLAYER_MAX_FOOD — a full stomach still eats, and the rest is lost", () => {
 		const state = buildState(PLAYER_MAX_FOOD - 10);
 		const next = applyUseFood(state, "food-ration");
 		expect(next.playerFood).toBe(PLAYER_MAX_FOOD);
-		expect(next.events[0]).toEqual({
-			type: "player-ate",
-			payload: {
-				kind: "food-ration",
-				amount: 10,
-				awful: expect.any(Boolean),
-			},
-		});
+		expect(next.events[0]?.type).toBe("player-ate");
 	});
 
 	it("tastes awful about 29% of the time, and an awful one is worth 1 experience — original Rogue's eat()", () => {
@@ -86,7 +76,7 @@ describe("applyUseFood", () => {
 			expect(next.events).toEqual([
 				{
 					type: "player-ate",
-					payload: { kind: "fruit", amount: gained, awful: false },
+					payload: { kind: "fruit", awful: false },
 				},
 			]);
 			state = { ...state, rng: next.rng };

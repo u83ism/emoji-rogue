@@ -1,0 +1,48 @@
+import { buildReplayFileContent } from "../src/game/format/replayFormat.js";
+import {
+	buildSaveFileContent,
+	parseSaveFileContent,
+} from "../src/game/format/saveFormat.js";
+import { parseSeedArgument } from "../src/shell/cliArgs.js";
+import type { Platform } from "../src/shell/screens/app.js";
+
+// The browser's Platform: the same save and replay formats as the CLI's
+// files, kept in localStorage; the seed comes from `?seed=`; and leaving
+// goes back to the title, since a page has no process to end.
+
+/* The key the hand-written browser shell used, so a save made before this page still resumes */
+const SAVE_STORAGE_KEY = "emoji-rogue-save";
+const REPLAY_STORAGE_KEY = "emoji-rogue-replay";
+
+/** `?seed=` read with the CLI's own `--seed=` rule (finite and positive). */
+const readSeedFromUrl = (): number | undefined => {
+	const value = new URLSearchParams(window.location.search).get("seed");
+	return value === null ? undefined : parseSeedArgument([`--seed=${value}`]);
+};
+
+export const createBrowserPlatform = (): Platform => ({
+	/* xterm.js, the terminal in the page, is the same engine as VS Code's integrated terminal */
+	terminalProfile: "vscode",
+	seed: readSeedFromUrl(),
+	loadSave: () => {
+		const content = window.localStorage.getItem(SAVE_STORAGE_KEY);
+		if (content === null) {
+			return { kind: "none" };
+		}
+		const parsed = parseSaveFileContent(content);
+		if (!parsed.ok) {
+			window.localStorage.removeItem(SAVE_STORAGE_KEY);
+			return { kind: "corrupted" };
+		}
+		return { kind: "loaded", state: parsed.value };
+	},
+	saveGame: (state) =>
+		window.localStorage.setItem(SAVE_STORAGE_KEY, buildSaveFileContent(state)),
+	deleteSave: () => window.localStorage.removeItem(SAVE_STORAGE_KEY),
+	saveReplay: (replay) =>
+		window.localStorage.setItem(
+			REPLAY_STORAGE_KEY,
+			buildReplayFileContent(replay),
+		),
+	leaveTo: "title",
+});

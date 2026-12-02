@@ -1,6 +1,6 @@
 import { buildCatalogMarkdown } from "./catalog.js";
 
-// Builds demo/catalog.html — the web page twin of docs/catalog.md — by
+// Builds web/catalog.html — the web page twin of docs/catalog.md — by
 // converting buildCatalogMarkdown()'s output, so both are always the same
 // data. Only the Markdown subset that generator emits is understood:
 // `#`/`##` headings, one-line paragraphs, pipe tables, inline `code`, and
@@ -70,7 +70,7 @@ const formatNavigation = (markdown: string): string =>
 		})
 		.join("\n");
 
-/** The complete demo/catalog.html content. */
+/** The complete web/catalog.html content. */
 export const buildCatalogHtml = (): string => {
 	const markdown = buildCatalogMarkdown();
 	return `<!doctype html>

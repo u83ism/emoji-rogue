@@ -53,9 +53,11 @@ rot.js(2012年発のローグライクライブラリ)をフォークし、ア�
 | `format/` | セーブ・リプレイの**純粋な**形式化とパース+検証(`SAVE_FORMAT_VERSION`/`REPLAY_FORMAT_VERSION`、`validateGameState`/`validateReplay`、リプレイ再構築`replay.ts`)。ファイルI/Oはシェル側 |
 | `vision.ts` / `frame.ts` / `glyphs.ts` | 本家どおりの見え方の導出(明るい部屋は部屋全体、暗い部屋と通路は周囲1マス。可視集合は保存せず毎回導出、既踏破のみ状態。暗い部屋は出ると床の記憶が消える) / フレーム構築 / 絵文字辞書 |
 | `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
-| `index.ts` | ゲーム層の公開APIバレル(`demo/`のブラウザ埋め込み向け) |
+| `index.ts` | ゲーム層の公開APIバレル(`scripts/`のBOT・リプレイ確認・カタログ生成向け) |
 
-シェル層 `src/shell/`: `statusBar.tsx`・`inventoryOverlay.tsx`(chrome部品) / `eventMessages.ts`(`formatEvent`本体。持ち物を使う系の文言は`itemEventMessages.ts`)+`messages.ts`(スコアの短い文言)+`gameNames.ts`(イベント→日本語。ロケール差し替え点) / `systemMessages.ts`(ですます調のシステム通知 — ログとは別物) / `saveFile.ts`・`replayFile.ts`(ファイルI/O) / `cliArgs.ts` / `session.ts`(新しい冒険・再開・1手ごとのリプレイ記録) / `catalog/`(`docs/catalog.md`生成の一式: `catalog.ts`・`catalogData.ts`(罠+共有型)・`enemyCatalog.ts`・`itemCatalog.ts`・`potionCatalog.ts`・`ringCatalog.ts`。同じ文書をゲーム内の図鑑用に項目へ分け直す`catalogEntries.ts`) / `screens/`(CLIの画面: タイトル(ロゴの字形と絵文字は`titleLogo.ts`、積み上がるアニメーションの時計は`titleScreen.tsx`の中だけに持つ)・冒険の準備・操作方法・図鑑・終了の確認。どの画面かとキーでの移り変わりは純粋関数`screen.ts`・`titleSteps.ts`で、GameStateには入れない。文章の折り返しとページ分けは`pagination.ts`、ゲーム中の描画は`gameView.tsx`、画面の振り分けは`screenView.tsx`、端末が地図を映すのに足りるかの確認は`terminalFit.tsx`)。エントリポイント`src/main.tsx`(入力ループ+画面の効果の実行)だけはビルド設定の都合でルート直下。
+シェル層 `src/shell/`: `statusBar.tsx`・`inventoryOverlay.tsx`(chrome部品) / `eventMessages.ts`(`formatEvent`本体。持ち物を使う系の文言は`itemEventMessages.ts`)+`messages.ts`(スコアの短い文言)+`gameNames.ts`(イベント→日本語。ロケール差し替え点) / `systemMessages.ts`(ですます調のシステム通知 — ログとは別物) / `saveFile.ts`・`replayFile.ts`(ファイルI/O) / `cliArgs.ts` / `session.ts`(新しい冒険・再開・1手ごとのリプレイ記録) / `catalog/`(`docs/catalog.md`生成の一式: `catalog.ts`・`catalogData.ts`(罠+共有型)・`enemyCatalog.ts`・`itemCatalog.ts`・`potionCatalog.ts`・`ringCatalog.ts`。同じ文書をゲーム内の図鑑用に項目へ分け直す`catalogEntries.ts`) / `screens/`(端末アプリ本体`app.tsx`(画面の移り変わり・入力・効果の実行。セーブの置き場所・端末の種類・シード・やめたときの行き先は`Platform`として受け取り、CLIとブラウザで違うのはここだけ)と、CLIの画面: タイトル(ロゴの字形と絵文字は`titleLogo.ts`、積み上がるアニメーションの時計は`titleScreen.tsx`の中だけに持つ)・冒険の準備・操作方法・図鑑・終了の確認。どの画面かとキーでの移り変わりは純粋関数`screen.ts`・`titleSteps.ts`で、GameStateには入れない。文章の折り返しとページ分けは`pagination.ts`、ゲーム中の描画は`gameView.tsx`、画面の振り分けは`screenView.tsx`、端末が地図を映すのに足りるかの確認は`terminalFit.tsx`)。エントリポイント`src/main.tsx`(ファイルに書く`Platform`を渡して`App`を描くだけ)はビルド設定の都合でルート直下。
+
+ブラウザ版 `web/`: 同じInkの`App`を、ページの中の端末(xterm.js)で動かすラッパー。`main.tsx`(入口)・`browserTerminal.ts`(xterm.jsと、Inkが読み書きするstdin/stdoutの代わり。160×30固定で、窓の幅に合わせてフォントを縮める)・`browserPlatform.ts`(`localStorage`に書く`Platform`。端末の種類はVS Codeと同じxterm.jsなので`vscode`)・`shims/`(InkがさわるNodeのモジュールのブラウザ用の代わり。`vite.config.ts`の別名で差し替える)。`npm run build`がViteで`demo/`(gitに入れない)へ書き出し、Cloudflare Pagesが`/demo/`で配信する。**画面や操作をブラウザ版だけに足さない**(2026-12-02本人方針「ただのラッパーであるべき」)。
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
@@ -115,7 +117,7 @@ npm run check       # 上の5つを順に全部(コミット前はこれ1本)
 
 CI(`.github/workflows/ci.yml`)はPRと`main`へのpushでだけ同じ5つを走らせる。無料枠のプロジェクトなので日常の`develop`作業ではCIを回さず、**ローカルの`npm run check`が正**(2026-11-12本人決定)。
 
-実機確認の手段: `npm run build && npm start`(Windows TerminalかVS Codeの内蔵ターミナル)、`npx unrun scripts/demo-renderer.ts`(レンダラー単体)、`npx unrun scripts/replay-verify.ts`(リプレイ再構築)、`demo/`(ブラウザ版)。
+実機確認の手段: `npm run build && npm start`(Windows TerminalかVS Codeの内蔵ターミナル)、`npx unrun scripts/demo-renderer.ts`(レンダラー単体)、`npx unrun scripts/replay-verify.ts`(リプレイ再構築)、ブラウザ版(`npm run build`のあと`npx vite preview --config web/vite.config.ts`)。
 
 ## 設計上の既知の決定
 

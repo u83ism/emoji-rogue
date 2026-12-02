@@ -1,6 +1,6 @@
 // Public API for the game layer, separate from src/index.ts (the modernized
-// rot.js toolbox barrel) — for embedding the game outside the CLI shell
-// (e.g. demo/'s browser renderer). Re-exports the shell's wording (src/shell/) too, so an
+// rot.js toolbox barrel) — for tools that drive the game outside the CLI
+// shell (scripts/: the bot runner, replay checks, the catalog generator). Re-exports the shell's wording (src/shell/) too, so an
 // embedder has a single import source instead of reaching into src/game/'s
 // internals or past it into the shell-facing i18n module.
 
@@ -16,11 +16,9 @@ export {
 	resolveItemVerbPrompt,
 } from "../shell/inventoryLabels.js";
 export {
-	BROWSER_GAME_SAVED_MESSAGE,
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	resolveStairsHint,
-	SAVE_LOAD_WARNING_MESSAGE,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../shell/systemMessages.js";

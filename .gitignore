@@ -6,3 +6,6 @@ lib
 dist
 doc
 *.tsbuildinfo
+
+# The browser build (web/ → vite)
+/demo/

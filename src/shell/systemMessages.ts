@@ -11,14 +11,6 @@ export const FULL_WIDTH_INPUT_WARNING =
 export const GAME_SAVED_MESSAGE =
 	"セーブしました。次に起動したとき「つづきから」で再開できます";
 
-/** The browser version's twin of GAME_SAVED_MESSAGE — it has no title screen and resumes the save as soon as the page opens. */
-export const BROWSER_GAME_SAVED_MESSAGE =
-	"セーブしました。このページを開き直すと続きから再開します";
-
-/** Shown once at boot when a save existed but couldn't be loaded (corrupted, or from an incompatible version). Browser version — it starts a fresh run right away. */
-export const SAVE_LOAD_WARNING_MESSAGE =
-	"保存データを読み込めませんでした(壊れているか、対応していない形式です)。新しく開始します";
-
 /** The CLI's twin of SAVE_LOAD_WARNING_MESSAGE, shown on the title — the unreadable file was deleted there, and the player picks what's next. */
 export const SAVE_DISCARDED_NOTICE =
 	"保存データを読み込めなかったので削除しました(壊れているか、対応していない形式です)";

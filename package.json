@@ -22,10 +22,10 @@
 		"dist"
 	],
 	"scripts": {
-		"build": "tsdown",
+		"build": "tsdown && vite build --config web/vite.config.ts",
 		"dev": "tsdown --watch",
 		"start": "node dist/main.mjs",
-		"typecheck": "tsc --noEmit && tsc -p scripts/tsconfig.json",
+		"typecheck": "tsc --noEmit && tsc -p scripts/tsconfig.json && tsc -p web/tsconfig.json",
 		"lint": "biome check . && unrun scripts/check-structure.ts",
 		"docs:catalog": "unrun scripts/generate-catalog.ts",
 		"lint:fix": "biome check --write .",
@@ -42,11 +42,14 @@
 		"@biomejs/biome": "^2.5.3",
 		"@types/node": "^26.1.1",
 		"@types/react": "^19.2.17",
+		"@xterm/addon-unicode11": "^0.9.0",
+		"@xterm/xterm": "^6.0.0",
 		"ink-testing-library": "^4.0.0",
 		"knip": "^6.26.0",
 		"tsdown": "^0.22.5",
 		"typescript": "^7.0.2",
 		"unrun": "^0.3.1",
+		"vite": "^8.1.4",
 		"vitest": "^4.1.10"
 	}
 }

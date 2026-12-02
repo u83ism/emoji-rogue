@@ -7,9 +7,13 @@
 		"scripts/generate-catalog.ts",
 		"scripts/replay-verify.ts",
 		"scripts/run-bot.ts",
-		"scripts/run-with-deadline.ts"
+		"scripts/run-with-deadline.ts",
+		"web/shims/*.ts"
 	],
-	"project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+	"project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "web/**/*.{ts,tsx}"],
 	"ignoreExportsUsedInFile": true,
+	"ignoreIssues": {
+		"web/shims/*.ts": ["duplicates"]
+	},
 	"ignoreBinaries": ["taskkill"]
 }

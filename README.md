@@ -73,20 +73,26 @@ npm start
 
 ## ブラウザデモ
 
-ターミナル環境が用意できない場合向けに、`demo/`にビルド不要のブラウザ版があります。絵文字幅問題(端末最大の地雷)はCSSでセル幅を明示できるブラウザには存在しません。セーブはCLI版と同じく`S`キーでの手動セーブで(本家5.4と同じく自動セーブは無い)、`localStorage`に保存され、次回開いたときに自動再開します(1スロット・消費型でCLI版と同じ)。リプレイは非対応です。
+ターミナル環境が用意できない場合向けのブラウザ版です。中身はCLI版と同じInkのアプリそのもので、ページの中の端末([xterm.js](https://xtermjs.org/)。VS Codeの内蔵ターミナルと同じ仕組み)で動かしているだけです。タイトル・操作方法・図鑑・演出もCLI版と同じものが出ます。
+
+CLI版との違いは、ブラウザにプロセスが無いことから来る次の点だけです(`web/browserPlatform.ts`)。
+
+- セーブ(`S`)とリプレイは`localStorage`に保存します。中断したあとはタイトルに戻り、「つづきから」で再開できます
+- タイトルの「やめる」はタイトルに戻ります
+- シードはURLの`?seed=123`で指定します(CLI版の`--seed=`と同じく、タイトルを飛ばしてその地図で始まります)
 
 ```
-npm run build
-npx serve .   # または python3 -m http.server などリポジトリルートで静的配信できれば何でもよい
+npm run build     # web/ をViteで demo/ に書き出す(demo/ はビルド結果でgitには入れない)
+npx vite preview --config web/vite.config.ts
 ```
 
-ブラウザで `demo/index.html` を開いてください(`file://`ではESモジュールのimportがCORSでブロックされるため、必ず簡易サーバー経由で開くこと)。`?seed=123` のようにURLパラメータでシードを指定できます。ページ上部のリンクから、敵・アイテム・罠のカタログ(`demo/catalog.html`。[docs/catalog.md](docs/catalog.md)と同じ内容)も開けます。
+ページ上部のリンクから、敵・アイテム・罠のカタログ(`web/catalog.html`。[docs/catalog.md](docs/catalog.md)と同じ内容)も開けます。
 
 ## ドキュメント
 
 - [docs/architecture.md](docs/architecture.md) — コードベースの読み方
 - [docs/design.md](docs/design.md) — 製品コンセプトと絵文字方針
-- [docs/catalog.md](docs/catalog.md) — 敵・アイテム・罠の全一覧(ゲームのデータから生成。`npm run docs:catalog`でWeb版の`demo/catalog.html`と一緒に更新)
+- [docs/catalog.md](docs/catalog.md) — 敵・アイテム・罠の全一覧(ゲームのデータから生成。`npm run docs:catalog`でWeb版の`web/catalog.html`と一緒に更新)
 - [docs/emoji-policy.md](docs/emoji-policy.md) — 絵文字選定の技術基準(ADR含む)
 - [docs/emoji-registry.md](docs/emoji-registry.md) — 現在の絵文字割り当て・却下候補の台帳(手動更新)
 - [docs/tasks/game.md](docs/tasks/game.md) — ゲーム開発タスクトラッカー(やること・判断待ち)

@@ -1,0 +1,111 @@
+import { Unicode11Addon } from "@xterm/addon-unicode11";
+import { Terminal } from "@xterm/xterm";
+import {
+	REQUIRED_COLUMNS,
+	REQUIRED_ROWS,
+} from "../src/shell/screens/terminalFit.js";
+import {
+	type BrowserEventEmitter,
+	createEventEmitter,
+} from "./shims/events.js";
+
+// A terminal in the page (xterm.js) and the stdin/stdout pair Ink reads and
+// writes, so the CLI's Ink app runs unchanged. The terminal is always
+// exactly the size the game needs; its font shrinks with the window
+// instead, so the whole level shows at once, as in the terminal.
+
+const LARGEST_FONT_SIZE = 18;
+const SMALLEST_FONT_SIZE = 6;
+const HIDE_CURSOR = "\u001B[?25l";
+
+export interface BrowserTerminal {
+	readonly stdout: NodeJS.WriteStream;
+	readonly stdin: NodeJS.ReadStream;
+}
+
+/** Ink's stdout: what it writes goes to the terminal; the size never changes. */
+const createStdout = (terminal: Terminal): BrowserEventEmitter =>
+	Object.assign(createEventEmitter(), {
+		columns: REQUIRED_COLUMNS,
+		rows: REQUIRED_ROWS,
+		isTTY: true,
+		write: (data: string): boolean => {
+			terminal.write(data);
+			return true;
+		},
+	});
+
+/**
+ * Ink's stdin: keys typed into the terminal are queued and announced with
+ * "readable", the way Node's stdin hands raw-mode input to Ink.
+ */
+const createStdin = (terminal: Terminal): BrowserEventEmitter => {
+	const pending: string[] = [];
+	const doNothing = (): void => {};
+	const stdin = Object.assign(createEventEmitter(), {
+		isTTY: true,
+		setRawMode: doNothing,
+		setEncoding: doNothing,
+		ref: doNothing,
+		unref: doNothing,
+		read: (): string | null => pending.shift() ?? null,
+	});
+	terminal.onData((data) => {
+		pending.push(data);
+		stdin.emit("readable");
+	});
+	return stdin;
+};
+
+/** The largest font at which the whole terminal fits the container's width. */
+const updateFontSizeToFit = (
+	terminal: Terminal,
+	container: HTMLElement,
+): void => {
+	const screen = container.querySelector<HTMLElement>(".xterm-screen");
+	if (screen === null) {
+		return;
+	}
+	for (
+		let fontSize = LARGEST_FONT_SIZE;
+		fontSize >= SMALLEST_FONT_SIZE;
+		fontSize--
+	) {
+		terminal.options.fontSize = fontSize;
+		if (screen.getBoundingClientRect().width <= container.clientWidth) {
+			return;
+		}
+	}
+};
+
+export const createBrowserTerminal = (
+	container: HTMLElement,
+): BrowserTerminal => {
+	const terminal = new Terminal({
+		cols: REQUIRED_COLUMNS,
+		rows: REQUIRED_ROWS,
+		/* Ink writes bare "\n", which a real terminal's line discipline turns into "\r\n" */
+		convertEol: true,
+		cursorBlink: false,
+		/* a Latin monospace first, then a Japanese one whose kana fill exactly two cells */
+		fontFamily:
+			'"Cascadia Mono", Consolas, Menlo, "BIZ UDGothic", "MS Gothic", "Osaka-Mono", "Noto Sans Mono CJK JP", monospace',
+		lineHeight: 1.1,
+		theme: { background: "#000000" },
+		allowProposedApi: true,
+	});
+	/* emoji are two columns wide — the same width tables as VS Code's terminal, which is xterm.js too */
+	terminal.loadAddon(new Unicode11Addon());
+	terminal.unicode.activeVersion = "11";
+	terminal.open(container);
+	terminal.write(HIDE_CURSOR);
+	updateFontSizeToFit(terminal, container);
+	window.addEventListener("resize", () =>
+		updateFontSizeToFit(terminal, container),
+	);
+	terminal.focus();
+	return {
+		stdout: createStdout(terminal) as unknown as NodeJS.WriteStream,
+		stdin: createStdin(terminal) as unknown as NodeJS.ReadStream,
+	};
+};

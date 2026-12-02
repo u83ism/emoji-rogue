@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { buildCatalogHtml } from "./catalogHtml.js";
 
 describe("buildCatalogHtml", () => {
-	it("matches the committed demo/catalog.html — regenerate with `npm run docs:catalog` if this fails", () => {
+	it("matches the committed web/catalog.html — regenerate with `npm run docs:catalog` if this fails", () => {
 		/* normalize CRLF so a checkout with autocrlf can't fail the comparison */
-		const committed = readFileSync("demo/catalog.html", "utf8").replaceAll(
+		const committed = readFileSync("web/catalog.html", "utf8").replaceAll(
 			"\r\n",
 			"\n",
 		);

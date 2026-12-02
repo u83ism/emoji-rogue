@@ -138,10 +138,10 @@ export const ITEM_GLYPHS: Readonly<Record<ItemKind, Cell>> = {
 /* Money bag: single-codepoint, Unicode 6.0. */
 export const GOLD_CELL: Cell = { glyph: "💰" };
 
-/* Status-effect chip glyphs shown in chrome (src/shell/statusBar.tsx,
- * demo/main.js) — exported here (not just inline in statusBar.tsx) so both
- * consumers share one definition instead of hand-copying the emoji and
- * silently drifting (see docs/tasks/game.md milestone 78). Selection
+/* Status-effect chip glyphs shown in chrome (src/shell/statusBar.tsx) —
+ * exported here (not just inline in statusBar.tsx) so every consumer
+ * shares one definition instead of hand-copying the emoji and silently
+ * drifting (see docs/tasks/game.md milestone 78). Selection
  * rationale for each is in milestone 74 and docs/emoji-registry.md. */
 export const CONFUSION_GLYPH = "💫";
 export const LEVITATION_GLYPH = "🪽";
@@ -159,7 +159,7 @@ export const HALLUCINATION_GLYPH = "🥴";
 
 /**
  * Marks a currently-equipped weapon/armor/ring row in the inventory overlay
- * (src/shell/inventoryLabels.ts, demo/main.js) — same shared-glyph reasoning
+ * (src/shell/inventoryLabels.ts) — same shared-glyph reasoning
  * as the status chips above. Single codepoint, no VS16, Unicode 6.0 (well
  * under the docs/emoji-policy.md ceiling); EAW Wide per Unicode's East Asian
  * Width data. Added 2026-07-19 (milestone 81) — still pending the real

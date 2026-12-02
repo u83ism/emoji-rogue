@@ -3,9 +3,9 @@ const SEED_ARGUMENT_PATTERN = /^--seed=(.+)$/;
 /**
  * Picks a `--seed=<positive number>` out of CLI arguments, if present.
  * Undefined for a missing or invalid seed so the caller can fall back to
- * Date.now(). Mirrors demo/'s `?seed=` URL parameter and the same
- * validation rule (finite, positive) — both exist for the same "share a
- * seed" purpose from the design decisions in docs/tasks/game.md.
+ * Date.now(). The browser's `?seed=` URL parameter (web/browserPlatform.ts)
+ * goes through this same rule (finite, positive) — both exist for the same
+ * "share a seed" purpose from the design decisions in docs/tasks/game.md.
  */
 export const parseSeedArgument = (
 	argv: readonly string[],

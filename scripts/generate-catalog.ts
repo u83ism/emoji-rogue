@@ -1,4 +1,4 @@
-// Writes docs/catalog.md and its web page twin demo/catalog.html from the
+// Writes docs/catalog.md and its web page twin web/catalog.html from the
 // game's own data tables (single source of truth). Run via
 // `npm run docs:catalog`.
 // catalog.test.ts / catalogHtml.test.ts enforce that the committed files
@@ -8,5 +8,5 @@ import { writeFileSync } from "node:fs";
 import { buildCatalogHtml, buildCatalogMarkdown } from "../src/game/index.js";
 
 writeFileSync("docs/catalog.md", buildCatalogMarkdown(), "utf8");
-writeFileSync("demo/catalog.html", buildCatalogHtml(), "utf8");
-console.log("docs/catalog.md and demo/catalog.html regenerated");
+writeFileSync("web/catalog.html", buildCatalogHtml(), "utf8");
+console.log("docs/catalog.md and web/catalog.html regenerated");

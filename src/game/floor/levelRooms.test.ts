@@ -5,21 +5,24 @@ import { drawLevelRooms, LEVEL_CELLS } from "./levelRooms.js";
 const SEEDS = Array.from({ length: 300 }, (_, index) => index * 7919 + 1);
 
 describe("drawLevelRooms", () => {
-	it("keeps every room, walls included, inside its own cell of a 40x20 map", () => {
-		/* cells: columns 1-13, 14-26, 27-39; rows -1..5, 6..12, 13..19 */
+	it("keeps every room, walls included, inside its own cell of a 40x21 map", () => {
+		/* cells: columns 1-13, 14-26, 27-39; rows 0..6, 7..13, 14..20 */
 		for (const seed of SEEDS) {
-			const rooms = drawLevelRooms(createRng(seed), 40, 20);
+			const rooms = drawLevelRooms(createRng(seed), 40, 21);
 			expect(rooms).toHaveLength(LEVEL_CELLS);
 			rooms.forEach((room, index) => {
 				const left = (index % 3) * 13 + 1;
-				const top = Math.floor(index / 3) * 7 - 1;
+				const top = Math.floor(index / 3) * 7;
 				const right = room.gone ? room.x : room.x + room.width - 1;
 				const bottom = room.gone ? room.y : room.y + room.height - 1;
 				expect(room.x).toBeGreaterThanOrEqual(left);
-				expect(room.y).toBeGreaterThanOrEqual(Math.max(top, 0));
+				/* never on the first row, Rogue's message line */
+				expect(room.y).toBeGreaterThanOrEqual(Math.max(top, 1));
 				/* the cell's last line stays blank for passages */
 				expect(right).toBeLessThanOrEqual(left + 11);
 				expect(bottom).toBeLessThanOrEqual(top + 5);
+				/* nor on the last, Rogue's status line */
+				expect(bottom).toBeLessThanOrEqual(21 - 2);
 			});
 		}
 	});
@@ -50,10 +53,10 @@ describe("drawLevelRooms", () => {
 	it("rejects a map too small for a room in every cell", () => {
 		expect(() => drawLevelRooms(createRng(1), 20, 12)).toThrow();
 		expect(() => drawLevelRooms(createRng(1), 11, 20)).toThrow();
-		expect(() => drawLevelRooms(createRng(1), 40, 15)).toThrow();
+		expect(() => drawLevelRooms(createRng(1), 40, 17)).toThrow();
 		/* the smallest that always ends: seeds across the range */
 		for (let seed = 1; seed <= 200; seed++) {
-			expect(() => drawLevelRooms(createRng(seed), 12, 16)).not.toThrow();
+			expect(() => drawLevelRooms(createRng(seed), 12, 18)).not.toThrow();
 		}
 	});
 });

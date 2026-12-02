@@ -86,7 +86,7 @@ body {
 }
 
 /* The game: the CLI's own screen, in a terminal (xterm.js) that main.tsx
- * sizes to the game's 160 × 30 and whose font shrinks with the window, so
+ * sizes to the game's 160 × 32 and whose font shrinks with the window, so
  * the whole level shows at once, as in original Rogue. */
 .terminal {
 	width: 100%;

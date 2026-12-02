@@ -3,11 +3,11 @@ import { buildArenaGameState } from "../game/initialState.js";
 import { createNewSession, recordAction, toResumedSession } from "./session.js";
 
 describe("createNewSession", () => {
-	it("records a replay from the given seed, on original Rogue's 80x22 level", () => {
+	it("records a replay from the given seed, on original Rogue's 80x24 level", () => {
 		const session = createNewSession(42);
 		expect(session.replay).toEqual({
 			width: 80,
-			height: 22,
+			height: 24,
 			seed: 42,
 			actions: [],
 		});

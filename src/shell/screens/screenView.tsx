@@ -19,7 +19,7 @@ import { TextPage } from "./textPage.js";
 import { SetupScreen, TitleScreen } from "./titleScreen.js";
 
 // Picks what to draw for the current screen. The title and text screens
-// take the map's footprint (160 × 22); the manual and 図鑑 opened mid-run
+// take the map's footprint (160 × 24); the manual and 図鑑 opened mid-run
 // are drawn in the map's place like the inventory overlay, so the status
 // bar and log lines stay where they are.
 

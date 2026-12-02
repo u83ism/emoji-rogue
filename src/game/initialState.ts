@@ -20,12 +20,12 @@ import { deriveExploredState } from "./vision.js";
 
 /**
  * A level's size in tiles, as original Rogue's: the whole 80x24 screen
- * (NUMCOLS x NUMLINES) less its message and status lines, all of it shown
- * at once — no scrolling (本人, 2026-12-01). An emoji tile is two terminal
+ * (NUMCOLS x NUMLINES), its message and status lines kept as rock rows
+ * (levelRooms.ts). All of it shown at once — no scrolling (本人, 2026-12-01). An emoji tile is two terminal
  * columns wide, so the map alone needs a 160-column terminal.
  */
 export const DUNGEON_WIDTH = 80;
-export const DUNGEON_HEIGHT = 22;
+export const DUNGEON_HEIGHT = 24;
 
 /**
  * The fields every fresh run starts with, identical between the arena

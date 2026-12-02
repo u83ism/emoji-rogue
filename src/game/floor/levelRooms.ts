@@ -7,10 +7,12 @@ import type { Rng } from "../../rng.js";
 // rooms for passages.c's conn() to turn in (levelTerrain.ts), so a passage
 // never runs along a room's wall.
 //
-// Rogue's map lies on its screen lines 1..NUMLINES-2 (line 0 is the
-// message line, the last one the status line); this map's row r is
-// Rogue's line r + 1, so NUMLINES here is height + 2. Maze rooms (ISMAZE)
-// are not made; dark rooms are rolled by layout.ts.
+// The map is Rogue's whole screen: its row r is Rogue's line r, so
+// NUMLINES is the height. Rogue keeps the level off line 0 (the message
+// line) and the last (the status line), and here those two rows stay
+// rock — the walls drawn beside a passage on the first or last level line
+// need them. Maze rooms (ISMAZE) are not made; dark rooms are rolled by
+// layout.ts.
 
 /** MAXROOMS: the 3x3 cells, numbered left to right, then top to bottom. */
 export const LEVEL_CELLS = 9;
@@ -38,7 +40,7 @@ interface CellSize {
 /** bsze: NUMCOLS / 3 by NUMLINES / 3. */
 const calculateCellSize = (width: number, height: number): CellSize => ({
 	x: Math.floor(width / 3),
-	y: Math.floor((height + 2) / 3),
+	y: Math.floor(height / 3),
 });
 
 /** new_level.c's rnd_room() for each of the rnd(4) gone rooms: distinct cells. */
@@ -63,7 +65,7 @@ const drawRoomInCell = (
 		const height = rollRogue(rng, cell.y - 4) + 4;
 		const x = topX + rollRogue(rng, cell.x - width);
 		const y = topY + rollRogue(rng, cell.y - height);
-		if (y >= 0) {
+		if (y !== 0) {
 			return { gone: false, x, y, width, height };
 		}
 	}
@@ -71,7 +73,7 @@ const drawRoomInCell = (
 
 /**
  * The nine cells' rooms, in cell order. Throws for a map smaller than
- * 12x16 (a programmer error: the game's map is fixed at 40x20) — a cell
+ * 12x18 (a programmer error: the game's map is fixed at 80x24) — a cell
  * must fit a 4x4 walled room, and a top-row cell a 4-tall room with two
  * offsets to roll, or drawRoomInCell's message-line retry never ends.
  */
@@ -87,8 +89,7 @@ export const drawLevelRooms = (
 	const gone = drawGoneCells(rng);
 	return Array.from({ length: LEVEL_CELLS }, (_, index): PlannedRoom => {
 		const topX = (index % 3) * cell.x + 1;
-		/* Rogue's top.y, as a row of this map */
-		const topY = Math.floor(index / 3) * cell.y - 1;
+		const topY = Math.floor(index / 3) * cell.y;
 		if (!gone.has(index)) {
 			return drawRoomInCell(rng, cell, topX, topY);
 		}

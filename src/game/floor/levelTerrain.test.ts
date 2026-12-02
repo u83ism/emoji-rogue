@@ -75,6 +75,16 @@ describe("drawLevelTerrain", () => {
 		}
 	});
 
+	it("leaves the first and last rows (Rogue's message and status lines) rock, so a passage next to them has a wall drawn beyond it", () => {
+		for (const seed of SEEDS) {
+			const { terrain } = drawLevelTerrain(createRng(seed), 80, 24);
+			for (const column of terrain) {
+				expect(column[0]).toBe(1);
+				expect(column[23]).toBe(1);
+			}
+		}
+	});
+
 	it("is deterministic for a seed", () => {
 		expect(drawLevelTerrain(createRng(42), WIDTH, HEIGHT)).toEqual(
 			drawLevelTerrain(createRng(42), WIDTH, HEIGHT),

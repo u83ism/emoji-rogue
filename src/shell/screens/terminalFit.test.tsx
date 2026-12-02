@@ -8,11 +8,11 @@ import {
 } from "./terminalFit.js";
 
 describe("calculateFits", () => {
-	it("needs the whole 80x22 map at two columns a tile, plus the rows around it", () => {
+	it("needs the whole 80x24 map at two columns a tile, plus the rows around it", () => {
 		expect(REQUIRED_COLUMNS).toBe(160);
-		expect(REQUIRED_ROWS).toBe(30);
-		expect(calculateFits({ columns: 160, rows: 30 })).toBe(true);
-		expect(calculateFits({ columns: 159, rows: 30 })).toBe(false);
+		expect(REQUIRED_ROWS).toBe(32);
+		expect(calculateFits({ columns: 160, rows: 32 })).toBe(true);
+		expect(calculateFits({ columns: 159, rows: 32 })).toBe(false);
 		expect(calculateFits({ columns: 200, rows: 29 })).toBe(false);
 	});
 
@@ -29,6 +29,6 @@ describe("TerminalTooSmall", () => {
 			).lastFrame() ?? "";
 		const text = frame.replaceAll("\n", "");
 		expect(text).toContain("120桁×30行");
-		expect(text).toContain("160桁×30行以上");
+		expect(text).toContain("160桁×32行以上");
 	});
 });

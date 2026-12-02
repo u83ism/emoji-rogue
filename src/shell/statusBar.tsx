@@ -17,23 +17,26 @@ const LOW_HP_THRESHOLD = 3;
 
 /**
  * The hunger stage by name, as original Rogue's status() shows "Hungry" /
- * "Weak" / "Faint" and nothing at all while fed — never the food number.
+ * "Weak" / "Faint" — never the food number. Unlike the original, which
+ * shows nothing at all while fed, "普通" stays up so the player knows there
+ * is hunger to watch (the developer's decision, 2026-12-03); colored only
+ * from Hungry on.
  */
 const HUNGER_STAGE_LABELS: Readonly<
-	Record<HungerStage, { readonly text: string; readonly color: string } | null>
+	Record<
+		HungerStage,
+		{ readonly text: string; readonly style: { readonly color?: string } }
+	>
 > = {
-	fed: null,
-	hungry: { text: "空腹", color: "yellow" },
-	weak: { text: "衰弱", color: "redBright" },
-	faint: { text: "飢餓", color: "red" },
+	fed: { text: "普通", style: {} },
+	hungry: { text: "空腹", style: { color: "yellow" } },
+	weak: { text: "衰弱", style: { color: "redBright" } },
+	faint: { text: "飢餓", style: { color: "red" } },
 };
 
 const HungerStageLabel = ({ stage }: { readonly stage: HungerStage }) => {
 	const label = HUNGER_STAGE_LABELS[stage];
-	if (label === null) {
-		return null;
-	}
-	return <Text color={label.color}>🍖 {label.text} </Text>;
+	return <Text {...label.style}>🍖 {label.text} </Text>;
 };
 
 /**

@@ -4,10 +4,10 @@ import { buildArenaGameState } from "../game/initialState.js";
 import { StatusBar } from "./statusBar.js";
 
 describe("StatusBar", () => {
-	it("shows the hunger stage by name, and nothing while fed — never the food number", () => {
+	it('shows the hunger stage by name, "普通" while fed — never the food number', () => {
 		const base = buildArenaGameState(9, 3, 1);
 		const fed = render(<StatusBar state={base} />).lastFrame() ?? "";
-		expect(fed).not.toContain("🍖");
+		expect(fed).toContain("🍖 普通");
 		expect(fed).not.toContain(String(base.playerFood));
 		const weak =
 			render(

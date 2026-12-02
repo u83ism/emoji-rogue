@@ -4,19 +4,19 @@
 
 ## 一言でいうと
 
-rot.js(2012年発のローグライクライブラリ)をフォークし、アルゴリズム部分(マップ生成・FOV・経路探索)を**クラスなしの関数型スタイル + 最新TypeScript**に全面書き換えた「道具箱」(`src/` 直下と `src/map/` 等)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `advanceTurn` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
+rot.js(2012年発のローグライクライブラリ)のフォークとして始まり、その乱数などの小さな土台(`src/` 直下と `src/map/`・`src/path/`、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `advanceTurn` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
 
-原本rot.jsとの挙動互換はフォーク層の全サブシステムで検証済み(乱数消費順まで一致。同じseedなら原本と同じダンジョンが出る)。
+ゲームのルールは本家Rogue 5.4の移植なので、rot.jsのマップ生成器・FOV・A*/Dijkstra・スケジューラ等はゲームから使われなくなり、2026-12-02に削除した(`docs/review-2026-12-02.md`の1章③)。近代化したrot.js全体は`modernization`ブランチ(タグ`modernization-complete`)に残っている。
 
 ## 3層構造と読み順
 
 | 層 | 場所 | 役割 |
 |---|---|---|
-| フォーク層(道具箱) | `src/` 直下・`src/map/`・`src/fov/`・`src/path/` 等 | rot.js由来のアルゴリズム。ゲームを知らない |
+| 土台(rot.js由来) | `src/` 直下・`src/map/`・`src/path/` | 乱数・Result型・座標キー・部屋の形など。ゲームを知らない |
 | ゲーム層(純粋核) | `src/game/` | `advanceTurn(state, action): GameState` のリデューサと、その状態・生成・検証。I/Oなし |
 | シェル層(命令的殻) | `src/shell/`(+エントリポイント `src/main.tsx` のみルート直下) | 入力読み取り・文言化・描画chrome・ファイルI/O。ここだけが効果を持つ |
 
-**フォーク層を読むなら**: ①`src/rng.ts`(純粋な状態遷移 `stepUniform(state) => {value, state}` が全ての土台。グローバルシングルトンは存在しない — 乱数が必要な関数は全て `rng` を明示引数で受け取る) ②`src/result.ts`(10行のResult型。チェーンAPIなし、早期return一択) ③`src/map/digger.ts`(「クラス→ファクトリ関数+クロージャ」変換の代表例)。
+**土台を読むなら**: ①`src/rng.ts`(純粋な状態遷移 `stepUniform(state) => {value, state}` が全ての土台。グローバルシングルトンは存在しない — 乱数が必要な関数は全て `rng` を明示引数で受け取る) ②`src/result.ts`(10行のResult型。チェーンAPIなし、早期return一択)。
 
 **ゲーム層を読むなら**: ①`src/game/state.ts`(`GameState`と`Action`の型定義 = ゲームの全語彙。関数値を含まない完全シリアライズ可能なデータ) ②`src/game/advanceTurn.ts`(リデューサ本体。move/wait/use-item/drop-item/save/quitの6アクション) ③`src/game/events.ts`(`GameEvent` = ゲーム内の出来事の判別可能union。核は文字列を作らず、文言化はシェルの `src/shell/eventMessages.ts` に集約 — i18n規律)。
 
@@ -61,19 +61,11 @@ rot.js(2012年発のローグライクライブラリ)をフォークし、ア�
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
-フォーク層は従来どおり: `src/map/`(生成器8種) `src/fov/`(3アルゴリズム) `src/path/`(A*/Dijkstra) `src/scheduler/`+`src/engine.ts`(未接続のまま温存) `src/lighting.ts` `src/color.ts` `src/text.ts` `src/noise/` `src/stringgenerator.ts`、共有ヘルパー `src/indexing.ts` `src/pointkey.ts` `src/util.ts` `src/constants.ts`、公開バレル `src/index.ts`。
+rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts` `src/constants.ts`(方向ベクトル)、`src/map/`(部屋の形`features.ts`と、初期状態の仮の地形`arena.ts`)、`src/path/`(BOTの経路探索が使う近傍の列挙)。
 
-## map/ の読み方
+## 地形データの形
 
-全生成器は `CreateCallback = (x, y, contents) => void` にセルを流し込む方式(原本のAPI形状を維持)。**列優先 `map[x][y]`** である点に注意 — レンダラー側(`gridFrom`)で行優先に変換している。
-
-- 入門: `arena.ts`(19行) → `ellermaze.ts` → `dividedmaze.ts` / `iceymaze.ts`
-- 中級: `cellular.ts`(セルオートマトン+`connect()`で全空間接続保証)
-- 本丸: `digger.ts` + `features.ts`(Room/Corridorは判別可能union。`corridorIsValid`が検証中にcorridorを短縮するin-place副作用を持つのは原本由来の仕様)
-- `uniform.ts` はタイムアウトを `Result<_, GenerationTimedOut>` で返す唯一の生成器
-- `rogue.ts` はrot.jsの「Rogue風」生成器(3x3セルグリッド)で、本家のコードの移植ではない。マイルストーン104〜122は実際のフロア生成に使っていたが、部屋がセルからはみ出し通路が壁を掘るため、マイルストーン123で本家の`do_rooms()`/`do_passages()`の移植(`game/floor/levelRooms.ts`・`levelTerrain.ts`)に替えた。ライブラリとしては残している。原本の接続パス(`connectRooms`/`connectUnconnectedRooms`)は部屋を接続し損ねることがあるため、`create()`が最後にセルグリッド上のUnion-Findで全接続を保証する(`guaranteeFullConnectivity`)。あわせて、部屋が地図端に接するほど縮んだ場合に壁位置計算がグリッド外に出る/部屋と面していない位置にドアを置く原本由来のバグも修正済み
-
-生成結果の構造保証は `src/map/invariants.test.ts`(25シード×全生成器で連結性・外周壁・決定性を検証)が担っている。生成器をいじったらまずこれを走らせる。
+地形は**列優先 `terrain[x][y]`**(0 = 床、1 = 壁)。rot.jsの生成器の`CreateCallback = (x, y, contents) => void`の形を受け継いでいる。描画(`game/frame.ts`の`buildFrameGrid`)で行優先に変換する。フロアの生成は本家の`do_rooms()`/`do_passages()`の移植(`game/floor/levelRooms.ts`・`levelTerrain.ts`)。
 
 ## レンダラーの設計判断(重要)
 
@@ -81,7 +73,7 @@ BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関
 
 - セル単位の `<Box>` は使わない(Inkの過去の絵文字幅バグ ink#733 の震源地。修正済みだが防御的に避ける)
 - 代わりに `groupIntoRuns()` で同色連続セルを文字列に事前結合し、1行 = `<Box flexDirection="row">` 内の少数の `<Text>` として描画
-- `TILE_W = 2`(1論理セル=1絵文字=2カラム)は設計判断の明文化であって、実測はしない
+- 1論理セル=1絵文字=2カラムは設計判断の明文化であって、実測はしない(`renderer/cell.ts`)
 - **端末ごとの幅の表**(`terminalProfile.ts`): VS Codeの内蔵ターミナル(xterm.js)は幅の表がUnicode 12.1までなので、13.0以降の絵文字を1カラムと数える。`main.tsx`が起動時に`TERM_PROGRAM`から`TerminalProfile`を決め、`groupIntoRuns`がその絵文字の後ろに空白を1つ足す。これも実測ではなく、端末ごとの既知の挙動の決め打ち(`docs/emoji-policy.md`の2026-11-20のADR)
 - 周辺UI(ステータスバー等)は普通にInkのBox/Borderを使ってよい。**chrome内の絵文字はタイルと同じ安定基準**を満たすものだけ許可(マイルストーン68で「chrome絵文字全面禁止」から改訂。💰が先例、現在は🍖💪🦺も使用)
 - 差分描画はInkのreconcilerに全部任せる(自前ANSIバッファは書かない)
@@ -98,7 +90,7 @@ BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関
 - **座標キー**: `src/pointkey.ts` の `encodePointKey/decodePointKey`(`"x,y"`形式)。直書き禁止
 - **構造lint(正当化ベース)**: `scripts/check-structure.ts` が`npm run lint`で、ファイル200行(目安150)とフォルダ15ファイル(目安10、非テスト)を強制。hint→error→justifiedの3段で、超過の容認は**人間裁可の正当化**(ファイル=先頭の`file-size-exception:`コメント、フォルダ=`scripts/structure-exceptions.json`)のみ。フォルダ分割=ドメインモデリングはAIが提案し人間が命名を裁可する(`.claude/rules/file-structure.md`)
 - **構造lintの逆方向(監査hint)**: 上記2チェックは肥大化→分割の一方向にしか反応しない。軸の切り直し・過剰分割の集約はサイズでは検出できないため、`scripts/structure-audit-state.json`の最終監査コミットからの差分規模(ファイル数/行数)に応じてhintのみを出す第3チェックがある(常にhint止まり、errorには昇格しない)。hint発火時や依頼時は`structure-audit`スキルで人間主導のレビューを行う(`.claude/rules/file-structure.md`「The reverse direction」節)
-- テストはソースと同居(`foo.ts` → `foo.test.ts`)。横断テストは `map/generators.test.ts`・`map/invariants.test.ts` と `advanceTurn.test.ts` のファズテスト
+- テストはソースと同居(`foo.ts` → `foo.test.ts`)。横断テストは `advanceTurn.test.ts` のファズテスト
 
 ## 検証コマンド
 

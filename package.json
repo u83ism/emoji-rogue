@@ -1,7 +1,7 @@
 {
 	"name": "emoji-rogue",
 	"version": "0.0.0",
-	"description": "A CLI roguelike rendered in emoji, built on a modernized fork of rot.js's map/FOV/pathfinding/scheduler algorithms",
+	"description": "A CLI roguelike rendered in emoji: a modernization of original Rogue 5.4",
 	"private": true,
 	"type": "module",
 	"engines": {
@@ -9,10 +9,6 @@
 	},
 	"license": "BSD-3-Clause",
 	"exports": {
-		".": {
-			"types": "./dist/index.d.mts",
-			"import": "./dist/index.mjs"
-		},
 		"./game": {
 			"types": "./dist/game/index.d.mts",
 			"import": "./dist/game/index.mjs"

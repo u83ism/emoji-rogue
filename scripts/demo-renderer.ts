@@ -1,47 +1,26 @@
-// Manual smoke test for the Ink renderer: generates a small dungeon and
-// prints it once via GameScreen. Run:
+// Manual smoke test for the Ink renderer: builds a real first floor and
+// prints its map once via GameScreen, as the game draws it at turn one. Run:
 //
-//   npx unrun scripts/demo-renderer.ts
+//   npx unrun scripts/demo-renderer.ts [seed]
 //
 // Visually confirm in your actual terminal (Windows Terminal, etc.) that the
-// emoji tiles line up into a clean rectangular grid with no column drift,
-// especially around the variation-selector tiles (⚠️).
+// emoji tiles line up into a clean rectangular grid with no column drift.
 import { render } from "ink";
 import React from "react";
-import { buildEmptyColumns } from "../src/game/columns.js";
 import {
-	type Cell,
-	createDiggerMap,
-	createRng,
-	GameScreen,
-	gridFrom,
-	parseTerminalProfile,
-	type TileGlyphs,
-} from "../src/index.js";
-import { at } from "../src/indexing.js";
+	buildDungeonGameState,
+	buildFrameGrid,
+	DUNGEON_HEIGHT,
+	DUNGEON_WIDTH,
+} from "../src/game/index.js";
+import { GameScreen, parseTerminalProfile } from "../src/renderer/index.js";
 
-const WIDTH = 40;
-const HEIGHT = 20;
-
-const rng = createRng(Date.now());
-const map = buildEmptyColumns(WIDTH);
-
-createDiggerMap(WIDTH, HEIGHT, rng).create((x, y, value) => {
-	at(map, x)[y] = value;
-});
-
-const glyphs: TileGlyphs = {
-	0: { glyph: "🟫" },
-	1: { glyph: "🧱" },
-	2: { glyph: "🚪" },
-};
-const fallback: Cell = { glyph: "⚠️" };
-
-const grid = gridFrom(map, glyphs, fallback);
+const seed = Number(process.argv[2] ?? Date.now());
+const state = buildDungeonGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, seed);
 
 render(
 	React.createElement(GameScreen, {
-		grid,
+		grid: buildFrameGrid(state),
 		terminalProfile: parseTerminalProfile(process.env.TERM_PROGRAM),
 	}),
 );

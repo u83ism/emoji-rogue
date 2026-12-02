@@ -7,7 +7,7 @@
 export interface Cell {
 	readonly glyph: string;
 	// `| undefined` (not just `?`) so callers may write `fg: undefined`
-	// explicitly under exactOptionalPropertyTypes, matching how game/frame.ts
+	// explicitly under exactOptionalPropertyTypes, matching how game/emoji/frame.ts
 	// sets both fields on the cells it builds.
 	readonly fg?: string | undefined;
 	readonly bg?: string | undefined;

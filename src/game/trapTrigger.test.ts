@@ -5,9 +5,9 @@ import {
 	BEAR_TRAP_STUCK_TURNS,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
 } from "./balance.js";
+import { buildFrameGrid } from "./emoji/frame.js";
+import { TRAP_CELL } from "./emoji/glyphs.js";
 import type { TrapKind } from "./events.js";
-import { buildFrameGrid } from "./frame.js";
-import { TRAP_CELL } from "./glyphs.js";
 import { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
 import { applySearch } from "./search.js";
 import type { Action, Direction, GameState } from "./state.js";

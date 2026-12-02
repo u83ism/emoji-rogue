@@ -5,18 +5,18 @@ import {
 	ROOM_GOLD_CHANCE_PERCENT,
 } from "../../game/balance.js";
 import type { DamageDice } from "../../game/combat/damage.js";
+import { ENEMY_GLYPHS } from "../../game/emoji/enemyGlyphs.js";
+import { ITEM_GLYPHS } from "../../game/emoji/glyphs.js";
 import {
 	ENEMY_HP_DICE_SIDES,
 	ENEMY_STATS,
 } from "../../game/enemies/enemyStats.js";
-import { ENEMY_GLYPHS } from "../../game/enemyGlyphs.js";
 import {
 	ENEMY_KIND_VALUES,
 	ITEM_KIND_VALUES,
 	TRAP_KIND_VALUES,
 } from "../../game/events.js";
 import { calculateEnemyFloorRange } from "../../game/floor/enemies.js";
-import { ITEM_GLYPHS } from "../../game/glyphs.js";
 import { TRAP_NAMES } from "../dungeonEventMessages.js";
 import { ENEMY_NAMES, resolveItemDisplayName } from "../gameNames.js";
 import {

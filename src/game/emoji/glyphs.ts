@@ -1,5 +1,5 @@
-import type { Cell, TileGlyphs } from "../renderer/index.js";
-import type { ItemKind } from "./events.js";
+import type { Cell, TileGlyphs } from "../../renderer/index.js";
+import type { ItemKind } from "../events.js";
 
 // Tile set limited to emoji already verified stable on a real terminal
 // (docs/tasks/modernization.md Stage 5).

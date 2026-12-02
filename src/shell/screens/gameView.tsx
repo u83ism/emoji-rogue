@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import type { ReactNode } from "react";
+import { buildFrameGrid } from "../../game/emoji/frame.js";
 import type { GameEvent } from "../../game/events.js";
-import { buildFrameGrid } from "../../game/frame.js";
 import { calculateScore } from "../../game/score.js";
 import type { GameState, HeldItem } from "../../game/state.js";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.js";

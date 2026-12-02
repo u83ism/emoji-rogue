@@ -6,7 +6,7 @@
 
 ## 採用中
 
-### 地形・プレイヤー・その他(`src/game/glyphs.ts`)
+### 地形・プレイヤー・その他(`src/game/emoji/glyphs.ts`)
 
 | 絵文字 | 用途 | 補足 |
 |---|---|---|
@@ -124,4 +124,4 @@
 
 - `docs/emoji-policy.md` — 絵文字選定の技術基準(4基準・ADR)
 - `docs/catalog.md` — 敵・アイテム・わなのゲームデータ一覧(SSOT生成、本ファイルとは別軸)
-- `src/game/glyphs.ts` / `src/shell/statusBar.tsx` — 実際の割り当て箇所
+- `src/game/emoji/glyphs.ts` / `src/shell/statusBar.tsx` — 実際の割り当て箇所

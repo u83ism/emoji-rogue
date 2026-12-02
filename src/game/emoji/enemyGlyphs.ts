@@ -1,5 +1,5 @@
-import type { Cell } from "../renderer/index.js";
-import type { EnemyKind } from "./events.js";
+import type { Cell } from "../../renderer/index.js";
+import type { EnemyKind } from "../events.js";
 
 // Split out of glyphs.ts (milestone 101 follow-up) once the second batch of
 // original-Rogue monsters pushed that file past the 200-line structure-lint

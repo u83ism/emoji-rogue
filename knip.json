@@ -1,7 +1,6 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
-		"scripts/check-drive-letter.ts!",
 		"scripts/check-structure.ts!",
 		"scripts/demo-renderer.ts!",
 		"scripts/generate-catalog.ts!",

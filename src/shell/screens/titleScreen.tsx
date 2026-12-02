@@ -14,8 +14,6 @@ import { listTitleMenu, type TitleMenuItem } from "./titleSteps.js";
 // The animation (the logo laid tile by tile, the selection's pulse) is pure
 // display: its clock lives here, never in the screen state or GameState.
 
-const GAME_SUBTITLE = "Rogue 5.4 を絵文字で";
-
 const TITLE_MENU_LABELS: Readonly<Record<TitleMenuItem, string>> = {
 	new: "はじめから",
 	continue: "つづきから",
@@ -37,7 +35,6 @@ const CELLS_PER_FRAME = 4;
 const MENU_BOX_WIDTH = 24;
 const BORDER_COLOR = "#78644a";
 const IDLE_ITEM_COLOR = "#8c8ca0";
-const SUBTITLE_COLOR = "#dcc8a0";
 
 interface FrameProps {
 	readonly width: number;
@@ -101,7 +98,6 @@ export const TitleScreen = ({
 	const shownCells = skipped
 		? TITLE_LOGO_CELL_COUNT
 		: Math.min(TITLE_LOGO_CELL_COUNT, frameCount * CELLS_PER_FRAME);
-	const built = shownCells === TITLE_LOGO_CELL_COUNT;
 	const logoRows = buildTitleLogoRows(shownCells, terminalProfile);
 	return (
 		<Box width={width} flexDirection="column">
@@ -114,9 +110,6 @@ export const TitleScreen = ({
 					// biome-ignore lint/suspicious/noArrayIndexKey: the logo's rows are fixed and never reordered
 					<Text key={index}>{row}</Text>
 				))}
-			</Box>
-			<Box marginTop={1} paddingLeft={centerPadding(width, 20)}>
-				<Text color={SUBTITLE_COLOR}>{built ? GAME_SUBTITLE : " "}</Text>
 			</Box>
 			<Box
 				marginTop={1}

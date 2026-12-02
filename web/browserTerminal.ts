@@ -102,6 +102,21 @@ export const createBrowserTerminal = (
 		allowProposedApi: true,
 	});
 	updateTerminalWidthsToInk(terminal.unicode);
+	/* as in Windows Terminal or VS Code's: Ctrl+C with text selected copies it instead of going to the game (xterm.js's selection is its own, not the page's, so the browser's copy never sees it) */
+	terminal.attachCustomKeyEventHandler((event) => {
+		const isCopy =
+			event.type === "keydown" &&
+			(event.ctrlKey || event.metaKey) &&
+			event.key.toLowerCase() === "c" &&
+			terminal.hasSelection();
+		if (!isCopy) {
+			return true;
+		}
+		void navigator.clipboard.writeText(terminal.getSelection());
+		terminal.clearSelection();
+		event.preventDefault();
+		return false;
+	});
 	terminal.open(container);
 	terminal.write(HIDE_CURSOR);
 	updateFontSizeToFit(terminal, container);

@@ -37,14 +37,26 @@ tmux -L verify_emoji_rogue kill-server
 - Clean up `~/.emoji-rogue/` between unrelated verification runs so an old
   save/replay doesn't leak into the next one.
 
-## Browser demo — `demo/`
+## Browser — `web/` (built into `demo/`)
 
-No build step of its own; serve the repo root after `npm run build` and
-drive it with Playwright (Chromium is pre-installed at
-`/opt/pw-browsers/chromium-*/chrome-linux/chrome` in this environment —
-don't run `playwright install`). `demo/main.js` reads `?seed=` from the URL.
-`npm install --no-save playwright-core` if it isn't already a project
-dependency; don't add it to package.json.
+The browser page runs the CLI's own Ink app in a terminal emulator
+(xterm.js), so it is also the easiest way to *see* the real screens from an
+agent session: `npm run build`, then serve `demo/` with Vite's preview
+(`preview({ configFile: "web/vite.config.ts" })` from a script, or
+`npx vite preview --config web/vite.config.ts`) and drive it with
+Playwright (Chromium is pre-installed at
+`/opt/pw-browsers/chromium-*/chrome-linux/chrome` in a Linux sandbox —
+don't run `playwright install`). Keys go to the terminal with
+`page.keyboard.press` (wait ~250 ms after each); take screenshots and read
+them. `?seed=<n>` skips the title like the CLI's `--seed=`. Saves and
+replays live in `localStorage` (`emoji-rogue-save`,
+`emoji-rogue-replay`). `npm install --no-save playwright-core` if it isn't
+already a project dependency; don't add it to package.json.
+
+What the browser can't show: the CLI's own terminals (Windows Terminal's
+emoji widths differ from xterm.js's — the browser matches VS Code's
+terminal, profile `vscode`), and the CLI-only effects (files under
+`~/.emoji-rogue/`, ending the process).
 
 ## Windows (the author's machine)
 
@@ -56,20 +68,15 @@ Chromium). On Windows neither exists:
   lower-case one (`c:...`, or `cd /c/...` in Git Bash) every Vitest file
   fails with `Cannot read properties of undefined (reading 'config')`. Use
   `cd /C/Users/...` or PowerShell's `Set-Location C:...`.
-- **CLI**: there is no PTY to drive Ink from an agent session. The closest
-  stand-in for a real session is a temporary, never-committed harness:
-  copy `src/main.tsx` to `src/appHarness.tmp.tsx` with the final
-  `render(<App />)` replaced by `export { App }`, render it with
-  `ink-testing-library` from a `src/appHarness.tmp.test.tsx`, and feed real
-  key sequences through `stdin.write` (`""` Enter, `""` Esc,
-  `"[B"` ↓; wait ~80 ms after each, longer after Esc). Dump
-  `lastFrame()` to a scratch file to look at the screens — Vitest hides a
-  passing test's console output. The harness touches the real
-  `~/.emoji-rogue/` (it writes `replay.json`, saves and resumes), so back
-  that folder up first and restore it afterwards; delete both harness files
-  before committing (2026-11-28, milestone 122). Then hand the interactive
-  check to the human (Windows Terminal) and record it as pending rather
-  than claiming it was done.
-- **Browser demo**: Playwright with the installed Edge
+- **CLI**: there is no PTY to drive Ink from an agent session. To look at
+  the screens, prefer the browser page above (same app, real rendering).
+  For text-level checks, render `App` (src/shell/screens/app.tsx) with a
+  fake `Platform` through `ink-testing-library` — `app.test.tsx` shows
+  how — and feed keys through `stdin.write` (`""` Enter, `""` Esc,
+  `"[B"` ↓; wait ~80 ms after each, longer after Esc). A fake
+  Platform keeps the real `~/.emoji-rogue/` untouched. Either way, hand the
+  interactive check in Windows Terminal to the human and record it as
+  pending rather than claiming it was done.
+- **Browser**: Playwright with the installed Edge
   (`channel: "msedge"`, `npm install --no-save playwright-core`) — see
-  milestone 77 in docs/tasks/game-history.md.
+  milestone 128 in docs/tasks/game-history.md.

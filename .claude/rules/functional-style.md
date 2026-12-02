@@ -30,3 +30,9 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
   `if`-chains over a union are forbidden past ~3 branches: they carry no exhaustiveness check, so a newly
   added member silently falls into whatever the last branch does (the `applyUseItem` near-miss this rule
   exists to prevent — its trailing block silently treated any unhandled kind as a healing potion).
+  - One exception: a chain of **type guards** that narrows a value into its shapes, where the final branch
+    only compiles because every other shape was returned before it — a member left unhandled is a type
+    error, so the chain *does* carry an exhaustiveness check. Neither a switch over a derived value nor a
+    lookup table can narrow the value itself without a cast. Precedent: `src/game/items/itemShape.ts`'s
+    `viewHeldItem`/`viewFloorItem` (human-approved 2026-12-02). Keep such a chain to one place and let
+    the rest of the code switch over its result.

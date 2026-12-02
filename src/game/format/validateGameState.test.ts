@@ -1377,8 +1377,8 @@ describe("validateGameState", () => {
 		const accepted = validateGameState({
 			...buildValidState(),
 			items: [],
-			inventory: [{ itemId: 1, kind: "poison" }],
-			identifiedItemKinds: ["poison"],
+			inventory: [{ itemId: 1, kind: "poison-potion" }],
+			identifiedItemKinds: ["poison-potion"],
 			events: [
 				{ type: "player-poisoned", payload: { strengthLost: 2 } },
 				{ type: "player-poisoned", payload: { strengthLost: 0 } },
@@ -1386,7 +1386,7 @@ describe("validateGameState", () => {
 		});
 		expect(accepted.ok).toBe(true);
 		if (accepted.ok) {
-			expect(accepted.value.identifiedItemKinds).toEqual(["poison"]);
+			expect(accepted.value.identifiedItemKinds).toEqual(["poison-potion"]);
 		}
 
 		expectRejected(
@@ -1456,7 +1456,9 @@ describe("validateGameState", () => {
 			...buildValidState(),
 			items: [],
 			inventory: [{ itemId: 1, kind: "identify-potion-scroll" }],
-			events: [{ type: "item-kind-identified", payload: { kind: "poison" } }],
+			events: [
+				{ type: "item-kind-identified", payload: { kind: "poison-potion" } },
+			],
 		});
 		expect(accepted.ok).toBe(true);
 
@@ -1473,7 +1475,7 @@ describe("validateGameState", () => {
 		const accepted = validateGameState({
 			...buildValidState(),
 			items: [],
-			inventory: [{ itemId: 1, kind: "strength" }],
+			inventory: [{ itemId: 1, kind: "gain-strength-potion" }],
 			events: [{ type: "player-strengthened", payload: { strength: 17 } }],
 		});
 		expect(accepted.ok).toBe(true);

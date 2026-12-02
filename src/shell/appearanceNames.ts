@@ -4,7 +4,7 @@ import {
 	POTION_KIND_VALUES,
 	POTION_KINDS,
 	type PotionKind,
-	RING_KINDS,
+	RING_KIND_VALUES,
 	type RingKind,
 	SCROLL_KIND_VALUES,
 	type ScrollKind,
@@ -87,7 +87,7 @@ export const formatAppearanceName = (
 			.join(" ");
 		return `『${title}』と書かれた巻物`;
 	}
-	if (isOf<RingKind>(RING_KINDS, kind)) {
+	if (isOf<RingKind>(RING_KIND_VALUES, kind)) {
 		return `${RING_STONES[appearances.ringStones[kind]] ?? "?"}の指輪`;
 	}
 	if (isOf<WandKind>(WAND_KIND_VALUES, kind)) {
@@ -121,7 +121,7 @@ export const resolveUnidentifiedName = (
 	if (POTION_KINDS.includes(kind)) {
 		return "未鑑定の薬";
 	}
-	if (RING_KINDS.some((ringKind) => ringKind === kind)) {
+	if (RING_KIND_VALUES.some((ringKind) => ringKind === kind)) {
 		return UNIDENTIFIED_RING_NAME;
 	}
 	return SCROLL_KIND_VALUES.some((scrollKind) => scrollKind === kind)

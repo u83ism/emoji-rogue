@@ -6,11 +6,11 @@
 // see the rule file for the proposal/approval flow.
 //
 // Checks:
-// 1. File size — game/shell layer source files. hint > HINT_LINES,
-//    error > MAX_LINES. Justify inline: put a comment containing
+// 1. File size — game/shell layer source files. hint > HINT_LINES (only for
+//    files being changed — see readChangedPaths), error > MAX_LINES. Justify inline: put a comment containing
 //    `file-size-exception: <reason>` in the file's first few lines.
 // 2. Folder granularity — every folder under src/. hint > HINT_FILES,
-//    error > MAX_FILES non-test source files. Justify declaratively in
+//    error > MAX_FILES non-test source files (hint only where files are being changed). Justify declaratively in
 //    scripts/structure-exceptions.json ({"folders": {"src/game": "<reason>"}}).
 // 3. Structural drift since last audit — hint-only, never blocks. Checks 1-2
 //    only ever detect monotonic growth (a file/folder got too big). They
@@ -80,6 +80,36 @@ const collectFolders = (root: string): string[] => {
 };
 
 const hints: string[] = [];
+
+/**
+ * The source paths being changed right now (uncommitted, untracked included).
+ * The "over the aim" hints only name these: listed for every file on every
+ * run they were 40-odd lines nobody read, and files grew to just under the
+ * limit before anyone split them (docs/review-2026-12-02.md, ⑥). Shown while
+ * a file is being touched, a hint is a prompt to split by responsibility
+ * before the limit forces it. Undefined (show everything) outside a git checkout.
+ */
+const readChangedPaths = (): ReadonlySet<string> | undefined => {
+	try {
+		const output = execSync(
+			"git diff --name-only HEAD && git ls-files --others --exclude-standard",
+			{ encoding: "utf8" },
+		);
+		return new Set(output.split("\n").filter((line) => line !== ""));
+	} catch {
+		return undefined;
+	}
+};
+const changedPaths = readChangedPaths();
+const isBeingChanged = (path: string): boolean =>
+	changedPaths === undefined || changedPaths.has(path);
+const isFolderBeingChanged = (folder: string): boolean =>
+	changedPaths === undefined ||
+	[...changedPaths].some(
+		(path) =>
+			path.startsWith(`${folder}/`) &&
+			!path.slice(folder.length + 1).includes("/"),
+	);
 const errors: string[] = [];
 
 /* --- Check 1: file sizes (game + shell layers only) --- */
@@ -111,7 +141,7 @@ for (const path of sizeCheckedFiles) {
 		errors.push(
 			`${normalized}: ${lines.length} lines (limit ${MAX_LINES}) — split it, or record a human-approved reason in the first ${PRAGMA_SEARCH_LINES} lines: /* ${PRAGMA} <reason> */`,
 		);
-	} else {
+	} else if (isBeingChanged(normalized)) {
 		hints.push(`${normalized}: ${lines.length} lines (aim ≤${HINT_LINES})`);
 	}
 }
@@ -130,7 +160,7 @@ for (const folder of collectFolders("src")) {
 		errors.push(
 			`${normalized}/: ${count} source files (limit ${MAX_FILES}) — propose a domain split (see .claude/rules/file-structure.md), or record a human-approved reason in scripts/structure-exceptions.json`,
 		);
-	} else {
+	} else if (isFolderBeingChanged(normalized)) {
 		hints.push(`${normalized}/: ${count} source files (aim ≤${HINT_FILES})`);
 	}
 }

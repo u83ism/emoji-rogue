@@ -243,8 +243,8 @@ describe("buildFrameGrid", () => {
 
 	it("draws poison and strength potions with the same glyph as a real potion (unidentified)", () => {
 		const wide = buildArenaGameState(30, 5, 1);
-		const poison = { x: 12, y: 2, kind: "poison" as const };
-		const strength = { x: 12, y: 2, kind: "strength" as const };
+		const poison = { x: 12, y: 2, kind: "poison-potion" as const };
+		const strength = { x: 12, y: 2, kind: "gain-strength-potion" as const };
 		expect(buildFrameGrid({ ...wide, items: [poison] })[2]?.[12]?.glyph).toBe(
 			"💊",
 		);

@@ -1,6 +1,6 @@
 import { at } from "../../indexing.js";
 import type { Room } from "../../map/features.js";
-import { decodePointKey, encodePointKey } from "../../pointkey.js";
+import { encodePointKey } from "../../pointkey.js";
 import type { Rng } from "../../rng.js";
 import type { GameState, Position } from "../state.js";
 
@@ -44,30 +44,38 @@ export const isInsideRoom = (room: Room, position: Position): boolean =>
 	position.y >= room.y1 &&
 	position.y <= room.y2;
 
-/** Within one tile (Chebyshev) of any of the room's door tiles. */
-const isNearDoor = (room: Room, position: Position): boolean =>
-	Object.keys(room.doors).some((doorKey) => {
-		const [doorX, doorY] = decodePointKey(doorKey);
-		return (
-			Math.abs(doorX - position.x) <= 1 && Math.abs(doorY - position.y) <= 1
-		);
-	});
+/* Original Rogue retries without limit; this many misses means no free room tile is left */
+const ROOM_FLOOR_ATTEMPTS = 1000;
 
 /**
- * Whether `position` lies inside some room's interior AND away from that
- * room's doorways — a tile the player can always walk around. Stairs and
- * traps are restricted to such tiles (2026-07-18 playtest feedback): stepping
- * on stairs descends immediately and traps are invisible, so either of them
- * on a corridor or doorway tile is unavoidable and can physically block
- * exploration.
+ * Original Rogue's find_floor(NULL, …), which puts_things() (the items, the
+ * amulet) and new_level() (the traps, the staircase) all use: a random room
+ * (rnd_room), a random tile inside it (rnd_pos), retried while that tile is
+ * taken — here, no longer in `pool` — then taken out of the pool. So these
+ * never land in a corridor or a doorway, and a small room gets as many as a
+ * big one. Undefined when ROOM_FLOOR_ATTEMPTS go by without a free tile.
  */
-export const isRoomTileAwayFromDoors = (
+export const drawRoomFloorTile = (
 	rooms: readonly Room[],
-	position: Position,
-): boolean =>
-	rooms.some(
-		(room) => isInsideRoom(room, position) && !isNearDoor(room, position),
-	);
+	pool: Position[],
+	rng: Rng,
+): Position | undefined => {
+	if (rooms.length === 0) {
+		return undefined;
+	}
+	for (let attempt = 0; attempt < ROOM_FLOOR_ATTEMPTS; attempt++) {
+		const room = at(rooms, rng.getUniformInt(0, rooms.length - 1));
+		const x = rng.getUniformInt(room.x1, room.x2);
+		const y = rng.getUniformInt(room.y1, room.y2);
+		const index = pool.findIndex((tile) => tile.x === x && tile.y === y);
+		if (index !== -1) {
+			const picked = at(pool, index);
+			pool.splice(index, 1);
+			return picked;
+		}
+	}
+	return undefined;
+};
 
 /**
  * Every floor tile, for spawning the floor's things. The player is placed

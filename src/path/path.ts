@@ -1,8 +1,6 @@
 import { DIRS } from "../constants.js";
 import { toXy } from "../indexing.js";
-import type { Result } from "../result.js";
 
-export type ComputeCallback = (x: number, y: number) => void;
 export type PassableCallback = (x: number, y: number) => boolean;
 /** Whether one step from (fromX, fromY) to the neighboring (toX, toY) is allowed — for rules on the edge rather than the tile, like no cutting a corner diagonally. */
 export type StepCallback = (
@@ -11,27 +9,6 @@ export type StepCallback = (
 	toX: number,
 	toY: number,
 ) => boolean;
-
-export interface PathOptions {
-	topology: 4 | 6 | 8;
-	/** Absent, every step between passable neighbors is allowed. */
-	canStep?: StepCallback;
-}
-
-/** No path exists between the two points, given the current passability. */
-export type NoPathFound = "no-path-found";
-
-/**
- * Computes a path from (fromX, fromY) towards a target fixed at creation
- * time, invoking `callback` for each point along the way. Returns a Result
- * so callers can distinguish "no path exists" (an expected, normal-path
- * outcome) from a path that was found.
- */
-export type Path = (
-	fromX: number,
-	fromY: number,
-	callback: ComputeCallback,
-) => Result<void, NoPathFound>;
 
 /**
  * The direction vectors used for neighbor lookups, in the order pathfinders

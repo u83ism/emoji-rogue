@@ -7,11 +7,9 @@ import { buildArenaGameState } from "./initialState.js";
 import type { Enemy, GameState } from "./state.js";
 import {
 	computePlayerVisiblePoints,
-	computeVisiblePoints,
 	deriveExploredState,
 	findVisibleEnemies,
 	nameEnemy,
-	VIEW_RADIUS,
 } from "./vision.js";
 
 /**
@@ -35,47 +33,6 @@ const buildUnexplored = (width: number, height: number): boolean[][] => {
 	}
 	return columns;
 };
-
-describe("computeVisiblePoints", () => {
-	it("sees a whole small arena, including its walls", () => {
-		const state = buildArenaGameState(9, 7, 1);
-		const visible = computeVisiblePoints(
-			state.terrain,
-			state.player,
-			VIEW_RADIUS,
-		);
-		for (let x = 0; x < 9; x++) {
-			for (let y = 0; y < 7; y++) {
-				expect(visible.has(encodePointKey(x, y))).toBe(true);
-			}
-		}
-	});
-
-	it("walls block sight", () => {
-		const visible = computeVisiblePoints(
-			CORRIDOR_TERRAIN,
-			{ x: 1, y: 1 },
-			VIEW_RADIUS,
-		);
-		expect(visible.has(encodePointKey(2, 1))).toBe(true);
-		/* the blocking wall itself is visible... */
-		expect(visible.has(encodePointKey(3, 1))).toBe(true);
-		/* ...but nothing behind it is */
-		expect(visible.has(encodePointKey(4, 1))).toBe(false);
-		expect(visible.has(encodePointKey(5, 1))).toBe(false);
-	});
-
-	it("respects a custom radius, seeing far fewer tiles when it shrinks", () => {
-		const state = buildArenaGameState(9, 7, 1);
-		const wide = computeVisiblePoints(state.terrain, state.player, VIEW_RADIUS);
-		const narrow = computeVisiblePoints(state.terrain, state.player, 1);
-		expect(narrow.size).toBeLessThan(wide.size);
-		expect(narrow.has(encodePointKey(state.player.x, state.player.y))).toBe(
-			true,
-		);
-		expect(narrow.has(encodePointKey(0, 0))).toBe(false);
-	});
-});
 
 describe("computePlayerVisiblePoints", () => {
 	/** A 15x9 arena whose middle is one room x 4..10, y 2..6; the player at its center (7,4). */

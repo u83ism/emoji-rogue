@@ -1,28 +1,6 @@
-import { createPreciseShadowcastingFov } from "../fov/index.js";
 import { encodePointKey } from "../pointkey.js";
 import type { EnemyName } from "./events.js";
 import type { DungeonRoom, Enemy, GameState, Position } from "./state.js";
-
-/** How far floor generation looks from the player's start (spawnPool.ts) when keeping monsters out of the first view — generation only. */
-export const VIEW_RADIUS = 8;
-
-/** The tiles in line of sight within `radius` of `origin` (precise shadowcasting) — only floor generation's spawn pool still uses this. */
-export const computeVisiblePoints = (
-	terrain: GameState["terrain"],
-	origin: GameState["player"],
-	radius: number,
-): ReadonlySet<string> => {
-	const lightPasses = (x: number, y: number): boolean => terrain[x]?.[y] === 0;
-	const fov = createPreciseShadowcastingFov(lightPasses);
-
-	const visible = new Set<string>();
-	fov(origin.x, origin.y, radius, (x, y, _range, visibility) => {
-		if (visibility > 0) {
-			visible.add(encodePointKey(x, y));
-		}
-	});
-	return visible;
-};
 
 /** The room whose floor or walls `position` lies in (doors included), if any — original Rogue's roomin(). */
 export const findRoomAt = (

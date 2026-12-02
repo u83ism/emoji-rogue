@@ -2,7 +2,7 @@
 
 絵文字で描画するCLIローグライク。ASCIIの制約下で表現を磨いたRogueの精神を、「等幅ではないが意味を持つ記号」である絵文字で現代的にやり直す試み(絵文字ゲームシリーズ第1弾)。
 
-土台は[rot.js](https://github.com/ondras/rot.js)のフォークで、マップ生成・FOV・経路探索・ターン制スケジューリングを関数型スタイル+最新TypeScriptに全面書き換えたもの。その上に純粋リデューサ方式のゲーム層とInk製絵文字レンダラーを載せている。
+[rot.js](https://github.com/ondras/rot.js)のフォークとして始まり(関数型スタイル+最新TypeScriptに全面書き換え)、その上に純粋リデューサ方式のゲーム層とInk製絵文字レンダラーを載せている。ゲームのルールは本家Rogue 5.4の移植なので、今ゲームが使うrot.js由来の部分は乱数などの小さな土台だけ(マップ生成器等は2026-12-02に削除し、`modernization`ブランチに残している)。
 
 ## 現在の状態
 
@@ -98,6 +98,7 @@ npx vite preview --config web/vite.config.ts
 - [docs/tasks/game.md](docs/tasks/game.md) — ゲーム開発タスクトラッカー(やること・判断待ち)
 - [docs/tasks/game-notes.md](docs/tasks/game-notes.md) — 開発メモ(経緯・判断の記録と条件付きの保留)
 - [docs/tasks/game-history.md](docs/tasks/game-history.md) — 完了済みマイルストーンの全記録
+- [docs/review-2026-12-02.md](docs/review-2026-12-02.md) — プロジェクト全体レビュー(コード・履歴・rules/skills・ライセンス、2026-12-02時点の記録)
 - [docs/tasks/modernization.md](docs/tasks/modernization.md) — rot.js近代化改修の全記録(完了済み)
 
 ## 近代化rot.jsコアだけ欲しい場合
@@ -106,4 +107,4 @@ npx vite preview --config web/vite.config.ts
 
 ## ライセンス
 
-原本rot.jsと同じ [BSD-3-Clause](license.txt)。rot.jsの作者は [Ondřej Žára](https://github.com/ondras)。
+[BSD-3-Clause](license.txt)(© 2026 ゆうやみ)。[license.txt](license.txt)には、元になったものの表示も載せている: フォーク元の[rot.js](https://github.com/ondras/rot.js)(© Ondřej Žára、BSD-3-Clause)、ルールと一部のゲームロジックの移植元の[Rogue 5.4](https://github.com/lcn2/rogue5.4)(© Michael Toy, Ken Arnold and Glenn Wichman、BSD-3-Clause)、乱数のAlea(© Johannes Baagøe、MIT)。ブラウザ版はページ上部の「ライセンス」から、同梱しているnpmパッケージのライセンス一覧(`third-party-licenses.md`、ビルド時にViteが書き出す)と合わせて読める。

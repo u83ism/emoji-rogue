@@ -94,7 +94,7 @@ describe("decideItemToUse", () => {
 	it("equips a permanent-upside potion just sitting in inventory", () => {
 		const state = {
 			...baseState(),
-			inventory: [consumable(1, "strength")],
+			inventory: [consumable(1, "gain-strength-potion")],
 		};
 		expect(decideItemToUse(state)).toEqual({ itemId: 1 });
 	});
@@ -103,10 +103,10 @@ describe("decideItemToUse", () => {
 		const state = {
 			...baseState(),
 			inventory: [
-				consumable(1, "poison"),
-				consumable(2, "confusion"),
-				consumable(3, "blindness"),
-				consumable(4, "hallucination"),
+				consumable(1, "poison-potion"),
+				consumable(2, "confusion-potion"),
+				consumable(3, "blindness-potion"),
+				consumable(4, "hallucination-potion"),
 			],
 		};
 		expect(decideItemToUse(state)).toBeUndefined();
@@ -115,7 +115,7 @@ describe("decideItemToUse", () => {
 	it("skips a disabled kind and falls through to the next priority item", () => {
 		const state = {
 			...baseState(),
-			inventory: [weapon(1), consumable(2, "strength")],
+			inventory: [weapon(1), consumable(2, "gain-strength-potion")],
 		};
 		expect(decideItemToUse(state, new Set(["weapon"]))).toEqual({ itemId: 2 });
 	});
@@ -157,7 +157,7 @@ describe("decideItemToUse", () => {
 			inventory: [
 				armor(1, { equipped: false }),
 				armor(2, { equipped: true }),
-				consumable(3, "enchant-armor"),
+				consumable(3, "enchant-armor-scroll"),
 			],
 		};
 		expect(decideItemToUse(state)).toEqual({ itemId: 3 });
@@ -168,7 +168,7 @@ describe("decideItemToUse", () => {
 			...baseState(),
 			inventory: [
 				armor(1, { equipped: false }),
-				consumable(2, "enchant-armor"),
+				consumable(2, "enchant-armor-scroll"),
 			],
 		};
 		expect(decideItemToUse(state)?.itemId).not.toBe(2);
@@ -177,7 +177,7 @@ describe("decideItemToUse", () => {
 	it("holds onto an enchant-weapon scroll with no weapon wielded", () => {
 		const state = {
 			...baseState(),
-			inventory: [consumable(1, "enchant-weapon")],
+			inventory: [consumable(1, "enchant-weapon-scroll")],
 		};
 		expect(decideItemToUse(state)).toBeUndefined();
 	});
@@ -187,7 +187,7 @@ describe("decideItemToUse", () => {
 			...baseState(),
 			inventory: [
 				armor(1, { equipped: true, rustProtected: true }),
-				consumable(2, "protect-armor"),
+				consumable(2, "protect-armor-scroll"),
 			],
 		};
 		expect(decideItemToUse(state)).toBeUndefined();

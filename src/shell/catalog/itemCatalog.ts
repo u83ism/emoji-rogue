@@ -119,22 +119,22 @@ export const ITEM_CATALOG: Readonly<Record<ItemKind, ItemCatalogEntry>> = {
 		spawn: itemDrawShare("hold-monster-scroll"),
 		effect: `周囲${HOLD_MONSTER_SCROLL_RANGE}マス以内の起きている敵を、攻撃されるまでその場で止める(いなければ何も起きずに無くなる)`,
 	},
-	"enchant-weapon": {
+	"enchant-weapon-scroll": {
 		catalogName: "武器強化の巻物",
 		category: "巻物",
-		spawn: itemDrawShare("enchant-weapon"),
+		spawn: itemDrawShare("enchant-weapon-scroll"),
 		effect: `装備中の武器の命中補正かダメージ補正のどちらか(半々)を${ENCHANT_WEAPON_BONUS}恒久的に上げ、呪いも解く(武器を装備していなければ何も起きずに無くなる)`,
 	},
-	"enchant-armor": {
+	"enchant-armor-scroll": {
 		catalogName: "防具強化の巻物",
 		category: "巻物",
-		spawn: itemDrawShare("enchant-armor"),
+		spawn: itemDrawShare("enchant-armor-scroll"),
 		effect: `装備中の防具の防御力を${ENCHANT_ARMOR_BONUS}恒久的に上げ、呪いも解く(防具を装備していなければ何も起きずに無くなる)`,
 	},
-	"protect-armor": {
+	"protect-armor-scroll": {
 		catalogName: "防具保護の巻物",
 		category: "巻物",
-		spawn: itemDrawShare("protect-armor"),
+		spawn: itemDrawShare("protect-armor-scroll"),
 		effect:
 			"装備中の防具を錆びなくする(アクエーターの錆攻撃を無効化。防具を装備していなければ何も起きずに無くなる)",
 	},

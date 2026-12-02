@@ -2,9 +2,7 @@
 // Tuning knobs, all in one place. Since milestone 111 the combat numbers
 // follow original Rogue 5.4 (docs/rogue-5.4-spec.md): the enemies' own table
 // lives in enemies/enemyStats.ts, and what stays here is the player's side
-// plus the knobs of this game's own mechanics. damage.ts's older rollDamage()
-// (a normal-distribution roll tried and rolled back in game-history.md
-// milestone 15) stays dormant, unrelated to the dice below.
+// plus the knobs of this game's own mechanics.
 
 import type { DamageDice } from "./combat/damage.js";
 import type { RingKind } from "./events.js";
@@ -13,13 +11,6 @@ import type { RingKind } from "./events.js";
 export const PLAYER_MAX_HP = 12;
 /** Original Rogue's starting strength (INIT_STATS) — see strength.ts for what it adds to hits. */
 export const PLAYER_START_STRENGTH = 16;
-/**
- * Standard deviation for damage.ts's rollDamage(), which nothing currently
- * calls — melee combat uses the discrete-dice constants below instead. Kept
- * dormant so the normal-distribution pattern is ready if wanted elsewhere.
- */
-export const DAMAGE_VARIANCE_STDDEV = 0.5;
-
 /**
  * Original Rogue's swing(): a d20 plus the attacker's to-hit bonus must
  * reach 20 - attacker level - defender armor class. Restated on the

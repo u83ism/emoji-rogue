@@ -28,7 +28,7 @@ describe("applyMagicDetectionPotion", () => {
 			awake: false,
 			speed: "normal",
 			held: false,
-			carried: [{ x: 0, y: 0, kind: "poison" }],
+			carried: [{ x: 0, y: 0, kind: "poison-potion" }],
 			mean: false,
 			gazeUsed: false,
 			confused: false,

@@ -68,9 +68,10 @@ describe("descendStairs", () => {
 				y >= startRoom.y1 &&
 				y <= startRoom.y2;
 			for (const enemy of state.enemies) {
+				/* + 1: a treasure room's monsters are drawn one floor deeper (original Rogue's treas_room() raises level) */
 				expect(
 					calculateEnemyFloorRange(enemy.kind).firstFloor,
-				).toBeLessThanOrEqual(state.floor);
+				).toBeLessThanOrEqual(state.floor + 1);
 				if (!isInStartRoom(enemy.x, enemy.y)) {
 					expect(enemy.awake).toBe(false);
 				}

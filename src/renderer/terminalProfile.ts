@@ -4,7 +4,7 @@
  * table of known per-terminal behavior (docs/emoji-policy.md's ADR of
  * 2026-11-20).
  *
- * - "standard": Windows Terminal — every map glyph takes the full TILE_W.
+ * - "standard": Windows Terminal — every map glyph takes its full 2 columns.
  * - "vscode": VS Code's integrated terminal (xterm.js), whose width table
  *   stops at Unicode 12.1, so newer emoji are counted as 1 column even
  *   though the font still draws them 2 columns wide.

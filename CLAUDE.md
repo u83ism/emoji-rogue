@@ -1,6 +1,6 @@
 # emoji-rogue
 
-A CLI roguelike rendered in emoji, built on a modernized fork of rot.js's map generation / FOV / pathfinding / turn scheduling algorithms.
+A CLI roguelike rendered in emoji: a modernization of original Rogue 5.4. It started as a fork of rot.js; only a small base of it remains (the RNG, Result, point keys) — the modernized rot.js as a whole lives on the `modernization` branch.
 
 - Rich terminal UI is in scope too, not just the emoji map: color, animation, overlays, panels and input feel are goals of the modernization, not mere permitted chrome. The width-measurement constraints are lines to stay within, not the aim (see `docs/design.md`'s コンセプト方針).
 - Concept: a modernization of original Rogue 5.4 — visuals and code are modernized, **game rules and balance deliberately stay exactly as in 5.4**. Any deviation from 5.4 is to be fixed toward 5.4 by default, not raised as an open question (see `docs/design.md`'s コンセプト方針 for the only exceptions).

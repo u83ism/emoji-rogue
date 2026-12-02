@@ -81,39 +81,39 @@ describe("items/scrolls", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [
 				{ itemId: 1, kind: "identify-potion-scroll" as const },
-				{ itemId: 2, kind: "blindness" as const },
+				{ itemId: 2, kind: "blindness-potion" as const },
 			],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
 			payload: { itemId: 1, targetItemId: 2 },
 		});
-		expect(next.inventory).toEqual([{ itemId: 2, kind: "blindness" }]);
+		expect(next.inventory).toEqual([{ itemId: 2, kind: "blindness-potion" }]);
 		expect(next.identifiedItemKinds).toEqual([
-			"blindness",
+			"blindness-potion",
 			"identify-potion-scroll",
 		]);
 		expect(next.events).toEqual([
-			{ type: "item-kind-identified", payload: { kind: "blindness" } },
+			{ type: "item-kind-identified", payload: { kind: "blindness-potion" } },
 		]);
 	});
 
 	it("an identify scroll pointed at a potion already known is still used up", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
-			identifiedItemKinds: ["blindness"] as const,
+			identifiedItemKinds: ["blindness-potion"] as const,
 			inventory: [
 				{ itemId: 1, kind: "identify-potion-scroll" as const },
-				{ itemId: 2, kind: "blindness" as const },
+				{ itemId: 2, kind: "blindness-potion" as const },
 			],
 		};
 		const next = advanceTurn(state, {
 			type: "use-item",
 			payload: { itemId: 1, targetItemId: 2 },
 		});
-		expect(next.inventory).toEqual([{ itemId: 2, kind: "blindness" }]);
+		expect(next.inventory).toEqual([{ itemId: 2, kind: "blindness-potion" }]);
 		expect(next.identifiedItemKinds).toEqual([
-			"blindness",
+			"blindness-potion",
 			"identify-potion-scroll",
 		]);
 	});

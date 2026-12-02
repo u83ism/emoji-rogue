@@ -49,28 +49,28 @@ export const ITEM_KIND_VALUES = [
 	"armor",
 	"food-ration",
 	"fruit",
-	"poison",
+	"poison-potion",
 	"teleport-scroll",
 	"mapping-scroll",
 	"identify-potion-scroll",
-	"strength",
+	"gain-strength-potion",
 	"regeneration-ring",
 	"sustenance-ring",
-	"enchant-weapon",
-	"enchant-armor",
-	"confusion",
+	"enchant-weapon-scroll",
+	"enchant-armor-scroll",
+	"confusion-potion",
 	"slow-wand",
-	"levitation",
-	"protect-armor",
-	"blindness",
-	"raise-level",
-	"detect-monster",
+	"levitation-potion",
+	"protect-armor-scroll",
+	"blindness-potion",
+	"raise-level-potion",
+	"detect-monster-potion",
 	"remove-curse-scroll",
 	"teleport-wand",
 	"stealth-ring",
 	"magic-missile-wand",
 	"confuse-monster-scroll",
-	"hallucination",
+	"hallucination-potion",
 	"hold-monster-scroll",
 	"aggravate-monster-ring",
 	"protection-ring",
@@ -113,7 +113,7 @@ export const ITEM_KIND_VALUES = [
 export type ItemKind = (typeof ITEM_KIND_VALUES)[number];
 
 /** The rings — any two can be worn at once, one per hand (see items/rings/rings.ts). */
-export const RING_KINDS = [
+export const RING_KIND_VALUES = [
 	"regeneration-ring",
 	"sustenance-ring",
 	"stealth-ring",
@@ -130,9 +130,9 @@ export const RING_KINDS = [
 	"searching-ring",
 ] as const satisfies readonly ItemKind[];
 
-export type RingKind = (typeof RING_KINDS)[number];
+export type RingKind = (typeof RING_KIND_VALUES)[number];
 
-const RING_KIND_LIST: readonly ItemKind[] = RING_KINDS;
+const RING_KIND_LIST: readonly ItemKind[] = RING_KIND_VALUES;
 
 /** The two foods — original Rogue's FOOD with o_which 0 (a ration) and 1 (the fruit). */
 export const FOOD_KINDS = [
@@ -171,7 +171,7 @@ export const isValuedRingKind = (kind: ItemKind): kind is ValuedRingKind =>
 const EQUIPMENT_ITEM_KIND_VALUES = [
 	"weapon",
 	"armor",
-	...RING_KINDS,
+	...RING_KIND_VALUES,
 ] as const satisfies readonly ItemKind[];
 
 /** The equippable subset of ItemKind — held as a HeldItem with equip/curse state (see GameState.inventory). */
@@ -261,14 +261,14 @@ interface ItemEventPayload {
 
 export const POTION_KIND_VALUES = [
 	"heal-potion",
-	"poison",
-	"strength",
-	"confusion",
-	"levitation",
-	"blindness",
-	"raise-level",
-	"detect-monster",
-	"hallucination",
+	"poison-potion",
+	"gain-strength-potion",
+	"confusion-potion",
+	"levitation-potion",
+	"blindness-potion",
+	"raise-level-potion",
+	"detect-monster-potion",
+	"hallucination-potion",
 	"restore-strength-potion",
 	"extra-healing-potion",
 	"haste-self-potion",
@@ -298,9 +298,9 @@ export const SCROLL_KIND_VALUES = [
 	"teleport-scroll",
 	"mapping-scroll",
 	"identify-potion-scroll",
-	"enchant-weapon",
-	"enchant-armor",
-	"protect-armor",
+	"enchant-weapon-scroll",
+	"enchant-armor-scroll",
+	"protect-armor-scroll",
 	"remove-curse-scroll",
 	"confuse-monster-scroll",
 	"hold-monster-scroll",
@@ -319,7 +319,7 @@ export type ScrollKind = (typeof SCROLL_KIND_VALUES)[number];
 
 export const IDENTIFIABLE_ITEM_KINDS: readonly ItemKind[] = [
 	...POTION_KIND_VALUES,
-	...RING_KINDS,
+	...RING_KIND_VALUES,
 	...WAND_KIND_VALUES,
 	...SCROLL_KIND_VALUES,
 ];

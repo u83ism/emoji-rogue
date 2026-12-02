@@ -9,7 +9,7 @@ import {
 	ARMOR_STATS,
 	WEAPON_STATS,
 } from "../../game/items/equipment/equipmentKinds.js";
-import { ARMOR_WORTH } from "../../game/score.js";
+import { ARMOR_WORTH } from "../../game/itemWorth.js";
 import { EQUIPMENT_NAMES } from "../gameNames.js";
 
 // The catalog's weapon and armor sections (catalog.ts assembles the whole

@@ -4,19 +4,19 @@
 
 ## 一言でいうと
 
-rot.js(2012年発のローグライクライブラリ)をフォークし、アルゴリズム部分(マップ生成・FOV・経路探索)を**クラスなしの関数型スタイル + 最新TypeScript**に全面書き換えた「道具箱」(`src/` 直下と `src/map/` 等)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `advanceTurn` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
+rot.js(2012年発のローグライクライブラリ)のフォークとして始まり、その乱数などの小さな土台(`src/` 直下と `src/map/`・`src/path/`、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `advanceTurn` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
 
-原本rot.jsとの挙動互換はフォーク層の全サブシステムで検証済み(乱数消費順まで一致。同じseedなら原本と同じダンジョンが出る)。
+ゲームのルールは本家Rogue 5.4の移植なので、rot.jsのマップ生成器・FOV・A*/Dijkstra・スケジューラ等はゲームから使われなくなり、2026-12-02に削除した(`docs/review-2026-12-02.md`の1章③)。近代化したrot.js全体は`modernization`ブランチ(タグ`modernization-complete`)に残っている。
 
 ## 3層構造と読み順
 
 | 層 | 場所 | 役割 |
 |---|---|---|
-| フォーク層(道具箱) | `src/` 直下・`src/map/`・`src/fov/`・`src/path/` 等 | rot.js由来のアルゴリズム。ゲームを知らない |
+| 土台(rot.js由来) | `src/` 直下・`src/map/`・`src/path/` | 乱数・Result型・座標キー・部屋の形など。ゲームを知らない |
 | ゲーム層(純粋核) | `src/game/` | `advanceTurn(state, action): GameState` のリデューサと、その状態・生成・検証。I/Oなし |
 | シェル層(命令的殻) | `src/shell/`(+エントリポイント `src/main.tsx` のみルート直下) | 入力読み取り・文言化・描画chrome・ファイルI/O。ここだけが効果を持つ |
 
-**フォーク層を読むなら**: ①`src/rng.ts`(純粋な状態遷移 `stepUniform(state) => {value, state}` が全ての土台。グローバルシングルトンは存在しない — 乱数が必要な関数は全て `rng` を明示引数で受け取る) ②`src/result.ts`(10行のResult型。チェーンAPIなし、早期return一択) ③`src/map/digger.ts`(「クラス→ファクトリ関数+クロージャ」変換の代表例)。
+**土台を読むなら**: ①`src/rng.ts`(純粋な状態遷移 `stepUniform(state) => {value, state}` が全ての土台。グローバルシングルトンは存在しない — 乱数が必要な関数は全て `rng` を明示引数で受け取る) ②`src/result.ts`(10行のResult型。チェーンAPIなし、早期return一択)。
 
 **ゲーム層を読むなら**: ①`src/game/state.ts`(`GameState`と`Action`の型定義 = ゲームの全語彙。関数値を含まない完全シリアライズ可能なデータ) ②`src/game/advanceTurn.ts`(リデューサ本体。move/wait/use-item/drop-item/save/quitの6アクション) ③`src/game/events.ts`(`GameEvent` = ゲーム内の出来事の判別可能union。核は文字列を作らず、文言化はシェルの `src/shell/eventMessages.ts` に集約 — i18n規律)。
 
@@ -42,7 +42,7 @@ rot.js(2012年発のローグライクライブラリ)をフォークし、ア�
 |---|---|
 | `state.ts` / `events.ts` / `balance.ts` | 型定義(GameState/Action) / イベントunion+kindカタログ(値配列が正、型は導出) / 全調整ノブ |
 | `advanceTurn.ts` | リデューサ本体。`trapTrigger.ts`(罠)・`teleport.ts`(ランダム転移)が脇を固める |
-| `items/` | アイテムドメイン: `use.ts`のdefaultなし網羅switch(**kind追加時のハンドラ書き忘れはコンパイルエラー**)が`equipment/`・`potions/`・`scrolls/`・`wands/`・`rings/`(種別ごとのフォルダ、同日分割)と`food.ts`へ分配。`equipment/`は武器・防具の着脱と数値、装備に効く巻物(2026-11-21本人裁可で分割)。`inventory/`は持ち物の出し入れ(`inventory.ts`・拾得`pickups.ts`・`drop.ts`・拾った物を持ち物にする`heldItemFactory.ts`。同日分割) |
+| `items/` | アイテムドメイン: `itemShape.ts`が種類を「武器・防具・2種の指輪・杖・それ以外」の形に振り分ける唯一の場所(床と持ち物の行き来やセーブの読み直しは、杖や指輪の種類を並べ直さずに形でswitchする)。`use.ts`のdefaultなし網羅switch(**kind追加時のハンドラ書き忘れはコンパイルエラー**)が`equipment/`・`potions/`・`scrolls/`・`wands/`・`rings/`(種別ごとのフォルダ、同日分割)と`food.ts`へ分配。`equipment/`は武器・防具の着脱と数値、装備に効く巻物(2026-11-21本人裁可で分割)。`inventory/`は持ち物の出し入れ(`inventory.ts`・拾得`pickups.ts`・`drop.ts`・拾った物を持ち物にする`heldItemFactory.ts`。同日分割) |
 | `throw.ts` | 武器を投げる(`throw-item`アクション)。視界内の最も近い敵への自動照準、命中判定、外れた武器の落下。命中・ダメージの式は`combat/`から使う |
 | `startingInventory.ts` | 新規開始時の持ち物(本家の初期装備) |
 | `combat/` | 戦闘の解決と、その数値の式(2026-11-21の構造監査で`src/game/`直下と`items/`から集約)。`combat.ts`(プレイヤー側の攻撃解決、共通コア`applyEnemyHit`)・`hitChance.ts`(プレイヤー・投擲・矢の罠・敵の命中率)・`damage.ts`(`rollToHit`/`rollDamageDice`)・`strength.ts`(力と、その命中・ダメージ補正、毒による低下)・`experience.ts`(経験値とレベルアップ) |
@@ -50,9 +50,9 @@ rot.js(2012年発のローグライクライブラリ)をフォークし、ア�
 | `enemyGlyphs.ts` | 敵26種のグリフ+選定理由コメント(`glyphs.ts`から分離——26種分のコメントで200行超過のため) |
 | `floor/` | フロア遷移`transitions.ts`とフロア生成: `layout.ts`(組み立て)・`rooms.ts`(部屋ごとの金貨と敵。本家の`do_rooms()`)・`enemies.ts`(敵の種類と生成)/`items.ts`(アイテムと罠の配置)+`spawnTable.ts`(スポーンテーブル — **配列順=rng消費順**。並び替えは全シードを変える)・`spawnPool.ts`(抽選プール) |
 | `turnEnd/` | ターン終了時に毎回自動で進む処理。`hunger.ts`(空腹)・`regeneration.ts`(自然回復と再生の指輪)・`wanderer.ts`(徘徊モンスターの追加出現)と、「残りターンを1減らし0で解除イベント」だけの状態異常6種(混乱・浮遊・盲目・麻痺・索敵・幻覚)をフィールド表で回す`statusCountdowns.ts`。全て`applyTurnEndTicks`から呼ばれる |
-| `format/` | セーブ・リプレイの**純粋な**形式化とパース+検証(`SAVE_FORMAT_VERSION`/`REPLAY_FORMAT_VERSION`、`validateGameState`/`validateReplay`、リプレイ再構築`replay.ts`)。ファイルI/Oはシェル側 |
+| `format/` | セーブ・リプレイの**純粋な**形式化とパース+検証(`SAVE_FORMAT_VERSION`/`REPLAY_FORMAT_VERSION`、`validateGameState`/`validateReplay`、リプレイ再構築`replay.ts`)。ファイルI/Oはシェル側。セーブの検証は`schema.ts`の小さな組み合わせ関数で書く: `validateGameState.ts`の`GAME_STATE`が`GameState`の全フィールドを1回ずつ並べ(**フィールドを足して検証を書き忘れるとコンパイルエラー**)、アイテムは`itemChecks.ts`、イベントは`eventPayloads.ts`/`itemEventPayloads.ts`、フィールド間の整合(床の上か・上限以下か)は`crossFieldChecks.ts` |
 | `vision.ts` / `frame.ts` / `glyphs.ts` | 本家どおりの見え方の導出(明るい部屋は部屋全体、暗い部屋と通路は周囲1マス。可視集合は保存せず毎回導出、既踏破のみ状態。暗い部屋は出ると床の記憶が消える) / フレーム構築 / 絵文字辞書 |
-| `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
+| `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `itemWorth.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 勝ったときの持ち物の売値 / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
 | `index.ts` | ゲーム層の公開APIバレル(`scripts/`のBOT・リプレイ確認・カタログ生成向け) |
 
 シェル層 `src/shell/`: `statusBar.tsx`・`inventoryOverlay.tsx`(chrome部品) / `eventMessages.ts`(`formatEvent`本体。持ち物を使う系の文言は`itemEventMessages.ts`)+`messages.ts`(スコアの短い文言)+`gameNames.ts`(イベント→日本語。ロケール差し替え点) / `systemMessages.ts`(ですます調のシステム通知 — ログとは別物) / `saveFile.ts`・`replayFile.ts`(ファイルI/O) / `cliArgs.ts` / `session.ts`(新しい冒険・再開・1手ごとのリプレイ記録) / `catalog/`(`docs/catalog.md`生成の一式: `catalog.ts`・`catalogData.ts`(罠+共有型)・`enemyCatalog.ts`・`itemCatalog.ts`・`potionCatalog.ts`・`ringCatalog.ts`。同じ文書をゲーム内の図鑑用に項目へ分け直す`catalogEntries.ts`) / `screens/`(端末アプリ本体`app.tsx`(画面の移り変わり・入力・効果の実行。セーブの置き場所・端末の種類・シード・やめたときの行き先は`Platform`として受け取り、CLIとブラウザで違うのはここだけ)と、CLIの画面: タイトル(ロゴの字形と絵文字は`titleLogo.ts`、積み上がるアニメーションの時計は`titleScreen.tsx`の中だけに持つ)・冒険の準備・操作方法・図鑑・終了の確認。どの画面かとキーでの移り変わりは純粋関数`screen.ts`・`titleSteps.ts`で、GameStateには入れない。文章の折り返しとページ分けは`pagination.ts`、ゲーム中の描画は`gameView.tsx`、画面の振り分けは`screenView.tsx`、端末が地図を映すのに足りるかの確認は`terminalFit.tsx`)。エントリポイント`src/main.tsx`(ファイルに書く`Platform`を渡して`App`を描くだけ)はビルド設定の都合でルート直下。
@@ -61,27 +61,19 @@ rot.js(2012年発のローグライクライブラリ)をフォークし、ア�
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
-フォーク層は従来どおり: `src/map/`(生成器8種) `src/fov/`(3アルゴリズム) `src/path/`(A*/Dijkstra) `src/scheduler/`+`src/engine.ts`(未接続のまま温存) `src/lighting.ts` `src/color.ts` `src/text.ts` `src/noise/` `src/stringgenerator.ts`、共有ヘルパー `src/indexing.ts` `src/pointkey.ts` `src/util.ts` `src/constants.ts`、公開バレル `src/index.ts`。
+rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts` `src/constants.ts`(方向ベクトル)、`src/map/`(部屋の形`features.ts`と、初期状態の仮の地形`arena.ts`)、`src/path/`(BOTの経路探索が使う近傍の列挙)。
 
-## map/ の読み方
+## 地形データの形
 
-全生成器は `CreateCallback = (x, y, contents) => void` にセルを流し込む方式(原本のAPI形状を維持)。**列優先 `map[x][y]`** である点に注意 — レンダラー側(`gridFrom`)で行優先に変換している。
-
-- 入門: `arena.ts`(19行) → `ellermaze.ts` → `dividedmaze.ts` / `iceymaze.ts`
-- 中級: `cellular.ts`(セルオートマトン+`connect()`で全空間接続保証)
-- 本丸: `digger.ts` + `features.ts`(Room/Corridorは判別可能union。`corridorIsValid`が検証中にcorridorを短縮するin-place副作用を持つのは原本由来の仕様)
-- `uniform.ts` はタイムアウトを `Result<_, GenerationTimedOut>` で返す唯一の生成器
-- `rogue.ts` はrot.jsの「Rogue風」生成器(3x3セルグリッド)で、本家のコードの移植ではない。マイルストーン104〜122は実際のフロア生成に使っていたが、部屋がセルからはみ出し通路が壁を掘るため、マイルストーン123で本家の`do_rooms()`/`do_passages()`の移植(`game/floor/levelRooms.ts`・`levelTerrain.ts`)に替えた。ライブラリとしては残している。原本の接続パス(`connectRooms`/`connectUnconnectedRooms`)は部屋を接続し損ねることがあるため、`create()`が最後にセルグリッド上のUnion-Findで全接続を保証する(`guaranteeFullConnectivity`)。あわせて、部屋が地図端に接するほど縮んだ場合に壁位置計算がグリッド外に出る/部屋と面していない位置にドアを置く原本由来のバグも修正済み
-
-生成結果の構造保証は `src/map/invariants.test.ts`(25シード×全生成器で連結性・外周壁・決定性を検証)が担っている。生成器をいじったらまずこれを走らせる。
+地形は**列優先 `terrain[x][y]`**(0 = 床、1 = 壁)。rot.jsの生成器の`CreateCallback = (x, y, contents) => void`の形を受け継いでいる。描画(`game/frame.ts`の`buildFrameGrid`)で行優先に変換する。フロアの生成は本家の`do_rooms()`/`do_passages()`の移植(`game/floor/levelRooms.ts`・`levelTerrain.ts`)。
 
 ## レンダラーの設計判断(重要)
 
 `docs/design.md` の核心制約「**絵文字の実行時幅計測を信用しない**」をInk採用と両立させるためのハイブリッド:
 
-- セル単位の `<Box>` は使罠い(Inkの過去の絵文字幅バグ ink#733 の震源地。修正済みだが防御的に避ける)
+- セル単位の `<Box>` は使わない(Inkの過去の絵文字幅バグ ink#733 の震源地。修正済みだが防御的に避ける)
 - 代わりに `groupIntoRuns()` で同色連続セルを文字列に事前結合し、1行 = `<Box flexDirection="row">` 内の少数の `<Text>` として描画
-- `TILE_W = 2`(1論理セル=1絵文字=2カラム)は設計判断の明文化であって、実測はしない
+- 1論理セル=1絵文字=2カラムは設計判断の明文化であって、実測はしない(`renderer/cell.ts`)
 - **端末ごとの幅の表**(`terminalProfile.ts`): VS Codeの内蔵ターミナル(xterm.js)は幅の表がUnicode 12.1までなので、13.0以降の絵文字を1カラムと数える。`main.tsx`が起動時に`TERM_PROGRAM`から`TerminalProfile`を決め、`groupIntoRuns`がその絵文字の後ろに空白を1つ足す。これも実測ではなく、端末ごとの既知の挙動の決め打ち(`docs/emoji-policy.md`の2026-11-20のADR)
 - 周辺UI(ステータスバー等)は普通にInkのBox/Borderを使ってよい。**chrome内の絵文字はタイルと同じ安定基準**を満たすものだけ許可(マイルストーン68で「chrome絵文字全面禁止」から改訂。💰が先例、現在は🍖💪🦺も使用)
 - 差分描画はInkのreconcilerに全部任せる(自前ANSIバッファは書かない)
@@ -94,24 +86,24 @@ BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関
 - **Result vs throw**: 「正常系の失敗」はResult、型が正しければ到達不能な箇所はthrow(`throw new Error("unreachable: ...")`)
 - **unionの分岐はlookupテーブルか網羅switch**(`balance.ts`の`ENEMY_MAX_HP`イディオム / `items/use.ts`のdefaultなしswitch)。3分岐超のif連鎖は禁止
 - **union要素名は文脈なしで自己記述的に**(`"teleport-scroll"`。カテゴリ1号が汎用名を占拠しない)
-- **`noUncheckedIndexedAccess` 対応**: 範囲内が証明済みの添字アクセスは `src/indexing.ts` の `at()`(素の `!` や `as` は使罠い)
+- **`noUncheckedIndexedAccess` 対応**: 範囲内が証明済みの添字アクセスは `src/indexing.ts` の `at()`(素の `!` や `as` は使わない)
 - **座標キー**: `src/pointkey.ts` の `encodePointKey/decodePointKey`(`"x,y"`形式)。直書き禁止
 - **構造lint(正当化ベース)**: `scripts/check-structure.ts` が`npm run lint`で、ファイル200行(目安150)とフォルダ15ファイル(目安10、非テスト)を強制。hint→error→justifiedの3段で、超過の容認は**人間裁可の正当化**(ファイル=先頭の`file-size-exception:`コメント、フォルダ=`scripts/structure-exceptions.json`)のみ。フォルダ分割=ドメインモデリングはAIが提案し人間が命名を裁可する(`.claude/rules/file-structure.md`)
 - **構造lintの逆方向(監査hint)**: 上記2チェックは肥大化→分割の一方向にしか反応しない。軸の切り直し・過剰分割の集約はサイズでは検出できないため、`scripts/structure-audit-state.json`の最終監査コミットからの差分規模(ファイル数/行数)に応じてhintのみを出す第3チェックがある(常にhint止まり、errorには昇格しない)。hint発火時や依頼時は`structure-audit`スキルで人間主導のレビューを行う(`.claude/rules/file-structure.md`「The reverse direction」節)
-- テストはソースと同居(`foo.ts` → `foo.test.ts`)。横断テストは `map/generators.test.ts`・`map/invariants.test.ts` と `advanceTurn.test.ts` のファズテスト
+- テストはソースと同居(`foo.ts` → `foo.test.ts`)。横断テストは `advanceTurn.test.ts` のファズテスト
 
 ## 検証コマンド
 
 ```
 npm run typecheck   # tsc --noEmit(エラー0が正常)
 npm run lint        # Biome + 構造lint(行数+フォルダ粒度、正当化ベース)
-npm run knip        # 未使用ファイル・export検出
+npm run knip        # 未使用ファイル・export検出(--productionでテストからしか使われないexportも)
 npm test            # Vitest
 npm run build       # tsdown → dist/
 npm run check       # 上の5つを順に全部(コミット前はこれ1本)
 ```
 
-**cwdのドライブ文字が小文字(`c:...`、Git Bashなら`cd /c/...`)だと`npm test`は全テストファイルが`Cannot read properties of undefined (reading 'config')`で失敗する**(2026-11-12、同じファイルが`/c/`で失敗・`/C/`で成功することを確認)。大文字のドライブ文字で入り直すこと(`cd /C/Users/...`、またはPowerShellで`Set-Location C:...`)。発動条件は詰め切れていない(2026-11-21、同じ`/c/`から通ることもあった)ので、次に踏んだら`node -e "console.log(process.cwd(), process.env.PWD)"`の出力を一緒に記録すること。
+**cwdのドライブ文字が小文字(`c:...`、Git Bashなら`cd /c/...`)だと、Vitestは全テストファイルが`Cannot read properties of undefined (reading 'config')`で失敗する**。`npm test`/`npm run check`は`scripts/run-with-deadline.ts`がドライブ文字を大文字にして起動するので気にしなくてよい(2026-12-02)。`npx vitest run <ファイル>`のように直接流すときだけ、大文字のドライブ文字で入り直す(`cd /C/Users/...`、またはPowerShellで`Set-Location C:...`)。
 
 **`npm test`は`scripts/run-with-deadline.ts`越しに120秒で打ち切る**(普段は全体で10秒弱)。Vitestのテストごとの時間制限は同期の無限ループを止められず、外から止めるとワーカーの`node.exe`が残るため、時間切れでプロセスごと消す(2026-12-01、地図生成の引き直しループが終わらず10分固まった)。打ち切られたら、変えたテストファイルだけを`npx vitest run <ファイル>`で流して犯人を探す。新しいループを書いたら、全体より先にそのファイルのテストを流すこと。
 

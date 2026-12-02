@@ -14,6 +14,7 @@ import {
 	hasItemIdentity,
 	type ItemKind,
 	isRingKind,
+	isWandKind,
 	WEAPON_KIND_VALUES,
 } from "../../events.js";
 import type { HeldItem, Item, Position } from "../../state.js";
@@ -23,6 +24,7 @@ import {
 	drawWeightedKind,
 	rollFoundBonus,
 } from "../identityRolls.js";
+import { viewFloorItem } from "../itemShape.js";
 
 /**
  * How a weapon/armor/ring's identity is rolled and how a floor Item becomes
@@ -62,35 +64,20 @@ export const buildFloorItem = (
 	if (isRingKind(kind)) {
 		return buildFloorRing(kind, itemId, position, rng);
 	}
+	if (isWandKind(kind)) {
+		return {
+			...position,
+			kind,
+			identity: {
+				itemId,
+				charges:
+					kind === "light-wand"
+						? rng.getUniformInt(LIGHT_WAND_CHARGES_MIN, LIGHT_WAND_CHARGES_MAX)
+						: rng.getUniformInt(WAND_CHARGES_MIN, WAND_CHARGES_MAX),
+			},
+		};
+	}
 	switch (kind) {
-		case "slow-wand":
-		case "teleport-wand":
-		case "magic-missile-wand":
-		case "polymorph-wand":
-		case "cancellation-wand":
-		case "invisibility-wand":
-		case "drain-life-wand":
-		case "lightning-wand":
-		case "cold-wand":
-		case "fire-wand":
-		case "light-wand":
-		case "nothing-wand":
-		case "teleport-to-wand":
-		case "haste-monster-wand":
-			return {
-				...position,
-				kind,
-				identity: {
-					itemId,
-					charges:
-						kind === "light-wand"
-							? rng.getUniformInt(
-									LIGHT_WAND_CHARGES_MIN,
-									LIGHT_WAND_CHARGES_MAX,
-								)
-							: rng.getUniformInt(WAND_CHARGES_MIN, WAND_CHARGES_MAX),
-				},
-			};
 		case "weapon": {
 			const weaponKind = drawWeightedKind(
 				rng,
@@ -148,43 +135,21 @@ export const buildFloorItem = (
  * its own counter when this branch actually runs).
  */
 export const toHeldItem = (item: Item, freshItemId: number): HeldItem => {
-	switch (item.kind) {
+	const view = viewFloorItem(item);
+	switch (view.shape) {
 		case "weapon":
-			return { kind: "weapon", equipped: false, ...item.identity };
+			return { kind: view.item.kind, equipped: false, ...view.item.identity };
 		case "armor":
-			return { kind: "armor", equipped: false, ...item.identity };
-		case "regeneration-ring":
-		case "sustenance-ring":
-		case "stealth-ring":
-		case "aggravate-monster-ring":
-		case "sustain-strength-ring":
-		case "adornment-ring":
-		case "teleportation-ring":
-		case "maintain-armor-ring":
-		case "see-invisible-ring":
-		case "searching-ring":
-			return { kind: item.kind, equipped: false, ...item.identity };
-		case "protection-ring":
-		case "add-strength-ring":
-		case "dexterity-ring":
-		case "increase-damage-ring":
-			return { kind: item.kind, equipped: false, ...item.identity };
-		case "slow-wand":
-		case "teleport-wand":
-		case "magic-missile-wand":
-		case "polymorph-wand":
-		case "cancellation-wand":
-		case "invisibility-wand":
-		case "drain-life-wand":
-		case "lightning-wand":
-		case "cold-wand":
-		case "fire-wand":
-		case "light-wand":
-		case "nothing-wand":
-		case "teleport-to-wand":
-		case "haste-monster-wand":
-			return { kind: item.kind, ...item.identity };
-		default:
-			return { itemId: freshItemId, kind: item.kind };
+			return { kind: view.item.kind, equipped: false, ...view.item.identity };
+		case "plain-ring":
+			return { kind: view.item.kind, equipped: false, ...view.item.identity };
+		case "valued-ring":
+			return { kind: view.item.kind, equipped: false, ...view.item.identity };
+		case "wand":
+			return { kind: view.item.kind, ...view.item.identity };
+		case "scare-monster-scroll":
+			return { itemId: freshItemId, kind: view.item.kind };
+		case "consumable":
+			return { itemId: freshItemId, kind: view.item.kind };
 	}
 };

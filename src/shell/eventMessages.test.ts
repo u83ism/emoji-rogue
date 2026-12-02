@@ -135,7 +135,7 @@ describe("formatEvent", () => {
 				"再生の指輪は呪われていた……外せなくなってしまった!",
 			],
 			[
-				{ type: "scroll-wasted", payload: { kind: "enchant-weapon" } },
+				{ type: "scroll-wasted", payload: { kind: "enchant-weapon-scroll" } },
 				"武器強化の巻物を読んだが、何も起きなかった",
 			],
 			[
@@ -231,7 +231,7 @@ describe("formatEvent", () => {
 				"地図の巻物を読んだ。フロア全体が明らかになった!",
 			],
 			[
-				{ type: "item-kind-identified", payload: { kind: "poison" } },
+				{ type: "item-kind-identified", payload: { kind: "poison-potion" } },
 				"毒薬がどれか判明した。以後この種類は実名で表示される",
 			],
 			[
@@ -471,11 +471,14 @@ describe("formatEvent", () => {
 			),
 		).toBe("未鑑定の薬を拾った");
 		expect(
-			formatEvent({ type: "item-picked-up", payload: { kind: "poison" } }, []),
+			formatEvent(
+				{ type: "item-picked-up", payload: { kind: "poison-potion" } },
+				[],
+			),
 		).toBe("未鑑定の薬を拾った");
 		expect(
 			formatEvent(
-				{ type: "item-picked-up", payload: { kind: "confusion" } },
+				{ type: "item-picked-up", payload: { kind: "confusion-potion" } },
 				[],
 			),
 		).toBe("未鑑定の薬を拾った");
@@ -489,36 +492,45 @@ describe("formatEvent", () => {
 			),
 		).toBe("回復薬を拾った");
 		expect(
-			formatEvent({ type: "item-picked-up", payload: { kind: "poison" } }, [
-				"poison",
-			]),
+			formatEvent(
+				{ type: "item-picked-up", payload: { kind: "poison-potion" } },
+				["poison-potion"],
+			),
 		).toBe("毒薬を拾った");
 		/* identifying one potion kind does not reveal the other */
 		expect(
-			formatEvent({ type: "item-picked-up", payload: { kind: "poison" } }, [
-				"heal-potion",
-			]),
+			formatEvent(
+				{ type: "item-picked-up", payload: { kind: "poison-potion" } },
+				["heal-potion"],
+			),
 		).toBe("未鑑定の薬を拾った");
 	});
 
 	it("respects identification state for inventory-full and item-dropped too", () => {
 		expect(
-			formatEvent({ type: "inventory-full", payload: { kind: "poison" } }, []),
+			formatEvent(
+				{ type: "inventory-full", payload: { kind: "poison-potion" } },
+				[],
+			),
 		).toBe("未鑑定の薬を持てなかった。持ち物がいっぱいだ");
 		expect(
-			formatEvent({ type: "item-dropped", payload: { kind: "poison" } }, [
-				"poison",
-			]),
+			formatEvent(
+				{ type: "item-dropped", payload: { kind: "poison-potion" } },
+				["poison-potion"],
+			),
 		).toBe("毒薬を足元に置いた");
 	});
 
 	it("respects identification state for a stolen potion-family item too", () => {
 		expect(
-			formatEvent({ type: "item-stolen", payload: { kind: "poison" } }, []),
+			formatEvent(
+				{ type: "item-stolen", payload: { kind: "poison-potion" } },
+				[],
+			),
 		).toBe("ニンフに未鑑定の薬を盗まれた!");
 		expect(
-			formatEvent({ type: "item-stolen", payload: { kind: "poison" } }, [
-				"poison",
+			formatEvent({ type: "item-stolen", payload: { kind: "poison-potion" } }, [
+				"poison-potion",
 			]),
 		).toBe("ニンフに毒薬を盗まれた!");
 	});

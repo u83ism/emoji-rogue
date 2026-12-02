@@ -18,7 +18,21 @@ if (!Number.isFinite(seconds) || seconds <= 0 || command.length === 0) {
 }
 
 const isWindows = process.platform === "win32";
+/*
+ * On Windows, Vitest run from a cwd with a lower-case drive letter (`c:\...` —
+ * the VS Code integrated shell's default, and what `cd /c/...` gives in Git
+ * Bash) fails every test file with "Cannot read properties of undefined
+ * (reading 'config')". Starting it from the same path with the letter
+ * upper-cased avoids that (checked 2026-12-02: lower-case, the first file
+ * failed; upper-cased, all 133 files passed). Run it through npx
+ * (package.json's test script): a bare `vitest` goes through the
+ * node_modules/.bin shim npm put on PATH with the lower-case letter, which
+ * loads Vitest from the lower-case path again. This replaced a guard that
+ * only stopped the run, whose advice had to be repeated in four documents.
+ */
+const cwd = process.cwd().replace(/^[a-z]:/, (drive) => drive.toUpperCase());
 const child = spawn(command.join(" "), {
+	cwd,
 	shell: true,
 	stdio: "inherit",
 	/* its own process group, so the whole tree can be killed on POSIX */

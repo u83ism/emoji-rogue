@@ -83,11 +83,11 @@ export const applyItemEffect = (
 		case "see-invisible-ring":
 		case "searching-ring":
 			return applyToggleRingEquip(state, item);
-		case "enchant-weapon":
+		case "enchant-weapon-scroll":
 			return applyUseEnchantWeaponScroll(state);
-		case "enchant-armor":
+		case "enchant-armor-scroll":
 			return applyUseEnchantArmorScroll(state);
-		case "protect-armor":
+		case "protect-armor-scroll":
 			return applyUseProtectArmorScroll(state);
 		case "remove-curse-scroll":
 			return applyUseRemoveCurseScroll(state);
@@ -171,14 +171,14 @@ export const applyItemEffect = (
 		case "haste-monster-wand":
 			return applyUseHasteMonsterWand(state, direction);
 		case "heal-potion":
-		case "poison":
-		case "strength":
-		case "confusion":
-		case "levitation":
-		case "blindness":
-		case "raise-level":
-		case "detect-monster":
-		case "hallucination":
+		case "poison-potion":
+		case "gain-strength-potion":
+		case "confusion-potion":
+		case "levitation-potion":
+		case "blindness-potion":
+		case "raise-level-potion":
+		case "detect-monster-potion":
+		case "hallucination-potion":
 		case "restore-strength-potion":
 		case "extra-healing-potion":
 		case "haste-self-potion":

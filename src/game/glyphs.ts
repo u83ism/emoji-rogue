@@ -49,35 +49,35 @@ export const ITEM_GLYPHS: Readonly<Record<ItemKind, Cell>> = {
 	"food-ration": { glyph: "🍖" },
 	fruit: { glyph: "🍎" },
 	/* Same glyph as heal-potion, on purpose — poison is unidentified until drunk. */
-	poison: { glyph: "💊" },
+	"poison-potion": { glyph: "💊" },
 	/* Also the same glyph — strength is unidentified until drunk too. */
-	strength: { glyph: "💊" },
+	"gain-strength-potion": { glyph: "💊" },
 	/* Same glyph again — confusion is unidentified until drunk too. */
-	confusion: { glyph: "💊" },
+	"confusion-potion": { glyph: "💊" },
 	/* Same glyph again — levitation is unidentified until drunk too. */
-	levitation: { glyph: "💊" },
+	"levitation-potion": { glyph: "💊" },
 	/* Same glyph again — blindness is unidentified until drunk too. */
-	blindness: { glyph: "💊" },
+	"blindness-potion": { glyph: "💊" },
 	/* Same glyph again — paralysis is unidentified until drunk too. */
 	/* Same glyph again — raise-level is unidentified until drunk too. */
-	"raise-level": { glyph: "💊" },
+	"raise-level-potion": { glyph: "💊" },
 	/* Same glyph again — detect-monster is unidentified until drunk too. */
-	"detect-monster": { glyph: "💊" },
+	"detect-monster-potion": { glyph: "💊" },
 	/* Same glyph again — life is unidentified until drunk too. */
 	/* Same glyph again — hallucination is unidentified until drunk too. */
-	hallucination: { glyph: "💊" },
+	"hallucination-potion": { glyph: "💊" },
 	/* Scroll: single-codepoint, Unicode 6.0. Every scroll kind shares this
 	 * glyph — genre convention (Mystery Dungeon et al.) is that item art is
 	 * fixed per category, and identity is conveyed by the name shown on
 	 * pickup, not by varying the icon. Unlike wands/rings below, scrolls are
 	 * not anonymous (their real name shows immediately), so the shared glyph
 	 * carries no gameplay weight here — it's purely the genre convention. */
-	"protect-armor": { glyph: "📜" },
+	"protect-armor-scroll": { glyph: "📜" },
 	"teleport-scroll": { glyph: "📜" },
 	"mapping-scroll": { glyph: "📜" },
 	"identify-potion-scroll": { glyph: "📜" },
-	"enchant-weapon": { glyph: "📜" },
-	"enchant-armor": { glyph: "📜" },
+	"enchant-weapon-scroll": { glyph: "📜" },
+	"enchant-armor-scroll": { glyph: "📜" },
 	"remove-curse-scroll": { glyph: "📜" },
 	/* Ring: single-codepoint, Unicode 6.0. */
 	"regeneration-ring": { glyph: "💍" },

@@ -23,8 +23,8 @@ export interface ItemUseDecision {
  * guessing involved.
  */
 const PERMANENT_UPSIDE_POTION_KINDS: readonly ItemKind[] = [
-	"raise-level",
-	"strength",
+	"raise-level-potion",
+	"gain-strength-potion",
 ];
 
 const findHeld = (
@@ -109,7 +109,7 @@ export const decideItemToUse = (
 	const enchantWeapon = decideEquipmentScrollUse(
 		state,
 		disabledKinds,
-		"enchant-weapon",
+		"enchant-weapon-scroll",
 		(item) => item.kind === "weapon",
 	);
 	if (enchantWeapon !== undefined) {
@@ -119,7 +119,7 @@ export const decideItemToUse = (
 	const enchantArmor = decideEquipmentScrollUse(
 		state,
 		disabledKinds,
-		"enchant-armor",
+		"enchant-armor-scroll",
 		(item) => item.kind === "armor",
 	);
 	if (enchantArmor !== undefined) {
@@ -129,7 +129,7 @@ export const decideItemToUse = (
 	const protectArmor = decideEquipmentScrollUse(
 		state,
 		disabledKinds,
-		"protect-armor",
+		"protect-armor-scroll",
 		(item) => item.kind === "armor" && !item.rustProtected,
 	);
 	if (protectArmor !== undefined) {

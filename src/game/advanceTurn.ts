@@ -146,9 +146,12 @@ const applyMove = (state: GameState, direction: Direction): MoveOutcome => {
 		};
 	}
 	const walked = deriveExploredState({ ...stateWithRng, player: { x, y } });
-	/* stepping in through a door: original Rogue's enter_room() */
+	/* stepping in through a door: original Rogue's enter_room() — a maze
+	 * has no door, so walking into one is not entering a room */
+	const room = findPlayerRoom(walked);
 	const entered =
-		findPlayerRoom(walked) !== undefined &&
+		room !== undefined &&
+		!room.maze &&
 		findPlayerRoom(stateWithRng) === undefined
 			? applyRoomEntryWake(walked)
 			: walked;

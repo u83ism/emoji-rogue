@@ -690,7 +690,7 @@ describe("doors", () => {
 		const dark = {
 			...state,
 			player: { x: 6, y: 2 },
-			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true }],
+			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true, maze: false }],
 		};
 		expect(buildFrameGrid(dark)[2]?.[0]).toEqual({
 			glyph: "　",
@@ -698,10 +698,29 @@ describe("doors", () => {
 		});
 	});
 
+	it("draws a maze's floor as passage, and its open edge as no door", () => {
+		/* the same opened arena, but the room is a maze */
+		const arena = buildArenaGameState(9, 5, 1);
+		const terrain = arena.terrain.map((column, x) =>
+			column.map((tile, y) => (x === 0 && y === 2 ? 0 : tile)),
+		);
+		const maze = {
+			...arena,
+			terrain,
+			player: { x: 1, y: 2 },
+			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: false, maze: true }],
+		};
+		const grid = buildFrameGrid(maze);
+		const passage = buildFrameGrid({ ...maze, rooms: [] })[2]?.[2];
+		expect(grid[2]?.[2]).toEqual(passage);
+		expect(grid[2]?.[0]).toEqual(passage);
+		expect(grid[2]?.[0]).not.toEqual({ glyph: "🚪" });
+	});
+
 	it("draws a passage apart from a room's floor, seen and remembered", () => {
 		/* the 2026-12-01 report: two passages side by side read as a dark room */
 		const start = buildArenaGameState(30, 5, 1);
-		const room = { x1: 1, y1: 1, x2: 10, y2: 3, dark: false };
+		const room = { x1: 1, y1: 1, x2: 10, y2: 3, dark: false, maze: false };
 		const withRoom = deriveExploredState({
 			...start,
 			rooms: [room],

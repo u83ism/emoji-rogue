@@ -127,7 +127,9 @@ export const buildArenaGameState = (
 		hiddenTiles: [],
 		stairs: pickArenaStairs(columns, player),
 		/* the arena is one lit room inside its walls */
-		rooms: [{ x1: 1, y1: 1, x2: width - 2, y2: height - 2, dark: false }],
+		rooms: [
+			{ x1: 1, y1: 1, x2: width - 2, y2: height - 2, dark: false, maze: false },
+		],
 		amulet: undefined,
 		/* a separate stream, so the fixture's own rng stays exactly the seed's */
 		appearances: rollItemAppearances(createRng(seed)),

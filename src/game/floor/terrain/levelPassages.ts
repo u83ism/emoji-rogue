@@ -1,13 +1,6 @@
-import type { Rng } from "../../rng.js";
-import { buildEmptyColumns } from "../columns.js";
-import type { Position } from "../state.js";
-import {
-	drawLevelRooms,
-	LEVEL_CELLS,
-	type PlannedRoom,
-	rollRogue,
-} from "./levelRooms.js";
-import { addDoors, type Room } from "./roomShape.js";
+import type { Rng } from "../../../rng.js";
+import type { Position } from "../../state.js";
+import { LEVEL_CELLS, type PlannedRoom, rollRogue } from "./levelRooms.js";
 
 // Original Rogue 5.4's passages.c: do_passages() joins the nine cells
 // (levelRooms.ts) with a spanning tree plus 0 to 4 extra passages; conn()
@@ -30,6 +23,44 @@ const NEIGHBOURS: readonly (readonly number[])[] = [
 
 type Point = [number, number];
 
+/* Rogue retries without limit; past this, the edge cannot be hit by rolling (below) */
+const MAZE_END_ATTEMPTS = 1000;
+
+/**
+ * Where a passage meets `room`: `roll` once for a plain room; for a maze,
+ * rolled again until it lands on one of the maze's passages, as conn() does.
+ * The original can roll forever when the edge's only passages lie outside
+ * the rolled range (an edge on an odd offset, where passages are sparse):
+ * after MAZE_END_ATTEMPTS this takes a random passage tile on the same edge
+ * line instead.
+ */
+const rollPassageEnd = (
+	rng: Rng,
+	room: PlannedRoom,
+	roll: () => Point,
+): Point => {
+	const isPassage = (point: Point): boolean =>
+		room.mazeTiles.some((tile) => tile.x === point[0] && tile.y === point[1]);
+	let point = roll();
+	for (let attempt = 1; room.maze && !isPassage(point); attempt++) {
+		if (attempt >= MAZE_END_ATTEMPTS) {
+			const [lineX, lineY] = point;
+			const onLine = room.mazeTiles.filter((tile) =>
+				lineY === room.y || lineY === room.y + room.height - 1
+					? tile.y === lineY
+					: tile.x === lineX,
+			);
+			const picked = onLine[rollRogue(rng, onLine.length)];
+			if (picked === undefined) {
+				throw new Error("level passages: a maze edge without passages");
+			}
+			return [picked.x, picked.y];
+		}
+		point = roll();
+	}
+	return point;
+};
+
 /** conn(): the tiles of one passage, its two doors (or gone-room tiles) included. */
 const drawPassage = (
 	rng: Rng,
@@ -48,19 +79,29 @@ const drawPassage = (
 	const end: Point = [second.x, second.y];
 	if (vertical) {
 		if (!first.gone) {
-			start[0] = first.x + rollRogue(rng, first.width - 2) + 1;
-			start[1] = first.y + first.height - 1;
+			[start[0], start[1]] = rollPassageEnd(rng, first, () => [
+				first.x + rollRogue(rng, first.width - 2) + 1,
+				first.y + first.height - 1,
+			]);
 		}
 		if (!second.gone) {
-			end[0] = second.x + rollRogue(rng, second.width - 2) + 1;
+			[end[0], end[1]] = rollPassageEnd(rng, second, () => [
+				second.x + rollRogue(rng, second.width - 2) + 1,
+				second.y,
+			]);
 		}
 	} else {
 		if (!first.gone) {
-			start[0] = first.x + first.width - 1;
-			start[1] = first.y + rollRogue(rng, first.height - 2) + 1;
+			[start[0], start[1]] = rollPassageEnd(rng, first, () => [
+				first.x + first.width - 1,
+				first.y + rollRogue(rng, first.height - 2) + 1,
+			]);
 		}
 		if (!second.gone) {
-			end[1] = second.y + rollRogue(rng, second.height - 2) + 1;
+			[end[0], end[1]] = rollPassageEnd(rng, second, () => [
+				second.x,
+				second.y + rollRogue(rng, second.height - 2) + 1,
+			]);
 		}
 	}
 	const along = vertical ? 1 : 0;
@@ -93,7 +134,7 @@ const drawPassage = (
 };
 
 /** do_passages(): every passage's tiles. */
-const drawLevelPassages = (
+export const drawLevelPassages = (
 	rng: Rng,
 	rooms: readonly PlannedRoom[],
 ): readonly Position[] => {
@@ -144,55 +185,4 @@ const drawLevelPassages = (
 		}
 	}
 	return tiles;
-};
-
-export interface LevelTerrain {
-	/** Column-major: 1 wall, 0 floor. */
-	readonly terrain: number[][];
-	/** The real (not gone) rooms by their floor, in cell order, with their doorways. */
-	readonly rooms: readonly Room[];
-}
-
-/** A new level's rooms and passages, as original Rogue's do_rooms() and do_passages(). */
-export const drawLevelTerrain = (
-	rng: Rng,
-	width: number,
-	height: number,
-): LevelTerrain => {
-	const plannedRooms = drawLevelRooms(rng, width, height);
-	const passageTiles = drawLevelPassages(rng, plannedRooms);
-	const terrain = buildEmptyColumns(width).map(() =>
-		new Array<number>(height).fill(1),
-	);
-	const dig = (x: number, y: number): void => {
-		const column = terrain[x];
-		if (column === undefined || y < 0 || y >= height) {
-			throw new Error(`level terrain: ${x},${y} is off the map`);
-		}
-		column[y] = 0;
-	};
-	const realRooms = plannedRooms.filter((room) => !room.gone);
-	for (const room of realRooms) {
-		for (let x = room.x + 1; x < room.x + room.width - 1; x++) {
-			for (let y = room.y + 1; y < room.y + room.height - 1; y++) {
-				dig(x, y);
-			}
-		}
-	}
-	for (const tile of passageTiles) {
-		dig(tile.x, tile.y);
-	}
-	const rooms = realRooms.map((planned): Room => {
-		const room: Room = {
-			kind: "room",
-			x1: planned.x + 1,
-			y1: planned.y + 1,
-			x2: planned.x + planned.width - 2,
-			y2: planned.y + planned.height - 2,
-			doors: {},
-		};
-		addDoors(room, (x, y) => terrain[x]?.[y] !== 0);
-		return room;
-	});
-	return { terrain, rooms };
 };

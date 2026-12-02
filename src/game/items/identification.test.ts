@@ -41,7 +41,7 @@ describe("revealsItemKind", () => {
 
 	it("never names a detect monster potion, even when it shows a monster out of sight (original Rogue's P_MFIND)", () => {
 		const dark = arena({
-			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true }],
+			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true, maze: false }],
 			enemies: [zombie(7, 3)],
 		});
 		expect(revealsItemKind("detect-monster-potion", dark, dark)).toBe(false);

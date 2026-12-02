@@ -23,11 +23,28 @@ const ORTHOGONAL: readonly (readonly [number, number])[] = [
 const isFloor = (state: GameState, x: number, y: number): boolean =>
 	state.terrain[x]?.[y] === 0;
 
-/** A room's doorways: the open tiles of its wall ring (a secret door, still wall, is none). */
+/**
+ * A room's doorways: the open tiles of its wall ring (a secret door, still
+ * wall, is none). A maze's ring is its own passages, so only where one runs
+ * on out of the box — where a corridor joins it, original Rogue's r_exit.
+ */
 export const findRoomExits = (
 	state: GameState,
 	room: DungeonRoom,
 ): readonly Position[] => {
+	const isOutside = (x: number, y: number): boolean =>
+		x < room.x1 - 1 || x > room.x2 + 1 || y < room.y1 - 1 || y > room.y2 + 1;
+	const leadsOut = (x: number, y: number): boolean =>
+		!room.maze ||
+		[
+			[x + 1, y],
+			[x - 1, y],
+			[x, y + 1],
+			[x, y - 1],
+		].some(
+			([nextX = 0, nextY = 0]) =>
+				isOutside(nextX, nextY) && isFloor(state, nextX, nextY),
+		);
 	const exits: Position[] = [];
 	for (let x = room.x1 - 1; x <= room.x2 + 1; x++) {
 		for (let y = room.y1 - 1; y <= room.y2 + 1; y++) {
@@ -36,13 +53,19 @@ export const findRoomExits = (
 				x === room.x2 + 1 ||
 				y === room.y1 - 1 ||
 				y === room.y2 + 1;
-			if (onRing && isFloor(state, x, y)) {
+			if (onRing && isFloor(state, x, y) && leadsOut(x, y)) {
 				exits.push({ x, y });
 			}
 		}
 	}
 	return exits;
 };
+
+/** A room's doors (original Rogue's '+'): its exits — none for a maze, whose passages just run on into the corridors. */
+export const findRoomDoors = (
+	state: GameState,
+	room: DungeonRoom,
+): readonly Position[] => (room.maze ? [] : findRoomExits(state, room));
 
 /**
  * The corridors as original Rogue's passages[]: floor outside every room

@@ -8,8 +8,8 @@ import {
 	ROOM_GOLD_CHANCE_PERCENT,
 } from "../balance.js";
 import type { Position } from "../state.js";
-import type { Room } from "./roomShape.js";
 import { drawGoldAmount, drawRoomContents } from "./rooms.js";
+import type { Room } from "./terrain/roomShape.js";
 
 // Same scripted-rng idiom as items.test.ts: no seed hunting, every roll
 // returns one end of its range.
@@ -33,6 +33,8 @@ const buildRoom = (x1: number): Room => ({
 	x2: x1 + 2,
 	y2: 2,
 	doors: {},
+	dark: false,
+	maze: false,
 });
 
 /** Three 3x3 rooms side by side, and every one of their tiles pooled. */

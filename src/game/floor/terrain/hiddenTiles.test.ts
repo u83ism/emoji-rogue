@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { encodePointKey } from "../../pointkey.js";
-import { createRng } from "../../rng.js";
-import { buildFloorLayout } from "./layout.js";
+import { encodePointKey } from "../../../pointkey.js";
+import { createRng } from "../../../rng.js";
+import { buildFloorLayout } from "../layout.js";
 
 describe("buildFloorLayout's secret doors and passages", () => {
 	it("hides none on the first floor", () => {

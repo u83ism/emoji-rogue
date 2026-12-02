@@ -34,7 +34,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
                  └→ <GameScreen>           src/renderer/ (Inkが端末に描画)
 ```
 
-新しいフロアは `floor/layout.ts`(本家5.4の部屋割りと通路〈`floor/levelRooms.ts`・`floor/levelTerrain.ts`〉 + 部屋ごとの金貨と敵`floor/rooms.ts` + `floor/items.ts` のスポーンテーブル)が生成し、`floor/transitions.ts` の `descendStairs`/`ascendStairs` が遷移させる。**rngは常に `GameState.rng` 経由で消費される**ので、セーブ・リプレイ・シード共有が構造的に成立する。
+新しいフロアは `floor/layout.ts`(本家5.4の部屋割りと通路〈`floor/terrain/`〉 + 部屋ごとの金貨と敵`floor/rooms.ts` + `floor/items.ts` のスポーンテーブル)が生成し、`floor/transitions.ts` の `descendStairs`/`ascendStairs` が遷移させる。**rngは常に `GameState.rng` 経由で消費される**ので、セーブ・リプレイ・シード共有が構造的に成立する。
 
 ## ディレクトリマップ(ゲーム層)
 
@@ -49,7 +49,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 | `enemies/` | 敵の1ターン。`enemies.ts`(全敵を回すループ。アイテムを拾う・炎の当たりはループの後)・`wakeMonster.ts`(本家の`wake_monster()`: 部屋に入ったとき・隣にいるときの目覚め)・`enemyAttack.ts`(攻撃ダイスごとの命中とダメージ、種類ごとの命中時の効果)・`enemyPack.ts`(持ち物・床のアイテムへ向かう`find_dest()`)・`enemyStats.ts`(本家5.4の`monsters[]`表)。`turn/`は1体の行動の決め方(2026-11-21本人裁可で分割): `action.ts`(1行動。混乱・でたらめな動き・アイテムへ向かう・ドラゴンの炎・隣なら`adjacentAction.ts`、離れていれば`enemyMovement.ts`の本家どおりの`chase()`)・`enemySpeed.ts`(加速・鈍足・飛ぶ敵の1ターンの行動回数)・`enemyFlight.ts`。`abilities/`は種類ごとの特殊能力(同日分割): 盗んで逃げる`enemyFlee.ts`・ハエトリソウの拘束`flytrapHold.ts`・凍結`iceMonsterFreeze.ts`・メデューサの視線`medusaGaze.ts`・吸収`vitalityDrain.ts`・ドラゴンの炎`dragonFlame.ts`。出現(階に応じた種類の窓)は`floor/enemies.ts`、部屋ごとの抽選は`floor/rooms.ts`、グリフは`enemyGlyphs.ts`で別物 |
 | `emoji/` | 画面に並べる絵文字の格子を状態から組み立てる一式(2026-12-02の構造監査で`src/game/`直下からまとめた。フォルダ名は本人裁可): 1画面分の格子`frame.ts`(見えている所・覚えている所・扉)、地形・アイテム・状態チップの絵文字`glyphs.ts`、敵1体の見た目(擬態・幻覚)`enemyCells.ts`、下の`enemyGlyphs.ts` |
 | `emoji/enemyGlyphs.ts` | 敵26種のグリフ+選定理由コメント(`emoji/glyphs.ts`から分離——26種分のコメントで200行超過のため) |
-| `floor/` | フロア遷移`transitions.ts`とフロア生成: `layout.ts`(組み立て)・`rooms.ts`(部屋ごとの金貨と敵。本家の`do_rooms()`)・`enemies.ts`(敵の種類と生成)/`items.ts`(アイテムと罠の配置)+`spawnTable.ts`(スポーンテーブル — **配列順=rng消費順**。並び替えは全シードを変える)・`spawnPool.ts`(抽選プール) |
+| `floor/` | フロア遷移`transitions.ts`とフロア生成: `terrain/`(地形=床と壁の格子を作る一式。2026-12-02本人裁可で分割: 部屋割り`levelRooms.ts`・迷路の部屋`levelMaze.ts`・通路`levelPassages.ts`・組み立て`levelTerrain.ts`・部屋の形`roomShape.ts`・隠し扉と隠し通路`hiddenTiles.ts`。本家の`do_rooms()`/`do_maze()`/`do_passages()`)・`layout.ts`(組み立て)・`rooms.ts`(部屋ごとの金貨と敵。本家の`do_rooms()`)・`enemies.ts`(敵の種類と生成)/`items.ts`(アイテムと罠の配置)+`spawnTable.ts`(スポーンテーブル — **配列順=rng消費順**。並び替えは全シードを変える)・`spawnPool.ts`(抽選プール) |
 | `turnEnd/` | ターン終了時に毎回自動で進む処理。`hunger.ts`(空腹)・`regeneration.ts`(自然回復と再生の指輪)・`wanderer.ts`(徘徊モンスターの追加出現)と、「残りターンを1減らし0で解除イベント」だけの状態異常6種(混乱・浮遊・盲目・麻痺・索敵・幻覚)をフィールド表で回す`statusCountdowns.ts`。全て`applyTurnEndTicks`から呼ばれる |
 | `format/` | セーブ・リプレイの**純粋な**形式化とパース+検証(`SAVE_FORMAT_VERSION`/`REPLAY_FORMAT_VERSION`、`validateGameState`/`validateReplay`、リプレイ再構築`replay.ts`)。ファイルI/Oはシェル側。セーブの検証は`schema.ts`の小さな組み合わせ関数で書く: `validateGameState.ts`の`GAME_STATE`が`GameState`の全フィールドを1回ずつ並べ(**フィールドを足して検証を書き忘れるとコンパイルエラー**)、アイテムは`itemChecks.ts`、イベントは`eventPayloads.ts`/`itemEventPayloads.ts`、フィールド間の整合(床の上か・上限以下か)は`crossFieldChecks.ts` |
 | `vision.ts` / `emoji/frame.ts` / `emoji/glyphs.ts` | 本家どおりの見え方の導出(明るい部屋は部屋全体、暗い部屋と通路は周囲1マス。可視集合は保存せず毎回導出、既踏破のみ状態。暗い部屋は出ると床の記憶が消える) / フレーム構築 / 絵文字辞書 |
@@ -62,7 +62,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
-rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。ほかにrot.jsから来たものは、使う側へ寄せてある(2026-12-02の構造監査): 部屋の形と扉の印`game/floor/roomShape.ts`、空の部屋の地形`game/columns.ts`の`buildArenaColumns`、BOTの経路探索が使う近傍の列挙`bot/neighbors.ts`。
+rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。ほかにrot.jsから来たものは、使う側へ寄せてある(2026-12-02の構造監査): 部屋の形と扉の印`game/floor/terrain/roomShape.ts`、空の部屋の地形`game/columns.ts`の`buildArenaColumns`、BOTの経路探索が使う近傍の列挙`bot/neighbors.ts`。
 
 ## 地形データの形
 

@@ -20,8 +20,8 @@ const buildTwoRoomState = (player: Position): GameState => {
 			column.map((_, y) => (open(x, y) ? 0 : 1)),
 		),
 		rooms: [
-			{ x1: 1, y1: 1, x2: 5, y2: 3, dark: false },
-			{ x1: 14, y1: 1, x2: 18, y2: 3, dark: false },
+			{ x1: 1, y1: 1, x2: 5, y2: 3, dark: false, maze: false },
+			{ x1: 14, y1: 1, x2: 18, y2: 3, dark: false, maze: false },
 		],
 	};
 };

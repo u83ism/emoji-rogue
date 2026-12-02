@@ -1,6 +1,6 @@
 import { encodePointKey } from "../../pointkey.js";
 import type { Cell } from "../../renderer/index.js";
-import { findRoomExits } from "../floor/passages.js";
+import { findRoomDoors } from "../floor/passages.js";
 import type { GameState, GameStatus } from "../state.js";
 import {
 	canSeeInvisible,
@@ -41,8 +41,8 @@ const toCell = (
 	const isDoor = doors.has(encodePointKey(x, y));
 	/* original Rogue's '#' apart from a room's '.': floor outside every
 	 * room, its walls included — a gone room's junction too */
-	const isPassage =
-		value === 0 && !isDoor && findRoomAt(state.rooms, { x, y }) === undefined;
+	const room = findRoomAt(state.rooms, { x, y });
+	const isPassage = value === 0 && !isDoor && (room === undefined || room.maze);
 	if (visiblePoints.has(encodePointKey(x, y))) {
 		if (isDoor || isPassage) {
 			return isDoor ? DOOR_CELL : PASSAGE_CELL;
@@ -70,7 +70,7 @@ const toCell = (
 const collectDoors = (state: GameState): ReadonlySet<string> =>
 	new Set(
 		state.rooms.flatMap((room) =>
-			findRoomExits(state, room).map((door) => encodePointKey(door.x, door.y)),
+			findRoomDoors(state, room).map((door) => encodePointKey(door.x, door.y)),
 		),
 	);
 

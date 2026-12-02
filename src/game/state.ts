@@ -285,6 +285,13 @@ export interface DungeonRoom {
 	readonly x2: number;
 	readonly y2: number;
 	readonly dark: boolean;
+	/**
+	 * Original Rogue's ISMAZE: x1..y2 is the inside of a box of passages and
+	 * rock, not a floor. It is still the room the player is in (roomin()), but
+	 * never shows whole, has no doors and wakes nothing on the way in — the
+	 * only way in is along a passage, never through a door (vision.ts).
+	 */
+	readonly maze: boolean;
 }
 
 /**

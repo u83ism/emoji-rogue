@@ -11,10 +11,7 @@ import type {
 	Stairs,
 	Trap,
 } from "../state.js";
-import { drawHiddenTiles } from "./hiddenTiles.js";
 import { drawFloorItems } from "./items.js";
-import { drawLevelTerrain } from "./levelTerrain.js";
-import type { Room } from "./roomShape.js";
 import { drawRoomContents } from "./rooms.js";
 import {
 	collectSpawnPool,
@@ -22,6 +19,9 @@ import {
 	drawRoomFloorTile,
 	drawSpawnTile,
 } from "./spawnPool.js";
+import { drawHiddenTiles } from "./terrain/hiddenTiles.js";
+import { drawLevelTerrain } from "./terrain/levelTerrain.js";
+import type { Room } from "./terrain/roomShape.js";
 import { drawFloorTraps } from "./traps.js";
 import { drawTreasureRoom } from "./treasureRoom.js";
 
@@ -77,7 +77,12 @@ export const buildFloorLayout = (
 	floorsWithoutFood: number,
 	placesGold: boolean,
 ): FloorLayout => {
-	const { terrain: columns, rooms } = drawLevelTerrain(rng, width, height);
+	const { terrain: columns, rooms } = drawLevelTerrain(
+		rng,
+		width,
+		height,
+		floor,
+	);
 
 	const pool = collectSpawnPool(columns);
 	const {
@@ -134,7 +139,11 @@ export const buildFloorLayout = (
 	const amulet: Position | undefined = placesAmulet
 		? drawRequiredTile()
 		: undefined;
-	const traps = drawFloorTraps(rng, floor, drawTile);
+	/* new_level() rolls a trap again while its tile is a passage: never in a maze */
+	const trapRooms = placementRooms.filter((room) => !room.maze);
+	const traps = drawFloorTraps(rng, floor, () =>
+		drawRoomFloorTile(trapRooms, remaining, rng),
+	);
 	const stairs: Stairs = drawRequiredTile();
 
 	const allEnemies = [...enemies, ...treasure.enemies];
@@ -145,7 +154,7 @@ export const buildFloorLayout = (
 			.concat(amulet === undefined ? [] : [amulet])
 			.map((thing) => encodePointKey(thing.x, thing.y)),
 	);
-	const player = drawPlayerStart(placementRooms, rng, occupied);
+	const player = drawPlayerStart(placementRooms, rng, occupied, columns);
 	occupied.add(encodePointKey(player.x, player.y));
 	for (const trap of traps) {
 		occupied.add(encodePointKey(trap.x, trap.y));
@@ -157,7 +166,8 @@ export const buildFloorLayout = (
 		x2: room.x2,
 		y2: room.y2,
 		/* original Rogue's do_rooms(): a room is dark when rnd(10) < level - 1 */
-		dark: rng.getUniformInt(0, 9) < floor - 1,
+		dark: room.dark /* rolled with the room, levelRooms.ts */,
+		maze: room.maze,
 	}));
 	const hiddenTiles = drawHiddenTiles(columns, rooms, rng, floor, occupied);
 	for (const tile of hiddenTiles) {

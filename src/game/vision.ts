@@ -23,7 +23,8 @@ export const findPlayerRoom = (state: GameState): DungeonRoom | undefined =>
  * What the player sees right now, as original Rogue's cansee(): nothing at
  * all while blind; otherwise the eight tiles around them (LAMPDIST), and —
  * standing in a lit room — that whole room, walls and doors included. A
- * dark room or a corridor shows only the tiles around. Derived on every
+ * dark room, a maze or a corridor shows only the tiles around (a maze is
+ * never entered through a door, so enter_room() never draws it whole). Derived on every
  * call — visibility is never stored, only the explored grid is.
  */
 export const computePlayerVisiblePoints = (
@@ -41,7 +42,7 @@ export const computePlayerVisiblePoints = (
 		}
 	}
 	const room = findPlayerRoom(state);
-	if (room !== undefined && !room.dark) {
+	if (room !== undefined && !room.dark && !room.maze) {
 		for (let x = room.x1 - 1; x <= room.x2 + 1; x++) {
 			for (let y = room.y1 - 1; y <= room.y2 + 1; y++) {
 				visible.add(encodePointKey(x, y));
@@ -91,8 +92,25 @@ export const deriveExploredState = (state: GameState): GameState => {
  */
 export const findVisibleEnemies = (state: GameState): readonly Enemy[] => {
 	const visiblePoints = computePlayerVisiblePoints(state);
-	return state.enemies.filter((enemy) =>
-		visiblePoints.has(encodePointKey(enemy.x, enemy.y)),
+	return state.enemies.filter(
+		(enemy) =>
+			visiblePoints.has(encodePointKey(enemy.x, enemy.y)) ||
+			isInPlayerMaze(state, enemy),
+	);
+};
+
+/**
+ * Whether `position` is in the maze the player is in. Original Rogue's
+ * cansee() sees anywhere in the player's room when it is not dark, and a
+ * maze is not (its flags are ISMAZE alone): so the monsters all through the
+ * player's maze are seen, though its passages show only around the player.
+ */
+const isInPlayerMaze = (state: GameState, position: Position): boolean => {
+	const room = findPlayerRoom(state);
+	return (
+		room?.maze === true &&
+		state.blindTurnsRemaining === 0 &&
+		findRoomAt(state.rooms, position) === room
 	);
 };
 
@@ -144,5 +162,6 @@ export const nameEnemy = (state: GameState, enemy: Enemy): EnemyName =>
 
 /** Whether the player sees `enemy` — original Rogue's see_monst(): in sight, and a phantom only with see invisible. */
 export const canSeeEnemy = (state: GameState, enemy: Enemy): boolean =>
-	computePlayerVisiblePoints(state).has(encodePointKey(enemy.x, enemy.y)) &&
+	(computePlayerVisiblePoints(state).has(encodePointKey(enemy.x, enemy.y)) ||
+		isInPlayerMaze(state, enemy)) &&
 	(!enemy.invisible || canSeeInvisible(state));

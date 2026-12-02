@@ -61,7 +61,13 @@ const drawGoneCells = (rng: Rng): ReadonlySet<number> => {
 	return gone;
 };
 
-/** A maze room: its whole cell (bsze - 1), off the far left column's 1 and the message line. */
+/**
+ * A maze room: its whole cell (bsze - 1), off the message line. The original
+ * also moves a far-left maze from column 1 to 0; here it stays at 1, the same
+ * columns a far-left room may take, so the rock column 0 is still there to be
+ * drawn as the wall beside its passages (as the first and last rows are). The
+ * box keeps its size, so the maze draws on the rng exactly as the original's.
+ */
 const drawMazeInCell = (
 	rng: Rng,
 	cell: CellSize,
@@ -69,7 +75,7 @@ const drawMazeInCell = (
 	topY: number,
 ): PlannedRoom => {
 	const box = {
-		x: topX === 1 ? 0 : topX,
+		x: topX,
 		y: topY === 0 ? 1 : topY,
 		width: cell.x - 1,
 		height: topY === 0 ? cell.y - 2 : cell.y - 1,

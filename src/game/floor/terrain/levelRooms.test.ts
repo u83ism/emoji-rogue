@@ -81,13 +81,14 @@ describe("dark rooms and maze rooms", () => {
 		expect(mazes / rooms.length).toBeLessThan(1 / 15 + 0.02);
 	});
 
-	it("a maze fills its whole cell, off the message line and the left column's 1", () => {
+	it("a maze fills its whole cell, off the message line and the map's first column", () => {
 		for (const seed of SEEDS) {
 			drawLevelRooms(createRng(seed), 80, 24, 20).forEach((room, index) => {
 				if (!room.maze) return;
 				expect(room.dark).toBe(false); /* its flags are ISMAZE alone */
 				expect(room.width).toBe(25);
-				expect(room.x).toBe(index % 3 === 0 ? 0 : (index % 3) * 26 + 1);
+				expect(room.x).toBe((index % 3) * 26 + 1);
+				expect(room.mazeTiles.every((tile) => tile.x >= 1)).toBe(true);
 				expect(room.y).toBe(index < 3 ? 1 : Math.floor(index / 3) * 8);
 				expect(room.height).toBe(index < 3 ? 6 : 7);
 				expect(room.mazeTiles.length).toBeGreaterThan(0);

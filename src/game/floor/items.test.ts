@@ -20,19 +20,20 @@ const createAlwaysMissRng = (): Rng => ({
 	getUniformInt: (_lowerBound, upperBound) => upperBound,
 });
 
-/** Deep enough that the always-hit rng's trap roll (`rnd(10) < floor`) lands. */
-const DEEP_FLOOR = 12;
-
-const buildPool = (size: number): Position[] =>
-	Array.from({ length: size }, (_, index) => ({ x: index, y: 0 }));
+/** A tile drawer handing out a row of free tiles in order (stands in for drawRoomFloorTile). */
+const drawFromPool = (size: number): (() => Position | undefined) => {
+	const tiles: Position[] = Array.from({ length: size }, (_, index) => ({
+		x: index,
+		y: 0,
+	}));
+	return () => tiles.shift();
+};
 
 describe("drawFloorItems", () => {
 	it("makes ITEM_DRAW_ATTEMPTS_PER_FLOOR items when every 36% roll lands — the first category's first kind", () => {
 		const drawn = drawFloorItems(
-			buildPool(100),
+			drawFromPool(100),
 			createAlwaysHitRng(),
-			DEEP_FLOOR,
-			() => true,
 			1,
 			0,
 			true,
@@ -45,10 +46,8 @@ describe("drawFloorItems", () => {
 
 	it("makes nothing — not even a healing potion — when every roll misses", () => {
 		const drawn = drawFloorItems(
-			buildPool(100),
+			drawFromPool(100),
 			createAlwaysMissRng(),
-			DEEP_FLOOR,
-			() => true,
 			1,
 			0,
 			true,
@@ -58,10 +57,8 @@ describe("drawFloorItems", () => {
 
 	it("after more than 3 floors without food, the next item is food for sure, and the counter resets", () => {
 		const drawn = drawFloorItems(
-			buildPool(100),
+			drawFromPool(100),
 			createAlwaysHitRng(),
-			DEEP_FLOOR,
-			() => true,
 			1,
 			3,
 			true,
@@ -75,10 +72,8 @@ describe("drawFloorItems", () => {
 
 	it("climbing back with the amulet places no items, but the drought still counts", () => {
 		const drawn = drawFloorItems(
-			buildPool(100),
+			drawFromPool(100),
 			createAlwaysHitRng(),
-			DEEP_FLOOR,
-			() => true,
 			1,
 			0,
 			false,
@@ -92,15 +87,7 @@ describe("drawFloorItems", () => {
 		const counts = new Map<string, number>();
 		let total = 0;
 		for (let floor = 0; floor < 600; floor++) {
-			const drawn = drawFloorItems(
-				buildPool(100),
-				rng,
-				DEEP_FLOOR,
-				() => true,
-				1,
-				0,
-				true,
-			);
+			const drawn = drawFloorItems(drawFromPool(100), rng, 1, 0, true);
 			for (const item of drawn.items) {
 				const category = Object.entries(ITEM_KIND_WEIGHTS).find(([, kinds]) =>
 					kinds.some((entry) => entry.kind === item.kind),
@@ -116,27 +103,22 @@ describe("drawFloorItems", () => {
 		expect((counts.get("potion") ?? 0) / total).toBeCloseTo(0.26, 1);
 	});
 
-	it("draws a floor's worth of traps too, leaving their rules to drawFloorTraps (see traps.test.ts)", () => {
+	it("puts each item on the tile drawn for it, and leaves out one that gets no tile", () => {
 		const drawn = drawFloorItems(
-			buildPool(100),
+			drawFromPool(2),
 			createAlwaysHitRng(),
-			DEEP_FLOOR,
-			() => true,
 			1,
 			0,
 			true,
 		);
-		expect(drawn.traps.length).toBeGreaterThanOrEqual(1);
+		expect(drawn.items.map((item) => item.x)).toEqual([0, 1]);
 		const none = drawFloorItems(
-			buildPool(100),
+			() => undefined,
 			createAlwaysHitRng(),
-			DEEP_FLOOR,
-			() => false,
 			1,
 			0,
 			true,
 		);
-		expect(none.traps.length).toBe(0);
-		expect(none.items.length).toBeGreaterThan(0);
+		expect(none.items).toEqual([]);
 	});
 });

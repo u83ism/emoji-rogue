@@ -123,14 +123,14 @@ describe("buildDungeonGameState", () => {
 		expect(state.explored.flat()).toContain(false);
 	});
 
-	it("spawns its enemies on floor tiles outside the starting view", () => {
-		/* one roll per room — this seed lands several */
+	it("spawns its enemies on floor tiles, never on the player", () => {
+		/* one roll per room — this seed lands several. They may be in sight
+		 * from the start: original Rogue's new_level() places the player
+		 * last, in any room, monsters or not (spawnPool.ts's drawPlayerStart) */
 		expect(state.enemies.length).toBeGreaterThan(0);
 		for (const enemy of state.enemies) {
 			expect(state.terrain[enemy.x]?.[enemy.y]).toBe(0);
-			expect(enemy).not.toEqual(state.player);
-			/* out of sight at turn one = not in the seeded explored grid */
-			expect(state.explored[enemy.x]?.[enemy.y]).toBe(false);
+			expect({ x: enemy.x, y: enemy.y }).not.toEqual(state.player);
 		}
 	});
 });

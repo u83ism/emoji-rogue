@@ -19,10 +19,10 @@ import { drawRoomContents } from "./rooms.js";
 import {
 	collectSpawnPool,
 	drawPlayerStart,
+	drawRoomFloorTile,
 	drawSpawnTile,
-	drawSpawnTileWhere,
-	isRoomTileAwayFromDoors,
 } from "./spawnPool.js";
+import { drawFloorTraps } from "./traps.js";
 import { drawTreasureRoom } from "./treasureRoom.js";
 
 /** Everything one dungeon floor is made of, before it becomes game state. */
@@ -53,17 +53,17 @@ export interface FloorLayout {
  * original Rogue's rooms and passages (levelTerrain.ts), the gold and
  * enemies of drawRoomContents (rooms.ts — rolled room by room; `placesGold`
  * false leaves the gold and the items out, as original Rogue's put_things()
- * when climbing back with the amulet), a staircase, and the items and traps of
- * drawFloorItems (items.ts), all drawn from the spawn pool, and last of all
- * the player, on a free tile of a random room (drawPlayerStart).
- * Nothing shares a tile with anything else unless the pool ran dry (tiny
- * fully-visible maps).
+ * when climbing back with the amulet), then in original Rogue's new_level()
+ * order the treasure room and the items of put_things() (treasureRoom.ts,
+ * items.ts), the amulet, the traps (traps.ts) and the staircase, and last of
+ * all the player, on a free tile of a random room (drawPlayerStart).
+ * Nothing shares a tile with anything else.
  *
- * The staircase and every trap only land on room-interior tiles away from
- * doorways (see isRoomTileAwayFromDoors) — stepping on stairs descends
- * immediately, so a staircase in a corridor would physically block passage.
- * The staircase falls back to any tile if no such tile is pooled (degenerate
- * maps); traps are simply skipped then. `placesAmulet` (floors from
+ * The items, the amulet, the traps and the staircase each go where
+ * find_floor(NULL, …) puts them: a free tile inside a random room
+ * (drawRoomFloorTile) — never in a corridor or a doorway. Only the amulet
+ * and the staircase, which a floor must have, fall back to any free tile if
+ * no room has one left (degenerate maps). `placesAmulet` (floors from
  * AMULET_FLOOR down while the amulet is not carried) adds the Amulet of
  * Yendor — guaranteed, not a percent-chance draw like the other items.
  */
@@ -106,31 +106,6 @@ export const buildFloorLayout = (
 		floorsWithoutFoodAfterRooms,
 	);
 
-	const remaining = pool.length > 0 ? pool : collectSpawnPool(columns);
-	const isWalkAroundTile = (position: Position): boolean =>
-		isRoomTileAwayFromDoors(rooms, position);
-	const stairs: Stairs =
-		drawSpawnTileWhere(remaining, rng, isWalkAroundTile) ??
-		drawSpawnTile(remaining, rng);
-	const amulet: Position | undefined = placesAmulet
-		? drawSpawnTile(remaining, rng)
-		: undefined;
-
-	const {
-		items,
-		traps,
-		nextItemId: nextItemIdAfterFloor,
-		floorsWithoutFood: floorsWithoutFoodAfter,
-	} = drawFloorItems(
-		remaining,
-		rng,
-		floor,
-		isWalkAroundTile,
-		treasure.nextItemId,
-		treasure.floorsWithoutFood,
-		placesGold,
-	);
-
 	/* a room only one tile thick (the generator shrinks one so on a small map)
 	 * is a stretch of corridor to the eye — original Rogue never makes one
 	 * (its rooms are at least 2 inside) and leaves an empty cell as a mere
@@ -138,6 +113,30 @@ export const buildFloorLayout = (
 	const realRooms = rooms.filter(
 		(room) => room.x2 > room.x1 && room.y2 > room.y1,
 	);
+	const placementRooms = realRooms.length > 0 ? realRooms : rooms;
+	const remaining = pool.length > 0 ? pool : collectSpawnPool(columns);
+	const drawTile = (): Position | undefined =>
+		drawRoomFloorTile(placementRooms, remaining, rng);
+	const drawRequiredTile = (): Position =>
+		drawTile() ?? drawSpawnTile(remaining, rng);
+
+	const {
+		items,
+		nextItemId: nextItemIdAfterFloor,
+		floorsWithoutFood: floorsWithoutFoodAfter,
+	} = drawFloorItems(
+		drawTile,
+		rng,
+		treasure.nextItemId,
+		treasure.floorsWithoutFood,
+		placesGold,
+	);
+	const amulet: Position | undefined = placesAmulet
+		? drawRequiredTile()
+		: undefined;
+	const traps = drawFloorTraps(rng, floor, drawTile);
+	const stairs: Stairs = drawRequiredTile();
+
 	const allEnemies = [...enemies, ...treasure.enemies];
 	const allItems = [...treasure.items, ...items];
 	/* traps are left out: a hidden trap is bare floor to the eye */
@@ -146,11 +145,7 @@ export const buildFloorLayout = (
 			.concat(amulet === undefined ? [] : [amulet])
 			.map((thing) => encodePointKey(thing.x, thing.y)),
 	);
-	const player = drawPlayerStart(
-		realRooms.length > 0 ? realRooms : rooms,
-		rng,
-		occupied,
-	);
+	const player = drawPlayerStart(placementRooms, rng, occupied);
 	occupied.add(encodePointKey(player.x, player.y));
 	for (const trap of traps) {
 		occupied.add(encodePointKey(trap.x, trap.y));

@@ -6,8 +6,7 @@ import {
 } from "../balance.js";
 import { hasItemIdentity, type ItemKind, isFoodKind } from "../events.js";
 import { buildFloorItem } from "../items/inventory/heldItemFactory.js";
-import type { Item, Position, Trap } from "../state.js";
-import { drawSpawnTile } from "./spawnPool.js";
+import type { Item, Position } from "../state.js";
 import {
 	calculateCategoryTotalWeight,
 	ITEM_CATEGORY_TOTAL_WEIGHT,
@@ -15,12 +14,10 @@ import {
 	ITEM_KIND_WEIGHTS,
 	pickByWeight,
 } from "./spawnTable.js";
-import { drawFloorTraps } from "./traps.js";
 
-/** Everything drawFloorItems scatters on a floor — gold and enemies are placed per room instead (rooms.ts). */
+/** The items drawFloorItems scatters on a floor — gold and enemies are placed per room instead (rooms.ts), traps by traps.ts. */
 export interface FloorItems {
 	readonly items: readonly Item[];
-	readonly traps: readonly Trap[];
 	/** `nextItemId` after this floor's weapon/armor/ring/wand spawns each consumed one — see heldItemFactory.ts's buildFloorItem. */
 	readonly nextItemId: number;
 	/** The food drought counter to carry to the next floor (original Rogue's no_food). */
@@ -48,21 +45,21 @@ export const drawItemKind = (rng: Rng, floorsWithoutFood: number): ItemKind => {
 };
 
 /**
- * Every item and trap on a fresh floor, drawn from (and removed from)
- * `remaining` by consuming `rng`, as original Rogue's put_things():
+ * Every item on a fresh floor, by consuming `rng`, as original Rogue's
+ * put_things():
  * ITEM_DRAW_ATTEMPTS_PER_FLOOR attempts, each making one item with
  * ITEM_DRAW_CHANCE_PERCENT chance (drawItemKind) — none at all when
  * `placesItems` is false (climbing back with the amulet). The food drought
  * counter goes up by one for the floor itself (new_level()'s no_food++)
- * and back to 0 with any food. Then every trap (traps.ts's drawFloorTraps).
+ * and back to 0 with any food. Each item's tile comes from `drawTile` —
+ * find_floor(NULL, …), a free tile inside a random room (spawnPool.ts's
+ * drawRoomFloorTile); an item that finds none is left out.
  * A weapon/armor/ring/wand also gets its identity rolled here, once, from
  * `nextItemId` — see heldItemFactory.ts's buildFloorItem.
  */
 export const drawFloorItems = (
-	remaining: Position[],
+	drawTile: () => Position | undefined,
 	rng: Rng,
-	floor: number,
-	isTrapTileEligible: (position: Position) => boolean,
 	nextItemId: number,
 	previousFloorsWithoutFood: number,
 	placesItems: boolean,
@@ -75,25 +72,22 @@ export const drawFloorItems = (
 		placesItems && attempt < ITEM_DRAW_ATTEMPTS_PER_FLOOR;
 		attempt++
 	) {
-		if (
-			remaining.length === 0 ||
-			rng.getUniformInt(0, 99) >= ITEM_DRAW_CHANCE_PERCENT
-		) {
+		if (rng.getUniformInt(0, 99) >= ITEM_DRAW_CHANCE_PERCENT) {
 			continue;
 		}
 		const kind = drawItemKind(rng, floorsWithoutFood);
 		if (isFoodKind(kind)) {
 			floorsWithoutFood = 0;
 		}
-		items.push(
-			buildFloorItem(kind, itemId, drawSpawnTile(remaining, rng), rng),
-		);
+		const tile = drawTile();
+		if (tile === undefined) {
+			continue;
+		}
+		items.push(buildFloorItem(kind, itemId, tile, rng));
 		if (hasItemIdentity(kind)) {
 			itemId += 1;
 		}
 	}
 
-	const traps = drawFloorTraps(remaining, rng, floor, isTrapTileEligible);
-
-	return { items, traps, nextItemId: itemId, floorsWithoutFood };
+	return { items, nextItemId: itemId, floorsWithoutFood };
 };

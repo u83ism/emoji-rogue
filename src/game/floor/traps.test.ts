@@ -17,71 +17,56 @@ const createAlwaysHighRng = (): Rng => ({
 	getUniformInt: (_lowerBound, upperBound) => upperBound,
 });
 
-const buildPool = (size: number): Position[] =>
-	Array.from({ length: size }, (_, index) => ({ x: index, y: 0 }));
+/** A tile drawer handing out a row of free tiles in order (stands in for drawRoomFloorTile). */
+const drawFromRow = (size: number): (() => Position | undefined) => {
+	const tiles = Array.from({ length: size }, (_, index) => ({
+		x: index,
+		y: 0,
+	}));
+	return () => tiles.shift();
+};
 
 describe("drawFloorTraps", () => {
 	it("floor N has an N-in-10 chance of traps — none at all on a failed roll", () => {
 		/* rnd(10) at its highest, 9, is not below floor 9 */
-		expect(
-			drawFloorTraps(buildPool(100), createAlwaysHighRng(), 9, () => true),
-		).toEqual([]);
+		expect(drawFloorTraps(createAlwaysHighRng(), 9, drawFromRow(100))).toEqual(
+			[],
+		);
 		/* but floor 10 always has some */
 		expect(
-			drawFloorTraps(buildPool(100), createAlwaysHighRng(), 10, () => true)
-				.length,
+			drawFloorTraps(createAlwaysHighRng(), 10, drawFromRow(100)).length,
 		).toBeGreaterThan(0);
 	});
 
 	it("places rnd(floor / 4) + 1 traps, at most MAX_TRAPS_PER_FLOOR, all hidden", () => {
-		const fewest = drawFloorTraps(
-			buildPool(100),
-			createAlwaysLowRng(),
-			8,
-			() => true,
-		);
+		const fewest = drawFloorTraps(createAlwaysLowRng(), 8, drawFromRow(100));
 		expect(fewest).toHaveLength(1);
 		expect(fewest.every((trap) => !trap.seen)).toBe(true);
 		/* floor 12, every roll high: rnd(3) = 2, so 3 traps */
-		const most = drawFloorTraps(
-			buildPool(100),
-			createAlwaysHighRng(),
-			12,
-			() => true,
-		);
-		expect(most).toHaveLength(3);
-		const deep = drawFloorTraps(
-			buildPool(100),
-			createAlwaysHighRng(),
-			80,
-			() => true,
-		);
-		expect(deep).toHaveLength(MAX_TRAPS_PER_FLOOR);
+		expect(
+			drawFloorTraps(createAlwaysHighRng(), 12, drawFromRow(100)),
+		).toHaveLength(3);
+		expect(
+			drawFloorTraps(createAlwaysHighRng(), 80, drawFromRow(100)),
+		).toHaveLength(MAX_TRAPS_PER_FLOOR);
 	});
 
 	it("over many floors, every one of the eight kinds turns up", () => {
 		const rng = createRng(3);
 		const seen = new Set<string>();
 		for (let attempt = 0; attempt < 200; attempt++) {
-			for (const trap of drawFloorTraps(buildPool(100), rng, 20, () => true)) {
+			for (const trap of drawFloorTraps(rng, 20, drawFromRow(100))) {
 				seen.add(trap.kind);
 			}
 		}
 		expect([...seen].sort()).toEqual([...TRAP_KIND_VALUES].sort());
 	});
 
-	it("lands traps only on eligible tiles and skips them when none qualify", () => {
-		const restricted = drawFloorTraps(
-			buildPool(100),
-			createRng(5),
-			40,
-			(position) => position.x >= 50,
+	it("puts each trap on the tile drawn for it, and skips one that gets no tile", () => {
+		const placed = drawFloorTraps(createAlwaysHighRng(), 12, drawFromRow(2));
+		expect(placed.map((trap) => trap.x)).toEqual([0, 1]);
+		expect(drawFloorTraps(createAlwaysHighRng(), 40, () => undefined)).toEqual(
+			[],
 		);
-		for (const trap of restricted) {
-			expect(trap.x).toBeGreaterThanOrEqual(50);
-		}
-		expect(
-			drawFloorTraps(buildPool(100), createAlwaysHighRng(), 40, () => false),
-		).toEqual([]);
 	});
 });

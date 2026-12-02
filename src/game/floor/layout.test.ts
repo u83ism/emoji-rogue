@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRng } from "../../rng.js";
 import { calculateGoldAmountMax, GOLD_AMOUNT_MIN } from "../balance.js";
 import { buildFloorLayout } from "./layout.js";
-import { isInsideRoom, isRoomTileAwayFromDoors } from "./spawnPool.js";
+import { isInsideRoom } from "./spawnPool.js";
 
 // Layout-level tests only. Per-kind spawn behavior is covered
 // deterministically in floorEnemies.test.ts / floorItems.test.ts, and the
@@ -47,20 +47,59 @@ describe("buildFloorLayout", () => {
 		);
 	});
 
-	it("places the staircase inside a room, away from doorways", () => {
-		for (let seed = 1; seed <= 15; seed++) {
+	it("puts the items, the amulet, the traps and the staircase inside rooms — original Rogue's find_floor(), never a corridor or a doorway", () => {
+		let things = 0;
+		for (let seed = 1; seed <= 40; seed++) {
 			const layout = buildFloorLayout(
-				40,
-				20,
+				80,
+				24,
 				createRng(seed),
-				2,
-				false,
+				30,
+				true,
 				1,
 				0,
 				true,
 			);
-			expect(isRoomTileAwayFromDoors(layout.rooms, layout.stairs)).toBe(true);
+			const placed = [
+				...layout.items,
+				...layout.traps,
+				layout.stairs,
+				...(layout.amulet === undefined ? [] : [layout.amulet]),
+			];
+			for (const thing of placed) {
+				expect(layout.rooms.some((room) => isInsideRoom(room, thing))).toBe(
+					true,
+				);
+			}
+			things += placed.length;
 		}
+		expect(things).toBeGreaterThan(40 * 3);
+	});
+
+	it("may put the staircase right next to a doorway, as original Rogue does", () => {
+		const isNextToDoor = (
+			layout: ReturnType<typeof buildFloorLayout>,
+		): boolean =>
+			layout.rooms.some((room) =>
+				Object.keys(room.doors).some((key) => {
+					const [doorX = 0, doorY = 0] = key.split(",").map(Number);
+					return (
+						Math.abs(doorX - layout.stairs.x) <= 1 &&
+						Math.abs(doorY - layout.stairs.y) <= 1
+					);
+				}),
+			);
+		let nextToDoor = 0;
+		for (let seed = 1; seed <= 200; seed++) {
+			if (
+				isNextToDoor(
+					buildFloorLayout(80, 24, createRng(seed), 2, false, 1, 0, true),
+				)
+			) {
+				nextToDoor += 1;
+			}
+		}
+		expect(nextToDoor).toBeGreaterThan(0);
 	});
 
 	it("puts gold only inside rooms, sized for the floor, and none at all when told not to", () => {
@@ -99,24 +138,6 @@ describe("buildFloorLayout", () => {
 			expect(bare.goldPiles).toEqual([]);
 		}
 		expect(pileCount).toBeGreaterThan(0);
-	});
-
-	it("places every trap inside a room, away from doorways", () => {
-		for (let seed = 1; seed <= 15; seed++) {
-			const layout = buildFloorLayout(
-				40,
-				20,
-				createRng(seed),
-				2,
-				false,
-				1,
-				0,
-				true,
-			);
-			for (const trap of layout.traps) {
-				expect(isRoomTileAwayFromDoors(layout.rooms, trap)).toBe(true);
-			}
-		}
 	});
 });
 

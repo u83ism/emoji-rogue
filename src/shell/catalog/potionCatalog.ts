@@ -68,7 +68,7 @@ export const POTION_CATALOG: Readonly<Record<PotionKind, ItemCatalogEntry>> = {
 		catalogName: "索敵の薬",
 		category: "薬",
 		spawn: itemDrawShare("detect-monster"),
-		effect: `${DETECT_MONSTER_POTION_DURATION}ターンの間、視界外の敵も見える`,
+		effect: `${DETECT_MONSTER_POTION_DURATION}ターンの間、視界外の敵も見える。飲んでも正体は分からない`,
 	},
 	hallucination: {
 		catalogName: "幻覚の薬",

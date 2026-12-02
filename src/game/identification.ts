@@ -1,4 +1,3 @@
-import { encodePointKey } from "../pointkey.js";
 import {
 	type ItemKind,
 	isRingKind,
@@ -10,7 +9,7 @@ import {
 	type WandKind,
 } from "./events.js";
 import type { GameState } from "./state.js";
-import { computePlayerVisiblePoints, findPlayerRoom } from "./vision.js";
+import { findPlayerRoom } from "./vision.js";
 
 /** Whether drinking or reading one shows what it was, judged from the state before and after. */
 type Reveal = (before: GameState, after: GameState) => boolean;
@@ -24,7 +23,7 @@ const countHeld = (state: GameState): number =>
 /**
  * Which potions and scrolls name themselves when used, as original Rogue's
  * quaff() and read_scroll() set oi_know: most always do; a few only when
- * their effect showed (a monster to detect, something frozen, a different
+ * their effect showed (magic or food to detect, something held, a different
  * room reached, confusion felt while not hallucinating); the rest never —
  * their effect cannot be seen, and they stay known only by their look.
  */
@@ -36,12 +35,8 @@ const ITEM_REVEALS: Readonly<Record<PotionKind | ScrollKind, Reveal>> = {
 	levitation: always,
 	blindness: always,
 	"raise-level": always,
-	"detect-monster": (before) => {
-		const visible = computePlayerVisiblePoints(before);
-		return before.enemies.some(
-			(enemy) => !visible.has(encodePointKey(enemy.x, enemy.y)),
-		);
-	},
+	/* quaff()'s P_MFIND never sets oi_know: the monsters show, the potion stays unnamed */
+	"detect-monster": never,
 	hallucination: always,
 	"restore-strength-potion": never,
 	"extra-healing-potion": always,

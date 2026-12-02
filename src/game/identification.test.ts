@@ -39,17 +39,12 @@ describe("revealsItemKind", () => {
 		expect(revealsItemKind("remove-curse-scroll", state, state)).toBe(false);
 	});
 
-	it("names a detect monster potion only when a monster out of sight showed up", () => {
-		const empty = arena();
-		expect(revealsItemKind("detect-monster", empty, empty)).toBe(false);
-		/* the whole lit room is in sight: a monster in it was already seen */
-		const inSight = arena({ enemies: [zombie(6, 2)] });
-		expect(revealsItemKind("detect-monster", inSight, inSight)).toBe(false);
+	it("never names a detect monster potion, even when it shows a monster out of sight (original Rogue's P_MFIND)", () => {
 		const dark = arena({
 			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true }],
 			enemies: [zombie(7, 3)],
 		});
-		expect(revealsItemKind("detect-monster", dark, dark)).toBe(true);
+		expect(revealsItemKind("detect-monster", dark, dark)).toBe(false);
 	});
 
 	it("names a confusion potion unless the player was hallucinating", () => {

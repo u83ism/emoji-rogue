@@ -42,7 +42,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 |---|---|
 | `state.ts` / `events.ts` / `balance.ts` | 型定義(GameState/Action) / イベントunion+kindカタログ(値配列が正、型は導出) / 全調整ノブ |
 | `advanceTurn.ts` | リデューサ本体。`trapTrigger.ts`(罠)・`teleport.ts`(ランダム転移)が脇を固める |
-| `items/` | アイテムドメイン: `use.ts`のdefaultなし網羅switch(**kind追加時のハンドラ書き忘れはコンパイルエラー**)が`equipment/`・`potions/`・`scrolls/`・`wands/`・`rings/`(種別ごとのフォルダ、同日分割)と`food.ts`へ分配。`equipment/`は武器・防具の着脱と数値、装備に効く巻物(2026-11-21本人裁可で分割)。`inventory/`は持ち物の出し入れ(`inventory.ts`・拾得`pickups.ts`・`drop.ts`・拾った物を持ち物にする`heldItemFactory.ts`。同日分割) |
+| `items/` | アイテムドメイン: `itemShape.ts`が種類を「武器・防具・2種の指輪・杖・それ以外」の形に振り分ける唯一の場所(床と持ち物の行き来やセーブの読み直しは、杖や指輪の種類を並べ直さずに形でswitchする)。`use.ts`のdefaultなし網羅switch(**kind追加時のハンドラ書き忘れはコンパイルエラー**)が`equipment/`・`potions/`・`scrolls/`・`wands/`・`rings/`(種別ごとのフォルダ、同日分割)と`food.ts`へ分配。`equipment/`は武器・防具の着脱と数値、装備に効く巻物(2026-11-21本人裁可で分割)。`inventory/`は持ち物の出し入れ(`inventory.ts`・拾得`pickups.ts`・`drop.ts`・拾った物を持ち物にする`heldItemFactory.ts`。同日分割) |
 | `throw.ts` | 武器を投げる(`throw-item`アクション)。視界内の最も近い敵への自動照準、命中判定、外れた武器の落下。命中・ダメージの式は`combat/`から使う |
 | `startingInventory.ts` | 新規開始時の持ち物(本家の初期装備) |
 | `combat/` | 戦闘の解決と、その数値の式(2026-11-21の構造監査で`src/game/`直下と`items/`から集約)。`combat.ts`(プレイヤー側の攻撃解決、共通コア`applyEnemyHit`)・`hitChance.ts`(プレイヤー・投擲・矢の罠・敵の命中率)・`damage.ts`(`rollToHit`/`rollDamageDice`)・`strength.ts`(力と、その命中・ダメージ補正、毒による低下)・`experience.ts`(経験値とレベルアップ) |
@@ -52,7 +52,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 | `turnEnd/` | ターン終了時に毎回自動で進む処理。`hunger.ts`(空腹)・`regeneration.ts`(自然回復と再生の指輪)・`wanderer.ts`(徘徊モンスターの追加出現)と、「残りターンを1減らし0で解除イベント」だけの状態異常6種(混乱・浮遊・盲目・麻痺・索敵・幻覚)をフィールド表で回す`statusCountdowns.ts`。全て`applyTurnEndTicks`から呼ばれる |
 | `format/` | セーブ・リプレイの**純粋な**形式化とパース+検証(`SAVE_FORMAT_VERSION`/`REPLAY_FORMAT_VERSION`、`validateGameState`/`validateReplay`、リプレイ再構築`replay.ts`)。ファイルI/Oはシェル側 |
 | `vision.ts` / `frame.ts` / `glyphs.ts` | 本家どおりの見え方の導出(明るい部屋は部屋全体、暗い部屋と通路は周囲1マス。可視集合は保存せず毎回導出、既踏破のみ状態。暗い部屋は出ると床の記憶が消える) / フレーム構築 / 絵文字辞書 |
-| `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
+| `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `itemWorth.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 勝ったときの持ち物の売値 / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
 | `index.ts` | ゲーム層の公開APIバレル(`scripts/`のBOT・リプレイ確認・カタログ生成向け) |
 
 シェル層 `src/shell/`: `statusBar.tsx`・`inventoryOverlay.tsx`(chrome部品) / `eventMessages.ts`(`formatEvent`本体。持ち物を使う系の文言は`itemEventMessages.ts`)+`messages.ts`(スコアの短い文言)+`gameNames.ts`(イベント→日本語。ロケール差し替え点) / `systemMessages.ts`(ですます調のシステム通知 — ログとは別物) / `saveFile.ts`・`replayFile.ts`(ファイルI/O) / `cliArgs.ts` / `session.ts`(新しい冒険・再開・1手ごとのリプレイ記録) / `catalog/`(`docs/catalog.md`生成の一式: `catalog.ts`・`catalogData.ts`(罠+共有型)・`enemyCatalog.ts`・`itemCatalog.ts`・`potionCatalog.ts`・`ringCatalog.ts`。同じ文書をゲーム内の図鑑用に項目へ分け直す`catalogEntries.ts`) / `screens/`(端末アプリ本体`app.tsx`(画面の移り変わり・入力・効果の実行。セーブの置き場所・端末の種類・シード・やめたときの行き先は`Platform`として受け取り、CLIとブラウザで違うのはここだけ)と、CLIの画面: タイトル(ロゴの字形と絵文字は`titleLogo.ts`、積み上がるアニメーションの時計は`titleScreen.tsx`の中だけに持つ)・冒険の準備・操作方法・図鑑・終了の確認。どの画面かとキーでの移り変わりは純粋関数`screen.ts`・`titleSteps.ts`で、GameStateには入れない。文章の折り返しとページ分けは`pagination.ts`、ゲーム中の描画は`gameView.tsx`、画面の振り分けは`screenView.tsx`、端末が地図を映すのに足りるかの確認は`terminalFit.tsx`)。エントリポイント`src/main.tsx`(ファイルに書く`Platform`を渡して`App`を描くだけ)はビルド設定の都合でルート直下。

@@ -33,6 +33,7 @@ import {
 	WAND_KIND_VALUES,
 	WEAPON_KIND_VALUES,
 } from "../events.js";
+import { viewFloorItem } from "../items/itemShape.js";
 import type {
 	DungeonRoom,
 	Enemy,
@@ -508,69 +509,49 @@ const isRngState = (value: unknown): value is RngState =>
 	isFiniteNumber(value.s2) &&
 	isFiniteNumber(value.c);
 
-/**
- * Checks that an untrusted value (a parsed save file) is a well-formed,
- * in-progress GameState, and rebuilds it from known fields only so unknown
- * extras never leak in. The error is the name of the first offending field.
- * Structural checks plus basic semantic ones (dimensions agree, actors stand
- * on floor tiles, hp in range); a save is only ever written mid-run, so
- * status must be "playing".
- */
 /** One floor (or carried) Item rebuilt from known fields only. */
 const rebuildItem = (item: Item): Item => {
 	const position = { x: item.x, y: item.y };
-	switch (item.kind) {
+	const view = viewFloorItem(item);
+	switch (view.shape) {
 		case "weapon":
-			return { ...position, kind: "weapon", identity: item.identity };
+			return {
+				...position,
+				kind: view.item.kind,
+				identity: view.item.identity,
+			};
 		case "armor":
-			return { ...position, kind: "armor", identity: item.identity };
-		case "regeneration-ring":
-		case "sustenance-ring":
-		case "stealth-ring":
-		case "aggravate-monster-ring":
-		case "sustain-strength-ring":
-		case "adornment-ring":
-		case "teleportation-ring":
-		case "maintain-armor-ring":
-		case "see-invisible-ring":
-		case "searching-ring":
 			return {
 				...position,
-				kind: item.kind,
-				identity: item.identity,
+				kind: view.item.kind,
+				identity: view.item.identity,
 			};
-		case "protection-ring":
-		case "add-strength-ring":
-		case "dexterity-ring":
-		case "increase-damage-ring":
+		case "plain-ring":
 			return {
 				...position,
-				kind: item.kind,
-				identity: item.identity,
+				kind: view.item.kind,
+				identity: view.item.identity,
 			};
-		case "slow-wand":
-		case "teleport-wand":
-		case "magic-missile-wand":
-		case "polymorph-wand":
-		case "cancellation-wand":
-		case "invisibility-wand":
-		case "drain-life-wand":
-		case "lightning-wand":
-		case "cold-wand":
-		case "fire-wand":
-		case "light-wand":
-		case "nothing-wand":
-		case "teleport-to-wand":
-		case "haste-monster-wand":
+		case "valued-ring":
 			return {
 				...position,
-				kind: item.kind,
-				identity: item.identity,
+				kind: view.item.kind,
+				identity: view.item.identity,
+			};
+		case "wand":
+			return {
+				...position,
+				kind: view.item.kind,
+				identity: view.item.identity,
 			};
 		case "scare-monster-scroll":
-			return { ...position, kind: item.kind, pickedUp: item.pickedUp === true };
-		default:
-			return { ...position, kind: item.kind };
+			return {
+				...position,
+				kind: view.item.kind,
+				pickedUp: view.item.pickedUp === true,
+			};
+		case "consumable":
+			return { ...position, kind: view.item.kind };
 	}
 };
 
@@ -628,6 +609,14 @@ const isDungeonRoomArray = (value: unknown): value is readonly DungeonRoom[] =>
 			isBooleanValue(room.dark),
 	);
 
+/**
+ * Checks that an untrusted value (a parsed save file) is a well-formed,
+ * in-progress GameState, and rebuilds it from known fields only so unknown
+ * extras never leak in. The error is the name of the first offending field.
+ * Structural checks plus basic semantic ones (dimensions agree, actors stand
+ * on floor tiles, hp in range); a save is only ever written mid-run, so
+ * status must be "playing".
+ */
 export const validateGameState = (
 	value: unknown,
 ): Result<GameState, string> => {

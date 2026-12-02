@@ -1,6 +1,7 @@
 import { buildEventLog } from "../../events.js";
 import type { GameState, HeldItem, Item, Position } from "../../state.js";
 import { toItemEventPayload } from "../equipment/equipmentKinds.js";
+import { viewHeldItem } from "../itemShape.js";
 import { removeHeldItem } from "./inventory.js";
 
 /**
@@ -10,84 +11,35 @@ import { removeHeldItem } from "./inventory.js";
  * doc comment for why this field exists.
  */
 const toFloorItem = (item: HeldItem, position: Position): Item => {
-	switch (item.kind) {
-		case "weapon":
-			return {
-				...position,
-				kind: "weapon",
-				identity: {
-					itemId: item.itemId,
-					weaponKind: item.weaponKind,
-					cursed: item.cursed,
-					hitBonus: item.hitBonus,
-					damageBonus: item.damageBonus,
-					quantity: item.quantity,
-				},
-			};
-		case "armor":
-			return {
-				...position,
-				kind: "armor",
-				identity: {
-					itemId: item.itemId,
-					armorKind: item.armorKind,
-					cursed: item.cursed,
-					defenseBonus: item.defenseBonus,
-					rustProtected: item.rustProtected,
-				},
-			};
-		case "regeneration-ring":
-		case "sustenance-ring":
-		case "stealth-ring":
-		case "aggravate-monster-ring":
-		case "sustain-strength-ring":
-		case "adornment-ring":
-		case "teleportation-ring":
-		case "maintain-armor-ring":
-		case "see-invisible-ring":
-		case "searching-ring":
-			return {
-				...position,
-				kind: item.kind,
-				identity: { itemId: item.itemId, cursed: item.cursed },
-			};
-		case "protection-ring":
-		case "add-strength-ring":
-		case "dexterity-ring":
-		case "increase-damage-ring":
-			return {
-				...position,
-				kind: item.kind,
-				identity: {
-					itemId: item.itemId,
-					cursed: item.cursed,
-					bonus: item.bonus,
-				},
-			};
-		case "slow-wand":
-		case "teleport-wand":
-		case "magic-missile-wand":
-		case "polymorph-wand":
-		case "cancellation-wand":
-		case "invisibility-wand":
-		case "drain-life-wand":
-		case "lightning-wand":
-		case "cold-wand":
-		case "fire-wand":
-		case "light-wand":
-		case "nothing-wand":
-		case "teleport-to-wand":
-		case "haste-monster-wand":
-			return {
-				...position,
-				kind: item.kind,
-				identity: { itemId: item.itemId, charges: item.charges },
-			};
-		case "scare-monster-scroll":
-			/* it was picked up to be held: the next pickup turns it to dust */
-			return { ...position, kind: item.kind, pickedUp: true };
-		default:
-			return { ...position, kind: item.kind };
+	const view = viewHeldItem(item);
+	switch (view.shape) {
+		case "weapon": {
+			const { kind, equipped: _equipped, ...identity } = view.item;
+			return { ...position, kind, identity };
+		}
+		case "armor": {
+			const { kind, equipped: _equipped, ...identity } = view.item;
+			return { ...position, kind, identity };
+		}
+		case "plain-ring": {
+			const { kind, equipped: _equipped, ...identity } = view.item;
+			return { ...position, kind, identity };
+		}
+		case "valued-ring": {
+			const { kind, equipped: _equipped, ...identity } = view.item;
+			return { ...position, kind, identity };
+		}
+		case "wand": {
+			const { kind, ...identity } = view.item;
+			return { ...position, kind, identity };
+		}
+		case "consumable": {
+			const { kind } = view.item;
+			/* a held scare monster scroll was picked up: the next pickup turns it to dust */
+			return kind === "scare-monster-scroll"
+				? { ...position, kind, pickedUp: true }
+				: { ...position, kind };
+		}
 	}
 };
 

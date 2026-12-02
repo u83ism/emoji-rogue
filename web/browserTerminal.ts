@@ -57,7 +57,12 @@ const createStdin = (terminal: Terminal): BrowserEventEmitter => {
 	return stdin;
 };
 
-/** The largest font at which the whole terminal fits the container's width. */
+/**
+ * The largest font at which the whole terminal fits the container's width
+ * and, below where it starts on the page, the window's height — the notices
+ * (the staircase's, the quit prompt) sit on its last rows, and a terminal
+ * taller than the window hid them below the fold.
+ */
 const updateFontSizeToFit = (
 	terminal: Terminal,
 	container: HTMLElement,
@@ -66,13 +71,15 @@ const updateFontSizeToFit = (
 	if (screen === null) {
 		return;
 	}
+	const top = container.getBoundingClientRect().top + window.scrollY;
 	for (
 		let fontSize = LARGEST_FONT_SIZE;
 		fontSize >= SMALLEST_FONT_SIZE;
 		fontSize--
 	) {
 		terminal.options.fontSize = fontSize;
-		if (screen.getBoundingClientRect().width <= container.clientWidth) {
+		const { width, height } = screen.getBoundingClientRect();
+		if (width <= container.clientWidth && top + height <= window.innerHeight) {
 			return;
 		}
 	}
@@ -98,9 +105,10 @@ export const createBrowserTerminal = (
 	terminal.open(container);
 	terminal.write(HIDE_CURSOR);
 	updateFontSizeToFit(terminal, container);
-	window.addEventListener("resize", () =>
-		updateFontSizeToFit(terminal, container),
-	);
+	const refit = (): void => updateFontSizeToFit(terminal, container);
+	window.addEventListener("resize", refit);
+	/* opening or closing the page's 操作方法 above moves the terminal up or down; "toggle" doesn't bubble, hence capture */
+	document.addEventListener("toggle", refit, true);
 	terminal.focus();
 	return {
 		stdout: createStdout(terminal) as unknown as NodeJS.WriteStream,

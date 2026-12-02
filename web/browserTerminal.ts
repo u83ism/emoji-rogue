@@ -1,9 +1,9 @@
-import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { Terminal } from "@xterm/xterm";
 import {
 	REQUIRED_COLUMNS,
 	REQUIRED_ROWS,
 } from "../src/shell/screens/terminalFit.js";
+import { updateTerminalWidthsToInk } from "./inkWidths.js";
 import {
 	type BrowserEventEmitter,
 	createEventEmitter,
@@ -87,16 +87,14 @@ export const createBrowserTerminal = (
 		/* Ink writes bare "\n", which a real terminal's line discipline turns into "\r\n" */
 		convertEol: true,
 		cursorBlink: false,
-		/* a Latin monospace first, then a Japanese one whose kana fill exactly two cells */
+		/* emoji first (only for emoji codepoints — style.css), then a Latin monospace, then a Japanese one whose kana fill exactly two cells */
 		fontFamily:
-			'"Cascadia Mono", Consolas, Menlo, "BIZ UDGothic", "MS Gothic", "Osaka-Mono", "Noto Sans Mono CJK JP", monospace',
+			'"Map Emoji", "Cascadia Mono", Consolas, Menlo, "BIZ UDGothic", "MS Gothic", "Osaka-Mono", "Noto Sans Mono CJK JP", monospace',
 		lineHeight: 1.1,
 		theme: { background: "#000000" },
 		allowProposedApi: true,
 	});
-	/* emoji are two columns wide — the same width tables as VS Code's terminal, which is xterm.js too */
-	terminal.loadAddon(new Unicode11Addon());
-	terminal.unicode.activeVersion = "11";
+	updateTerminalWidthsToInk(terminal.unicode);
 	terminal.open(container);
 	terminal.write(HIDE_CURSOR);
 	updateFontSizeToFit(terminal, container);

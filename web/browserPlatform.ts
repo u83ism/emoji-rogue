@@ -21,8 +21,8 @@ const readSeedFromUrl = (): number | undefined => {
 };
 
 export const createBrowserPlatform = (): Platform => ({
-	/* xterm.js, the terminal in the page, is the same engine as VS Code's integrated terminal */
-	terminalProfile: "vscode",
+	/* the page's terminal counts columns exactly as Ink does (inkWidths.ts), so no glyph needs padding */
+	terminalProfile: "standard",
 	seed: readSeedFromUrl(),
 	loadSave: () => {
 		const content = window.localStorage.getItem(SAVE_STORAGE_KEY);

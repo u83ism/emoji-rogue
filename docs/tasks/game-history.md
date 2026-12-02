@@ -2151,12 +2151,15 @@ idea側の議論・経緯は`idea`リポジトリ`ideas/ai-program-skill-rules-s
 
 ブラウザ版(`demo/main.js`、約500行)はゲームの中核だけを使い回し、キー操作・ステータス・持ち物の一覧・セーブを手で書き直した別のシェルだった。そのためCLIの画面(タイトル・冒険の準備・操作方法・図鑑・終了の確認)が入らず、CLIを直すたびに手で追いかけていた。本人が「ただのラッパーであるべき」とし、2案(A: ページに端末を置きInkをそのまま流す/B: 画面の中身を純粋関数にして描き方だけ分ける)からAを選んだ。
 
-- 試作で確かめた2点: InkはNodeの標準入出力の代わり(stdin/stdout)と、InkがさわるNodeのモジュール(`process`・`events`・`stream`・`fs`・`signal-exit`など)のブラウザ用の代わりを渡せばブラウザで動く。xterm.jsはVS Codeの内蔵ターミナルと同じ仕組みなので、端末の種類を`vscode`にすれば絵文字(🪄などUnicode 13以降も)がずれない
+- 試作で確かめた点: InkはNodeの標準入出力の代わり(stdin/stdout)と、InkがさわるNodeのモジュール(`process`・`events`・`stream`・`fs`・`signal-exit`など)のブラウザ用の代わりを渡せばブラウザで動く
 - `src/main.tsx`の`App`を`src/shell/screens/app.tsx`へ切り出し、セーブ・リプレイの置き場所、端末の種類、シード、やめたときの行き先を`Platform`として受け取る形にした。CLIはファイル、ブラウザは`localStorage`(キーは前のブラウザ版と同じ`emoji-rogue-save`)
 - ブラウザにはプロセスが無いので、`S`の中断セーブのあとと、タイトルの「やめる」はタイトルに戻る(本人決定)。中断のあとは「つづきから」が出る
 - `web/`: ページ(`index.html`・`catalog.html`・CSS)、端末(`browserTerminal.ts`。160×30固定で、窓の幅に合わせてフォントを縮める。日本語は2マスにぴったり収まる等幅フォントを指定)、`browserPlatform.ts`、`shims/`。`npm run build`がtsdownのあとViteで`demo/`へ書き出す(`demo/`はgitに入れない)。公開URL(`/demo/`、`/demo/catalog.html`)は変わらない。ページの見出し・操作方法の表・カタログは本人の希望でそのまま残した
+- 本人の実機確認で出た2件を直した(2026-12-02):
+  - **エミュー(🦤)が出ると行がずれ、上の行が消える**: xterm.jsのUnicode 11の幅の表では🦤(Unicode 13)が1桁で、VS Code用の補正で空白を1つ足していたが、Inkは🦤を2桁+空白で数えるので、その行を161桁と見て空白の所で折り返していた。行が増えた分だけ画面が上へスクロールし、上の壁が消えて見えた(本人が見た「上の外壁が消える」もこれと見ている。こちらでは再現していない)。端末の文字幅を、Inkと同じ`string-width`で数える独自の幅の表に差し替え(`web/inkWidths.ts`)、端末の種類は補正なしの`standard`にした。`@xterm/addon-unicode11`は外し、`string-width`(Inkと同じもの)を直接の依存にした
+  - **通路の⬛が白い□になる**: 英字用のCascadia Monoが⬛の白黒の字形を持っていて、絵文字用のフォントまで降りていなかった(EdgeのCDPで確認)。絵文字の文字の範囲だけSegoe UI Emojiなどを先に使う`@font-face`(`unicode-range`)を`web/style.css`に足した
 - 手書きのブラウザ版のためだけにあった文言(`BROWSER_GAME_SAVED_MESSAGE`・`SAVE_LOAD_WARNING_MESSAGE`)を消した
-- 依存の追加: `@xterm/xterm`・`@xterm/addon-unicode11`(ページの中の端末と、絵文字を2マスとして数える幅の表)、`vite`(ブラウザ用のまとめ。テストのVitestが既に使っていたものを直接の依存にした)。いずれも開発用の依存
+- 依存の追加: `@xterm/xterm`(ページの中の端末)、`string-width`(端末の文字幅をInkと揃える)、`vite`(ブラウザ用のまとめ。テストのVitestが既に使っていたものを直接の依存にした)。いずれも開発用の依存
 - 確認: Playwright(Edge)で、タイトル→冒険の準備→冒険、`?seed=7`でタイトルを飛ばす、`S`でタイトルに戻り「つづきから」が出る、開き直して再開しセーブが消える、持ち物の一覧が開く、を確かめた。**本人の実機での見た目は未確認**。Cloudflare Pagesのビルドコマンドが`npm run build`であることも未確認(mainに入れる前に確かめる)
 
 **マイルストーン128完了(2026-12-02)。**

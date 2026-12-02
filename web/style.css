@@ -72,6 +72,19 @@ body {
 	color: #888;
 }
 
+/* Emoji the Latin monospace also carries as a plain black-and-white glyph
+ * (⬛ is in Cascadia Mono) would otherwise be drawn from it — a hollow
+ * square instead of the passage tile. Putting this face first in the
+ * terminal's font list, limited to emoji codepoints, sends those to the
+ * color emoji font; everything else falls through to the fonts after it. */
+@font-face {
+	font-family: "Map Emoji";
+	src:
+		local("Segoe UI Emoji"), local("SegoeUIEmoji"), local("Apple Color Emoji"),
+		local("AppleColorEmoji"), local("Noto Color Emoji"), local("NotoColorEmoji");
+	unicode-range: U+2B1B-2B1C, U+2B50, U+2B55, U+2600-27BF, U+1F000-1FAFF;
+}
+
 /* The game: the CLI's own screen, in a terminal (xterm.js) that main.tsx
  * sizes to the game's 160 × 30 and whose font shrinks with the window, so
  * the whole level shows at once, as in original Rogue. */

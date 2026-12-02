@@ -28,6 +28,29 @@ const withTrapEast = (kind: TrapKind, overrides: Partial<GameState> = {}) => ({
 	...overrides,
 });
 
+/**
+ * The seed-12345 dungeon with the player moved to its first room's top-left
+ * corner — so the tile east of them is that room's floor — and the floor's
+ * enemies and things cleared, for tests that step east onto something they
+ * place. (The player starts on a random tile of a random room, as in
+ * original Rogue, so the generated start can be against a wall.)
+ */
+const buildOpenDungeonStart = () => {
+	const built = buildDungeonGameState(40, 20, 12345);
+	const room = built.rooms[0];
+	if (room === undefined) {
+		throw new Error("the seed-12345 dungeon has rooms");
+	}
+	return {
+		...built,
+		player: { x: room.x1, y: room.y1 },
+		enemies: [],
+		items: [],
+		goldPiles: [],
+		traps: [],
+	};
+};
+
 describe("applyTrapTrigger", () => {
 	it("a sprung trap is seen from then on, stays armed, and springs again on the next step onto it", () => {
 		const state = withTrapEast("dart", { playerLevel: SURE_HIT_LEVEL });
@@ -112,7 +135,7 @@ describe("applyTrapTrigger", () => {
 	});
 
 	it("a teleport trap moves the player, and a trapdoor drops them a floor", () => {
-		const start = buildDungeonGameState(40, 20, 12345);
+		const start = buildOpenDungeonStart();
 		const east = { x: start.player.x + 1, y: start.player.y };
 		const teleported = advanceTurn(
 			{ ...start, traps: [{ ...east, kind: "teleport", seen: false }] },

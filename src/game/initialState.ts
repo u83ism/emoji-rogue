@@ -11,6 +11,7 @@ import {
 	WANDERER_DELAY_TURNS,
 } from "./balance.js";
 import { buildEmptyColumns, buildUnexploredColumns } from "./columns.js";
+import { applyRoomEntryWake } from "./enemies/wakeMonster.js";
 import { buildFloorLayout } from "./floor/layout.js";
 import { buildStartingInventory } from "./startingInventory.js";
 import type { GameState, Position, Stairs } from "./state.js";
@@ -140,8 +141,10 @@ export const buildArenaGameState = (
 };
 
 /**
- * A digger-generated dungeon (floor 1) with the player at the center of the
- * first room, carrying buildStartingInventory's kit. The RNG state stored in the result is the state *after*
+ * The first floor (buildFloorLayout — the player on a random tile of a
+ * random room, as in original Rogue), the player carrying
+ * buildStartingInventory's kit, and the mean monsters of the starting room
+ * given their wake roll (enter_room()). The RNG state stored in the result is the state *after*
  * generation consumed it, so later turns — and later floors — continue the
  * same seeded stream; this is what makes a whole run reproducible from
  * (dimensions, seed) alone. Pure: deterministic in its arguments.
@@ -167,27 +170,30 @@ export const buildDungeonGameState = (
 		true,
 	);
 
-	return deriveExploredState({
-		...INITIAL_RUN_STATE,
-		width,
-		height,
-		terrain: layout.terrain,
-		explored: buildUnexploredColumns(width, height),
-		player: layout.player,
-		enemies: layout.enemies,
-		items: layout.items,
-		goldPiles: layout.goldPiles,
-		traps: layout.traps,
-		hiddenTiles: layout.hiddenTiles,
-		stairs: layout.stairs,
-		rooms: layout.dungeonRooms,
-		amulet: layout.amulet,
-		inventory: startingInventory,
-		/* original Rogue draws these first (init.c); last here keeps every seed's floors as they were */
-		appearances: rollItemAppearances(rng),
-		rng: rng.getState(),
-		nextItemId: layout.nextItemId,
-		floorsWithoutFood: layout.floorsWithoutFood,
-		wandererDelayTurns,
-	});
+	/* original Rogue's new_level() — the first floor's too — ends in enter_room() */
+	return applyRoomEntryWake(
+		deriveExploredState({
+			...INITIAL_RUN_STATE,
+			width,
+			height,
+			terrain: layout.terrain,
+			explored: buildUnexploredColumns(width, height),
+			player: layout.player,
+			enemies: layout.enemies,
+			items: layout.items,
+			goldPiles: layout.goldPiles,
+			traps: layout.traps,
+			hiddenTiles: layout.hiddenTiles,
+			stairs: layout.stairs,
+			rooms: layout.dungeonRooms,
+			amulet: layout.amulet,
+			inventory: startingInventory,
+			/* original Rogue draws these first (init.c); last here keeps every seed's floors as they were */
+			appearances: rollItemAppearances(rng),
+			rng: rng.getState(),
+			nextItemId: layout.nextItemId,
+			floorsWithoutFood: layout.floorsWithoutFood,
+			wandererDelayTurns,
+		}),
+	);
 };

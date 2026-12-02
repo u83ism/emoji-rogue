@@ -44,6 +44,29 @@ const zombie = (x: number, y: number): Enemy => ({
 	invisible: false,
 });
 
+/**
+ * The seed-12345 dungeon with the player moved to its first room's top-left
+ * corner — so the tile east of them is that room's floor — and the floor's
+ * enemies and things cleared, for tests that step east onto something they
+ * place. (The player starts on a random tile of a random room, as in
+ * original Rogue, so the generated start can be against a wall.)
+ */
+const buildOpenDungeonStart = () => {
+	const built = buildDungeonGameState(40, 20, 12345);
+	const room = built.rooms[0];
+	if (room === undefined) {
+		throw new Error("the seed-12345 dungeon has rooms");
+	}
+	return {
+		...built,
+		player: { x: room.x1, y: room.y1 },
+		enemies: [],
+		items: [],
+		goldPiles: [],
+		traps: [],
+	};
+};
+
 describe("advanceTurn", () => {
 	it("moves the player onto an adjacent floor tile", () => {
 		const state = buildArenaGameState(5, 5, 1);
@@ -407,7 +430,7 @@ describe("advanceTurn", () => {
 	it("moving onto the staircase only moves — the stairs need > to take", () => {
 		/* teleport the stairs right next to the player (room centers always
 		 * have floor neighbors), then step east onto them */
-		const start = buildDungeonGameState(40, 20, 12345);
+		const start = buildOpenDungeonStart();
 		const state = {
 			...start,
 			stairs: { x: start.player.x + 1, y: start.player.y },
@@ -511,7 +534,7 @@ describe("advanceTurn", () => {
 	});
 
 	it("falling through a trapdoor onto AMULET_FLOOR also gets the amulet", () => {
-		const start = buildDungeonGameState(40, 20, 12345);
+		const start = buildOpenDungeonStart();
 		const state = {
 			...start,
 			floor: AMULET_FLOOR - 1,
@@ -714,7 +737,7 @@ describe("advanceTurn", () => {
 	});
 
 	it("blocks stepping onto the staircase while held", () => {
-		const start = buildDungeonGameState(40, 20, 12345);
+		const start = buildOpenDungeonStart();
 		const flytrap: Enemy = {
 			x: start.player.x + 1,
 			y: start.player.y,

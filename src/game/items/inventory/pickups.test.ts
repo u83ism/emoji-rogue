@@ -65,6 +65,29 @@ const buildFullInventory = (): readonly HeldItem[] =>
 		return { itemId, kind };
 	});
 
+/**
+ * The seed-12345 dungeon with the player moved to its first room's top-left
+ * corner — so the tile east of them is that room's floor — and the floor's
+ * enemies and things cleared, for tests that step east onto something they
+ * place. (The player starts on a random tile of a random room, as in
+ * original Rogue, so the generated start can be against a wall.)
+ */
+const buildOpenDungeonStart = () => {
+	const built = buildDungeonGameState(40, 20, 12345);
+	const room = built.rooms[0];
+	if (room === undefined) {
+		throw new Error("the seed-12345 dungeon has rooms");
+	}
+	return {
+		...built,
+		player: { x: room.x1, y: room.y1 },
+		enemies: [],
+		items: [],
+		goldPiles: [],
+		traps: [],
+	};
+};
+
 describe("pickups", () => {
 	it("stepping onto a potion picks it up into inventory (not used yet)", () => {
 		const potion = { x: 5, y: 1, kind: "heal-potion" as const };
@@ -223,7 +246,7 @@ describe("pickups", () => {
 	});
 
 	it("stepping onto the amulet's tile picks it up automatically", () => {
-		const start = buildDungeonGameState(40, 20, 12345);
+		const start = buildOpenDungeonStart();
 		const amuletTile = { x: start.player.x + 1, y: start.player.y };
 		const state = { ...start, amulet: amuletTile };
 		const next = advanceTurn(state, move("east"));

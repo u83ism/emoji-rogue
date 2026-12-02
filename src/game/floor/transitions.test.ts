@@ -51,13 +51,29 @@ describe("descendStairs", () => {
 		expect(loitered.turnsOnCurrentFloor).toBe(0);
 	});
 
-	it("spawns only floor-appropriate enemies, all asleep at full HP", () => {
+	it("spawns only floor-appropriate enemies at full HP, asleep unless in the starting room", () => {
 		for (const state of [start, below]) {
+			/* original Rogue's new_level() ends in enter_room(): a mean monster in the lit room the player starts in may wake */
+			const startRoom = state.rooms.find(
+				(room) =>
+					state.player.x >= room.x1 &&
+					state.player.x <= room.x2 &&
+					state.player.y >= room.y1 &&
+					state.player.y <= room.y2,
+			);
+			const isInStartRoom = (x: number, y: number): boolean =>
+				startRoom !== undefined &&
+				x >= startRoom.x1 &&
+				x <= startRoom.x2 &&
+				y >= startRoom.y1 &&
+				y <= startRoom.y2;
 			for (const enemy of state.enemies) {
 				expect(
 					calculateEnemyFloorRange(enemy.kind).firstFloor,
 				).toBeLessThanOrEqual(state.floor);
-				expect(enemy.awake).toBe(false);
+				if (!isInStartRoom(enemy.x, enemy.y)) {
+					expect(enemy.awake).toBe(false);
+				}
 				expect(enemy.hp).toBe(enemy.maxHp);
 			}
 		}

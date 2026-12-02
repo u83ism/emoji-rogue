@@ -3,7 +3,6 @@ import type { Room } from "../../map/features.js";
 import { decodePointKey, encodePointKey } from "../../pointkey.js";
 import type { Rng } from "../../rng.js";
 import type { GameState, Position } from "../state.js";
-import { computeVisiblePoints, VIEW_RADIUS } from "../vision.js";
 
 /** One random tile out of the pool, removed from it (no tile spawns twice). */
 export const drawSpawnTile = (pool: Position[], rng: Rng): Position => {
@@ -71,40 +70,49 @@ export const isRoomTileAwayFromDoors = (
 	);
 
 /**
- * Floor tiles usable for spawning things away from the player: outside the
- * starting field of view when possible (nothing pops up on screen at turn
- * one), any floor tile except the player's own otherwise (tiny fully-visible
- * maps). Room-independent on purpose: digger occasionally produces a
- * single-room, corridor-heavy dungeon.
+ * Every floor tile, for spawning the floor's things. The player is placed
+ * after all of them (drawPlayerStart), as in original Rogue's new_level(),
+ * so nothing here depends on where the player will stand — things may well
+ * be in sight of the start, in the very room the player starts in.
  */
-export const collectSpawnPool = (
-	terrain: GameState["terrain"],
-	player: Position,
-): Position[] => {
-	/* the plain VIEW_RADIUS on purpose: at generation time the spawn pool must
-	 * hide things from the normal-sighted view, even if the player is
-	 * currently blind (blindness fading must not make items pop into sight) */
-	const visiblePoints = computeVisiblePoints(terrain, player, VIEW_RADIUS);
-	const collectFloorTiles = (outOfSightOnly: boolean): Position[] => {
-		const tiles: Position[] = [];
-		for (let x = 0; x < terrain.length; x++) {
-			const column = terrain[x] ?? [];
-			for (let y = 0; y < column.length; y++) {
-				if (column[y] !== 0) {
-					continue;
-				}
-				if (x === player.x && y === player.y) {
-					continue;
-				}
-				if (outOfSightOnly && visiblePoints.has(encodePointKey(x, y))) {
-					continue;
-				}
+export const collectSpawnPool = (terrain: GameState["terrain"]): Position[] => {
+	const tiles: Position[] = [];
+	for (let x = 0; x < terrain.length; x++) {
+		const column = terrain[x] ?? [];
+		for (let y = 0; y < column.length; y++) {
+			if (column[y] === 0) {
 				tiles.push({ x, y });
 			}
 		}
-		return tiles;
-	};
+	}
+	return tiles;
+};
 
-	const candidates = collectFloorTiles(true);
-	return candidates.length > 0 ? candidates : collectFloorTiles(false);
+/* Original Rogue retries without limit; a room's interior is never close to full, so this many misses means a broken layout */
+const PLAYER_START_ATTEMPTS = 1000;
+
+/**
+ * Where the player starts a floor, chosen last as original Rogue's
+ * new_level() does: a random room (rnd_room — any room really there), a
+ * random tile inside it (rnd_pos), retried while a monster stands there or
+ * the tile holds anything but bare floor (an item, gold, the stairs). A
+ * hidden trap is bare floor to the eye, so the player may start on one, as
+ * in the original.
+ */
+export const drawPlayerStart = (
+	rooms: readonly Room[],
+	rng: Rng,
+	occupied: ReadonlySet<string>,
+): Position => {
+	for (let attempt = 0; attempt < PLAYER_START_ATTEMPTS; attempt++) {
+		const room = at(rooms, rng.getUniformInt(0, rooms.length - 1));
+		const position = {
+			x: rng.getUniformInt(room.x1, room.x2),
+			y: rng.getUniformInt(room.y1, room.y2),
+		};
+		if (!occupied.has(encodePointKey(position.x, position.y))) {
+			return position;
+		}
+	}
+	throw new Error("drawPlayerStart: no free tile in any room");
 };

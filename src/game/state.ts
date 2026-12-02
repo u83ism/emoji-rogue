@@ -1,6 +1,5 @@
 /* file-size-exception: GameState/Actionの型定義=ゲームの全語彙を1箇所で読める価値を優先(events.ts/balance.tsと同じ理屈、2026-07-19裁可) */
 import type { RngState } from "../rng.js";
-import type { ItemAppearances } from "./appearances.js";
 import type { XerocDisguise } from "./enemies/abilities/xerocDisguise.js";
 import type {
 	ArmorKind,
@@ -14,6 +13,7 @@ import type {
 	WandKind,
 	WeaponKind,
 } from "./events.js";
+import type { ItemAppearances } from "./items/appearances.js";
 
 export type Direction =
 	| "north"

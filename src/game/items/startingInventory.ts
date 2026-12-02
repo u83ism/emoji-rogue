@@ -1,4 +1,4 @@
-import type { HeldItem } from "./state.js";
+import type { HeldItem } from "../state.js";
 
 /**
  * What a real run starts with, as in original Rogue's init_player(): a +1,+1

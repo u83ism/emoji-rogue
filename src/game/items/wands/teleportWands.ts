@@ -3,7 +3,7 @@ import { removeDisguise } from "../../enemies/abilities/xerocDisguise.js";
 import { buildEventLog } from "../../events.js";
 import type { Direction, GameState } from "../../state.js";
 import { applyEnemyTeleport } from "../../teleport.js";
-import { traceFlight } from "../../throw.js";
+import { traceFlight } from "../throw.js";
 
 /**
  * The wands that move a monster, hide it or strip its powers.

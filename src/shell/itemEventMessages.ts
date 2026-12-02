@@ -1,6 +1,6 @@
-import type { ItemAppearances } from "../game/appearances.js";
 import { UNARMORED_ARMOR_CLASS } from "../game/balance.js";
 import type { GameEvent, ItemKind } from "../game/events.js";
+import type { ItemAppearances } from "../game/items/appearances.js";
 import {
 	ENEMY_NAMES,
 	EQUIPMENT_NAMES,

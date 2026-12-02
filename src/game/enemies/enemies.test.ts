@@ -5,7 +5,6 @@ import {
 	seedToState,
 	stepUniform,
 } from "../../rng.js";
-import { rollItemAppearances } from "../appearances.js";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
@@ -15,6 +14,7 @@ import {
 } from "../balance.js";
 import type { EnemyKind, GameEvent } from "../events.js";
 import { buildArenaGameState } from "../initialState.js";
+import { rollItemAppearances } from "../items/appearances.js";
 import { calculatePlayerDefense } from "../items/equipment/equipmentStats.js";
 import type { Enemy, GameState, HeldItem } from "../state.js";
 import { advanceEnemies } from "./enemies.js";

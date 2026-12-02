@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getNeighbors, getPathDirs, type PassableCallback } from "./path.js";
+import {
+	getNeighbors,
+	getPathDirs,
+	type PassableCallback,
+} from "./neighbors.js";
 
 /** An open 3x3 field. */
 const OPEN: PassableCallback = (x, y) => x >= 0 && x < 3 && y >= 0 && y < 3;

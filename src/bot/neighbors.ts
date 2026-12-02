@@ -1,5 +1,32 @@
-import { DIRS } from "../constants.js";
 import { toXy } from "../indexing.js";
+
+/** Direction vectors by topology (4, 6 or 8 neighbors). */
+const DIRS = {
+	4: [
+		[0, -1],
+		[1, 0],
+		[0, 1],
+		[-1, 0],
+	],
+	8: [
+		[0, -1],
+		[1, -1],
+		[1, 0],
+		[1, 1],
+		[0, 1],
+		[-1, 1],
+		[-1, 0],
+		[-1, -1],
+	],
+	6: [
+		[-1, -1],
+		[1, -1],
+		[2, 0],
+		[1, 1],
+		[-1, 1],
+		[-2, 0],
+	],
+};
 
 export type PassableCallback = (x: number, y: number) => boolean;
 /** Whether one step from (fromX, fromY) to the neighboring (toX, toY) is allowed — for rules on the edge rather than the tile, like no cutting a corner diagonally. */

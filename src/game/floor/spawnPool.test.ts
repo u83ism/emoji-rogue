@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addDoor, type Room } from "../../map/features.js";
 import { createRng } from "../../rng.js";
 import type { Position } from "../state.js";
+import { addDoor, type Room } from "./roomShape.js";
 import { drawRoomFloorTile, drawSpawnTileWhere } from "./spawnPool.js";
 
 describe("drawRoomFloorTile", () => {

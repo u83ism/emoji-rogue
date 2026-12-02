@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { encodePointKey } from "../pointkey.js";
 import { createRng as createAppearanceRng, seedToState } from "../rng.js";
-import { rollItemAppearances } from "./appearances.js";
 import { PLAYER_MAX_HP, PLAYER_START_STRENGTH } from "./balance.js";
 import { buildArenaGameState } from "./initialState.js";
+import { rollItemAppearances } from "./items/appearances.js";
 import type { Enemy, GameState } from "./state.js";
 import {
 	computePlayerVisiblePoints,

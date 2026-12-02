@@ -1,4 +1,4 @@
-import { encodePointKey } from "../pointkey.js";
+import { encodePointKey } from "../../pointkey.js";
 
 export type TestPositionCallback = (x: number, y: number) => boolean;
 

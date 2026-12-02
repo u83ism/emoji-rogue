@@ -1,8 +1,8 @@
-import { createRng } from "../rng.js";
-import { buildEventLog } from "./events.js";
-import type { WeaponItem } from "./items/equipment/equipmentStats.js";
-import type { Enemy, GameState, Item, Position } from "./state.js";
-import { nameEnemy } from "./vision.js";
+import { createRng } from "../../rng.js";
+import { buildEventLog } from "../events.js";
+import type { Enemy, GameState, Item, Position } from "../state.js";
+import { nameEnemy } from "../vision.js";
+import type { WeaponItem } from "./equipment/equipmentStats.js";
 
 // Where a thrown weapon that hit nothing comes to rest — split out of
 // throw.ts once aiming (milestone 119) pushed that file past the 200-line

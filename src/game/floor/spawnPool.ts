@@ -1,8 +1,8 @@
 import { at } from "../../indexing.js";
-import type { Room } from "../../map/features.js";
 import { encodePointKey } from "../../pointkey.js";
 import type { Rng } from "../../rng.js";
 import type { GameState, Position } from "../state.js";
+import type { Room } from "./roomShape.js";
 
 /** One random tile out of the pool, removed from it (no tile spawns twice). */
 export const drawSpawnTile = (pool: Position[], rng: Rng): Position => {

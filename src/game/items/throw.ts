@@ -1,21 +1,18 @@
-import { applyEnemyHit } from "./combat/combat.js";
-import { rollDamageDice, rollToHit } from "./combat/damage.js";
-import { calculateThrowHitChancePercent } from "./combat/hitChance.js";
-import { DIRECTION_VECTORS } from "./directions.js";
-import { applyXerocUnmasking } from "./enemies/abilities/xerocDisguise.js";
-import { WEAPON_STATS } from "./items/equipment/equipmentKinds.js";
+import { applyEnemyHit } from "../combat/combat.js";
+import { rollDamageDice, rollToHit } from "../combat/damage.js";
+import { calculateThrowHitChancePercent } from "../combat/hitChance.js";
+import { DIRECTION_VECTORS } from "../directions.js";
+import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.js";
+import type { Direction, Enemy, GameState, Position } from "../state.js";
+import { nameEnemy } from "../vision.js";
+import { WEAPON_STATS } from "./equipment/equipmentKinds.js";
 import {
 	calculatePlayerStrengthBonus,
 	findEquippedWeapon,
 	type WeaponItem,
-} from "./items/equipment/equipmentStats.js";
-import {
-	removeHeldItem,
-	replaceHeldItem,
-} from "./items/inventory/inventory.js";
+} from "./equipment/equipmentStats.js";
+import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.js";
 import { applyMissileLanding } from "./missileLanding.js";
-import type { Direction, Enemy, GameState, Position } from "./state.js";
-import { nameEnemy } from "./vision.js";
 
 const FLIGHT_STEPS = DIRECTION_VECTORS;
 

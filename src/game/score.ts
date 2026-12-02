@@ -1,4 +1,4 @@
-import { calculateItemWorth } from "./itemWorth.js";
+import { calculateItemWorth } from "./items/itemWorth.js";
 import type { GameState } from "./state.js";
 
 // Original Rogue's score is the purse alone (rip.c): a death costs a tenth

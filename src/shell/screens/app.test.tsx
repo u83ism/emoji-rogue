@@ -17,6 +17,7 @@ const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
 		deleteSave: () => {},
 		saveReplay: () => {},
 		leaveTo,
+		readLicenseText: () => "Copyright (c) 2026",
 	};
 	return { platform, saves };
 };
@@ -59,7 +60,7 @@ describe("App", () => {
 			seed: undefined,
 		};
 		const view = render(<App platform={platform} />);
-		for (let i = 0; i < 3; i++) {
+		for (let i = 0; i < 4; i++) {
 			await press(view.stdin, "\u001B[B");
 		}
 		await press(view.stdin, ENTER);

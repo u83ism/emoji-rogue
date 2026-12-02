@@ -18,6 +18,7 @@ const context: ScreenContext = {
 	hasSave: false,
 	manualPageCount: 2,
 	catalogPageCount: 6,
+	licensePageCount: 3,
 	catalogSectionStarts: [0, 2, 5],
 };
 
@@ -119,5 +120,23 @@ describe("advanceScreen after the run ended", () => {
 		expect(
 			advanceScreen({ kind: "run-ended" }, "x", buildKey(), context),
 		).toEqual({ screen: { kind: "title", cursor: 0 } });
+	});
+});
+
+describe("advanceScreen on the license", () => {
+	const license = { kind: "license", page: 1 } as const;
+
+	it("pages with ←→ inside the page count and goes back to the title on Esc", () => {
+		expect(
+			advanceScreen(license, "", buildKey({ rightArrow: true }), context)
+				?.screen,
+		).toEqual({ kind: "license", page: 2 });
+		expect(
+			advanceScreen({ kind: "license", page: 2 }, "l", buildKey(), context)
+				?.screen,
+		).toEqual({ kind: "license", page: 2 });
+		expect(
+			advanceScreen(license, "", buildKey({ escape: true }), context)?.screen,
+		).toEqual({ kind: "title", cursor: 0 });
 	});
 });

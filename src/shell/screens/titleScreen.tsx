@@ -21,6 +21,7 @@ const TITLE_MENU_LABELS: Readonly<Record<TitleMenuItem, string>> = {
 	continue: "つづきから",
 	manual: "操作方法",
 	catalog: "図鑑",
+	license: "ライセンス",
 	exit: "やめる",
 };
 

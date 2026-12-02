@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { render } from "ink";
 import { parseTerminalProfile } from "./renderer/index.js";
 import { parseSeedArgument } from "./shell/cliArgs.js";
@@ -21,6 +22,9 @@ const CLI_PLATFORM: Platform = {
 	deleteSave: () => deleteSavedGame(),
 	saveReplay: (replay) => saveReplay(replay),
 	leaveTo: "exit",
+	/* src/main.tsx and dist/main.mjs both sit one folder below license.txt */
+	readLicenseText: () =>
+		readFileSync(new URL("../license.txt", import.meta.url), "utf8"),
 };
 
 render(<App platform={CLI_PLATFORM} />);

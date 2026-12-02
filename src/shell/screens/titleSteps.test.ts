@@ -21,12 +21,19 @@ const buildKey = (overrides: Partial<ScreenKey> = {}): ScreenKey => ({
 
 describe("listTitleMenu", () => {
 	it("offers つづきから only while a save exists", () => {
-		expect(listTitleMenu(false)).toEqual(["new", "manual", "catalog", "exit"]);
+		expect(listTitleMenu(false)).toEqual([
+			"new",
+			"manual",
+			"catalog",
+			"license",
+			"exit",
+		]);
 		expect(listTitleMenu(true)).toEqual([
 			"new",
 			"continue",
 			"manual",
 			"catalog",
+			"license",
 			"exit",
 		]);
 	});
@@ -54,9 +61,9 @@ describe("advanceTitle", () => {
 			kind: "title",
 			cursor: 0,
 		});
-		expect(advanceTitle(3, "j", buildKey(), false).screen).toEqual({
+		expect(advanceTitle(4, "j", buildKey(), false).screen).toEqual({
 			kind: "title",
-			cursor: 3,
+			cursor: 4,
 		});
 	});
 
@@ -77,7 +84,11 @@ describe("advanceTitle", () => {
 			page: 0,
 			returnTo: "title",
 		});
-		expect(advanceTitle(3, "", enter, false).effect).toEqual({
+		expect(advanceTitle(3, "", enter, false).screen).toEqual({
+			kind: "license",
+			page: 0,
+		});
+		expect(advanceTitle(4, "", enter, false).effect).toEqual({
 			type: "exit-app",
 		});
 	});

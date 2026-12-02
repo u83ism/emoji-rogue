@@ -90,6 +90,16 @@ export const advanceScreen = (
 			);
 			return { screen: { ...screen, page } };
 		}
+		case "license": {
+			if (key.escape) {
+				return { screen: TITLE_SCREEN };
+			}
+			const page = clampIndex(
+				screen.page + resolvePageStep(input, key),
+				context.licensePageCount,
+			);
+			return { screen: { kind: "license", page } };
+		}
 		case "playing":
 			if (input === MANUAL_KEY) {
 				return { screen: { kind: "manual", page: 0, returnTo: "playing" } };

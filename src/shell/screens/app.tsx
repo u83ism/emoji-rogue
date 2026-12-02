@@ -4,7 +4,6 @@ import type { Replay } from "../../game/format/replay.js";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.js";
 import type { GameState } from "../../game/state.js";
 import type { TerminalProfile } from "../../renderer/index.js";
-import { buildCatalogSections } from "../catalog/catalogEntries.js";
 import { useInventoryInteraction } from "../inventoryInteraction.js";
 import type { LoadSaveOutcome } from "../saveFile.js";
 import {
@@ -14,8 +13,6 @@ import {
 	toResumedSession,
 } from "../session.js";
 import { SAVE_DISCARDED_NOTICE } from "../systemMessages.js";
-import { buildCatalogPages, findCatalogSectionStarts } from "./catalogPages.js";
-import { buildManualPages } from "./manualPages.js";
 import { advanceScreen } from "./screen.js";
 import {
 	PLAYING_SCREEN,
@@ -29,9 +26,10 @@ import {
 	TerminalTooSmall,
 	useTerminalSize,
 } from "./terminalFit.js";
+import { buildTextPages } from "./textPages.js";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,
-// 図鑑), dispatches actions into the pure reducer while a run is on screen,
+// 図鑑, license), dispatches actions into the pure reducer while a run is on screen,
 // and asks the platform to carry out the effects. The CLI (src/main.tsx)
 // and the browser (web/, the same Ink app in a terminal emulator) differ
 // only in the Platform they pass in. All game logic lives in src/game/.
@@ -50,12 +48,9 @@ export interface Platform {
 	 * process; a browser page has no process to end, so it goes back to the title.
 	 */
 	readonly leaveTo: "exit" | "title";
+	/** license.txt, shown on the title's ライセンス screen. */
+	readonly readLicenseText: () => string;
 }
-
-// The text pages don't change while the app runs.
-const MANUAL_PAGES = buildManualPages();
-const CATALOG_PAGES = buildCatalogPages(buildCatalogSections());
-const CATALOG_SECTION_STARTS = findCatalogSectionStarts(CATALOG_PAGES);
 
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { exit } = useApp();
@@ -66,6 +61,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
 	);
 	const [boot] = useState(platform.loadSave);
+	const [pages] = useState(() => buildTextPages(platform.readLicenseText()));
 	const [savedState, setSavedState] = useState<GameState | undefined>(() =>
 		boot.kind === "loaded" ? boot.state : undefined,
 	);
@@ -133,9 +129,10 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		}
 		const step = advanceScreen(screen, input, key, {
 			hasSave: savedState !== undefined,
-			manualPageCount: MANUAL_PAGES.length,
-			catalogPageCount: CATALOG_PAGES.length,
-			catalogSectionStarts: CATALOG_SECTION_STARTS,
+			manualPageCount: pages.manual.length,
+			catalogPageCount: pages.catalog.length,
+			catalogSectionStarts: pages.catalogSectionStarts,
+			licensePageCount: pages.license.length,
 		});
 		if (step !== undefined) {
 			setShowFullWidthWarning(false);
@@ -191,8 +188,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				boot.kind === "corrupted" ? SAVE_DISCARDED_NOTICE : undefined
 			}
 			showFullWidthWarning={showFullWidthWarning}
-			manualPages={MANUAL_PAGES}
-			catalogPages={CATALOG_PAGES}
+			pages={pages}
 			terminalProfile={platform.terminalProfile}
 		/>
 	);

@@ -21,15 +21,19 @@ const renderScreen = (screen: Screen): string =>
 			hasSave={false}
 			titleNotice={undefined}
 			showFullWidthWarning={false}
-			manualPages={[[{ text: "マップ", tone: "heading" }]]}
-			catalogPages={[
-				{
-					sectionTitle: "敵",
-					sectionPage: 0,
-					sectionPageCount: 2,
-					lines: [{ glyph: "🧟", text: "ゾンビ", tone: "heading" }],
-				},
-			]}
+			pages={{
+				manual: [[{ text: "マップ", tone: "heading" }]],
+				catalog: [
+					{
+						sectionTitle: "敵",
+						sectionPage: 0,
+						sectionPageCount: 2,
+						lines: [{ glyph: "🧟", text: "ゾンビ", tone: "heading" }],
+					},
+				],
+				catalogSectionStarts: [0],
+				license: [[{ text: "Copyright (c) 2026", tone: "body" }]],
+			}}
 			terminalProfile="standard"
 		/>,
 	).lastFrame() ?? "";
@@ -55,6 +59,13 @@ describe("ScreenView", () => {
 		const frame = renderScreen({ kind: "catalog", page: 0, returnTo: "title" });
 		expect(frame).toContain("図鑑: 敵 (1/2)");
 		expect(frame).toContain("🧟 ゾンビ");
+		expect(frame).not.toContain("💓");
+	});
+
+	it("draws the license on its own, with no run around it", () => {
+		const frame = renderScreen({ kind: "license", page: 0 });
+		expect(frame).toContain("ライセンス");
+		expect(frame).toContain("Copyright (c) 2026");
 		expect(frame).not.toContain("💓");
 	});
 

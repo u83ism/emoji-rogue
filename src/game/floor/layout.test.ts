@@ -3,6 +3,7 @@ import { createRng } from "../../rng.js";
 import { calculateGoldAmountMax, GOLD_AMOUNT_MIN } from "../balance.js";
 import { buildFloorLayout } from "./layout.js";
 import { isInsideRoom } from "./spawnPool.js";
+import type { Room } from "./terrain/roomShape.js";
 
 // Layout-level tests only. Per-kind spawn behavior is covered
 // deterministically in floorEnemies.test.ts / floorItems.test.ts, and the
@@ -159,5 +160,53 @@ describe("rooms one tile thick", () => {
 				expect(room.y2).toBeGreaterThan(room.y1);
 			}
 		}
+	});
+});
+
+describe("maze rooms", () => {
+	const inBox = (room: Room, x: number, y: number): boolean =>
+		x >= room.x1 - 1 &&
+		x <= room.x2 + 1 &&
+		y >= room.y1 - 1 &&
+		y <= room.y2 + 1;
+
+	it("never hold a trap, and whatever lands in one stands on a passage", () => {
+		let mazes = 0;
+		let thingsInMazes = 0;
+		for (let seed = 1; seed <= 300; seed++) {
+			const layout = buildFloorLayout(
+				80,
+				24,
+				createRng(seed),
+				20,
+				true,
+				1,
+				0,
+				true,
+			);
+			const mazeRooms = layout.rooms.filter((room) => room.maze);
+			mazes += mazeRooms.length;
+			for (const room of mazeRooms) {
+				for (const trap of layout.traps) {
+					expect(inBox(room, trap.x, trap.y)).toBe(false);
+				}
+				const things = [
+					layout.player,
+					layout.stairs,
+					...layout.items,
+					...layout.enemies,
+					...layout.goldPiles,
+				].filter((thing) => inBox(room, thing.x, thing.y));
+				for (const thing of things) {
+					expect(layout.terrain[thing.x]?.[thing.y]).toBe(0);
+				}
+				thingsInMazes += things.length;
+			}
+			expect(layout.dungeonRooms.filter((room) => room.maze).length).toBe(
+				mazeRooms.length,
+			);
+		}
+		expect(mazes).toBeGreaterThan(50);
+		expect(thingsInMazes).toBeGreaterThan(0);
 	});
 });

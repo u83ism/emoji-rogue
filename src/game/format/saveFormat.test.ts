@@ -124,6 +124,7 @@ describe("save file shape guard", () => {
 						x2: "number",
 						y2: "number",
 						dark: "boolean",
+						maze: "boolean",
 					},
 				],
 				amulet: undefined,

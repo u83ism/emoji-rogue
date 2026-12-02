@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "../../rng.js";
 import type { Position } from "../state.js";
-import { addDoor, type Room } from "./roomShape.js";
 import { drawRoomFloorTile, drawSpawnTileWhere } from "./spawnPool.js";
+import { addDoor, type Room } from "./terrain/roomShape.js";
 
 describe("drawRoomFloorTile", () => {
 	/* a 3x2 interior room (10..12, 10..11), and a corridor tile outside it */
@@ -13,6 +13,8 @@ describe("drawRoomFloorTile", () => {
 		x2: 12,
 		y2: 11,
 		doors: {},
+		dark: false,
+		maze: false,
 	};
 	addDoor(room, 11, 9);
 	const buildFreeTiles = (): Position[] => [

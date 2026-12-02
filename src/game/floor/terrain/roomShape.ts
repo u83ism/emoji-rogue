@@ -1,4 +1,4 @@
-import { encodePointKey } from "../../pointkey.js";
+import { encodePointKey } from "../../../pointkey.js";
 
 export type TestPositionCallback = (x: number, y: number) => boolean;
 
@@ -10,6 +10,10 @@ export interface Room {
 	x2: number;
 	y2: number;
 	doors: Record<string, number>;
+	/** ISDARK — rolled with the room (levelRooms.ts). */
+	readonly dark: boolean;
+	/** ISMAZE: x1..y2 is the inside of its box, passages and rock; it has no doors. */
+	readonly maze: boolean;
 }
 
 export const addDoor = (room: Room, x: number, y: number): void => {

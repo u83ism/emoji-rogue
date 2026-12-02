@@ -2,7 +2,7 @@ import { at } from "../../indexing.js";
 import { encodePointKey } from "../../pointkey.js";
 import type { Rng } from "../../rng.js";
 import type { GameState, Position } from "../state.js";
-import type { Room } from "./roomShape.js";
+import type { Room } from "./terrain/roomShape.js";
 
 /** One random tile out of the pool, removed from it (no tile spawns twice). */
 export const drawSpawnTile = (pool: Position[], rng: Rng): Position => {
@@ -111,6 +111,7 @@ export const drawPlayerStart = (
 	rooms: readonly Room[],
 	rng: Rng,
 	occupied: ReadonlySet<string>,
+	terrain: readonly (readonly number[])[],
 ): Position => {
 	for (let attempt = 0; attempt < PLAYER_START_ATTEMPTS; attempt++) {
 		const room = at(rooms, rng.getUniformInt(0, rooms.length - 1));
@@ -118,7 +119,9 @@ export const drawPlayerStart = (
 			x: rng.getUniformInt(room.x1, room.x2),
 			y: rng.getUniformInt(room.y1, room.y2),
 		};
-		if (!occupied.has(encodePointKey(position.x, position.y))) {
+		/* a maze box holds rock between its passages */
+		const isFloor = terrain[position.x]?.[position.y] === 0;
+		if (isFloor && !occupied.has(encodePointKey(position.x, position.y))) {
 			return position;
 		}
 	}

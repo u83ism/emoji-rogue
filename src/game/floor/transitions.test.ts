@@ -5,6 +5,7 @@ import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	ITEM_DRAW_ATTEMPTS_PER_FLOOR,
+	TREASURE_ROOM_MAX,
 } from "../balance.js";
 import { buildDungeonGameState } from "../initialState.js";
 import { calculateEnemyFloorRange } from "./enemies.js";
@@ -82,9 +83,9 @@ describe("descendStairs", () => {
 
 	it("places everything on distinct floor tiles", () => {
 		for (const state of [start, below]) {
-			/* original Rogue's put_things(): at most one item per attempt */
+			/* original Rogue's put_things(): at most one item per attempt, plus a treasure room's */
 			expect(state.items.length).toBeLessThanOrEqual(
-				ITEM_DRAW_ATTEMPTS_PER_FLOOR,
+				ITEM_DRAW_ATTEMPTS_PER_FLOOR + TREASURE_ROOM_MAX,
 			);
 			expect(
 				state.enemies.filter((enemy) => enemy.kind === "thief").length,

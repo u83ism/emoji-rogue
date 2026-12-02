@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { decodePointKey } from "../../pointkey.js";
-import { createRng } from "../../rng.js";
+import { decodePointKey } from "../../../pointkey.js";
+import { createRng } from "../../../rng.js";
 import { drawLevelTerrain } from "./levelTerrain.js";
 import type { Room } from "./roomShape.js";
 
@@ -51,7 +51,7 @@ const isCorner = (room: Room, x: number, y: number): boolean =>
 describe("drawLevelTerrain", () => {
 	it("connects every open tile", () => {
 		for (const seed of SEEDS) {
-			const { terrain } = drawLevelTerrain(createRng(seed), WIDTH, HEIGHT);
+			const { terrain } = drawLevelTerrain(createRng(seed), WIDTH, HEIGHT, 1);
 			expect(countReachable(terrain)).toBe(countOpenTiles(terrain));
 		}
 	});
@@ -60,7 +60,7 @@ describe("drawLevelTerrain", () => {
 		/* the 2026-12-01 report: a passage ran down a room's wall line,
 		 * opening three wall tiles in a row, one of them a corner */
 		for (const seed of SEEDS) {
-			const { rooms } = drawLevelTerrain(createRng(seed), WIDTH, HEIGHT);
+			const { rooms } = drawLevelTerrain(createRng(seed), WIDTH, HEIGHT, 1);
 			for (const room of rooms) {
 				const doors = Object.keys(room.doors).map(decodePointKey);
 				for (const [x, y] of doors) {
@@ -77,7 +77,7 @@ describe("drawLevelTerrain", () => {
 
 	it("leaves the first and last rows (Rogue's message and status lines) rock, so a passage next to them has a wall drawn beyond it", () => {
 		for (const seed of SEEDS) {
-			const { terrain } = drawLevelTerrain(createRng(seed), 80, 24);
+			const { terrain } = drawLevelTerrain(createRng(seed), 80, 24, 1);
 			for (const column of terrain) {
 				expect(column[0]).toBe(1);
 				expect(column[23]).toBe(1);
@@ -86,17 +86,42 @@ describe("drawLevelTerrain", () => {
 	});
 
 	it("is deterministic for a seed", () => {
-		expect(drawLevelTerrain(createRng(42), WIDTH, HEIGHT)).toEqual(
-			drawLevelTerrain(createRng(42), WIDTH, HEIGHT),
+		expect(drawLevelTerrain(createRng(42), WIDTH, HEIGHT, 1)).toEqual(
+			drawLevelTerrain(createRng(42), WIDTH, HEIGHT, 1),
 		);
 	});
 
 	it("gives every real room at least one doorway", () => {
 		for (const seed of SEEDS) {
-			const { rooms } = drawLevelTerrain(createRng(seed), WIDTH, HEIGHT);
+			const { rooms } = drawLevelTerrain(createRng(seed), WIDTH, HEIGHT, 1);
 			expect(rooms.length).toBeGreaterThanOrEqual(6);
 			for (const room of rooms) {
 				expect(Object.keys(room.doors).length).toBeGreaterThan(0);
+			}
+		}
+	});
+});
+
+describe("drawLevelTerrain with maze rooms", () => {
+	const withMazes = SEEDS.map((seed) =>
+		drawLevelTerrain(createRng(seed), 80, 24, 20),
+	).filter((level) => level.rooms.some((room) => room.maze));
+
+	it("comes up on deep floors (from floor 11, about two floors in five)", () => {
+		expect(withMazes.length / SEEDS.length).toBeGreaterThan(0.25);
+		expect(withMazes.length / SEEDS.length).toBeLessThan(0.55);
+	});
+
+	it("keeps every open tile reachable — the passages run into the maze's own", () => {
+		for (const { terrain } of withMazes) {
+			expect(countReachable(terrain)).toBe(countOpenTiles(terrain));
+		}
+	});
+
+	it("gives a maze no doors, and leaves it no walls of its own", () => {
+		for (const { rooms } of withMazes) {
+			for (const room of rooms.filter((candidate) => candidate.maze)) {
+				expect(room.doors).toEqual({});
 			}
 		}
 	});

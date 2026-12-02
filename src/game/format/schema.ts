@@ -100,3 +100,13 @@ export const objectOf =
 export const literal = <Expected extends string>(
 	expected: Expected,
 ): Check<Expected> => guarded((value): value is Expected => value === expected);
+
+/** Columns of cells, each passing `isCell` — the width and height are checked against the state's own later. */
+export const gridOf = <Cell>(
+	isCell: (cell: unknown) => cell is Cell,
+): Check<readonly (readonly Cell[])[]> =>
+	guarded(
+		(value): value is readonly (readonly Cell[])[] =>
+			Array.isArray(value) &&
+			value.every((column) => Array.isArray(column) && column.every(isCell)),
+	);

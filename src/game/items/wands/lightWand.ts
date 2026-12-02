@@ -6,8 +6,9 @@ import { deriveExploredState, findPlayerRoom } from "../../vision.js";
 /**
  * A wand of light, as original Rogue's do_zap() (WS_LIGHT): the room the
  * player stands in is lit for good — shown whole from now on, its monsters
- * getting their wake rolls as on entering it (enter_room()). In a corridor
- * it only glows and fades. Asked a direction like every wand, it ignores it.
+ * getting their wake rolls as on entering it (enter_room()). A maze, which
+ * otherwise shows only around the player, is drawn whole once — every
+ * passage of it remembered from then on. In a corridor it only glows and fades. Asked a direction like every wand, it ignores it.
  */
 export const applyUseLightWand = (
 	state: GameState,
@@ -26,11 +27,24 @@ export const applyUseLightWand = (
 		};
 	}
 	const lit = { ...room, dark: false };
+	const shown = deriveExploredState({
+		...state,
+		rooms: state.rooms.map((entry) => (entry === room ? lit : entry)),
+		events: buildEventLog(state.events, [{ type: "room-lit", payload: {} }]),
+	});
+	const isInRoom = (x: number, y: number): boolean =>
+		x >= room.x1 - 1 &&
+		x <= room.x2 + 1 &&
+		y >= room.y1 - 1 &&
+		y <= room.y2 + 1;
 	return applyRoomEntryWake(
-		deriveExploredState({
-			...state,
-			rooms: state.rooms.map((entry) => (entry === room ? lit : entry)),
-			events: buildEventLog(state.events, [{ type: "room-lit", payload: {} }]),
-		}),
+		room.maze
+			? {
+					...shown,
+					explored: shown.explored.map((column, x) =>
+						column.map((wasExplored, y) => wasExplored || isInRoom(x, y)),
+					),
+				}
+			: shown,
 	);
 };

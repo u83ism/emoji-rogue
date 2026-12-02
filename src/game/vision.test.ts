@@ -39,7 +39,7 @@ describe("computePlayerVisiblePoints", () => {
 	const withRoom = (dark: boolean): GameState => ({
 		...buildArenaGameState(15, 9, 1),
 		explored: buildUnexplored(15, 9),
-		rooms: [{ x1: 4, y1: 2, x2: 10, y2: 6, dark }],
+		rooms: [{ x1: 4, y1: 2, x2: 10, y2: 6, dark, maze: false }],
 	});
 
 	it("in a lit room, the whole room is seen, walls and doors included", () => {
@@ -249,6 +249,54 @@ describe("findVisibleEnemies", () => {
 	});
 });
 
+describe("a maze room (original Rogue's ISMAZE)", () => {
+	/* a 15x9 arena whose middle (box x 3..11, y 1..7) is a maze; the player at (7,4) */
+	const inMaze = (): GameState => ({
+		...buildArenaGameState(15, 9, 1),
+		explored: buildUnexplored(15, 9),
+		rooms: [{ x1: 4, y1: 2, x2: 10, y2: 6, dark: false, maze: true }],
+	});
+	const zombieAt = (x: number, y: number): Enemy => ({
+		x,
+		y,
+		kind: "zombie",
+		hp: 2,
+		maxHp: 2,
+		awake: true,
+		speed: "normal",
+		held: false,
+		carried: [],
+		mean: false,
+		gazeUsed: false,
+		confused: false,
+		cancelled: false,
+		invisible: false,
+	});
+
+	it("shows only the tiles around the player, not the whole box", () => {
+		expect(computePlayerVisiblePoints(inMaze()).size).toBe(9);
+	});
+
+	it("still shows every monster anywhere in the same maze, as cansee() of a room not dark", () => {
+		const across = zombieAt(4, 2);
+		const outside = zombieAt(13, 4);
+		const state = { ...inMaze(), enemies: [across, outside] };
+		expect(findVisibleEnemies(state)).toEqual([across]);
+		expect(nameEnemy(state, across)).toBe("zombie");
+		expect(nameEnemy(state, outside)).toBe("something");
+		/* but nothing while blind */
+		expect(findVisibleEnemies({ ...state, blindTurnsRemaining: 5 })).toEqual(
+			[],
+		);
+	});
+
+	it("is never forgotten on leaving, unlike a dark room", () => {
+		const walked = deriveExploredState(inMaze());
+		const left = deriveExploredState({ ...walked, player: { x: 13, y: 4 } });
+		expect(left.explored[7]?.[4]).toBe(true);
+	});
+});
+
 describe("nameEnemy", () => {
 	const monster = (kind: Enemy["kind"], x: number, y: number): Enemy => ({
 		x,
@@ -283,7 +331,17 @@ describe("nameEnemy", () => {
 		).toBe("something");
 		const dark = {
 			...lit,
-			rooms: [{ ...lit.rooms[0], x1: 1, y1: 1, x2: 7, y2: 3, dark: true }],
+			rooms: [
+				{
+					...lit.rooms[0],
+					x1: 1,
+					y1: 1,
+					x2: 7,
+					y2: 3,
+					dark: true,
+					maze: false,
+				},
+			],
 		};
 		expect(nameEnemy(dark, monster("zombie", 7, 3))).toBe("something");
 		expect(nameEnemy(dark, monster("zombie", 5, 3))).toBe("zombie");

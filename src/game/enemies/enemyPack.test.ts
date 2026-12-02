@@ -29,8 +29,8 @@ const twoRooms = (overrides: Partial<GameState> = {}): GameState => ({
 	...buildArenaGameState(20, 5, 1),
 	player: { x: 3, y: 2 },
 	rooms: [
-		{ x1: 1, y1: 1, x2: 7, y2: 3, dark: false },
-		{ x1: 12, y1: 1, x2: 18, y2: 3, dark: false },
+		{ x1: 1, y1: 1, x2: 7, y2: 3, dark: false, maze: false },
+		{ x1: 12, y1: 1, x2: 18, y2: 3, dark: false, maze: false },
 	],
 	...overrides,
 });

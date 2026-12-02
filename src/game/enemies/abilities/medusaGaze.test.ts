@@ -83,7 +83,9 @@ describe("applyMedusaGaze", () => {
 		expect(applyMedusaGaze(blind, far).state).toBe(blind);
 		const seeing = arena({ hallucinatingTurnsRemaining: 3 });
 		expect(applyMedusaGaze(seeing, far).state).toBe(seeing);
-		const dark = arena({ rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true }] });
+		const dark = arena({
+			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true, maze: false }],
+		});
 		expect(applyMedusaGaze(dark, far).state).toBe(dark);
 		/* right next to the player it gazes even in the dark */
 		expect(applyMedusaGaze(dark, medusa(5, 3)).enemy.gazeUsed).toBe(true);

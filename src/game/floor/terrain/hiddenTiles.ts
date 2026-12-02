@@ -1,11 +1,17 @@
-import { decodePointKey, encodePointKey } from "../../pointkey.js";
-import type { Rng } from "../../rng.js";
-import type { HiddenTile } from "../state.js";
+import { decodePointKey, encodePointKey } from "../../../pointkey.js";
+import type { Rng } from "../../../rng.js";
+import type { HiddenTile } from "../../state.js";
 import type { Room } from "./roomShape.js";
 
+/* a maze is passages, dug by putpass(): its tiles roll as a corridor's do */
 const isInsideRoom = (rooms: readonly Room[], x: number, y: number): boolean =>
 	rooms.some(
-		(room) => x >= room.x1 && x <= room.x2 && y >= room.y1 && y <= room.y2,
+		(room) =>
+			!room.maze &&
+			x >= room.x1 &&
+			x <= room.x2 &&
+			y >= room.y1 &&
+			y <= room.y2,
 	);
 
 /**

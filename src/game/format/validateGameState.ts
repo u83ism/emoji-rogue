@@ -29,6 +29,7 @@ import {
 import {
 	arrayOf,
 	type Check,
+	gridOf,
 	guarded,
 	integer,
 	literal,
@@ -42,16 +43,6 @@ const flag = guarded(isBooleanValue);
 const count = integer({ min: 0 });
 const positive = integer({ min: 1 });
 const position = objectOf<Position>({ x: count, y: count });
-
-/** Columns of cells, each passing `isCell` — the width and height are checked against the state's own later. */
-const gridOf = <Cell>(
-	isCell: (cell: unknown) => cell is Cell,
-): Check<readonly (readonly Cell[])[]> =>
-	guarded(
-		(value): value is readonly (readonly Cell[])[] =>
-			Array.isArray(value) &&
-			value.every((column) => Array.isArray(column) && column.every(isCell)),
-	);
 
 const ENEMY_SPEEDS: readonly EnemySpeed[] = [
 	"normal",
@@ -119,6 +110,7 @@ const GAME_STATE = objectOf<GameState>({
 				x2: count,
 				y2: count,
 				dark: flag,
+				maze: flag,
 			}),
 			(room) => room.x1 <= room.x2 && room.y1 <= room.y2,
 		),

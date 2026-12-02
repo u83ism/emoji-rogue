@@ -10,7 +10,7 @@
 ## Enforcement: justification-based lint
 
 `scripts/check-structure.ts` (wired into `npm run lint`) enforces both limits with Kaachan-style tiers:
-**hint** (over the aim — informational only) → **error** (over the limit — blocks) → **justified**
+**hint** (over the aim — informational only, and shown only for the files and folders being changed, so it is seen while a split by responsibility is still cheap — 2026-12-02) → **error** (over the limit — blocks) → **justified**
 (allowed, with the human-approved reason on record).
 
 - A file over 200 lines is allowed only with a `file-size-exception: <reason>` comment in its first lines.

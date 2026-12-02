@@ -96,3 +96,30 @@ describe("applyStatusCountdownTicks", () => {
 		]);
 	});
 });
+
+describe("every timed status field", () => {
+	/*
+	 * Tripwire (docs/review-2026-12-02.md, ④): the statuses stay separate
+	 * GameState fields, re-evaluated 2026-12-02 — original Rogue 5.4's set is
+	 * complete and the ticking is already table-driven. A new
+	 * `*TurnsRemaining` field must count down here too, or be listed below
+	 * with the reason it doesn't.
+	 */
+	const NOT_PER_TURN: readonly string[] = [
+		/* a bear trap's hold counts move attempts, not turns (advanceTurn) */
+		"stuckTurnsRemaining",
+	];
+
+	it("counts down by one each turn and logs that it faded", () => {
+		const base = buildArenaGameState(5, 5, 1);
+		const fields = Object.keys(base).filter(
+			(key) => key.endsWith("TurnsRemaining") && !NOT_PER_TURN.includes(key),
+		);
+		expect(fields.length).toBeGreaterThanOrEqual(8);
+		for (const field of fields) {
+			const next = applyStatusCountdownTicks({ ...base, [field]: 1 });
+			expect(Reflect.get(next, field), field).toBe(0);
+			expect(next.events.length, field).toBe(base.events.length + 1);
+		}
+	});
+});

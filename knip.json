@@ -1,16 +1,16 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
-		"scripts/check-drive-letter.ts",
-		"scripts/check-structure.ts",
-		"scripts/demo-renderer.ts",
-		"scripts/generate-catalog.ts",
-		"scripts/replay-verify.ts",
-		"scripts/run-bot.ts",
-		"scripts/run-with-deadline.ts",
-		"web/shims/*.ts"
+		"scripts/check-drive-letter.ts!",
+		"scripts/check-structure.ts!",
+		"scripts/demo-renderer.ts!",
+		"scripts/generate-catalog.ts!",
+		"scripts/replay-verify.ts!",
+		"scripts/run-bot.ts!",
+		"scripts/run-with-deadline.ts!",
+		"web/shims/*.ts!"
 	],
-	"project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "web/**/*.{ts,tsx}"],
+	"project": ["src/**/*.{ts,tsx}!", "scripts/**/*.ts!", "web/**/*.{ts,tsx}!"],
 	"ignoreExportsUsedInFile": true,
 	"ignoreIssues": {
 		"web/shims/*.ts": ["duplicates"]

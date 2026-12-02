@@ -105,7 +105,7 @@ BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関
 ```
 npm run typecheck   # tsc --noEmit(エラー0が正常)
 npm run lint        # Biome + 構造lint(行数+フォルダ粒度、正当化ベース)
-npm run knip        # 未使用ファイル・export検出
+npm run knip        # 未使用ファイル・export検出(--productionでテストからしか使われないexportも)
 npm test            # Vitest
 npm run build       # tsdown → dist/
 npm run check       # 上の5つを順に全部(コミット前はこれ1本)

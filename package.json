@@ -29,7 +29,7 @@
 		"lint": "biome check . && unrun scripts/check-structure.ts",
 		"docs:catalog": "unrun scripts/generate-catalog.ts",
 		"lint:fix": "biome check --write .",
-		"knip": "knip",
+		"knip": "knip && knip --production",
 		"check": "unrun scripts/check-drive-letter.ts && npm run typecheck && npm run lint && npm run knip && npm test && npm run build",
 		"test": "unrun scripts/check-drive-letter.ts && unrun scripts/run-with-deadline.ts 120 vitest run",
 		"test:watch": "vitest"

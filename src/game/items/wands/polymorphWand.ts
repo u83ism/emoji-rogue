@@ -2,9 +2,9 @@ import { createRng } from "../../../rng.js";
 import { buildEventLog, ENEMY_KIND_VALUES } from "../../events.js";
 import { buildSpawnedEnemy } from "../../floor/enemies.js";
 import type { Direction, GameState } from "../../state.js";
-import { traceFlight } from "../../throw.js";
 import { canSeeEnemy } from "../../vision.js";
 import { hasEquippedRing } from "../rings/rings.js";
+import { traceFlight } from "../throw.js";
 
 /**
  * A wand of polymorph, as original Rogue's do_zap() (WS_POLYMORPH): the

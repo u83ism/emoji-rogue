@@ -5,8 +5,8 @@ import {
 	type ItemKind,
 	isWandKind,
 } from "../events.js";
-import { revealsItemKind } from "../identification.js";
 import type { Direction, GameState } from "../state.js";
+import { revealsItemKind } from "./identification.js";
 import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.js";
 import { applyItemEffect } from "./itemEffect.js";
 

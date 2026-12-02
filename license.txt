@@ -35,8 +35,9 @@ Third-party notices
 ---------------------------------------------------------------------------
 rot.js — https://github.com/ondras/rot.js
 emoji-rogue began as a fork of rot.js. Its remaining parts (src/rng.ts,
-src/result.ts, src/indexing.ts, src/pointkey.ts, src/constants.ts,
-src/map/, src/path/) derive from it.
+src/result.ts, src/indexing.ts, src/pointkey.ts,
+src/game/floor/roomShape.ts, src/bot/neighbors.ts and the arena grid in
+src/game/columns.ts) derive from it.
 ---------------------------------------------------------------------------
 
 Copyright (c) 2012-now(), Ondrej Zara

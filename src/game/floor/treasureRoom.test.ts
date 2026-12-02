@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Room } from "../../map/features.js";
 import { createRng, type Rng } from "../../rng.js";
 import { TREASURE_ROOM_MIN } from "../balance.js";
 import type { Position } from "../state.js";
+import type { Room } from "./roomShape.js";
 import { drawTreasureRoom } from "./treasureRoom.js";
 
 /** Every roll at its lowest: the 1-in-20 treasure roll lands. */

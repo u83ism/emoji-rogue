@@ -1,5 +1,4 @@
 import { at } from "../../indexing.js";
-import type { Room } from "../../map/features.js";
 import { encodePointKey } from "../../pointkey.js";
 import type { Rng } from "../../rng.js";
 import type {
@@ -15,6 +14,7 @@ import type {
 import { drawHiddenTiles } from "./hiddenTiles.js";
 import { drawFloorItems } from "./items.js";
 import { drawLevelTerrain } from "./levelTerrain.js";
+import type { Room } from "./roomShape.js";
 import { drawRoomContents } from "./rooms.js";
 import {
 	collectSpawnPool,

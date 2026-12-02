@@ -1,7 +1,7 @@
-import type { Room } from "../../map/features.js";
 import { decodePointKey, encodePointKey } from "../../pointkey.js";
 import type { Rng } from "../../rng.js";
 import type { HiddenTile } from "../state.js";
+import type { Room } from "./roomShape.js";
 
 const isInsideRoom = (rooms: readonly Room[], x: number, y: number): boolean =>
 	rooms.some(

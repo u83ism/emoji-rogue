@@ -1,4 +1,3 @@
-import { addDoors, type Room } from "../../map/features.js";
 import type { Rng } from "../../rng.js";
 import { buildEmptyColumns } from "../columns.js";
 import type { Position } from "../state.js";
@@ -8,6 +7,7 @@ import {
 	type PlannedRoom,
 	rollRogue,
 } from "./levelRooms.js";
+import { addDoors, type Room } from "./roomShape.js";
 
 // Original Rogue 5.4's passages.c: do_passages() joins the nine cells
 // (levelRooms.ts) with a spanning tree plus 0 to 4 extra passages; conn()

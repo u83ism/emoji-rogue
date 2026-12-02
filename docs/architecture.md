@@ -4,7 +4,7 @@
 
 ## 一言でいうと
 
-rot.js(2012年発のローグライクライブラリ)のフォークとして始まり、その乱数などの小さな土台(`src/` 直下と `src/map/`・`src/path/`、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `advanceTurn` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
+rot.js(2012年発のローグライクライブラリ)のフォークとして始まり、その乱数などの小さな土台(`src/` 直下、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `advanceTurn` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
 
 ゲームのルールは本家Rogue 5.4の移植なので、rot.jsのマップ生成器・FOV・A*/Dijkstra・スケジューラ等はゲームから使われなくなり、2026-12-02に削除した(`docs/review-2026-12-02.md`の1章③)。近代化したrot.js全体は`modernization`ブランチ(タグ`modernization-complete`)に残っている。
 
@@ -12,7 +12,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 
 | 層 | 場所 | 役割 |
 |---|---|---|
-| 土台(rot.js由来) | `src/` 直下・`src/map/`・`src/path/` | 乱数・Result型・座標キー・部屋の形など。ゲームを知らない |
+| 土台(rot.js由来) | `src/` 直下 | 乱数・Result型・座標キー・添字。ゲームを知らない |
 | ゲーム層(純粋核) | `src/game/` | `advanceTurn(state, action): GameState` のリデューサと、その状態・生成・検証。I/Oなし |
 | シェル層(命令的殻) | `src/shell/`(+エントリポイント `src/main.tsx` のみルート直下) | 入力読み取り・文言化・描画chrome・ファイルI/O。ここだけが効果を持つ |
 
@@ -30,7 +30,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
          ├→ applyUseItem(網羅switch)          items/use.ts → 各カテゴリモジュール
          ├→ advanceEnemies(敵の1ターン)       enemies/enemies.ts → enemies/turn/action.ts
          └→ applyTurnEndTicks(状態異常等)     turnEnd/hunger.ts, turnEnd/statusCountdowns.ts, ...
-             └→ buildFrameGrid(state)      src/game/frame.ts + glyphs.ts
+             └→ buildFrameGrid(state)      src/game/emoji/frame.ts + glyphs.ts
                  └→ <GameScreen>           src/renderer/ (Inkが端末に描画)
 ```
 
@@ -43,16 +43,17 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 | `state.ts` / `events.ts` / `balance.ts` | 型定義(GameState/Action) / イベントunion+kindカタログ(値配列が正、型は導出) / 全調整ノブ |
 | `advanceTurn.ts` | リデューサ本体。`trapTrigger.ts`(罠)・`teleport.ts`(ランダム転移)が脇を固める |
 | `items/` | アイテムドメイン: `itemShape.ts`が種類を「武器・防具・2種の指輪・杖・それ以外」の形に振り分ける唯一の場所(床と持ち物の行き来やセーブの読み直しは、杖や指輪の種類を並べ直さずに形でswitchする)。`use.ts`のdefaultなし網羅switch(**kind追加時のハンドラ書き忘れはコンパイルエラー**)が`equipment/`・`potions/`・`scrolls/`・`wands/`・`rings/`(種別ごとのフォルダ、同日分割)と`food.ts`へ分配。`equipment/`は武器・防具の着脱と数値、装備に効く巻物(2026-11-21本人裁可で分割)。`inventory/`は持ち物の出し入れ(`inventory.ts`・拾得`pickups.ts`・`drop.ts`・拾った物を持ち物にする`heldItemFactory.ts`。同日分割) |
-| `throw.ts` | 武器を投げる(`throw-item`アクション)。視界内の最も近い敵への自動照準、命中判定、外れた武器の落下。命中・ダメージの式は`combat/`から使う |
-| `startingInventory.ts` | 新規開始時の持ち物(本家の初期装備) |
+| `items/throw.ts` | 武器を投げる(`throw-item`アクション、外れた武器の落下は`items/missileLanding.ts`)。視界内の最も近い敵への自動照準、命中判定。命中・ダメージの式は`combat/`から使う |
+| `items/startingInventory.ts` | 新規開始時の持ち物(本家の初期装備)。同じく`items/`に、未鑑定の見た目`appearances.ts`・使うと正体が分かるか`identification.ts`・勝ったときの売値`itemWorth.ts`(2026-12-02の構造監査で`src/game/`直下から移した) |
 | `combat/` | 戦闘の解決と、その数値の式(2026-11-21の構造監査で`src/game/`直下と`items/`から集約)。`combat.ts`(プレイヤー側の攻撃解決、共通コア`applyEnemyHit`)・`hitChance.ts`(プレイヤー・投擲・矢の罠・敵の命中率)・`damage.ts`(`rollToHit`/`rollDamageDice`)・`strength.ts`(力と、その命中・ダメージ補正、毒による低下)・`experience.ts`(経験値とレベルアップ) |
 | `enemies/` | 敵の1ターン。`enemies.ts`(全敵を回すループ。アイテムを拾う・炎の当たりはループの後)・`wakeMonster.ts`(本家の`wake_monster()`: 部屋に入ったとき・隣にいるときの目覚め)・`enemyAttack.ts`(攻撃ダイスごとの命中とダメージ、種類ごとの命中時の効果)・`enemyPack.ts`(持ち物・床のアイテムへ向かう`find_dest()`)・`enemyStats.ts`(本家5.4の`monsters[]`表)。`turn/`は1体の行動の決め方(2026-11-21本人裁可で分割): `action.ts`(1行動。混乱・でたらめな動き・アイテムへ向かう・ドラゴンの炎・隣なら`adjacentAction.ts`、離れていれば`enemyMovement.ts`の本家どおりの`chase()`)・`enemySpeed.ts`(加速・鈍足・飛ぶ敵の1ターンの行動回数)・`enemyFlight.ts`。`abilities/`は種類ごとの特殊能力(同日分割): 盗んで逃げる`enemyFlee.ts`・ハエトリソウの拘束`flytrapHold.ts`・凍結`iceMonsterFreeze.ts`・メデューサの視線`medusaGaze.ts`・吸収`vitalityDrain.ts`・ドラゴンの炎`dragonFlame.ts`。出現(階に応じた種類の窓)は`floor/enemies.ts`、部屋ごとの抽選は`floor/rooms.ts`、グリフは`enemyGlyphs.ts`で別物 |
-| `enemyGlyphs.ts` | 敵26種のグリフ+選定理由コメント(`glyphs.ts`から分離——26種分のコメントで200行超過のため) |
+| `emoji/` | 画面に並べる絵文字の格子を状態から組み立てる一式(2026-12-02の構造監査で`src/game/`直下からまとめた。フォルダ名は本人裁可): 1画面分の格子`frame.ts`(見えている所・覚えている所・扉)、地形・アイテム・状態チップの絵文字`glyphs.ts`、敵1体の見た目(擬態・幻覚)`enemyCells.ts`、下の`enemyGlyphs.ts` |
+| `emoji/enemyGlyphs.ts` | 敵26種のグリフ+選定理由コメント(`emoji/glyphs.ts`から分離——26種分のコメントで200行超過のため) |
 | `floor/` | フロア遷移`transitions.ts`とフロア生成: `layout.ts`(組み立て)・`rooms.ts`(部屋ごとの金貨と敵。本家の`do_rooms()`)・`enemies.ts`(敵の種類と生成)/`items.ts`(アイテムと罠の配置)+`spawnTable.ts`(スポーンテーブル — **配列順=rng消費順**。並び替えは全シードを変える)・`spawnPool.ts`(抽選プール) |
 | `turnEnd/` | ターン終了時に毎回自動で進む処理。`hunger.ts`(空腹)・`regeneration.ts`(自然回復と再生の指輪)・`wanderer.ts`(徘徊モンスターの追加出現)と、「残りターンを1減らし0で解除イベント」だけの状態異常6種(混乱・浮遊・盲目・麻痺・索敵・幻覚)をフィールド表で回す`statusCountdowns.ts`。全て`applyTurnEndTicks`から呼ばれる |
 | `format/` | セーブ・リプレイの**純粋な**形式化とパース+検証(`SAVE_FORMAT_VERSION`/`REPLAY_FORMAT_VERSION`、`validateGameState`/`validateReplay`、リプレイ再構築`replay.ts`)。ファイルI/Oはシェル側。セーブの検証は`schema.ts`の小さな組み合わせ関数で書く: `validateGameState.ts`の`GAME_STATE`が`GameState`の全フィールドを1回ずつ並べ(**フィールドを足して検証を書き忘れるとコンパイルエラー**)、アイテムは`itemChecks.ts`、イベントは`eventPayloads.ts`/`itemEventPayloads.ts`、フィールド間の整合(床の上か・上限以下か)は`crossFieldChecks.ts` |
-| `vision.ts` / `frame.ts` / `glyphs.ts` | 本家どおりの見え方の導出(明るい部屋は部屋全体、暗い部屋と通路は周囲1マス。可視集合は保存せず毎回導出、既踏破のみ状態。暗い部屋は出ると床の記憶が消える) / フレーム構築 / 絵文字辞書 |
-| `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `itemWorth.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 勝ったときの持ち物の売値 / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
+| `vision.ts` / `emoji/frame.ts` / `emoji/glyphs.ts` | 本家どおりの見え方の導出(明るい部屋は部屋全体、暗い部屋と通路は周囲1マス。可視集合は保存せず毎回導出、既踏破のみ状態。暗い部屋は出ると床の記憶が消える) / フレーム構築 / 絵文字辞書 |
+| `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
 | `index.ts` | ゲーム層の公開APIバレル(`scripts/`のBOT・リプレイ確認・カタログ生成向け) |
 
 シェル層 `src/shell/`: `statusBar.tsx`・`inventoryOverlay.tsx`(chrome部品) / `eventMessages.ts`(`formatEvent`本体。持ち物を使う系の文言は`itemEventMessages.ts`)+`messages.ts`(スコアの短い文言)+`gameNames.ts`(イベント→日本語。ロケール差し替え点) / `systemMessages.ts`(ですます調のシステム通知 — ログとは別物) / `saveFile.ts`・`replayFile.ts`(ファイルI/O) / `cliArgs.ts` / `session.ts`(新しい冒険・再開・1手ごとのリプレイ記録) / `catalog/`(`docs/catalog.md`生成の一式: `catalog.ts`・`catalogData.ts`(罠+共有型)・`enemyCatalog.ts`・`itemCatalog.ts`・`potionCatalog.ts`・`ringCatalog.ts`。同じ文書をゲーム内の図鑑用に項目へ分け直す`catalogEntries.ts`) / `screens/`(端末アプリ本体`app.tsx`(画面の移り変わり・入力・効果の実行。セーブの置き場所・端末の種類・シード・やめたときの行き先は`Platform`として受け取り、CLIとブラウザで違うのはここだけ)と、CLIの画面: タイトル(ロゴの字形と絵文字は`titleLogo.ts`、積み上がるアニメーションの時計は`titleScreen.tsx`の中だけに持つ)・冒険の準備・操作方法・図鑑・終了の確認。どの画面かとキーでの移り変わりは純粋関数`screen.ts`・`titleSteps.ts`で、GameStateには入れない。文章の折り返しとページ分けは`pagination.ts`、ゲーム中の描画は`gameView.tsx`、画面の振り分けは`screenView.tsx`、端末が地図を映すのに足りるかの確認は`terminalFit.tsx`)。エントリポイント`src/main.tsx`(ファイルに書く`Platform`を渡して`App`を描くだけ)はビルド設定の都合でルート直下。
@@ -61,11 +62,11 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
-rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts` `src/constants.ts`(方向ベクトル)、`src/map/`(部屋の形`features.ts`と、初期状態の仮の地形`arena.ts`)、`src/path/`(BOTの経路探索が使う近傍の列挙)。
+rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。ほかにrot.jsから来たものは、使う側へ寄せてある(2026-12-02の構造監査): 部屋の形と扉の印`game/floor/roomShape.ts`、空の部屋の地形`game/columns.ts`の`buildArenaColumns`、BOTの経路探索が使う近傍の列挙`bot/neighbors.ts`。
 
 ## 地形データの形
 
-地形は**列優先 `terrain[x][y]`**(0 = 床、1 = 壁)。rot.jsの生成器の`CreateCallback = (x, y, contents) => void`の形を受け継いでいる。描画(`game/frame.ts`の`buildFrameGrid`)で行優先に変換する。フロアの生成は本家の`do_rooms()`/`do_passages()`の移植(`game/floor/levelRooms.ts`・`levelTerrain.ts`)。
+地形は**列優先 `terrain[x][y]`**(0 = 床、1 = 壁)。rot.jsの生成器の`CreateCallback = (x, y, contents) => void`の形を受け継いでいる。描画(`game/emoji/frame.ts`の`buildFrameGrid`)で行優先に変換する。フロアの生成は本家の`do_rooms()`/`do_passages()`の移植(`game/floor/levelRooms.ts`・`levelTerrain.ts`)。
 
 ## レンダラーの設計判断(重要)
 

@@ -1,12 +1,12 @@
-import type { Cell } from "../renderer/index.js";
-import { AMULET_FLOOR } from "./balance.js";
+import type { Cell } from "../../renderer/index.js";
+import { AMULET_FLOOR } from "../balance.js";
 import {
 	XEROC_DISGUISES,
 	type XerocDisguise,
-} from "./enemies/abilities/xerocDisguise.js";
+} from "../enemies/abilities/xerocDisguise.js";
+import type { Enemy } from "../state.js";
 import { ENEMY_GLYPHS } from "./enemyGlyphs.js";
 import { AMULET_CELL, GOLD_CELL, ITEM_GLYPHS, STAIRS_CELL } from "./glyphs.js";
-import type { Enemy } from "./state.js";
 
 // How one enemy looks on the map — its glyph, a xeroc's disguise, a
 // hallucination's decoy — split out of frame.ts once the traps of

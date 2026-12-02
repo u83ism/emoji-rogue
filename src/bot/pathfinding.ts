@@ -1,6 +1,6 @@
 import type { GameState, Position } from "../game/state.js";
-import { getNeighbors, getPathDirs } from "../path/path.js";
 import { decodePointKey, encodePointKey } from "../pointkey.js";
+import { getNeighbors, getPathDirs } from "./neighbors.js";
 
 /** What the BFS found: the matching tile itself, and the first step to reach it from the search origin. */
 export interface ReachableTarget {

@@ -1,7 +1,4 @@
-import { at } from "../indexing.js";
-import { createArenaMap } from "../map/arena.js";
 import { createRng, seedToState } from "../rng.js";
-import { rollItemAppearances } from "./appearances.js";
 import {
 	PLAYER_MAX_HP,
 	PLAYER_START_FOOD,
@@ -10,10 +7,11 @@ import {
 	STARTING_ARROWS_MIN,
 	WANDERER_DELAY_TURNS,
 } from "./balance.js";
-import { buildEmptyColumns, buildUnexploredColumns } from "./columns.js";
+import { buildArenaColumns, buildUnexploredColumns } from "./columns.js";
 import { applyRoomEntryWake } from "./enemies/wakeMonster.js";
 import { buildFloorLayout } from "./floor/layout.js";
-import { buildStartingInventory } from "./startingInventory.js";
+import { rollItemAppearances } from "./items/appearances.js";
+import { buildStartingInventory } from "./items/startingInventory.js";
 import type { GameState, Position, Stairs } from "./state.js";
 import { drawWandererDelay } from "./turnEnd/wanderer.js";
 import { deriveExploredState } from "./vision.js";
@@ -109,10 +107,7 @@ export const buildArenaGameState = (
 		);
 	}
 
-	const columns = buildEmptyColumns(width);
-	createArenaMap(width, height, (x, y, value) => {
-		at(columns, x)[y] = value;
-	});
+	const columns = buildArenaColumns(width, height);
 	const player: Position = {
 		x: Math.floor(width / 2),
 		y: Math.floor(height / 2),

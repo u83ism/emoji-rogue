@@ -17,10 +17,10 @@ import {
 	applyGoldPickup,
 	applyItemPickup,
 } from "./items/inventory/pickups.js";
+import { applyThrowItem } from "./items/throw.js";
 import { applyUseItem } from "./items/use.js";
 import { applySearch, applySearchingRingTick } from "./search.js";
 import type { Action, Direction, Enemy, GameState, Position } from "./state.js";
-import { applyThrowItem } from "./throw.js";
 import { applyTrapTrigger } from "./trapTrigger.js";
 import { applyHungerTick } from "./turnEnd/hunger.js";
 import { applyRegenerationTick } from "./turnEnd/regeneration.js";

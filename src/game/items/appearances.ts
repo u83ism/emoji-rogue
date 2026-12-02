@@ -1,4 +1,4 @@
-import type { Rng } from "../rng.js";
+import type { Rng } from "../../rng.js";
 import {
 	POTION_KIND_VALUES,
 	type PotionKind,
@@ -8,7 +8,7 @@ import {
 	type ScrollKind,
 	WAND_KIND_VALUES,
 	type WandKind,
-} from "./events.js";
+} from "../events.js";
 
 /**
  * How many appearances original Rogue's init.c draws from: the colors of

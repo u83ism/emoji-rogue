@@ -1,4 +1,3 @@
-import type { Room } from "../../map/features.js";
 import type { Rng } from "../../rng.js";
 import {
 	TREASURE_ROOM_CHANCE_DENOMINATOR,
@@ -11,6 +10,7 @@ import { buildFloorItem } from "../items/inventory/heldItemFactory.js";
 import type { Enemy, Item, Position } from "../state.js";
 import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.js";
 import { drawItemKind } from "./items.js";
+import type { Room } from "./roomShape.js";
 import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.js";
 
 /** What a treasure room adds to a floor — nothing on most floors. */

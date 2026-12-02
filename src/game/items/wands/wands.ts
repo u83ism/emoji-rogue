@@ -9,9 +9,9 @@ import { rollDamageDice, rollToHit } from "../../combat/damage.js";
 import { ENEMY_STATS } from "../../enemies/enemyStats.js";
 import { buildEventLog } from "../../events.js";
 import type { Direction, Enemy, GameState } from "../../state.js";
-import { traceFlight } from "../../throw.js";
 import { nameEnemy } from "../../vision.js";
 import { calculatePlayerDamageBonus } from "../equipment/equipmentStats.js";
+import { traceFlight } from "../throw.js";
 
 /**
  * A wand of slow monster on the nearest visible enemy, as original Rogue's

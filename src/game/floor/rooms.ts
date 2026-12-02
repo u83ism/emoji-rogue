@@ -1,4 +1,3 @@
-import type { Room } from "../../map/features.js";
 import type { Rng } from "../../rng.js";
 import {
 	calculateGoldAmountMax,
@@ -13,6 +12,7 @@ import { buildFloorItem } from "../items/inventory/heldItemFactory.js";
 import type { Enemy, GoldPile, Position } from "../state.js";
 import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.js";
 import { drawItemKind } from "./items.js";
+import type { Room } from "./roomShape.js";
 import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.js";
 
 /** What the rooms of a fresh floor hold — see drawRoomContents. */

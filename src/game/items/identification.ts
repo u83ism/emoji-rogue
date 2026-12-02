@@ -7,9 +7,9 @@ import {
 	SCROLL_KIND_VALUES,
 	type ScrollKind,
 	type WandKind,
-} from "./events.js";
-import type { GameState } from "./state.js";
-import { findPlayerRoom } from "./vision.js";
+} from "../events.js";
+import type { GameState } from "../state.js";
+import { findPlayerRoom } from "../vision.js";
 
 /** Whether drinking or reading one shows what it was, judged from the state before and after. */
 type Reveal = (before: GameState, after: GameState) => boolean;

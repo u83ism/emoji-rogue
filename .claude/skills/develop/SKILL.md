@@ -6,7 +6,13 @@ description: Spec check → implement → test (if logic involved) → update pr
 1. **Prep**: read `docs/architecture.md` (codebase reading guide, including its dev-command pitfalls),
    `docs/design.md` (product brief) and `docs/tasks/game.md` (active task tracker) to understand the
    spec/constraints for the task at hand.
-2. **Implement**: form an implementation plan, then write code following `.claude/rules/`.
+2. **Implement**: form an implementation plan, then write code following `.claude/rules/`. When the
+   task brings something in line with original Rogue 5.4 (most tasks here): find the function in
+   `lcn2/rogue5.4`, write what it does into `docs/rogue-5.4-spec.md` with file:line, test that, then
+   implement — and **look for every other place that calls the same original function** and check those
+   too. (2026-12-02: `find_floor()` places the items, the amulet, the traps, the stairs and the player;
+   only the player had been ported, and the items sat in corridors 30% of the time until a review
+   measured it — docs/review-2026-12-02.md.)
 3. **Test**: if the change involves logic (not pure config/docs), write or update the corresponding
    `foo.test.ts` and run `npm test`. Skip only for changes that touch no logic. (`npm test` copes with a
    lower-case drive letter by itself since 2026-12-02; running `npx vitest` directly does not — see

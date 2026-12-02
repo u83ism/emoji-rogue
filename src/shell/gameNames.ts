@@ -1,4 +1,3 @@
-import type { ItemAppearances } from "../game/appearances.js";
 import {
 	type BoltKind,
 	type DeathCause,
@@ -8,6 +7,7 @@ import {
 	IDENTIFIABLE_ITEM_KINDS,
 	type ItemKind,
 } from "../game/events.js";
+import type { ItemAppearances } from "../game/items/appearances.js";
 import { resolveUnidentifiedName } from "./appearanceNames.js";
 
 // The name dictionaries behind eventMessages.ts / messages.ts — same i18n discipline: the

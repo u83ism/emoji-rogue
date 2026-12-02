@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Room } from "../../map/features.js";
 import { decodePointKey } from "../../pointkey.js";
 import { createRng } from "../../rng.js";
 import { drawLevelTerrain } from "./levelTerrain.js";
+import type { Room } from "./roomShape.js";
 
 const WIDTH = 40;
 const HEIGHT = 20;

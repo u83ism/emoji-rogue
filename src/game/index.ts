@@ -30,6 +30,15 @@ export {
 	PLAYER_MAX_HP,
 	PLAYER_WEAK_THRESHOLD,
 } from "./balance.js";
+export { buildFrameGrid } from "./emoji/frame.js";
+export {
+	BLINDNESS_GLYPH,
+	CONFUSION_GLYPH,
+	DETECT_MONSTER_GLYPH,
+	HALLUCINATION_GLYPH,
+	LEVITATION_GLYPH,
+	PARALYSIS_GLYPH,
+} from "./emoji/glyphs.js";
 export type { EnemyKind, GameEvent, ItemKind } from "./events.js";
 export type { Replay } from "./format/replay.js";
 export { buildReplayGameState } from "./format/replay.js";
@@ -40,15 +49,6 @@ export {
 	buildSaveFileContent,
 	parseSaveFileContent,
 } from "./format/saveFormat.js";
-export { buildFrameGrid } from "./frame.js";
-export {
-	BLINDNESS_GLYPH,
-	CONFUSION_GLYPH,
-	DETECT_MONSTER_GLYPH,
-	HALLUCINATION_GLYPH,
-	LEVITATION_GLYPH,
-	PARALYSIS_GLYPH,
-} from "./glyphs.js";
 export {
 	buildArenaGameState,
 	buildDungeonGameState,

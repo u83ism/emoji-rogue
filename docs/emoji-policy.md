@@ -1,6 +1,6 @@
 # 絵文字選定基準
 
-`docs/design.md` の核心方針「絵文字幅の実行時計測は信用せず、設計で決め打ちする」を守るために、実際どの絵文字なら安全かを判定する基準をここにまとめる。これまで `docs/design.md`・`docs/architecture.md`・`src/game/glyphs.ts` の各コメント・`docs/tasks/modernization.md` Stage 5 に散らばっていた根拠を1箇所に集約したもの。**新しい絵文字をタイル/chromeに追加するときは、必ずここの基準で確認する。**
+`docs/design.md` の核心方針「絵文字幅の実行時計測は信用せず、設計で決め打ちする」を守るために、実際どの絵文字なら安全かを判定する基準をここにまとめる。これまで `docs/design.md`・`docs/architecture.md`・`src/game/emoji/glyphs.ts` の各コメント・`docs/tasks/modernization.md` Stage 5 に散らばっていた根拠を1箇所に集約したもの。**新しい絵文字をタイル/chromeに追加するときは、必ずここの基準で確認する。**
 
 「今どの絵文字が何に割り当て済みか」「過去に何を検討して却下したか」の実績台帳は `docs/emoji-registry.md`(手動更新)。本ファイルは判定基準そのもの、`emoji-registry.md`は個々のグリフの割り当て実績という役割分担。
 
@@ -28,7 +28,7 @@
 
 確認方法: 基準1と同じく `[...character].length` で2以上ならVS16(または他の結合)が付いている。`emoji-variation-sequences.txt`(Unicode公式)や絵文字リファレンスサイトで「text default / emoji default」の記載を確認する手もある。
 
-例外: `src/game/glyphs.ts` の `FALLBACK_CELL`(⚠️、壊れたタイル値用のフォールバック)はあえてVS16付き絵文字を使っている。通常プレイでは描画されない想定の異常系グリフであり、`GameScreen.test.tsx` でこの文字自体を「VS16付き絵文字でも幅崩れが起きないこと」の回帰テスト対象にしている — 基準そのものの検証用の意図的な例外。
+例外: `src/game/emoji/glyphs.ts` の `FALLBACK_CELL`(⚠️、壊れたタイル値用のフォールバック)はあえてVS16付き絵文字を使っている。通常プレイでは描画されない想定の異常系グリフであり、`GameScreen.test.tsx` でこの文字自体を「VS16付き絵文字でも幅崩れが起きないこと」の回帰テスト対象にしている — 基準そのものの検証用の意図的な例外。
 
 **この基準は環境が新しくなっても解消しない**(2026-07-19に裏取り済み、`## 決定の記録(ADR)` 参照)。VS16の幅計算はWindows Terminal自体のバグとして現在も未解決で、対応が「甘い」のは古い環境に限らない。だから基準4(Unicodeバージョンの新しさ)を緩めても、この基準2だけは独立に厳格運用する。
 
@@ -48,7 +48,7 @@ Unicodeの文字幅プロパティ(East Asian Width)には Narrow(1桁確定)・
 
 ## 適用範囲
 
-- **マップタイル**(`src/game/glyphs.ts` の `TERRAIN_GLYPHS`/`ENEMY_GLYPHS`/`ITEM_GLYPHS`等): 上記4基準を厳格に適用。
+- **マップタイル**(`src/game/emoji/glyphs.ts` の `TERRAIN_GLYPHS`/`ENEMY_GLYPHS`/`ITEM_GLYPHS`等): 上記4基準を厳格に適用。
 - **chrome(ステータスバー等の周辺UI)**: マイルストーン68で「絵文字全面禁止」から改訂され、タイルと同じ4基準を満たすものだけ許可(`docs/architecture.md`)。💰が先例、現在は🍖💪🦺も使用。
 - 基準を満たさない概念(階数「1F」・「HP」等)は、無理に絵文字化せず文字表記のまま残してよい(`docs/tasks/game.md` マイルストーン68に判断例あり)。
 - **chromeの絵文字は直後に必ず半角スペースを1つ置く**(2026-07-19、マイルストーン74の実機テストプレイで判明)。マップタイルは`TILE_W = 2`のグリッドで桁が確保されるが、chromeは`<Text>`内の素のテキスト連結でその保証が無い。4基準を満たす絵文字(🪽等)でも、直後に別の文字(`(`等)が隙間なく続くと実機でめり込んで見えることがある。`💓 {value}`のように常に1文字分の空白を挟むことで、基準4個より安く回避できる。
@@ -58,7 +58,7 @@ Unicodeの文字幅プロパティ(East Asian Width)には Narrow(1桁確定)・
 1. 候補を選ぶ
 2. `[...候補].length` で単一コードポイントか確認(基準1・2)
 3. Unicode公式データまたは絵文字リファレンスでEAWとデフォルト表示(text/emoji)・導入バージョンを確認、Unicode 15.1以下か見る(基準3・4)
-4. `src/game/glyphs.ts` に追加する際、選定理由をコメントで残す(既存エントリのコメント形式に倣う)。Unicode 13.0以降なら`src/renderer/terminalProfile.ts`の`UNICODE_13_PLUS_GLYPHS`にも足す
+4. `src/game/emoji/glyphs.ts` に追加する際、選定理由をコメントで残す(既存エントリのコメント形式に倣う)。Unicode 13.0以降なら`src/renderer/terminalProfile.ts`の`UNICODE_13_PLUS_GLYPHS`にも足す
 5. Windows TerminalとVS Codeの内蔵ターミナルの両方で実機確認(`npm run build && npm start` 等)。基準を満たしていても実機確認は省略しない
 
 ## 決定の記録(ADR)
@@ -103,7 +103,7 @@ Unicodeの文字幅プロパティ(East Asian Width)には Narrow(1桁確定)・
 
 - `docs/design.md` — 「絵文字幅の実行時計測を信用しない」という核心方針の出どころ
 - `docs/architecture.md` の「レンダラーの設計判断」節 — タイル/chrome共通基準の適用箇所
-- `src/game/glyphs.ts` — 各グリフの個別選定コメント
+- `src/game/emoji/glyphs.ts` — 各グリフの個別選定コメント
 - `docs/tasks/modernization.md` Stage 5 — EAW Ambiguous文字で実際に幅崩れが起きた記録
 - `src/renderer/GameScreen.test.tsx` — VS16付き絵文字の幅崩れ回帰テスト
 - [microsoft/terminal#8970](https://github.com/microsoft/terminal/issues/8970) — VS16/VS15の幅計算バグ(未解決)

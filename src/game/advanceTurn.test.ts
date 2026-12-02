@@ -3,7 +3,7 @@ import { at } from "../indexing.js";
 import { createRng, stepUniform } from "../rng.js";
 import { advanceTurn } from "./advanceTurn.js";
 import { AMULET_FLOOR, PLAYER_MAX_HP, PLAYER_START_FOOD } from "./balance.js";
-import { buildFrameGrid } from "./frame.js";
+import { buildFrameGrid } from "./emoji/frame.js";
 import { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
 import type { Action, Direction, Enemy, GameState, HeldItem } from "./state.js";
 

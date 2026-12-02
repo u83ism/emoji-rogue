@@ -1,9 +1,9 @@
+import type { ArmorKind, ItemKind, WeaponKind } from "../events.js";
+import { IDENTIFIABLE_ITEM_KINDS, isRingKind } from "../events.js";
+import type { HeldItem } from "../state.js";
 import { type ItemAppearances, RING_STONE_VALUES } from "./appearances.js";
-import type { ArmorKind, ItemKind, WeaponKind } from "./events.js";
-import { IDENTIFIABLE_ITEM_KINDS, isRingKind } from "./events.js";
-import { calculateArmorClass } from "./items/equipment/equipmentStats.js";
-import { viewHeldItem } from "./items/itemShape.js";
-import type { HeldItem } from "./state.js";
+import { calculateArmorClass } from "./equipment/equipmentStats.js";
+import { viewHeldItem } from "./itemShape.js";
 
 // What each held item sells for when a run is won (original Rogue's
 // total_winner(); the final score itself is score.ts). The worths below are

@@ -1,0 +1,69 @@
+import { render } from "ink-testing-library";
+import { describe, expect, it, vi } from "vitest";
+import type { GameState } from "../../game/state.js";
+import { App, type Platform } from "./app.js";
+
+const ENTER = "\r";
+
+const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
+	const saves: GameState[] = [];
+	const platform: Platform = {
+		terminalProfile: "standard",
+		seed: 42,
+		loadSave: () => ({ kind: "none" }),
+		saveGame: (state) => {
+			saves.push(state);
+		},
+		deleteSave: () => {},
+		saveReplay: () => {},
+		leaveTo,
+	};
+	return { platform, saves };
+};
+
+/** Ink reads keys asynchronously; give each one a moment to land. */
+const press = async (
+	stdin: { write: (data: string) => void },
+	key: string,
+): Promise<void> => {
+	stdin.write(key);
+	await new Promise((resolve) => setTimeout(resolve, 80));
+};
+
+describe("App", () => {
+	it("starts the seeded dungeon right away, skipping the title", () => {
+		const { platform } = buildPlatform("exit");
+		const view = render(<App platform={platform} />);
+		expect(view.lastFrame()).not.toContain("はじめから");
+		view.unmount();
+	});
+
+	it("on a platform that leaves to the title, S saves and offers つづきから", async () => {
+		const { platform, saves } = buildPlatform("title");
+		const view = render(<App platform={platform} />);
+		await press(view.stdin, "S");
+		expect(saves).toHaveLength(1);
+		expect(saves[0]?.status).toBe("playing");
+		await vi.waitFor(() => expect(view.lastFrame()).toContain("つづきから"));
+		await press(view.stdin, "\u001B[B");
+		await press(view.stdin, ENTER);
+		await vi.waitFor(() =>
+			expect(view.lastFrame()).not.toContain("つづきから"),
+		);
+		view.unmount();
+	});
+
+	it("on a platform that leaves to the title, やめる stays on the title", async () => {
+		const platform: Platform = {
+			...buildPlatform("title").platform,
+			seed: undefined,
+		};
+		const view = render(<App platform={platform} />);
+		for (let i = 0; i < 3; i++) {
+			await press(view.stdin, "\u001B[B");
+		}
+		await press(view.stdin, ENTER);
+		expect(view.lastFrame()).toContain("はじめから");
+		view.unmount();
+	});
+});

@@ -31,6 +31,14 @@ const renderScreen = (screen: Screen): string =>
 					endedAt: 1,
 				},
 			]}
+			lastEntry={{
+				score: 1234,
+				playerName: "ゆうやみ",
+				outcome: "killed",
+				floor: 12,
+				deathCause: "troll",
+				endedAt: 1,
+			}}
 			lastRank={0}
 			pages={{
 				manual: [[{ text: "マップ", tone: "heading" }]],
@@ -92,6 +100,15 @@ describe("ScreenView", () => {
 		});
 		expect(frame).toContain("敵        26種");
 		expect(frame).toContain("» アイテム  64種 «");
+		expect(frame).not.toContain("💓");
+	});
+
+	it("draws a death's tombstone on its own", () => {
+		const frame = renderScreen({ kind: "game-end", page: 0 });
+		expect(frame).toContain("安らかに眠れ");
+		expect(frame).toContain("ゆうやみ");
+		expect(frame).toContain("トロルに倒された");
+		expect(frame).toContain("ランキングへ");
 		expect(frame).not.toContain("💓");
 	});
 

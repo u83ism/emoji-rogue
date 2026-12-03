@@ -17,6 +17,8 @@ export interface RankingStore {
 
 export interface RankingHold {
 	readonly ranking: readonly RankingEntry[];
+	/** The last finished run's entry, ranked or not — undefined before one. */
+	readonly lastEntry: RankingEntry | undefined;
 	/** The last recorded run's place — undefined before one, or when it did not rank. */
 	readonly lastRank: number | undefined;
 	/** Puts a finished run on the ranking and saves it (a run still going is ignored). */
@@ -25,6 +27,9 @@ export interface RankingHold {
 
 export const useRanking = (store: RankingStore): RankingHold => {
 	const [ranking, setRanking] = useState(store.loadRanking);
+	const [lastEntry, setLastEntry] = useState<RankingEntry | undefined>(
+		undefined,
+	);
 	const [lastRank, setLastRank] = useState<number | undefined>(undefined);
 	const recordRun = (state: GameState): void => {
 		const entry = buildRankingEntry(state, Date.now());
@@ -35,7 +40,8 @@ export const useRanking = (store: RankingStore): RankingHold => {
 		const insertion = insertRankingEntry(store.loadRanking(), entry);
 		store.saveRanking(insertion.ranking);
 		setRanking(insertion.ranking);
+		setLastEntry(entry);
 		setLastRank(insertion.rank);
 	};
-	return { ranking, lastRank, recordRun };
+	return { ranking, lastEntry, lastRank, recordRun };
 };

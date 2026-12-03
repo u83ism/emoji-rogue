@@ -12,6 +12,8 @@ import {
 	RUN_ENDED_PROMPT,
 	resolveStairsHint,
 } from "../systemMessages.js";
+import { listGameEndPages } from "./gameEnd/gameEndSteps.js";
+import { GameEndView } from "./gameEnd/gameEndView.js";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.js";
 import type { Screen } from "./screenTypes.js";
 import { SetupScreen } from "./setupScreen.js";
@@ -37,7 +39,8 @@ export interface ScreenViewProps {
 	readonly showFullWidthWarning: boolean;
 	readonly pages: TextPages;
 	readonly ranking: readonly RankingEntry[];
-	/** Where the run that just ended placed (useRanking). */
+	/** The run that just ended, and where it placed (useRanking). */
+	readonly lastEntry: RankingEntry | undefined;
 	readonly lastRank: number | undefined;
 	readonly terminalProfile: TerminalProfile;
 }
@@ -76,6 +79,7 @@ export const ScreenView = ({
 	showFullWidthWarning,
 	pages,
 	ranking,
+	lastEntry,
 	lastRank,
 	terminalProfile,
 }: ScreenViewProps) => {
@@ -127,6 +131,23 @@ export const ScreenView = ({
 			return screen.returnTo === "playing" ? renderRun(textPage) : textPage;
 		case "license":
 			return textPage;
+		case "game-end": {
+			const endingPages = listGameEndPages(lastEntry?.outcome);
+			/* a run is always set up before its ending is shown */
+			return session === undefined ? (
+				<Text> </Text>
+			) : (
+				<GameEndView
+					page={endingPages[screen.page]}
+					isLastPage={screen.page + 1 >= endingPages.length}
+					entry={lastEntry}
+					state={session.state}
+					width={PAGE_WIDTH}
+					height={MAP_HEIGHT}
+					terminalProfile={terminalProfile}
+				/>
+			);
+		}
 		case "ranking":
 			return (
 				<RankingScreen

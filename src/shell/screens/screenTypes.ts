@@ -37,8 +37,10 @@ export type Screen =
 	| { readonly kind: "playing" }
 	/** Original Rogue's `Q`: "really quit?" over the map, `y` to confirm. */
 	| { readonly kind: "confirming-quit" }
-	/** Dead or won: the last frame stays up until a key moves on to the ranking. */
+	/** Dead or won: the last frame stays up until a key moves on to the ending. */
 	| { readonly kind: "run-ended" }
+	/** The finished run's ending — the tombstone, the quit notice, or a win's two pages (gameEnd/). */
+	| { readonly kind: "game-end"; readonly page: number }
 	/** The top ten — `afterRun` marks the run that just ended (opened from the title, nothing is marked). */
 	| { readonly kind: "ranking"; readonly afterRun: boolean };
 
@@ -79,6 +81,8 @@ export interface ScreenContext {
 	readonly manualPageCount: number;
 	readonly catalogPageCount: number;
 	readonly licensePageCount: number;
+	/** Pages the finished run's ending has (gameEnd/gameEndSteps.ts). */
+	readonly gameEndPageCount: number;
 	/** The first page of each catalog section, ascending — ↑↓ jump between them. */
 	readonly catalogSectionStarts: readonly number[];
 }

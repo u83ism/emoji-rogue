@@ -1,3 +1,4 @@
+import { advanceGameEnd } from "./gameEnd/gameEndSteps.js";
 import {
 	clampIndex,
 	PLAYING_SCREEN,
@@ -167,12 +168,14 @@ export const advanceScreen = (
 		case "confirming-quit":
 			return input === "y" || input === "Y"
 				? {
-						screen: { kind: "ranking", afterRun: true },
+						screen: { kind: "game-end", page: 0 },
 						effect: { type: "quit-run" },
 					}
 				: { screen: PLAYING_SCREEN };
 		case "run-ended":
-			return { screen: { kind: "ranking", afterRun: true } };
+			return { screen: { kind: "game-end", page: 0 } };
+		case "game-end":
+			return advanceGameEnd(screen.page, context.gameEndPageCount);
 		case "ranking":
 			return { screen: TITLE_SCREEN };
 	}

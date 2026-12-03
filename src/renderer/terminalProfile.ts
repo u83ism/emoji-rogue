@@ -23,6 +23,7 @@ const UNICODE_13_PLUS_GLYPHS: ReadonlySet<string> = new Set([
 	"🪙", // coin, 13.0
 	"🪄", // magic wand, 13.0
 	"🪤", // mouse trap, 13.0
+	"🪦", // headstone, 13.0 — the tombstone (shell/screens/gameEnd/tombstone.ts)
 	"🧌", // troll, 14.0
 	"🫥", // dotted line face, 14.0
 ]);

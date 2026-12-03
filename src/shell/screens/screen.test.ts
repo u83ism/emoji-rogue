@@ -20,6 +20,7 @@ const context: ScreenContext = {
 	manualPageCount: 2,
 	catalogPageCount: 6,
 	licensePageCount: 3,
+	gameEndPageCount: 2,
 	catalogSectionStarts: [0, 2, 5],
 };
 
@@ -54,9 +55,9 @@ describe("advanceScreen while playing", () => {
 describe("advanceScreen on the quit confirmation", () => {
 	const confirming = { kind: "confirming-quit" } as const;
 
-	it("quits the run on y and shows the ranking", () => {
+	it("quits the run on y and shows its ending", () => {
 		expect(advanceScreen(confirming, "y", buildKey(), context)).toEqual({
-			screen: { kind: "ranking", afterRun: true },
+			screen: { kind: "game-end", page: 0 },
 			effect: { type: "quit-run" },
 		});
 	});
@@ -157,9 +158,15 @@ describe("advanceScreen on the text pages", () => {
 });
 
 describe("advanceScreen after the run ended", () => {
-	it("moves on to the ranking on any key, and from there to the title", () => {
+	it("moves on through the ending's pages to the ranking, and from there to the title", () => {
 		expect(
 			advanceScreen({ kind: "run-ended" }, "x", buildKey(), context),
+		).toEqual({ screen: { kind: "game-end", page: 0 } });
+		expect(
+			advanceScreen({ kind: "game-end", page: 0 }, "x", buildKey(), context),
+		).toEqual({ screen: { kind: "game-end", page: 1 } });
+		expect(
+			advanceScreen({ kind: "game-end", page: 1 }, "x", buildKey(), context),
 		).toEqual({ screen: { kind: "ranking", afterRun: true } });
 		expect(
 			advanceScreen(

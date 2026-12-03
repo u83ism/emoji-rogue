@@ -84,9 +84,13 @@ describe("App", () => {
 		const view = render(<App platform={platform} />);
 		await press(view.stdin, "Q");
 		await press(view.stdin, "y");
-		await vi.waitFor(() => expect(view.lastFrame()).toContain("ランキング"));
+		await vi.waitFor(() =>
+			expect(view.lastFrame()).toContain("B1Fで冒険をやめた"),
+		);
 		/* a run with no gold scores 0, which never ranks */
 		expect(rankings).toEqual([[]]);
+		await press(view.stdin, ENTER);
+		await vi.waitFor(() => expect(view.lastFrame()).toContain("ランキング"));
 		await press(view.stdin, ENTER);
 		await vi.waitFor(() => expect(view.lastFrame()).toContain("はじめから"));
 		view.unmount();

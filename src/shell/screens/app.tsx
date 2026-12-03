@@ -11,6 +11,7 @@ import {
 	toResumedSession,
 } from "../session.js";
 import { SAVE_DISCARDED_NOTICE } from "../systemMessages.js";
+import { listGameEndPages } from "./gameEnd/gameEndSteps.js";
 import type { Platform } from "./platform.js";
 import { advanceScreen } from "./screen.js";
 import {
@@ -125,6 +126,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			catalogPageCount: pages.catalog.length,
 			catalogSectionStarts: pages.catalogSectionStarts,
 			licensePageCount: pages.license.length,
+			gameEndPageCount: listGameEndPages(rankingHold.lastEntry?.outcome).length,
 		});
 		if (step !== undefined) {
 			setShowFullWidthWarning(false);
@@ -182,6 +184,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			showFullWidthWarning={showFullWidthWarning}
 			pages={pages}
 			ranking={rankingHold.ranking}
+			lastEntry={rankingHold.lastEntry}
 			lastRank={rankingHold.lastRank}
 			terminalProfile={platform.terminalProfile}
 		/>

@@ -6,7 +6,8 @@ import { calculateTextWidth, wrapText } from "../textPages/pagination.js";
 
 // The tombstone a death ends on — original Rogue's rip[] (rip.c's death()),
 // drawn in emoji tiles like the title's logo (本人, 2026-12-03): a stone of
-// 🪦 on a strip of grass and flowers, the words written inside it.
+// 🪦, the words written inside it, standing on grass and flowers that run
+// the screen's whole width (本人, 2026-12-03).
 //
 // Like the map, a tile is a fixed two columns and every row is one plain
 // string. The words inside are padded to an exact column count; Japanese
@@ -61,15 +62,17 @@ export const buildTombstoneRows = (
 	const stone = formatGlyphForTerminal(STONE, profile);
 	const tiles = (count: number): string => stone.repeat(count);
 	const blanks = (count: number): string => BLANK_CELL.repeat(count);
-	const grass = Array.from({ length: STONE_CELLS }, (_, index) =>
-		index % FLOWER_EVERY === 1 ? FLOWER : GRASS,
-	).join("");
 	return [
 		`${blanks(2)}${tiles(STONE_CELLS - 4)}${blanks(2)}`,
 		`${blanks(1)}${stone}${blanks(STONE_CELLS - 4)}${stone}${blanks(1)}`,
 		...listInscription(text).map(
 			(line) => `${stone}${centerInside(line)}${stone}`,
 		),
-		grass,
 	];
 };
+
+/** The ground the stone stands on: `cells` tiles of grass, every third a flower. */
+export const buildGroundRow = (cells: number): string =>
+	Array.from({ length: cells }, (_, index) =>
+		index % FLOWER_EVERY === 1 ? FLOWER : GRASS,
+	).join("");

@@ -5,7 +5,7 @@ import type { TerminalProfile } from "../../../renderer/index.js";
 import type { RankingEntry } from "../../ranking/ranking.js";
 import { formatRunEnd } from "../../ranking/rankingText.js";
 import type { GameEndPage } from "./gameEndSteps.js";
-import { buildTombstoneRows } from "./tombstone.js";
+import { buildGroundRow, buildTombstoneRows } from "./tombstone.js";
 import { SalesPage, VictoryPage } from "./victoryPages.js";
 
 // Draws one page of a finished run's ending (gameEndSteps.ts lists them)
@@ -26,14 +26,17 @@ export interface GameEndViewProps {
 	readonly terminalProfile: TerminalProfile;
 }
 
+/** The stone centered over ground as wide as the page (a tile is two columns). */
 const Tombstone = ({
 	entry,
+	width,
 	terminalProfile,
 }: {
 	readonly entry: RankingEntry;
+	readonly width: number;
 	readonly terminalProfile: TerminalProfile;
 }) => (
-	<Box flexDirection="column">
+	<Box flexDirection="column" alignItems="center" width={width}>
 		{buildTombstoneRows(
 			{
 				playerName: entry.playerName,
@@ -46,6 +49,7 @@ const Tombstone = ({
 			// biome-ignore lint/suspicious/noArrayIndexKey: the stone's rows are fixed and never reordered
 			<Text key={index}>{row}</Text>
 		))}
+		<Text>{buildGroundRow(Math.floor(width / 2))}</Text>
 	</Box>
 );
 
@@ -64,7 +68,11 @@ const renderPage = (props: GameEndViewProps): ReactNode => {
 	switch (page) {
 		case "tombstone":
 			return (
-				<Tombstone entry={entry} terminalProfile={props.terminalProfile} />
+				<Tombstone
+					entry={entry}
+					width={props.width}
+					terminalProfile={props.terminalProfile}
+				/>
 			);
 		case "quit":
 			return <QuitNotice entry={entry} />;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculateTextWidth } from "../textPages/pagination.js";
-import { buildTombstoneRows } from "./tombstone.js";
+import { buildGroundRow, buildTombstoneRows } from "./tombstone.js";
 
 /** 14 tiles of two columns each. */
 const TOMBSTONE_COLUMNS = 28;
@@ -36,6 +36,12 @@ describe("buildTombstoneRows", () => {
 				expect(calculateTextWidth(row)).toBe(TOMBSTONE_COLUMNS);
 			}
 		}
+	});
+
+	it("lays the ground as many tiles wide as asked, flowers among the grass", () => {
+		const ground = buildGroundRow(80);
+		expect(calculateTextWidth(ground)).toBe(160);
+		expect(ground.startsWith("🌱🌷🌱🌱🌷")).toBe(true);
 	});
 
 	it("pads the headstone for VS Code's terminal, which counts it one column", () => {

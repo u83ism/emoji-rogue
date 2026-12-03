@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { calculateTextWidth } from "../textPages/pagination.js";
-import { buildGroundRow, buildTombstoneRows } from "./tombstone.js";
-
-/** 14 tiles of two columns each. */
-const TOMBSTONE_COLUMNS = 28;
+import {
+	buildGroundRow,
+	buildTombstoneRows,
+	TOMBSTONE_COLUMNS,
+} from "./tombstone.js";
 
 const TEXT = {
 	playerName: "ゆうやみ",

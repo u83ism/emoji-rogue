@@ -24,6 +24,8 @@ const BLANK_CELL = "  ";
 
 /** Tiles across the whole stone, its two sides included. */
 const STONE_CELLS = 14;
+/** Columns the stone spans, as the terminal draws it. */
+export const TOMBSTONE_COLUMNS = STONE_CELLS * 2;
 /** Columns between the two sides, where the words go. */
 const INSIDE_COLUMNS = (STONE_CELLS - 2) * 2;
 

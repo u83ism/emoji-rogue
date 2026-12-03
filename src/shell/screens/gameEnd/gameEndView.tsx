@@ -5,7 +5,11 @@ import type { TerminalProfile } from "../../../renderer/index.js";
 import type { RankingEntry } from "../../ranking/ranking.js";
 import { formatRunEnd } from "../../ranking/rankingText.js";
 import type { GameEndPage } from "./gameEndSteps.js";
-import { buildGroundRow, buildTombstoneRows } from "./tombstone.js";
+import {
+	buildGroundRow,
+	buildTombstoneRows,
+	TOMBSTONE_COLUMNS,
+} from "./tombstone.js";
 import { SalesPage, VictoryPage } from "./victoryPages.js";
 
 // Draws one page of a finished run's ending (gameEndSteps.ts lists them)
@@ -26,7 +30,13 @@ export interface GameEndViewProps {
 	readonly terminalProfile: TerminalProfile;
 }
 
-/** The stone centered over ground as wide as the page (a tile is two columns). */
+/**
+ * The stone centered over ground as wide as the page (a tile is two columns).
+ * The margin is counted here, not by Ink's centering: Ink measures each row
+ * on its own, and a padded 🪦 (the vscode profile) counts three columns to
+ * it but draws in two, so the 10-tile top edge would center apart from the
+ * 2-tile rows below it.
+ */
 const Tombstone = ({
 	entry,
 	width,
@@ -36,19 +46,24 @@ const Tombstone = ({
 	readonly width: number;
 	readonly terminalProfile: TerminalProfile;
 }) => (
-	<Box flexDirection="column" alignItems="center" width={width}>
-		{buildTombstoneRows(
-			{
-				playerName: entry.playerName,
-				gold: entry.score,
-				epitaph: formatRunEnd(entry),
-				year: new Date(entry.endedAt).getFullYear(),
-			},
-			terminalProfile,
-		).map((row, index) => (
-			// biome-ignore lint/suspicious/noArrayIndexKey: the stone's rows are fixed and never reordered
-			<Text key={index}>{row}</Text>
-		))}
+	<Box flexDirection="column" width={width}>
+		<Box
+			flexDirection="column"
+			paddingLeft={Math.floor((width - TOMBSTONE_COLUMNS) / 2)}
+		>
+			{buildTombstoneRows(
+				{
+					playerName: entry.playerName,
+					gold: entry.score,
+					epitaph: formatRunEnd(entry),
+					year: new Date(entry.endedAt).getFullYear(),
+				},
+				terminalProfile,
+			).map((row, index) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: the stone's rows are fixed and never reordered
+				<Text key={index}>{row}</Text>
+			))}
+		</Box>
 		<Text>{buildGroundRow(Math.floor(width / 2))}</Text>
 	</Box>
 );

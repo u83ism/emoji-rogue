@@ -132,6 +132,7 @@ const GAME_STATE = objectOf<GameState>({
 	playerName: guarded(
 		(value: unknown): value is string => typeof value === "string",
 	),
+	seed: guarded(isFiniteNumber),
 	turnsOnCurrentFloor: count,
 	wandererDelayTurns: count,
 	wandererRollTurns: count,

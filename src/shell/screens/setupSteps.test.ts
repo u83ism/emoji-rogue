@@ -84,6 +84,12 @@ describe("advanceSetup on the name", () => {
 		).toMatchObject({ nameText: "a" });
 	});
 
+	it("takes a pasted name, its line break left out", () => {
+		expect(
+			advanceSetup(buildSetup(), "ゆうやみ\r\n", buildKey()).screen,
+		).toMatchObject({ nameText: "ゆうやみ" });
+	});
+
 	it("moves to the seed with ↑↓ or Tab", () => {
 		expect(
 			advanceSetup(buildSetup(), "", buildKey({ downArrow: true })).screen,
@@ -112,6 +118,23 @@ describe("advanceSetup on the seed", () => {
 		expect(
 			advanceSetup(onSeed("42"), "", buildKey({ backspace: true })).screen,
 		).toMatchObject({ seedText: "4" });
+	});
+
+	it("takes the digits of a paste, the whole of it or none", () => {
+		expect(
+			advanceSetup(
+				onSeed(""),
+				"この冒険のシード: 1764729600000\r\n",
+				buildKey(),
+			).screen,
+		).toMatchObject({ seedText: "1764729600000" });
+		expect(advanceSetup(onSeed("1"), "23", buildKey()).screen).toMatchObject({
+			seedText: "123",
+		});
+		/* cut short, it would be another seed: past 15 digits nothing is typed */
+		expect(
+			advanceSetup(onSeed("12"), "9".repeat(14), buildKey()).screen,
+		).toMatchObject({ seedText: "12" });
 	});
 });
 

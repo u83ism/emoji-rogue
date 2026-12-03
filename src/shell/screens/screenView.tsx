@@ -83,11 +83,16 @@ export const ScreenView = ({
 	lastRank,
 	terminalProfile,
 }: ScreenViewProps) => {
-	const textPage = renderTextPage(screen, pages, {
-		width: PAGE_WIDTH,
-		height: MAP_HEIGHT,
-		terminalProfile,
-	});
+	const textPage = renderTextPage(
+		screen,
+		pages,
+		{
+			width: PAGE_WIDTH,
+			height: MAP_HEIGHT,
+			terminalProfile,
+		},
+		session?.state.seed,
+	);
 	const renderRun = (mapOverlay: ReactNode) =>
 		/* a run is always set up before a run screen is entered */
 		session === undefined ? (

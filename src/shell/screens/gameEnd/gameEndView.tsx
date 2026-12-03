@@ -4,6 +4,7 @@ import type { GameState } from "../../../game/state.js";
 import type { TerminalProfile } from "../../../renderer/index.js";
 import type { RankingEntry } from "../../ranking/ranking.js";
 import { formatRunEnd } from "../../ranking/rankingText.js";
+import { formatSeedNotice } from "../../systemMessages.js";
 import type { GameEndPage } from "./gameEndSteps.js";
 import {
 	buildGroundRow,
@@ -103,6 +104,7 @@ export const GameEndView = (props: GameEndViewProps) => (
 		<Box flexGrow={1} alignItems="center" justifyContent="center">
 			{renderPage(props)}
 		</Box>
+		<Text dimColor>{formatSeedNotice(props.state.seed)}</Text>
 		<Text dimColor>
 			{props.isLastPage ? TO_RANKING_FOOTER : NEXT_PAGE_FOOTER}
 		</Text>

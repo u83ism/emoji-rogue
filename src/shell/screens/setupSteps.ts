@@ -9,6 +9,7 @@ import { calculateTextWidth } from "./textPages/pagination.js";
 
 // Keypresses on 冒険の準備 (はじめから → the name and the seed): ↑↓ or Tab
 // move between the two fields, Enter sets off, Esc goes back to the title.
+// A paste arrives as one input of many characters, like an IME's commit.
 
 export type SetupField = "name" | "seed";
 
@@ -22,16 +23,21 @@ export const PLAYER_NAME_MAX_COLUMNS = 16;
 
 /** Seeds are typed as digits; 15 keeps them inside Number's exact-integer range. */
 const SEED_MAX_DIGITS = 15;
-const DIGIT_PATTERN = /^[0-9]$/;
+const NON_DIGIT_PATTERN = /[^0-9]/g;
 const FIRST_PRINTABLE_CODE = 0x20;
 const DELETE_CODE = 0x7f;
 
-/** C0 controls and DEL: keys like Tab or Ctrl+letter arrive as these, never as a name. */
-const hasControlCharacter = (text: string): boolean =>
-	Array.from(text).some((character) => {
-		const code = character.codePointAt(0) ?? 0;
-		return code < FIRST_PRINTABLE_CODE || code === DELETE_CODE;
-	});
+/**
+ * `text` without C0 controls and DEL: keys like Tab or Ctrl+letter arrive
+ * as these, and a pasted line ends in one — never part of a name.
+ */
+const removeControlCharacters = (text: string): string =>
+	Array.from(text)
+		.filter((character) => {
+			const code = character.codePointAt(0) ?? 0;
+			return code >= FIRST_PRINTABLE_CODE && code !== DELETE_CODE;
+		})
+		.join("");
 
 /** 冒険の準備 as はじめから opens it: last time's name offered, the cursor on it. */
 export const buildSetupScreen = (
@@ -75,17 +81,20 @@ const editName = (nameText: string, input: string, key: ScreenKey): string => {
 	if (key.backspace || key.delete) {
 		return Array.from(nameText).slice(0, -1).join("");
 	}
-	return input === "" || hasControlCharacter(input)
-		? nameText
-		: appendToName(nameText, input);
+	return appendToName(nameText, removeControlCharacters(input));
 };
 
 const editSeed = (seedText: string, input: string, key: ScreenKey): string => {
 	if (key.backspace || key.delete) {
 		return seedText.slice(0, -1);
 	}
-	return DIGIT_PATTERN.test(input) && seedText.length < SEED_MAX_DIGITS
-		? seedText + input
+	/* a paste keeps just its digits, so a copied "この冒険のシード: 42" types 42 */
+	const digits = input.replace(NON_DIGIT_PATTERN, "");
+	const typed = Array.from(input).length > 1 ? digits : input;
+	return typed === digits &&
+		typed !== "" &&
+		seedText.length + typed.length <= SEED_MAX_DIGITS
+		? seedText + typed
 		: seedText;
 };
 

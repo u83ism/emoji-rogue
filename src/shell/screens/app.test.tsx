@@ -73,6 +73,20 @@ describe("App", () => {
 		view.unmount();
 	});
 
+	it("takes a pasted seed without setting off on its line break", async () => {
+		const platform: Platform = {
+			...buildPlatform("title").platform,
+			seed: undefined,
+		};
+		const view = render(<App platform={platform} />);
+		await press(view.stdin, ENTER);
+		await press(view.stdin, "\u001B[B");
+		await press(view.stdin, "この冒険のシード: 1764729600000\r\n");
+		expect(view.lastFrame()).toContain("冒険の準備");
+		expect(view.lastFrame()).toContain("シード: 1764729600000");
+		view.unmount();
+	});
+
 	it("records a quit run and shows the ranking, then the title", async () => {
 		const rankings: unknown[] = [];
 		const platform: Platform = {

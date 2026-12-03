@@ -22,6 +22,10 @@ export const QUIT_CONFIRM_PROMPT =
 /** Shown under the map once the run has ended (dead or won); a key goes on to the tombstone or the congratulations. */
 export const RUN_ENDED_PROMPT = "何かキーを押すと次へ";
 
+/** The run's seed (GameState.seed), on the manual's last page and the run's ending pages — the same seed rebuilds the same dungeon. */
+export const formatSeedNotice = (seed: number): string =>
+	`この冒険のシード: ${seed}`;
+
 /** Title line atop the inventory overlay while it's open. */
 export const INVENTORY_TITLE = "持ち物(Escで閉じる)";
 

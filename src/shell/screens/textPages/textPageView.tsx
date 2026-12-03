@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import type { TerminalProfile } from "../../../renderer/index.js";
+import { formatSeedNotice } from "../../systemMessages.js";
 import { CATALOG_KEY, MANUAL_KEY } from "../screen.js";
 import type { Screen } from "../screenTypes.js";
+import { BLANK_PAGE_LINE, type PageLine } from "./pagination.js";
 import { CatalogCover, TextPage } from "./textPage.js";
 import type { TextPages } from "./textPages.js";
 
@@ -27,11 +29,28 @@ export interface PageFrame {
 const formatPageLabel = (index: number, count: number): string | undefined =>
 	count > 1 ? `${index + 1}/${count}` : undefined;
 
-/** The manual's, 図鑑's or license's current page — undefined on every other screen. */
+/** The manual's last page ends with the run's seed when it was opened mid-run. */
+const appendSeedNotice = (
+	lines: readonly PageLine[],
+	seed: number | undefined,
+): readonly PageLine[] =>
+	seed === undefined
+		? lines
+		: [
+				...lines,
+				BLANK_PAGE_LINE,
+				{ text: formatSeedNotice(seed), tone: "note" },
+			];
+
+/**
+ * The manual's, 図鑑's or license's current page — undefined on every other
+ * screen. `runSeed` is the seed of the run in progress, if any.
+ */
 export const renderTextPage = (
 	screen: Screen,
 	pages: TextPages,
 	frame: PageFrame,
+	runSeed: number | undefined,
 ): ReactNode => {
 	if (screen.kind === "manual" || screen.kind === "license") {
 		const [title, footer, lines] =
@@ -43,7 +62,13 @@ export const renderTextPage = (
 				{...frame}
 				title={title}
 				pageLabel={formatPageLabel(screen.page, lines.length)}
-				lines={lines[screen.page] ?? []}
+				lines={
+					screen.kind === "manual" &&
+					screen.returnTo === "playing" &&
+					screen.page === lines.length - 1
+						? appendSeedNotice(lines[screen.page] ?? [], runSeed)
+						: (lines[screen.page] ?? [])
+				}
 				footer={footer}
 			/>
 		);

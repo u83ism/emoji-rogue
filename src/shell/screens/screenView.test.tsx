@@ -125,7 +125,9 @@ describe("ScreenView", () => {
 		);
 	});
 
-	it("tells how to go back once the run has ended", () => {
-		expect(renderScreen({ kind: "run-ended" })).toContain("タイトルに戻ります");
+	it("tells how to go on once the run has ended", () => {
+		expect(renderScreen({ kind: "run-ended" })).toContain(
+			"何かキーを押すと次へ",
+		);
 	});
 });

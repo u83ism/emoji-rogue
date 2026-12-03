@@ -19,8 +19,8 @@ export const SAVE_DISCARDED_NOTICE =
 export const QUIT_CONFIRM_PROMPT =
 	"本当にやめますか? セーブはされません(yでやめる、ほかのキーで続ける)";
 
-/** Shown under the score once the run has ended (dead or won). */
-export const RUN_ENDED_PROMPT = "何かキーを押すとタイトルに戻ります";
+/** Shown under the map once the run has ended (dead or won); a key goes on to the tombstone or the congratulations. */
+export const RUN_ENDED_PROMPT = "何かキーを押すと次へ";
 
 /** Title line atop the inventory overlay while it's open. */
 export const INVENTORY_TITLE = "持ち物(Escで閉じる)";

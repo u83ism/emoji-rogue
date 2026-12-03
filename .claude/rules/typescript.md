@@ -8,3 +8,7 @@
 - Prefer union types over `enum`.
 - Use discriminated unions (a `type`/`kind` tag field) for branching logic instead of type casts or `instanceof` chains.
 - `verbatimModuleSyntax` is on: use `import type` / `export type` for type-only imports and re-exports.
+- Relative imports name the real source file, extension included: `./foo.ts` / `./foo.tsx`, never `./foo.js`
+  or extensionless. The source is only read by bundlers (tsdown, vite, vitest, unrun), never run as tsc
+  output, so the `.js` convention's premise doesn't apply. Biome's `useImportExtensions` enforces it
+  (`npm run lint:fix` corrects it).

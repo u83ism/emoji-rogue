@@ -20,7 +20,9 @@ description: Spec check → implement → test (if logic involved) → update pr
 4. **Structure check**: run `npm run lint` (which includes `scripts/check-structure.ts`) and act on
    what it reports per `.claude/rules/file-structure.md`: errors must be resolved within this task — by
    splitting, or by a **human-approved** justification (never self-authorized); a folder-limit error means
-   proposing a domain split for the human to ratify. Every hint shown for the files being changed must be
+   proposing a domain split for the human to ratify. A full folder that keeps a new file out of the
+   folder it belongs in counts as the same error: stop and propose, never place the file elsewhere
+   (rule in `file-structure.md`). Every hint shown for the files being changed must be
    listed in the completion report, each with a one-line verdict: split now (by responsibility, not to
    get under a number), or keep as is and why. (This step exists because 50 milestones of "append one
    branch per feature" quietly grew `advanceTurn.ts` to 805 lines before anyone checked. The hint verdicts

@@ -42,7 +42,7 @@ describe("buildTombstoneRows", () => {
 	it("lays the ground as many tiles wide as asked, two bouquets in the middle", () => {
 		const ground = buildGroundRow(80);
 		expect(calculateTextWidth(ground)).toBe(160);
-		expect(ground).toBe(`${"🌱".repeat(39)}💐💐${"🌱".repeat(39)}`);
+		expect(ground).toBe(`${"🌱".repeat(38)}  💐💐  ${"🌱".repeat(38)}`);
 	});
 
 	it("pads the headstone for VS Code's terminal, which counts it one column", () => {

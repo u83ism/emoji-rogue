@@ -129,6 +129,9 @@ const GAME_STATE = objectOf<GameState>({
 	hallucinatingTurnsRemaining: count,
 	floor: positive,
 	deepestFloor: positive,
+	playerName: guarded(
+		(value: unknown): value is string => typeof value === "string",
+	),
 	turnsOnCurrentFloor: count,
 	wandererDelayTurns: count,
 	wandererRollTurns: count,

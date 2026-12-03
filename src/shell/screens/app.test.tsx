@@ -1,7 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { GameState } from "../../game/state.js";
-import { App, type Platform } from "./app.js";
+import { App } from "./app.js";
+import type { Platform } from "./platform.js";
 
 const ENTER = "\r";
 
@@ -18,6 +19,8 @@ const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
 		saveReplay: () => {},
 		leaveTo,
 		readLicenseText: () => "Copyright (c) 2026",
+		loadPlayerName: () => undefined,
+		savePlayerName: () => {},
 	};
 	return { platform, saves };
 };

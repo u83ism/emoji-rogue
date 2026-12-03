@@ -8,10 +8,12 @@ export type ReturnTarget = "title" | "playing";
 
 export type Screen =
 	| { readonly kind: "title"; readonly cursor: number }
-	/** 冒険の準備: the seed being typed, and whether the last Enter rejected it. */
+	/** 冒険の準備: the name and seed being typed, which of the two has the cursor, and whether the last Enter rejected the seed. */
 	| {
 			readonly kind: "setup";
+			readonly nameText: string;
 			readonly seedText: string;
+			readonly field: "name" | "seed";
 			readonly showsSeedError: boolean;
 	  }
 	| {
@@ -39,7 +41,11 @@ export type Screen =
 	| { readonly kind: "run-ended" };
 
 export type ScreenEffect =
-	| { readonly type: "start-run"; readonly seed: number | undefined }
+	| {
+			readonly type: "start-run";
+			readonly seed: number | undefined;
+			readonly playerName: string;
+	  }
 	| { readonly type: "resume-run" }
 	/** The quit was confirmed: end the run (the reducer's `quit` action). */
 	| { readonly type: "quit-run" }
@@ -60,10 +66,14 @@ export interface ScreenKey {
 	readonly escape: boolean;
 	readonly backspace: boolean;
 	readonly delete: boolean;
+	/** Moves between 冒険の準備's fields; optional so tests can leave it out. */
+	readonly tab?: boolean;
 }
 
 export interface ScreenContext {
 	readonly hasSave: boolean;
+	/** The name typed last time, offered again on 冒険の準備. */
+	readonly lastPlayerName: string | undefined;
 	readonly manualPageCount: number;
 	readonly catalogPageCount: number;
 	readonly licensePageCount: number;

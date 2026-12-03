@@ -2,13 +2,15 @@ import { readFileSync } from "node:fs";
 import { render } from "ink";
 import { parseTerminalProfile } from "./renderer/index.js";
 import { parseSeedArgument } from "./shell/cliArgs.js";
+import { loadPlayerName, savePlayerName } from "./shell/ranking/rankingFile.js";
 import { saveReplay } from "./shell/replayFile.js";
 import {
 	deleteSavedGame,
 	loadSavedGameState,
 	saveGameState,
 } from "./shell/saveFile.js";
-import { App, type Platform } from "./shell/screens/app.js";
+import { App } from "./shell/screens/app.js";
+import type { Platform } from "./shell/screens/platform.js";
 
 // The CLI entry point: the terminal app (shell/screens/app.tsx) with its
 // effects landing in files under ~/.emoji-rogue/ and leaving ending the
@@ -25,6 +27,8 @@ const CLI_PLATFORM: Platform = {
 	/* src/main.tsx and dist/main.mjs both sit one folder below license.txt */
 	readLicenseText: () =>
 		readFileSync(new URL("../license.txt", import.meta.url), "utf8"),
+	loadPlayerName: () => loadPlayerName(),
+	savePlayerName: (name) => savePlayerName(name),
 };
 
 render(<App platform={CLI_PLATFORM} />);

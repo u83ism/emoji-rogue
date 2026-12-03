@@ -8,7 +8,8 @@ import {
 	type ScreenStep,
 	TITLE_SCREEN,
 } from "./screenTypes.js";
-import { advanceSetup, advanceTitle } from "./titleSteps.js";
+import { advanceSetup } from "./setupSteps.js";
+import { advanceTitle } from "./titleSteps.js";
 
 // How a keypress moves between the CLI's screens (screenTypes.ts has the
 // vocabulary, titleSteps.ts the title and seed entry). Pure: main.tsx
@@ -89,9 +90,15 @@ export const advanceScreen = (
 ): ScreenStep | undefined => {
 	switch (screen.kind) {
 		case "title":
-			return advanceTitle(screen.cursor, input, key, context.hasSave);
+			return advanceTitle(
+				screen.cursor,
+				input,
+				key,
+				context.hasSave,
+				context.lastPlayerName,
+			);
 		case "setup":
-			return advanceSetup(screen.seedText, input, key);
+			return advanceSetup(screen, input, key);
 		case "manual": {
 			if (key.escape || input === MANUAL_KEY) {
 				return leavePage(screen.returnTo);

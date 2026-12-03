@@ -4,7 +4,7 @@ import { createNewSession, recordAction, toResumedSession } from "./session.js";
 
 describe("createNewSession", () => {
 	it("records a replay from the given seed, on original Rogue's 80x24 level", () => {
-		const session = createNewSession(42);
+		const session = createNewSession(42, "ゆうやみ");
 		expect(session.replay).toEqual({
 			width: 80,
 			height: 24,
@@ -12,10 +12,13 @@ describe("createNewSession", () => {
 			actions: [],
 		});
 		expect(session.state.status).toBe("playing");
+		expect(session.state.playerName).toBe("ゆうやみ");
 	});
 
 	it("is the same dungeon for the same seed", () => {
-		expect(createNewSession(7).state).toEqual(createNewSession(7).state);
+		expect(createNewSession(7, "ゆうやみ").state).toEqual(
+			createNewSession(7, "ゆうやみ").state,
+		);
 	});
 });
 

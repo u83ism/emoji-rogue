@@ -8,7 +8,7 @@ import {
 } from "./titleLogo.js";
 import { listTitleMenu, type TitleMenuItem } from "./titleSteps.js";
 
-// The title and the 冒険の準備 screen it leads to (はじめから → seed entry).
+// The title (setupScreen.tsx has 冒険の準備, which はじめから leads to).
 // Original Rogue has no title screen — it prints one greeting line and
 // digs the dungeon — so this is the modernized UI's own (docs/tasks/game.md).
 // The animation (the logo laid tile by tile, the selection's pulse) is pure
@@ -24,22 +24,12 @@ const TITLE_MENU_LABELS: Readonly<Record<TitleMenuItem, string>> = {
 };
 
 const TITLE_HINT = "↑↓(j k)で選んで Enter";
-const SETUP_TITLE = "冒険の準備";
-const SEED_LABEL = "シード: ";
-const SEED_HINT = "数字を入力(空欄ならランダム)";
-const SEED_ERROR = "シードは1以上の数にしてください";
-const SETUP_HINT = "Enterで出発 / Escで戻る";
 
 const FRAME_MILLISECONDS = 80;
 const CELLS_PER_FRAME = 4;
 const MENU_BOX_WIDTH = 24;
 const BORDER_COLOR = "#78644a";
 const IDLE_ITEM_COLOR = "#8c8ca0";
-
-interface FrameProps {
-	readonly width: number;
-	readonly height: number;
-}
 
 export interface TitleScreenProps {
 	readonly width: number;
@@ -143,34 +133,3 @@ export const TitleScreen = ({
 		</Box>
 	);
 };
-
-export interface SetupScreenProps extends FrameProps {
-	readonly seedText: string;
-	readonly showsSeedError: boolean;
-}
-
-export const SetupScreen = ({
-	seedText,
-	showsSeedError,
-	width,
-	height,
-}: SetupScreenProps) => (
-	<Box height={height} width={width} flexDirection="column" paddingLeft={4}>
-		<Box marginTop={3}>
-			<Text bold color="cyan">
-				{SETUP_TITLE}
-			</Text>
-		</Box>
-		<Box marginTop={2} flexDirection="column">
-			<Text>
-				{SEED_LABEL}
-				<Text underline>{seedText === "" ? " " : seedText}</Text>
-			</Text>
-			<Text dimColor>{SEED_HINT}</Text>
-			{showsSeedError && <Text color="yellow">{SEED_ERROR}</Text>}
-		</Box>
-		<Box marginTop={2}>
-			<Text dimColor>{SETUP_HINT}</Text>
-		</Box>
-	</Box>
-);

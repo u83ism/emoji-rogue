@@ -13,9 +13,10 @@ import {
 import { type GameNotice, GameView, type InventoryView } from "./gameView.js";
 import { CATALOG_KEY, MANUAL_KEY } from "./screen.js";
 import type { Screen } from "./screenTypes.js";
+import { SetupScreen } from "./setupScreen.js";
 import { CatalogCover, TextPage } from "./textPages/textPage.js";
 import type { TextPages } from "./textPages/textPages.js";
-import { SetupScreen, TitleScreen } from "./titleScreen.js";
+import { TitleScreen } from "./titleScreen.js";
 
 // Picks what to draw for the current screen. The title and text screens
 // take the map's footprint (160 × 24); the manual and 図鑑 opened mid-run
@@ -172,7 +173,9 @@ export const ScreenView = ({
 				<SetupScreen
 					width={PAGE_WIDTH}
 					height={MAP_HEIGHT}
+					nameText={screen.nameText}
 					seedText={screen.seedText}
+					field={screen.field}
 					showsSeedError={screen.showsSeedError}
 				/>
 			);

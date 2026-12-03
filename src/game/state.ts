@@ -441,6 +441,13 @@ export interface GameState {
 	/** Set for good once the amulet is picked up — see applyAmuletPickup. */
 	readonly hasAmulet: boolean;
 	/**
+	 * The name the player typed on 冒険の準備 (original Rogue's whoami),
+	 * written on the tombstone and the ranking. Typed by the player, not a
+	 * game text, so it is not localized; "" in states built without one
+	 * (tests, a replay rebuilt from its seed).
+	 */
+	readonly playerName: string;
+	/**
 	 * Recent combat events, newest last, capped at EVENT_LOG_LIMIT. Pure data
 	 * (no strings) — the shell turns these into log lines. Part of the state
 	 * so saves and replays reproduce the log.

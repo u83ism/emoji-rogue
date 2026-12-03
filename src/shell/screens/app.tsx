@@ -1,11 +1,8 @@
 import { useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
-import type { Replay } from "../../game/format/replay.js";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.js";
 import type { GameState } from "../../game/state.js";
-import type { TerminalProfile } from "../../renderer/index.js";
 import { useInventoryInteraction } from "../inventoryInteraction.js";
-import type { LoadSaveOutcome } from "../saveFile.js";
 import {
 	createNewSession,
 	recordAction,
@@ -13,6 +10,7 @@ import {
 	toResumedSession,
 } from "../session.js";
 import { SAVE_DISCARDED_NOTICE } from "../systemMessages.js";
+import type { Platform } from "./platform.js";
 import { advanceScreen } from "./screen.js";
 import {
 	PLAYING_SCREEN,
@@ -21,6 +19,7 @@ import {
 	TITLE_SCREEN,
 } from "./screenTypes.js";
 import { ScreenView } from "./screenView.js";
+import { resolvePlayerName } from "./setupSteps.js";
 import {
 	calculateFits,
 	TerminalTooSmall,
@@ -34,28 +33,16 @@ import { buildTextPages } from "./textPages/textPages.js";
 // and the browser (web/, the same Ink app in a terminal emulator) differ
 // only in the Platform they pass in. All game logic lives in src/game/.
 
-/** Where the app's effects land — the only thing the CLI and the browser do differently. */
-export interface Platform {
-	readonly terminalProfile: TerminalProfile;
-	/** A seed that skips the title and starts that dungeon (CLI `--seed=`, browser `?seed=`). */
-	readonly seed: number | undefined;
-	readonly loadSave: () => LoadSaveOutcome;
-	readonly saveGame: (state: GameState) => void;
-	readonly deleteSave: () => void;
-	readonly saveReplay: (replay: Replay) => void;
-	/**
-	 * What leaving (やめる, or the suspend-save on S) does: the CLI ends its
-	 * process; a browser page has no process to end, so it goes back to the title.
-	 */
-	readonly leaveTo: "exit" | "title";
-	/** license.txt, shown on the title's ライセンス screen. */
-	readonly readLicenseText: () => string;
-}
-
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { exit } = useApp();
+	const [lastPlayerName, setLastPlayerName] = useState(platform.loadPlayerName);
 	const [session, setSession] = useState<Session | undefined>(() =>
-		platform.seed === undefined ? undefined : createNewSession(platform.seed),
+		platform.seed === undefined
+			? undefined
+			: createNewSession(
+					platform.seed,
+					resolvePlayerName(lastPlayerName ?? ""),
+				),
 	);
 	const [screen, setScreen] = useState<Screen>(() =>
 		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
@@ -84,7 +71,9 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	const carryOut = (effect: ScreenEffect): void => {
 		switch (effect.type) {
 			case "start-run":
-				setSession(createNewSession(effect.seed));
+				platform.savePlayerName(effect.playerName);
+				setLastPlayerName(effect.playerName);
+				setSession(createNewSession(effect.seed, effect.playerName));
 				return;
 			case "resume-run":
 				if (savedState !== undefined) {
@@ -129,6 +118,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		}
 		const step = advanceScreen(screen, input, key, {
 			hasSave: savedState !== undefined,
+			lastPlayerName,
 			manualPageCount: pages.manual.length,
 			catalogPageCount: pages.catalog.length,
 			catalogSectionStarts: pages.catalogSectionStarts,

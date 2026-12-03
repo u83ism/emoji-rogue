@@ -16,6 +16,7 @@ const buildKey = (overrides: Partial<ScreenKey> = {}): ScreenKey => ({
 
 const context: ScreenContext = {
 	hasSave: false,
+	lastPlayerName: undefined,
 	manualPageCount: 2,
 	catalogPageCount: 6,
 	licensePageCount: 3,

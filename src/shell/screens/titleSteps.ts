@@ -5,9 +5,10 @@ import {
 	type ScreenStep,
 	TITLE_SCREEN,
 } from "./screenTypes.js";
+import { buildSetupScreen } from "./setupSteps.js";
 
-// Keypresses on the title and on 冒険の準備 (the seed entry that
-// はじめから opens) — split out of screen.ts, which handles the rest.
+// Keypresses on the title — split out of screen.ts, which handles the
+// rest (setupSteps.ts has 冒険の準備, which はじめから opens).
 
 export type TitleMenuItem =
 	| "new"
@@ -23,28 +24,12 @@ export const listTitleMenu = (hasSave: boolean): readonly TitleMenuItem[] =>
 		? ["new", "continue", "manual", "catalog", "license", "exit"]
 		: ["new", "manual", "catalog", "license", "exit"];
 
-/** Seeds are typed as digits; 15 keeps them inside Number's exact-integer range. */
-const SEED_MAX_DIGITS = 15;
-const DIGIT_PATTERN = /^[0-9]$/;
-
-/**
- * The typed seed: undefined for a blank field (a random seed), the number
- * when positive, null when rejected (0 — the same "finite, positive" rule
- * as `--seed=`, cliArgs.ts).
- */
-export const parseSeedText = (seedText: string): number | undefined | null => {
-	if (seedText === "") {
-		return undefined;
-	}
-	const seed = Number(seedText);
-	return seed > 0 ? seed : null;
-};
-
 export const advanceTitle = (
 	cursor: number,
 	input: string,
 	key: ScreenKey,
 	hasSave: boolean,
+	lastPlayerName: string | undefined,
 ): ScreenStep => {
 	const menu = listTitleMenu(hasSave);
 	if (key.upArrow || input === "k") {
@@ -63,7 +48,7 @@ export const advanceTitle = (
 	const item = menu[clampIndex(cursor, menu.length)] ?? "new";
 	switch (item) {
 		case "new":
-			return { screen: { kind: "setup", seedText: "", showsSeedError: false } };
+			return { screen: buildSetupScreen(lastPlayerName) };
 		case "continue":
 			return { screen: PLAYING_SCREEN, effect: { type: "resume-run" } };
 		case "manual":
@@ -77,29 +62,4 @@ export const advanceTitle = (
 		case "exit":
 			return { screen: TITLE_SCREEN, effect: { type: "exit-app" } };
 	}
-};
-
-export const advanceSetup = (
-	seedText: string,
-	input: string,
-	key: ScreenKey,
-): ScreenStep => {
-	if (key.escape) {
-		return { screen: TITLE_SCREEN };
-	}
-	if (key.return) {
-		const seed = parseSeedText(seedText);
-		return seed === null
-			? { screen: { kind: "setup", seedText, showsSeedError: true } }
-			: { screen: PLAYING_SCREEN, effect: { type: "start-run", seed } };
-	}
-	const nextText =
-		key.backspace || key.delete
-			? seedText.slice(0, -1)
-			: DIGIT_PATTERN.test(input) && seedText.length < SEED_MAX_DIGITS
-				? seedText + input
-				: seedText;
-	return {
-		screen: { kind: "setup", seedText: nextText, showsSeedError: false },
-	};
 };

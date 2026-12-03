@@ -5,7 +5,7 @@ import {
 	parseSaveFileContent,
 } from "../src/game/format/saveFormat.js";
 import { parseSeedArgument } from "../src/shell/cliArgs.js";
-import type { Platform } from "../src/shell/screens/app.js";
+import type { Platform } from "../src/shell/screens/platform.js";
 
 // The browser's Platform: the same save and replay formats as the CLI's
 // files, kept in localStorage; the seed comes from `?seed=`; and leaving
@@ -24,6 +24,7 @@ their licenses: third-party-licenses.md, next to this page.
 /* The key the hand-written browser shell used, so a save made before this page still resumes */
 const SAVE_STORAGE_KEY = "emoji-rogue-save";
 const REPLAY_STORAGE_KEY = "emoji-rogue-replay";
+const PLAYER_NAME_STORAGE_KEY = "emoji-rogue-player-name";
 
 /** `?seed=` read with the CLI's own `--seed=` rule (finite and positive). */
 const readSeedFromUrl = (): number | undefined => {
@@ -57,4 +58,8 @@ export const createBrowserPlatform = (): Platform => ({
 		),
 	leaveTo: "title",
 	readLicenseText: () => licenseText + BUNDLED_PACKAGES_NOTE,
+	loadPlayerName: () =>
+		window.localStorage.getItem(PLAYER_NAME_STORAGE_KEY) ?? undefined,
+	savePlayerName: (name) =>
+		window.localStorage.setItem(PLAYER_NAME_STORAGE_KEY, name),
 });

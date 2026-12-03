@@ -1,3 +1,4 @@
+import licenseText from "../license.txt?raw";
 import { buildReplayFileContent } from "../src/game/format/replayFormat.js";
 import {
 	buildSaveFileContent,
@@ -9,6 +10,16 @@ import type { Platform } from "../src/shell/screens/app.js";
 // The browser's Platform: the same save and replay formats as the CLI's
 // files, kept in localStorage; the seed comes from `?seed=`; and leaving
 // goes back to the title, since a page has no process to end.
+
+/**
+ * The page also bundles npm packages the CLI only installs; Vite writes
+ * their notices beside the page (build.license in vite.config.ts).
+ */
+const BUNDLED_PACKAGES_NOTE = `
+===========================================================================
+The npm packages bundled into this page (React, Ink, xterm.js, ...) and
+their licenses: third-party-licenses.md, next to this page.
+`;
 
 /* The key the hand-written browser shell used, so a save made before this page still resumes */
 const SAVE_STORAGE_KEY = "emoji-rogue-save";
@@ -45,4 +56,5 @@ export const createBrowserPlatform = (): Platform => ({
 			buildReplayFileContent(replay),
 		),
 	leaveTo: "title",
+	readLicenseText: () => licenseText + BUNDLED_PACKAGES_NOTE,
 });

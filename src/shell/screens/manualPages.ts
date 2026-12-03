@@ -8,8 +8,7 @@ import {
 import { CATALOG_KEY, MANUAL_KEY, QUIT_KEY } from "./screen.js";
 
 // The 操作方法 screen's text: key operations only (本人, 2026-11-28 — no
-// how-to-play). Mirrors the browser page's manual table (web/index.html),
-// plus the CLI-only keys. Bindings themselves live in game/keymap.ts and
+// how-to-play). Bindings themselves live in game/keymap.ts and
 // game/inventoryKeymap.ts; this is their wording.
 
 interface ManualSection {

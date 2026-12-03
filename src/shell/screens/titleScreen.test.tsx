@@ -1,6 +1,12 @@
 import { render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildTitleLogoRows, TITLE_LOGO_CELL_COUNT } from "./titleLogo.js";
 import { SetupScreen, TitleScreen } from "./titleScreen.js";
+
+/** The logo's last row once every tile is laid. */
+const BUILT_LAST_ROW = (
+	buildTitleLogoRows(TITLE_LOGO_CELL_COUNT, "standard").at(-1) ?? ""
+).trimEnd();
 
 describe("TitleScreen", () => {
 	it("marks the selected item and offers つづきから only with a save", () => {
@@ -33,7 +39,7 @@ describe("TitleScreen", () => {
 		vi.useRealTimers();
 	});
 
-	it("lays the logo tile by tile, then shows the subtitle", async () => {
+	it("lays the logo tile by tile", async () => {
 		vi.useFakeTimers();
 		const view = render(
 			<TitleScreen
@@ -45,10 +51,10 @@ describe("TitleScreen", () => {
 			/>,
 		);
 		expect(view.lastFrame()).not.toContain("💎");
-		expect(view.lastFrame()).not.toContain("Rogue 5.4");
+		expect(view.lastFrame()).not.toContain(BUILT_LAST_ROW);
 		await vi.advanceTimersByTimeAsync(5000);
 		expect(view.lastFrame()).toContain("💎💎💎💎");
-		expect(view.lastFrame()).toContain("Rogue 5.4");
+		expect(view.lastFrame()).toContain(BUILT_LAST_ROW);
 		view.unmount();
 	});
 
@@ -61,7 +67,7 @@ describe("TitleScreen", () => {
 		};
 		const view = render(<TitleScreen cursor={0} {...props} />);
 		view.rerender(<TitleScreen cursor={1} {...props} />);
-		await vi.waitFor(() => expect(view.lastFrame()).toContain("Rogue 5.4"));
+		await vi.waitFor(() => expect(view.lastFrame()).toContain(BUILT_LAST_ROW));
 		view.unmount();
 	});
 

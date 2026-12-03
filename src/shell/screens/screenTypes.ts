@@ -19,11 +19,19 @@ export type Screen =
 			readonly page: number;
 			readonly returnTo: ReturnTarget;
 	  }
+	/** The 図鑑's cover: its sections, one picked with ↑↓ before any page. */
+	| {
+			readonly kind: "catalog-cover";
+			readonly cursor: number;
+			readonly returnTo: ReturnTarget;
+	  }
 	| {
 			readonly kind: "catalog";
 			readonly page: number;
 			readonly returnTo: ReturnTarget;
 	  }
+	/** The license notices, opened from the title only. */
+	| { readonly kind: "license"; readonly page: number }
 	| { readonly kind: "playing" }
 	/** Original Rogue's `Q`: "really quit?" over the map, `y` to confirm. */
 	| { readonly kind: "confirming-quit" }
@@ -58,6 +66,7 @@ export interface ScreenContext {
 	readonly hasSave: boolean;
 	readonly manualPageCount: number;
 	readonly catalogPageCount: number;
+	readonly licensePageCount: number;
 	/** The first page of each catalog section, ascending — ↑↓ jump between them. */
 	readonly catalogSectionStarts: readonly number[];
 }

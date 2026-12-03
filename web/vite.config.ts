@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 
 // Bundles the browser page (web/) into demo/, which Cloudflare Pages serves
 // at /demo/ (the repository root is the site; `_redirects` sends / there).
@@ -10,34 +9,7 @@ import { defineConfig, type Plugin } from "vite";
 const toShimPath = (name: string): string =>
 	fileURLToPath(new URL(`./shims/${name}.ts`, import.meta.url));
 
-/**
- * The page ships rot.js- and Rogue 5.4-derived code, so their notices go with
- * it (BSD-3-Clause's binary-form clause): the repository's license.txt as
- * demo/license.txt, pointing at the bundled npm packages' licenses, which
- * Vite writes itself (build.license below).
- */
-const emitLicense = (): Plugin => ({
-	name: "emit-license",
-	generateBundle() {
-		const license = readFileSync(
-			fileURLToPath(new URL("../license.txt", import.meta.url)),
-			"utf8",
-		);
-		this.emitFile({
-			type: "asset",
-			fileName: "license.txt",
-			source: `${license}
-
-===========================================================================
-The npm packages bundled into this page (React, Ink, xterm.js, ...) and
-their licenses: third-party-licenses.md
-`,
-		});
-	},
-});
-
 export default defineConfig({
-	plugins: [emitLicense()],
 	root: fileURLToPath(new URL(".", import.meta.url)),
 	/* relative asset paths, so the page works under /demo/ */
 	base: "./",
@@ -68,6 +40,7 @@ export default defineConfig({
 		},
 		/* Ink, React, xterm.js and the game make one ~900 kB script; the page has nothing to split it by */
 		chunkSizeWarningLimit: 1000,
+		/* the bundled npm packages' notices; the game's ライセンス screen points here */
 		license: { fileName: "third-party-licenses.md" },
 	},
 });

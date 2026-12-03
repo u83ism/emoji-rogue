@@ -48,6 +48,34 @@ const leavePage = (returnTo: ReturnTarget): ScreenStep => ({
 	screen: returnTo === "title" ? TITLE_SCREEN : PLAYING_SCREEN,
 });
 
+/** Which section `page` belongs to — where Esc puts the cover's cursor. */
+const findSectionIndex = (page: number, starts: readonly number[]): number =>
+	Math.max(starts.filter((start) => start <= page).length - 1, 0);
+
+/** The cover: ↑↓ / j k pick a section, Enter opens its first page. */
+const advanceCatalogCover = (
+	cursor: number,
+	returnTo: ReturnTarget,
+	input: string,
+	key: ScreenKey,
+	starts: readonly number[],
+): ScreenStep => {
+	if (key.escape || input === CATALOG_KEY) {
+		return leavePage(returnTo);
+	}
+	if (key.return) {
+		return {
+			screen: { kind: "catalog", page: starts[cursor] ?? 0, returnTo },
+		};
+	}
+	const step = key.upArrow || input === "k" ? -1 : 0;
+	const next = clampIndex(
+		cursor + (key.downArrow || input === "j" ? 1 : step),
+		starts.length,
+	);
+	return { screen: { kind: "catalog-cover", cursor: next, returnTo } };
+};
+
 /**
  * One keypress on `screen`. Undefined only while playing and the key isn't
  * one of the screen keys (`?`, `/`, `Q`) — the shell then hands it to the
@@ -74,9 +102,26 @@ export const advanceScreen = (
 			);
 			return { screen: { ...screen, page } };
 		}
+		case "catalog-cover":
+			return advanceCatalogCover(
+				screen.cursor,
+				screen.returnTo,
+				input,
+				key,
+				context.catalogSectionStarts,
+			);
 		case "catalog": {
-			if (key.escape || input === CATALOG_KEY) {
+			if (input === CATALOG_KEY) {
 				return leavePage(screen.returnTo);
+			}
+			if (key.escape) {
+				return {
+					screen: {
+						kind: "catalog-cover",
+						cursor: findSectionIndex(screen.page, context.catalogSectionStarts),
+						returnTo: screen.returnTo,
+					},
+				};
 			}
 			const jumped = jumpCatalogSection(
 				screen.page,
@@ -90,12 +135,24 @@ export const advanceScreen = (
 			);
 			return { screen: { ...screen, page } };
 		}
+		case "license": {
+			if (key.escape) {
+				return { screen: TITLE_SCREEN };
+			}
+			const page = clampIndex(
+				screen.page + resolvePageStep(input, key),
+				context.licensePageCount,
+			);
+			return { screen: { kind: "license", page } };
+		}
 		case "playing":
 			if (input === MANUAL_KEY) {
 				return { screen: { kind: "manual", page: 0, returnTo: "playing" } };
 			}
 			if (input === CATALOG_KEY) {
-				return { screen: { kind: "catalog", page: 0, returnTo: "playing" } };
+				return {
+					screen: { kind: "catalog-cover", cursor: 0, returnTo: "playing" },
+				};
 			}
 			return input === QUIT_KEY
 				? { screen: { kind: "confirming-quit" } }

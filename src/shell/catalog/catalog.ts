@@ -6,7 +6,7 @@ import {
 } from "../../game/balance.js";
 import type { DamageDice } from "../../game/combat/damage.js";
 import { ENEMY_GLYPHS } from "../../game/emoji/enemyGlyphs.js";
-import { ITEM_GLYPHS } from "../../game/emoji/glyphs.js";
+import { ITEM_GLYPHS, TRAP_CELL } from "../../game/emoji/glyphs.js";
 import {
 	ENEMY_HP_DICE_SIDES,
 	ENEMY_STATS,
@@ -110,15 +110,15 @@ const buildItemSection = (): string => {
 const buildTrapSection = (): string => {
 	const rows = TRAP_KIND_VALUES.map((kind) => {
 		const entry = TRAP_CATALOG[kind];
-		return `| ${TRAP_NAMES[kind]} | ${formatSpawn(entry.spawn)} | ${entry.effect} |`;
+		return `| ${TRAP_CELL.glyph} | ${TRAP_NAMES[kind]} | ${formatSpawn(entry.spawn)} | ${entry.effect} |`;
 	});
 	return [
 		"## 罠一覧",
 		"",
 		"罠は踏むまで見えず、一度発動すると消える。浮遊中はどの罠も発動しない。部屋の内側(出入り口から離れたマス)にだけ配置される。",
 		"",
-		"| 名前 | 出現 | 効果 |",
-		"|---|---|---|",
+		"| 絵文字 | 名前 | 出現 | 効果 |",
+		"|---|---|---|---|",
 		...rows,
 	].join("\n");
 };

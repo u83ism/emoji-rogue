@@ -10,12 +10,11 @@ import {
 	RUN_ENDED_PROMPT,
 	resolveStairsHint,
 } from "../systemMessages.js";
-import type { CatalogPage } from "./catalogPages.js";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.js";
-import type { PageLine } from "./pagination.js";
 import { CATALOG_KEY, MANUAL_KEY } from "./screen.js";
 import type { Screen } from "./screenTypes.js";
-import { TextPage } from "./textPage.js";
+import { CatalogCover, TextPage } from "./textPage.js";
+import type { TextPages } from "./textPages.js";
 import { SetupScreen, TitleScreen } from "./titleScreen.js";
 
 // Picks what to draw for the current screen. The title and text screens
@@ -29,8 +28,11 @@ const PAGE_WIDTH = MAP_WIDTH * 2;
 
 const MANUAL_TITLE = "操作方法";
 const CATALOG_TITLE = "図鑑";
+const LICENSE_TITLE = "ライセンス";
 const MANUAL_FOOTER = `←→(h l)でページ / Escか${MANUAL_KEY}で閉じる`;
-const CATALOG_FOOTER = `←→(h l)でページ / ↑↓(j k)で種類 / Escか${CATALOG_KEY}で閉じる`;
+const LICENSE_FOOTER = "←→(h l)でページ / Escで閉じる";
+const CATALOG_FOOTER = `←→(h l)でページ / ↑↓(j k)で種類 / Escで表紙 / ${CATALOG_KEY}で閉じる`;
+const CATALOG_COVER_FOOTER = `↑↓(j k)で選んで Enter / Escか${CATALOG_KEY}で閉じる`;
 
 export interface ScreenViewProps {
 	readonly screen: Screen;
@@ -39,8 +41,7 @@ export interface ScreenViewProps {
 	readonly hasSave: boolean;
 	readonly titleNotice: string | undefined;
 	readonly showFullWidthWarning: boolean;
-	readonly manualPages: readonly (readonly PageLine[])[];
-	readonly catalogPages: readonly CatalogPage[];
+	readonly pages: TextPages;
 	readonly terminalProfile: TerminalProfile;
 }
 
@@ -72,29 +73,44 @@ const collectNotices = (
 	];
 };
 
-/** The manual's or 図鑑's current page — undefined on every other screen. */
+/** The manual's, 図鑑's or license's current page — undefined on every other screen. */
 const renderTextPage = (
 	screen: Screen,
-	manualPages: ScreenViewProps["manualPages"],
-	catalogPages: ScreenViewProps["catalogPages"],
+	pages: TextPages,
 	terminalProfile: TerminalProfile,
 ): ReactNode => {
 	const frame = { width: PAGE_WIDTH, height: MAP_HEIGHT, terminalProfile };
-	if (screen.kind === "manual") {
+	if (screen.kind === "manual" || screen.kind === "license") {
+		const [title, footer, lines] =
+			screen.kind === "manual"
+				? [MANUAL_TITLE, MANUAL_FOOTER, pages.manual]
+				: [LICENSE_TITLE, LICENSE_FOOTER, pages.license];
 		return (
 			<TextPage
 				{...frame}
-				title={MANUAL_TITLE}
-				pageLabel={formatPageLabel(screen.page, manualPages.length)}
-				lines={manualPages[screen.page] ?? []}
-				footer={MANUAL_FOOTER}
+				title={title}
+				pageLabel={formatPageLabel(screen.page, lines.length)}
+				lines={lines[screen.page] ?? []}
+				footer={footer}
+			/>
+		);
+	}
+	if (screen.kind === "catalog-cover") {
+		return (
+			<CatalogCover
+				width={PAGE_WIDTH}
+				height={MAP_HEIGHT}
+				title={CATALOG_TITLE}
+				sections={pages.catalogSections}
+				cursor={screen.cursor}
+				footer={CATALOG_COVER_FOOTER}
 			/>
 		);
 	}
 	if (screen.kind !== "catalog") {
 		return undefined;
 	}
-	const page = catalogPages[screen.page];
+	const page = pages.catalog[screen.page];
 	return (
 		<TextPage
 			{...frame}
@@ -121,16 +137,10 @@ export const ScreenView = ({
 	hasSave,
 	titleNotice,
 	showFullWidthWarning,
-	manualPages,
-	catalogPages,
+	pages,
 	terminalProfile,
 }: ScreenViewProps) => {
-	const textPage = renderTextPage(
-		screen,
-		manualPages,
-		catalogPages,
-		terminalProfile,
-	);
+	const textPage = renderTextPage(screen, pages, terminalProfile);
 	const renderRun = (mapOverlay: ReactNode) =>
 		/* a run is always set up before a run screen is entered */
 		session === undefined ? (
@@ -167,8 +177,11 @@ export const ScreenView = ({
 				/>
 			);
 		case "manual":
+		case "catalog-cover":
 		case "catalog":
 			return screen.returnTo === "playing" ? renderRun(textPage) : textPage;
+		case "license":
+			return textPage;
 		case "playing":
 		case "confirming-quit":
 		case "run-ended":

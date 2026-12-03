@@ -9,13 +9,19 @@ import {
 // Keypresses on the title and on 冒険の準備 (the seed entry that
 // はじめから opens) — split out of screen.ts, which handles the rest.
 
-export type TitleMenuItem = "new" | "continue" | "manual" | "catalog" | "exit";
+export type TitleMenuItem =
+	| "new"
+	| "continue"
+	| "manual"
+	| "catalog"
+	| "license"
+	| "exit";
 
 /** The title's menu, top to bottom — つづきから only while a save exists. */
 export const listTitleMenu = (hasSave: boolean): readonly TitleMenuItem[] =>
 	hasSave
-		? ["new", "continue", "manual", "catalog", "exit"]
-		: ["new", "manual", "catalog", "exit"];
+		? ["new", "continue", "manual", "catalog", "license", "exit"]
+		: ["new", "manual", "catalog", "license", "exit"];
 
 /** Seeds are typed as digits; 15 keeps them inside Number's exact-integer range. */
 const SEED_MAX_DIGITS = 15;
@@ -63,7 +69,11 @@ export const advanceTitle = (
 		case "manual":
 			return { screen: { kind: "manual", page: 0, returnTo: "title" } };
 		case "catalog":
-			return { screen: { kind: "catalog", page: 0, returnTo: "title" } };
+			return {
+				screen: { kind: "catalog-cover", cursor: 0, returnTo: "title" },
+			};
+		case "license":
+			return { screen: { kind: "license", page: 0 } };
 		case "exit":
 			return { screen: TITLE_SCREEN, effect: { type: "exit-app" } };
 	}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../initialState.js";
-import { applyHealingPotion } from "./healing.js";
+import { buildArenaGameState } from "../../initialState.ts";
+import { applyHealingPotion } from "./healing.ts";
 
 describe("applyHealingPotion", () => {
 	it("heals level × dice, and past the maximum raises it by one and fills it", () => {

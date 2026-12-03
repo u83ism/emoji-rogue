@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { Item } from "../game/state.js";
-import { buildTurnLogEntry } from "./log.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { Item } from "../game/state.ts";
+import { buildTurnLogEntry } from "./log.ts";
 
 const armorAt = (x: number, y: number): Item => ({
 	x,

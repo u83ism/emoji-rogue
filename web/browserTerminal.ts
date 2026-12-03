@@ -2,12 +2,12 @@ import { Terminal } from "@xterm/xterm";
 import {
 	REQUIRED_COLUMNS,
 	REQUIRED_ROWS,
-} from "../src/shell/screens/terminalFit.js";
-import { updateTerminalWidthsToInk } from "./inkWidths.js";
+} from "../src/shell/screens/terminalFit.tsx";
+import { updateTerminalWidthsToInk } from "./inkWidths.ts";
 import {
 	type BrowserEventEmitter,
 	createEventEmitter,
-} from "./shims/events.js";
+} from "./shims/events.ts";
 
 // A terminal in the page (xterm.js) and the stdin/stdout pair Ink reads and
 // writes, so the CLI's Ink app runs unchanged. The terminal is always

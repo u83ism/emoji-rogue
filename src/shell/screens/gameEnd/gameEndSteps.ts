@@ -1,5 +1,5 @@
-import type { RunOutcome } from "../../ranking/ranking.js";
-import type { ScreenStep } from "../screenTypes.js";
+import type { RunOutcome } from "../../ranking/ranking.ts";
+import type { ScreenStep } from "../screenTypes.ts";
 
 // The pages a finished run shows before the ranking (original Rogue's
 // death(), quit() and total_winner()): a death its tombstone, a quit one

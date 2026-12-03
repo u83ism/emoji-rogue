@@ -1,15 +1,15 @@
-import type { RngState } from "../../rng.js";
-import { rollDamageDice, rollToHit } from "../combat/damage.js";
-import { calculateEnemyHitChancePercent } from "../combat/hitChance.js";
-import { isStrengthSustained, resolvePoisonDrain } from "../combat/strength.js";
-import type { EnemyKind, EnemyName, GameEvent } from "../events.js";
-import { resolveArmorRust } from "../items/equipment/armorRust.js";
-import type { Enemy, HeldItem } from "../state.js";
+import type { RngState } from "../../rng.ts";
+import { rollDamageDice, rollToHit } from "../combat/damage.ts";
+import { calculateEnemyHitChancePercent } from "../combat/hitChance.ts";
+import { isStrengthSustained, resolvePoisonDrain } from "../combat/strength.ts";
+import type { EnemyKind, EnemyName, GameEvent } from "../events.ts";
+import { resolveArmorRust } from "../items/equipment/armorRust.ts";
+import type { Enemy, HeldItem } from "../state.ts";
 import {
 	resolveVitalityDrain,
 	type VitalityDrainerKind,
-} from "./abilities/vitalityDrain.js";
-import { ENEMY_STATS } from "./enemyStats.js";
+} from "./abilities/vitalityDrain.ts";
+import { ENEMY_STATS } from "./enemyStats.ts";
 
 /** The player's side of an enemy attack: everything a hit or a kind's on-hit effect can change. */
 export interface AttackTarget {

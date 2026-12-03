@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { calculateTextWidth } from "../textPages/pagination.js";
+import { calculateTextWidth } from "../textPages/pagination.ts";
 import {
 	buildGroundRow,
 	buildTombstoneRows,
 	TOMBSTONE_COLUMNS,
-} from "./tombstone.js";
+} from "./tombstone.ts";
 
 const TEXT = {
 	playerName: "ゆうやみ",

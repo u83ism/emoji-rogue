@@ -3,10 +3,10 @@ import {
 	NATURAL_HEALING_FAST_INTERVAL,
 	NATURAL_HEALING_FAST_LEVEL,
 	RING_REGEN_AMOUNT,
-} from "../balance.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { GameState, HeldItem } from "../state.js";
-import { applyRegenerationTick } from "./regeneration.js";
+} from "../balance.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { GameState, HeldItem } from "../state.ts";
+import { applyRegenerationTick } from "./regeneration.ts";
 
 const equippedRegenerationRing: HeldItem = {
 	itemId: 1,

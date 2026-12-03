@@ -1,13 +1,13 @@
-import { encodePointKey } from "../../pointkey.js";
-import type { Cell } from "../../renderer/index.js";
-import { findRoomDoors } from "../floor/passages.js";
-import type { GameState, GameStatus } from "../state.js";
+import { encodePointKey } from "../../pointkey.ts";
+import type { Cell } from "../../renderer/index.ts";
+import { findRoomDoors } from "../floor/passages.ts";
+import type { GameState, GameStatus } from "../state.ts";
 import {
 	canSeeInvisible,
 	computePlayerVisiblePoints,
 	findRoomAt,
-} from "../vision.js";
-import { resolveEnemyCell } from "./enemyCells.js";
+} from "../vision.ts";
+import { resolveEnemyCell } from "./enemyCells.ts";
 import {
 	AMULET_CELL,
 	DEAD_PLAYER_CELL,
@@ -28,7 +28,7 @@ import {
 	TRAP_CELL,
 	UNEXPLORED_CELL,
 	WON_PLAYER_CELL,
-} from "./glyphs.js";
+} from "./glyphs.ts";
 
 const toCell = (
 	state: GameState,

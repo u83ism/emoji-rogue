@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../advanceTurn.js";
-import { PLAYER_START_STRENGTH } from "../balance.js";
-import { calculateStrengthDamageBonus } from "../combat/strength.js";
-import type { EnemyKind, WeaponKind } from "../events.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { Enemy, GameState, HeldItem } from "../state.js";
-import { applyThrowItem } from "./throw.js";
+import { advanceTurn } from "../advanceTurn.ts";
+import { PLAYER_START_STRENGTH } from "../balance.ts";
+import { calculateStrengthDamageBonus } from "../combat/strength.ts";
+import type { EnemyKind, WeaponKind } from "../events.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { Enemy, GameState, HeldItem } from "../state.ts";
+import { applyThrowItem } from "./throw.ts";
 
 /** add_dam[] for the starting strength of 16 — what every fixture hit adds on top of its dice. */
 const START_STRENGTH_DAMAGE = calculateStrengthDamageBonus(

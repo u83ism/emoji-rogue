@@ -1,7 +1,7 @@
-import { type ItemKind, isRingKind, type RingKind } from "../game/events.js";
-import { WEAPON_STATS } from "../game/items/equipment/equipmentKinds.js";
-import { calculateArmorClass } from "../game/items/equipment/equipmentStats.js";
-import type { GameState, HeldItem } from "../game/state.js";
+import { type ItemKind, isRingKind, type RingKind } from "../game/events.ts";
+import { WEAPON_STATS } from "../game/items/equipment/equipmentKinds.ts";
+import { calculateArmorClass } from "../game/items/equipment/equipmentStats.ts";
+import type { GameState, HeldItem } from "../game/state.ts";
 
 type WeaponItem = Extract<HeldItem, { kind: "weapon" }>;
 type ArmorItem = Extract<HeldItem, { kind: "armor" }>;

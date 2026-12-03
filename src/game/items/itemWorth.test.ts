@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HeldItem } from "../state.js";
-import { calculateItemWorth } from "./itemWorth.js";
+import type { HeldItem } from "../state.ts";
+import { calculateItemWorth } from "./itemWorth.ts";
 
 describe("calculateItemWorth", () => {
 	it("prices a weapon by 3 × its pluses plus its count, never below 0", () => {

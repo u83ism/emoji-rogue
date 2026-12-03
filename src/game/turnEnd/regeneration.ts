@@ -1,12 +1,12 @@
-import { createRng } from "../../rng.js";
+import { createRng } from "../../rng.ts";
 import {
 	NATURAL_HEALING_FAST_INTERVAL,
 	NATURAL_HEALING_FAST_LEVEL,
 	NATURAL_HEALING_SLOW_THRESHOLD,
 	RING_REGEN_AMOUNT,
-} from "../balance.js";
-import { findWornRings } from "../items/rings/rings.js";
-import type { GameState } from "../state.js";
+} from "../balance.ts";
+import { findWornRings } from "../items/rings/rings.ts";
+import type { GameState } from "../state.ts";
 
 /**
  * Original Rogue's doctor() daemon, run after every turn-consuming action:

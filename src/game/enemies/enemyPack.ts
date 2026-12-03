@@ -1,7 +1,7 @@
-import type { Rng } from "../../rng.js";
-import type { EnemyKind } from "../events.js";
-import type { Enemy, GameState, Item, Position } from "../state.js";
-import { canSeeEnemy, findPlayerRoom, findRoomAt } from "../vision.js";
+import type { Rng } from "../../rng.ts";
+import type { EnemyKind } from "../events.ts";
+import type { Enemy, GameState, Item, Position } from "../state.ts";
+import { canSeeEnemy, findPlayerRoom, findRoomAt } from "../vision.ts";
 
 /**
  * Percent chance a room's monster is generated carrying an item (original

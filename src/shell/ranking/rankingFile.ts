@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import type { RankingEntry } from "./ranking.js";
-import { buildRankingContent, parseRankingContent } from "./rankingFormat.js";
+import type { RankingEntry } from "./ranking.ts";
+import { buildRankingContent, parseRankingContent } from "./rankingFormat.ts";
 
 // The CLI's files for the ranking and the name it is kept under, beside the
 // save in ~/.emoji-rogue/. The browser keeps the same in localStorage

@@ -1,33 +1,33 @@
 /* file-size-exception: リデューサ本体(applyMove/applyTurnEndTicks/applyItemAction/advanceTurn)の一体性を優先(2026-07-19裁可) */
-import { stepUniform } from "../rng.js";
-import { applyPlayerAttack, isAdjacent } from "./combat/combat.js";
-import { canStepBetween, DIRECTION_VECTORS } from "./directions.js";
-import { advanceEnemies } from "./enemies/enemies.js";
-import { applyLookWake, applyRoomEntryWake } from "./enemies/wakeMonster.js";
-import { buildEventLog } from "./events.js";
+import { stepUniform } from "../rng.ts";
+import { applyPlayerAttack, isAdjacent } from "./combat/combat.ts";
+import { canStepBetween, DIRECTION_VECTORS } from "./directions.ts";
+import { advanceEnemies } from "./enemies/enemies.ts";
+import { applyLookWake, applyRoomEntryWake } from "./enemies/wakeMonster.ts";
+import { buildEventLog } from "./events.ts";
 import {
 	ascendStairs,
 	descendStairs,
 	resolveStairsRefusal,
-} from "./floor/transitions.js";
-import { resolveArmorWear } from "./items/equipment/equipment.js";
-import { applyItemDrop } from "./items/inventory/drop.js";
+} from "./floor/transitions.ts";
+import { resolveArmorWear } from "./items/equipment/equipment.ts";
+import { applyItemDrop } from "./items/inventory/drop.ts";
 import {
 	applyAmuletPickup,
 	applyGoldPickup,
 	applyItemPickup,
-} from "./items/inventory/pickups.js";
-import { applyThrowItem } from "./items/throw.js";
-import { applyUseItem } from "./items/use.js";
-import { applySearch, applySearchingRingTick } from "./search.js";
-import type { Action, Direction, Enemy, GameState, Position } from "./state.js";
-import { applyTrapTrigger } from "./trapTrigger.js";
-import { applyHungerTick } from "./turnEnd/hunger.js";
-import { applyRegenerationTick } from "./turnEnd/regeneration.js";
-import { applyTeleportationRingTick } from "./turnEnd/ringTeleport.js";
-import { applyStatusCountdownTicks } from "./turnEnd/statusCountdowns.js";
-import { applyWandererTick } from "./turnEnd/wanderer.js";
-import { deriveExploredState, findPlayerRoom } from "./vision.js";
+} from "./items/inventory/pickups.ts";
+import { applyThrowItem } from "./items/throw.ts";
+import { applyUseItem } from "./items/use.ts";
+import { applySearch, applySearchingRingTick } from "./search.ts";
+import type { Action, Direction, Enemy, GameState, Position } from "./state.ts";
+import { applyTrapTrigger } from "./trapTrigger.ts";
+import { applyHungerTick } from "./turnEnd/hunger.ts";
+import { applyRegenerationTick } from "./turnEnd/regeneration.ts";
+import { applyTeleportationRingTick } from "./turnEnd/ringTeleport.ts";
+import { applyStatusCountdownTicks } from "./turnEnd/statusCountdowns.ts";
+import { applyWandererTick } from "./turnEnd/wanderer.ts";
+import { deriveExploredState, findPlayerRoom } from "./vision.ts";
 
 const findEnemyAt = (
 	state: GameState,

@@ -25,7 +25,7 @@ import {
 	decideAction,
 	STAGNATION_QUIT_TURNS,
 	type TurnLogEntry,
-} from "../src/bot/index.js";
+} from "../src/bot/index.ts";
 import {
 	advanceTurn,
 	buildDungeonGameState,
@@ -33,7 +33,7 @@ import {
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
 	type ItemKind,
-} from "../src/game/index.js";
+} from "../src/game/index.ts";
 
 const parseNumberArgument = (
 	argv: readonly string[],

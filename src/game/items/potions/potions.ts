@@ -4,23 +4,23 @@ import {
 	HASTE_POTION_TURNS_MIN,
 	POISON_POTION_STRENGTH_LOSS_MAX,
 	STRENGTH_POTION_STRENGTH_GAIN,
-} from "../../balance.js";
-import { rollDamageDice } from "../../combat/damage.js";
-import { applyLevelUp } from "../../combat/experience.js";
+} from "../../balance.ts";
+import { rollDamageDice } from "../../combat/damage.ts";
+import { applyLevelUp } from "../../combat/experience.ts";
 import {
 	applyStrengthChange,
 	calculateRestoredStrength,
 	isStrengthSustained,
-} from "../../combat/strength.js";
+} from "../../combat/strength.ts";
 import {
 	buildEventLog,
 	type GameEvent,
 	type PotionKind,
-} from "../../events.js";
-import type { GameState } from "../../state.js";
-import { applyTimedPotion } from "../../turnEnd/statusCountdowns.js";
-import { applyHealingPotion } from "./healing.js";
-import { applyMagicDetectionPotion } from "./magicDetection.js";
+} from "../../events.ts";
+import type { GameState } from "../../state.ts";
+import { applyTimedPotion } from "../../turnEnd/statusCountdowns.ts";
+import { applyHealingPotion } from "./healing.ts";
+import { applyMagicDetectionPotion } from "./magicDetection.ts";
 
 const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
 	...state,

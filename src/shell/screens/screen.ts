@@ -1,4 +1,4 @@
-import { advanceGameEnd } from "./gameEnd/gameEndSteps.js";
+import { advanceGameEnd } from "./gameEnd/gameEndSteps.ts";
 import {
 	clampIndex,
 	PLAYING_SCREEN,
@@ -8,9 +8,9 @@ import {
 	type ScreenKey,
 	type ScreenStep,
 	TITLE_SCREEN,
-} from "./screenTypes.js";
-import { advanceSetup } from "./setupSteps.js";
-import { advanceTitle } from "./titleSteps.js";
+} from "./screenTypes.ts";
+import { advanceSetup } from "./setupSteps.ts";
+import { advanceTitle } from "./titleSteps.ts";
 
 // How a keypress moves between the CLI's screens (screenTypes.ts has the
 // vocabulary, titleSteps.ts the title and seed entry). Pure: main.tsx

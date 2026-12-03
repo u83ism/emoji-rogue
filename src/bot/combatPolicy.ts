@@ -1,12 +1,12 @@
-import { PLAYER_WEAK_THRESHOLD } from "../game/balance.js";
+import { PLAYER_WEAK_THRESHOLD } from "../game/balance.ts";
 import {
 	canStepBetween,
 	DIRECTION_VALUES,
 	DIRECTION_VECTORS,
-} from "../game/directions.js";
-import type { WeaponKind } from "../game/events.js";
-import type { Direction, GameState, Position } from "../game/state.js";
-import { findNearestVisibleEnemy } from "../game/vision.js";
+} from "../game/directions.ts";
+import type { WeaponKind } from "../game/events.ts";
+import type { Direction, GameState, Position } from "../game/state.ts";
+import { findNearestVisibleEnemy } from "../game/vision.ts";
 
 /** The weapons worth throwing: the ones that need no launcher and hit harder thrown than a punch — best first. */
 const THROW_PREFERENCE_ORDER: readonly WeaponKind[] = [

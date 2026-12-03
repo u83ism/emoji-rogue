@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.js";
-import { ITEM_DRAW_ATTEMPTS_PER_FLOOR } from "../balance.js";
-import type { Position } from "../state.js";
-import { drawFloorItems } from "./items.js";
-import { ITEM_KIND_WEIGHTS } from "./spawnTable.js";
+import { createRng, type Rng } from "../../rng.ts";
+import { ITEM_DRAW_ATTEMPTS_PER_FLOOR } from "../balance.ts";
+import type { Position } from "../state.ts";
+import { drawFloorItems } from "./items.ts";
+import { ITEM_KIND_WEIGHTS } from "./spawnTable.ts";
 
 // Scripted rngs: every roll either always lands (the lower bound) or never
 // does (the upper bound), so no test hunts for seeds.

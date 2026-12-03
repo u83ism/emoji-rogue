@@ -1,6 +1,6 @@
-import { advanceTurn } from "../advanceTurn.js";
-import { buildDungeonGameState } from "../initialState.js";
-import type { Action, GameState } from "../state.js";
+import { advanceTurn } from "../advanceTurn.ts";
+import { buildDungeonGameState } from "../initialState.ts";
+import type { Action, GameState } from "../state.ts";
 
 /**
  * A fresh run's starting parameters plus every action dispatched during it.

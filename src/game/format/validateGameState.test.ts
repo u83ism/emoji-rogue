@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildDungeonGameState } from "../initialState.js";
-import { validateGameState } from "./validateGameState.js";
+import { buildDungeonGameState } from "../initialState.ts";
+import { validateGameState } from "./validateGameState.ts";
 
 const buildValidState = (): Record<string, unknown> => {
 	const state = buildDungeonGameState(40, 20, 42);

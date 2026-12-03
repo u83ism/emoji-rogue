@@ -4,8 +4,8 @@ import {
 	type ScreenKey,
 	type ScreenStep,
 	TITLE_SCREEN,
-} from "./screenTypes.js";
-import { buildSetupScreen } from "./setupSteps.js";
+} from "./screenTypes.ts";
+import { buildSetupScreen } from "./setupSteps.ts";
 
 // Keypresses on the title — split out of screen.ts, which handles the
 // rest (setupSteps.ts has 冒険の準備, which はじめから opens).

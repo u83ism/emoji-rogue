@@ -6,9 +6,9 @@ import {
 	isWandKind,
 	POTION_KIND_VALUES,
 	SCROLL_KIND_VALUES,
-} from "../../events.js";
-import type { GameState } from "../../state.js";
-import { applyScrollWasted } from "../equipment/equipmentScrolls.js";
+} from "../../events.ts";
+import type { GameState } from "../../state.ts";
+import { applyScrollWasted } from "../equipment/equipmentScrolls.ts";
 
 /** Original Rogue's identify scrolls (S_ID_POTION …), each naming one kind of thing. */
 export const IDENTIFY_SCROLL_KINDS = [

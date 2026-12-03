@@ -2,9 +2,9 @@ import {
 	RING_FOOD_USE,
 	RING_REGEN_AMOUNT,
 	TELEPORTATION_RING_CHANCE_DENOMINATOR,
-} from "../../game/balance.js";
-import type { RingKind } from "../../game/events.js";
-import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.js";
+} from "../../game/balance.ts";
+import type { RingKind } from "../../game/events.ts";
+import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.ts";
 
 /** The value roll every valued ring shares (original Rogue's new_thing()). */
 const VALUED_RING_NOTE = "値は+1か+2で、1/3の確率で-1になり呪われている";

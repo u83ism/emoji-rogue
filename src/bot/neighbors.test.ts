@@ -3,7 +3,7 @@ import {
 	getNeighbors,
 	getPathDirs,
 	type PassableCallback,
-} from "./neighbors.js";
+} from "./neighbors.ts";
 
 /** An open 3x3 field. */
 const OPEN: PassableCallback = (x, y) => x >= 0 && x < 3 && y >= 0 && y < 3;

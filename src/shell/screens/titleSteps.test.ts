@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ScreenKey } from "./screenTypes.js";
-import { advanceTitle, listTitleMenu } from "./titleSteps.js";
+import type { ScreenKey } from "./screenTypes.ts";
+import { advanceTitle, listTitleMenu } from "./titleSteps.ts";
 
 const buildKey = (overrides: Partial<ScreenKey> = {}): ScreenKey => ({
 	upArrow: false,

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
 	LEVEL_EXPERIENCE_THRESHOLDS,
 	PLAYER_LEVEL_UP_HP_DICE_SIDES,
-} from "../balance.js";
-import { buildArenaGameState } from "../initialState.js";
-import { applyExperienceGain, applyLevelUp } from "./experience.js";
+} from "../balance.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import { applyExperienceGain, applyLevelUp } from "./experience.ts";
 
 describe("applyExperienceGain", () => {
 	it("accumulates experience without leveling up below the first threshold", () => {

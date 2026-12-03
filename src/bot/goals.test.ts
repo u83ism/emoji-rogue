@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
 	INVENTORY_CAPACITY,
 	PLAYER_HUNGER_WARNING_THRESHOLD,
-} from "../game/balance.js";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { GameState, Item } from "../game/state.js";
-import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.js";
+} from "../game/balance.ts";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { GameState, Item } from "../game/state.ts";
+import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.ts";
 
 const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 

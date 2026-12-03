@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { SetupScreen } from "./setupScreen.js";
+import { SetupScreen } from "./setupScreen.tsx";
 
 describe("SetupScreen", () => {
 	it("shows the typed name and seed, marking the field being typed into", () => {

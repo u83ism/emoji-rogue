@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.js";
+import { createRng, type Rng } from "../../rng.ts";
 import {
 	ENEMY_DEPTH_ORDER,
 	ENEMY_HP_DICE_SIDES,
 	ENEMY_STATS,
-} from "../enemies/enemyStats.js";
-import { ENEMY_KIND_VALUES } from "../events.js";
+} from "../enemies/enemyStats.ts";
+import { ENEMY_KIND_VALUES } from "../events.ts";
 import {
 	buildSpawnedEnemy,
 	calculateEnemyFloorRange,
 	drawEnemyKindForFloor,
-} from "./enemies.js";
+} from "./enemies.ts";
 
 // Same scripted-rng idiom as items.test.ts: no seed hunting, every roll
 // returns one end of its range.

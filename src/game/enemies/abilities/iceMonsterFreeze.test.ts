@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.js";
+import { seedToState, stepUniform } from "../../../rng.ts";
 import {
 	ICE_MONSTER_FREEZE_TURNS_MAX,
 	ICE_MONSTER_FREEZE_TURNS_MIN,
 	PARALYSIS_DEATH_TURNS,
-} from "../../balance.js";
-import { resolveIceMonsterAttack } from "./iceMonsterFreeze.js";
+} from "../../balance.ts";
+import { resolveIceMonsterAttack } from "./iceMonsterFreeze.ts";
 
 const SURE_HIT = 100;
 const SURE_MISS = 0;

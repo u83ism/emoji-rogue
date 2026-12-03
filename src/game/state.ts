@@ -1,6 +1,6 @@
 /* file-size-exception: GameState/Actionの型定義=ゲームの全語彙を1箇所で読める価値を優先(events.ts/balance.tsと同じ理屈、2026-07-19裁可) */
-import type { RngState } from "../rng.js";
-import type { XerocDisguise } from "./enemies/abilities/xerocDisguise.js";
+import type { RngState } from "../rng.ts";
+import type { XerocDisguise } from "./enemies/abilities/xerocDisguise.ts";
 import type {
 	ArmorKind,
 	EnemyKind,
@@ -12,9 +12,9 @@ import type {
 	ValuedRingKind,
 	WandKind,
 	WeaponKind,
-} from "./events.js";
-import type { ItemAppearances } from "./items/appearances.js";
-import type { HungerStage } from "./turnEnd/hunger.js";
+} from "./events.ts";
+import type { ItemAppearances } from "./items/appearances.ts";
+import type { HungerStage } from "./turnEnd/hunger.ts";
 
 export type Direction =
 	| "north"

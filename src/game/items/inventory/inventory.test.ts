@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { HeldItem } from "../../state.js";
+import type { HeldItem } from "../../state.ts";
 import {
 	addToInventory,
 	findStackTarget,
 	removeHeldItem,
 	removeHeldItemAtIndex,
 	replaceHeldItem,
-} from "./inventory.js";
+} from "./inventory.ts";
 
 const healPotion = (itemId: number) => ({
 	itemId,

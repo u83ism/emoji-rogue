@@ -1,19 +1,19 @@
-import type { Rng } from "../../rng.js";
+import type { Rng } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD,
 	ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD,
 	ROOM_GOLD_CHANCE_PERCENT,
-} from "../balance.js";
-import { rollsCarriedItem } from "../enemies/enemyPack.js";
-import { hasItemIdentity, isFoodKind } from "../events.js";
-import { buildFloorItem } from "../items/inventory/heldItemFactory.js";
-import type { Enemy, GoldPile, Position } from "../state.js";
-import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.js";
-import { drawItemKind } from "./items.js";
-import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.js";
-import type { Room } from "./terrain/roomShape.js";
+} from "../balance.ts";
+import { rollsCarriedItem } from "../enemies/enemyPack.ts";
+import { hasItemIdentity, isFoodKind } from "../events.ts";
+import { buildFloorItem } from "../items/inventory/heldItemFactory.ts";
+import type { Enemy, GoldPile, Position } from "../state.ts";
+import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.ts";
+import { drawItemKind } from "./items.ts";
+import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.ts";
+import type { Room } from "./terrain/roomShape.ts";
 
 /** What the rooms of a fresh floor hold — see drawRoomContents. */
 export interface RoomContents {

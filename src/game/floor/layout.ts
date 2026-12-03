@@ -1,6 +1,6 @@
-import { at } from "../../indexing.js";
-import { encodePointKey } from "../../pointkey.js";
-import type { Rng } from "../../rng.js";
+import { at } from "../../indexing.ts";
+import { encodePointKey } from "../../pointkey.ts";
+import type { Rng } from "../../rng.ts";
 import type {
 	DungeonRoom,
 	Enemy,
@@ -10,20 +10,20 @@ import type {
 	Position,
 	Stairs,
 	Trap,
-} from "../state.js";
-import { drawFloorItems } from "./items.js";
-import { drawRoomContents } from "./rooms.js";
+} from "../state.ts";
+import { drawFloorItems } from "./items.ts";
+import { drawRoomContents } from "./rooms.ts";
 import {
 	collectSpawnPool,
 	drawPlayerStart,
 	drawRoomFloorTile,
 	drawSpawnTile,
-} from "./spawnPool.js";
-import { drawHiddenTiles } from "./terrain/hiddenTiles.js";
-import { drawLevelTerrain } from "./terrain/levelTerrain.js";
-import type { Room } from "./terrain/roomShape.js";
-import { drawFloorTraps } from "./traps.js";
-import { drawTreasureRoom } from "./treasureRoom.js";
+} from "./spawnPool.ts";
+import { drawHiddenTiles } from "./terrain/hiddenTiles.ts";
+import { drawLevelTerrain } from "./terrain/levelTerrain.ts";
+import type { Room } from "./terrain/roomShape.ts";
+import { drawFloorTraps } from "./traps.ts";
+import { drawTreasureRoom } from "./treasureRoom.ts";
 
 /** Everything one dungeon floor is made of, before it becomes game state. */
 export interface FloorLayout {

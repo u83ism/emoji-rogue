@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../initialState.js";
-import { applyItemDrop } from "./drop.js";
+import { buildArenaGameState } from "../../initialState.ts";
+import { applyItemDrop } from "./drop.ts";
 
 describe("applyItemDrop", () => {
 	it("moves one held slot from inventory onto the player's tile", () => {

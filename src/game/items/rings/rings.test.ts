@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.js";
-import { PLAYER_MAX_HP } from "../../balance.js";
-import { buildArenaGameState } from "../../initialState.js";
-import { calculatePlayerArmorClass } from "../equipment/equipmentStats.js";
-import { applyToggleRingEquip, hasEquippedRing } from "./rings.js";
+import { advanceTurn } from "../../advanceTurn.ts";
+import { PLAYER_MAX_HP } from "../../balance.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import { calculatePlayerArmorClass } from "../equipment/equipmentStats.ts";
+import { applyToggleRingEquip, hasEquippedRing } from "./rings.ts";
 
 describe("items/rings", () => {
 	it("equipping a held regeneration ring flips its equipped flag and logs ring-equipped", () => {

@@ -4,7 +4,7 @@ import {
 	type PageLine,
 	paginateBlocks,
 	wrapText,
-} from "./pagination.js";
+} from "./pagination.ts";
 
 // The ライセンス screen's pages: license.txt as it is, a paragraph (the
 // text between blank lines) kept on one page where it fits. The notices

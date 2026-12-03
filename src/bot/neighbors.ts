@@ -1,4 +1,4 @@
-import { toXy } from "../indexing.js";
+import { toXy } from "../indexing.ts";
 
 /** Direction vectors by topology (4, 6 or 8 neighbors). */
 const DIRS = {

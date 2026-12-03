@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../initialState.js";
-import type { Enemy, GameState } from "../state.js";
-import { revealsItemKind } from "./identification.js";
+import { buildArenaGameState } from "../initialState.ts";
+import type { Enemy, GameState } from "../state.ts";
+import { revealsItemKind } from "./identification.ts";
 
 /* a 9x5 arena — one lit room (1..7, 1..3) — the player at (4,2) */
 const arena = (overrides: Partial<GameState> = {}): GameState => ({

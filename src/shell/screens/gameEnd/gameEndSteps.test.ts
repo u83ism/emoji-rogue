@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceGameEnd, listGameEndPages } from "./gameEndSteps.js";
+import { advanceGameEnd, listGameEndPages } from "./gameEndSteps.ts";
 
 describe("listGameEndPages", () => {
 	it("gives a death its tombstone, a quit its notice and a win two pages", () => {

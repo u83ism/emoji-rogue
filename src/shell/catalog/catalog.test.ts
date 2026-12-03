@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildCatalogMarkdown } from "./catalog.js";
+import { buildCatalogMarkdown } from "./catalog.ts";
 
 describe("buildCatalogMarkdown", () => {
 	it("matches the committed docs/catalog.md — regenerate with `npm run docs:catalog` if this fails", () => {

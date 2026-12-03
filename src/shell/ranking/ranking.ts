@@ -1,6 +1,6 @@
-import type { DeathCause, GameEvent } from "../../game/events.js";
-import { calculateScore } from "../../game/score.js";
-import type { GameState } from "../../game/state.js";
+import type { DeathCause, GameEvent } from "../../game/events.ts";
+import { calculateScore } from "../../game/score.ts";
+import type { GameState } from "../../game/state.ts";
 
 // The ranking: original Rogue's top-ten score list (rip.c's score()). One
 // entry per finished run — killed, quit or won — kept by score, highest

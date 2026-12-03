@@ -1,11 +1,11 @@
-import type { Enemy, EnemySpeed, GameState } from "../../state.js";
+import type { Enemy, EnemySpeed, GameState } from "../../state.ts";
 import {
 	type EnemyActionResult,
 	type EnemyActor,
 	type EnemyTurnProgress,
 	resolveEnemyAction,
-} from "./action.js";
-import { canFlyAgain } from "./enemyFlight.js";
+} from "./action.ts";
+import { canFlyAgain } from "./enemyFlight.ts";
 
 /** Whether the enemy's turn is over early — it fled the floor, or the player is dead. */
 const isTurnOver = (result: EnemyActionResult): boolean =>

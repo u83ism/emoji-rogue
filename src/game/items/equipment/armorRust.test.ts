@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { HeldItem } from "../../state.js";
-import { resolveArmorRust } from "./armorRust.js";
-import { calculatePlayerDefense } from "./equipmentStats.js";
+import type { HeldItem } from "../../state.ts";
+import { resolveArmorRust } from "./armorRust.ts";
+import { calculatePlayerDefense } from "./equipmentStats.ts";
 
 describe("items/equipment/armorRust", () => {
 	it("a worn ring of maintain armor blocks rust like protected armor does", () => {

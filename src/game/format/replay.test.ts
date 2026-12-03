@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { at } from "../../indexing.js";
-import { createRng } from "../../rng.js";
-import { advanceTurn } from "../advanceTurn.js";
-import { PLAYER_MAX_HP } from "../balance.js";
-import { buildDungeonGameState } from "../initialState.js";
-import type { Action } from "../state.js";
-import { buildReplayGameState, type Replay } from "./replay.js";
+import { at } from "../../indexing.ts";
+import { createRng } from "../../rng.ts";
+import { advanceTurn } from "../advanceTurn.ts";
+import { PLAYER_MAX_HP } from "../balance.ts";
+import { buildDungeonGameState } from "../initialState.ts";
+import type { Action } from "../state.ts";
+import { buildReplayGameState, type Replay } from "./replay.ts";
 
 describe("buildReplayGameState", () => {
 	it("with no actions, reproduces the initial dungeon exactly", () => {

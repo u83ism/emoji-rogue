@@ -3,7 +3,7 @@ import {
 	buildTitleLogoRows,
 	TITLE_LOGO_CELL_COUNT,
 	TITLE_LOGO_COLUMNS,
-} from "./titleLogo.js";
+} from "./titleLogo.ts";
 
 const countGlyph = (rows: readonly string[], glyph: string): number =>
 	rows.join("").split(glyph).length - 1;

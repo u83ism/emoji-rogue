@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng, seedToState, stepUniform } from "./rng.js";
+import { createRng, seedToState, stepUniform } from "./rng.ts";
 
 describe("stepUniform (pure)", () => {
 	it("does not mutate its input state", () => {

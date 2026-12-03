@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.js";
-import { PLAYER_WEAK_THRESHOLD } from "../../balance.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { HeldItem } from "../../state.js";
+import { advanceTurn } from "../../advanceTurn.ts";
+import { PLAYER_WEAK_THRESHOLD } from "../../balance.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { HeldItem } from "../../state.ts";
 import {
 	calculatePlayerDamageBonus as calculatePlayerAttackDamage,
 	calculatePlayerDefense,
-} from "./equipmentStats.js";
+} from "./equipmentStats.ts";
 
 /*
  * Whether a weapon/armor is cursed, and how far the curse drags its bonus

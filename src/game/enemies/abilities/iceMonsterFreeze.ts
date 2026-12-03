@@ -1,11 +1,11 @@
-import { createRng, type RngState } from "../../../rng.js";
+import { createRng, type RngState } from "../../../rng.ts";
 import {
 	ICE_MONSTER_FREEZE_TURNS_MAX,
 	ICE_MONSTER_FREEZE_TURNS_MIN,
 	PARALYSIS_DEATH_TURNS,
-} from "../../balance.js";
-import { rollToHit } from "../../combat/damage.js";
-import type { GameEvent } from "../../events.js";
+} from "../../balance.ts";
+import { rollToHit } from "../../combat/damage.ts";
+import type { GameEvent } from "../../events.ts";
 
 /** What one ice monster attack changes — see resolveIceMonsterAttack. */
 export interface IceMonsterAttackResult {

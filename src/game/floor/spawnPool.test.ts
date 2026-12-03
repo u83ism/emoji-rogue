@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.js";
-import type { Position } from "../state.js";
-import { drawRoomFloorTile, drawSpawnTileWhere } from "./spawnPool.js";
-import { addDoor, type Room } from "./terrain/roomShape.js";
+import { createRng } from "../../rng.ts";
+import type { Position } from "../state.ts";
+import { drawRoomFloorTile, drawSpawnTileWhere } from "./spawnPool.ts";
+import { addDoor, type Room } from "./terrain/roomShape.ts";
 
 describe("drawRoomFloorTile", () => {
 	/* a 3x2 interior room (10..12, 10..11), and a corridor tile outside it */

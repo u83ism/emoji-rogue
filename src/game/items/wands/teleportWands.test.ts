@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy } from "../../state.js";
+import { advanceTurn } from "../../advanceTurn.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy } from "../../state.ts";
 
 const zombie = (x: number, y: number): Enemy => ({
 	x,

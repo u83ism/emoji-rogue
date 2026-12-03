@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../../rng.js";
+import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
 import {
 	resolveVitalityDrain,
 	type VitalityDrainerKind,
 	type VitalityDrainTarget,
-} from "./vitalityDrain.js";
+} from "./vitalityDrain.ts";
 
 const target = (
 	overrides: Partial<VitalityDrainTarget>,

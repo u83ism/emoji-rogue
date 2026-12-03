@@ -4,8 +4,8 @@ import {
 	type ScreenKey,
 	type ScreenStep,
 	TITLE_SCREEN,
-} from "./screenTypes.js";
-import { calculateTextWidth } from "./textPages/pagination.js";
+} from "./screenTypes.ts";
+import { calculateTextWidth } from "./textPages/pagination.ts";
 
 // Keypresses on 冒険の準備 (はじめから → the name and the seed): ↑↓ or Tab
 // move between the two fields, Enter sets off, Esc goes back to the title.

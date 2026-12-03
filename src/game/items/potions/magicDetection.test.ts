@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy, Item } from "../../state.js";
-import { applyMagicDetectionPotion } from "./magicDetection.js";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy, Item } from "../../state.ts";
+import { applyMagicDetectionPotion } from "./magicDetection.ts";
 
 const plainSword: Item = {
 	x: 2,

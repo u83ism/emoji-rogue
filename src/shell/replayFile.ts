@@ -1,11 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Replay } from "../game/format/replay.js";
+import type { Replay } from "../game/format/replay.ts";
 import {
 	buildReplayFileContent,
 	parseReplayFileContent,
-} from "../game/format/replayFormat.js";
+} from "../game/format/replayFormat.ts";
 
 // Shell-side file effects around the pure replay format (src/game/format/replayFormat.ts).
 // The path parameter exists for tests; the game always uses the default.

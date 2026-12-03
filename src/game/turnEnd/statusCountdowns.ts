@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.js";
+import { createRng } from "../../rng.ts";
 import {
 	BLIND_POTION_DURATION,
 	CONFUSION_POTION_DURATION,
@@ -6,10 +6,10 @@ import {
 	HALLUCINATION_POTION_DURATION,
 	LEVITATION_POTION_DURATION,
 	SEE_INVISIBLE_POTION_DURATION,
-} from "../balance.js";
-import { applyRoomEntryWake } from "../enemies/wakeMonster.js";
-import { buildEventLog, type GameEvent } from "../events.js";
-import type { GameState } from "../state.js";
+} from "../balance.ts";
+import { applyRoomEntryWake } from "../enemies/wakeMonster.ts";
+import { buildEventLog, type GameEvent } from "../events.ts";
+import type { GameState } from "../state.ts";
 
 /**
  * Every timed status whose whole per-turn behavior is "count down by one,

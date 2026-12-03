@@ -1,6 +1,6 @@
 import { Box, Text } from "ink";
-import type { RankingEntry } from "./ranking.js";
-import { formatRankingHeader, formatRankingLine } from "./rankingText.js";
+import type { RankingEntry } from "./ranking.ts";
+import { formatRankingHeader, formatRankingLine } from "./rankingText.ts";
 
 // The ranking: the top ten finished runs, best first, the run that just
 // ended marked (original Rogue's score() shows it in standout). Opened

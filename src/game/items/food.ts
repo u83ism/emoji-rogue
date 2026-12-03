@@ -1,13 +1,13 @@
-import { stepUniform } from "../../rng.js";
+import { stepUniform } from "../../rng.ts";
 import {
 	FOOD_AWFUL_CHANCE_PERCENT,
 	FOOD_RATION_RESTORE_MAX,
 	FOOD_RATION_RESTORE_MIN,
 	PLAYER_MAX_FOOD,
-} from "../balance.js";
-import { applyExperienceGain } from "../combat/experience.js";
-import { buildEventLog, type FoodKind } from "../events.js";
-import type { GameState } from "../state.js";
+} from "../balance.ts";
+import { applyExperienceGain } from "../combat/experience.ts";
+import { buildEventLog, type FoodKind } from "../events.ts";
+import type { GameState } from "../state.ts";
 
 /**
  * Eating a food ration or the fruit, as in original Rogue's eat(): a starving stomach

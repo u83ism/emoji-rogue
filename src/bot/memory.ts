@@ -1,6 +1,6 @@
-import type { GameState } from "../game/state.js";
-import { encodePointKey } from "../pointkey.js";
-import type { BotGoal } from "./goals.js";
+import type { GameState } from "../game/state.ts";
+import { encodePointKey } from "../pointkey.ts";
+import type { BotGoal } from "./goals.ts";
 
 /** How many recent player positions to keep for oscillation detection. */
 const RECENT_POSITION_WINDOW = 20;

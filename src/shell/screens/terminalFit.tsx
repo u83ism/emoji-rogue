@@ -1,6 +1,6 @@
 import { Text, useStdout } from "ink";
 import { useEffect, useState } from "react";
-import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.js";
+import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
 
 // The whole level is on screen at once, as in original Rogue (no
 // scrolling), so the terminal must hold it: an emoji tile is two columns,

@@ -1,7 +1,7 @@
 import type {
 	CatalogEntry,
 	CatalogSection,
-} from "../../catalog/catalogEntries.js";
+} from "../../catalog/catalogEntries.ts";
 import {
 	BLANK_PAGE_LINE,
 	PAGE_BODY_LINES,
@@ -9,7 +9,7 @@ import {
 	type PageLine,
 	paginateBlocks,
 	wrapText,
-} from "./pagination.js";
+} from "./pagination.ts";
 
 // The 図鑑 screen's pages: each catalog section (敵, アイテム, 武器, 防具,
 // 罠) paged on its own, one entry per block — the emoji and name as the

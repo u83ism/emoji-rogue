@@ -7,11 +7,11 @@ import {
 	HALLUCINATION_GLYPH,
 	LEVITATION_GLYPH,
 	PARALYSIS_GLYPH,
-} from "../game/emoji/glyphs.js";
-import { calculatePlayerDefense } from "../game/items/equipment/equipmentStats.js";
-import type { GameState } from "../game/state.js";
-import type { HungerStage } from "../game/turnEnd/hunger.js";
-import { formatPlayerStrength } from "./inventoryLabels.js";
+} from "../game/emoji/glyphs.ts";
+import { calculatePlayerDefense } from "../game/items/equipment/equipmentStats.ts";
+import type { GameState } from "../game/state.ts";
+import type { HungerStage } from "../game/turnEnd/hunger.ts";
+import { formatPlayerStrength } from "./inventoryLabels.ts";
 
 const LOW_HP_THRESHOLD = 3;
 

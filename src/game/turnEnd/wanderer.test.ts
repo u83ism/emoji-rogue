@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.js";
+import { createRng } from "../../rng.ts";
 import {
 	WANDERER_DELAY_TURNS,
 	WANDERER_ROLL_INTERVAL_TURNS,
-} from "../balance.js";
-import { NON_WANDERING_ENEMY_KINDS } from "../enemies/enemyStats.js";
-import { calculateEnemyFloorRange } from "../floor/enemies.js";
-import { buildArenaGameState, buildDungeonGameState } from "../initialState.js";
-import type { GameState } from "../state.js";
-import { findPlayerRoom } from "../vision.js";
-import { applyWandererTick, drawWandererDelay } from "./wanderer.js";
+} from "../balance.ts";
+import { NON_WANDERING_ENEMY_KINDS } from "../enemies/enemyStats.ts";
+import { calculateEnemyFloorRange } from "../floor/enemies.ts";
+import { buildArenaGameState, buildDungeonGameState } from "../initialState.ts";
+import type { GameState } from "../state.ts";
+import { findPlayerRoom } from "../vision.ts";
+import { applyWandererTick, drawWandererDelay } from "./wanderer.ts";
 
 /** A real dungeon (plenty of floor out of sight) with no residents, so every enemy in it is a wanderer. */
 const buildEmptyDungeon = (seed: number): GameState => ({

@@ -1,17 +1,17 @@
-import { type RngState, stepUniform } from "../../../rng.js";
+import { type RngState, stepUniform } from "../../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculateMagicSaveChancePercent,
 	calculatePlayerMagicSaveChancePercent,
-} from "../../balance.js";
-import { calculateStrengthDamageBonus } from "../../combat/strength.js";
-import type { GameEvent } from "../../events.js";
-import { buildPassageMap, findArea, isSameArea } from "../../floor/passages.js";
-import { sumRingBonus } from "../../items/equipment/equipmentStats.js";
-import type { GameState, Position } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
-import { ENEMY_STATS } from "../enemyStats.js";
-import type { EnemyTurnProgress } from "../turn/action.js";
+} from "../../balance.ts";
+import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
+import type { GameEvent } from "../../events.ts";
+import { buildPassageMap, findArea, isSameArea } from "../../floor/passages.ts";
+import { sumRingBonus } from "../../items/equipment/equipmentStats.ts";
+import type { GameState, Position } from "../../state.ts";
+import { nameEnemy } from "../../vision.ts";
+import { ENEMY_STATS } from "../enemyStats.ts";
+import type { EnemyTurnProgress } from "../turn/action.ts";
 
 /** Original Rogue's BOLT_LENGTH: how many tiles a bolt flies, and how far (squared) a dragon breathes from. */
 const BOLT_LENGTH = 6;

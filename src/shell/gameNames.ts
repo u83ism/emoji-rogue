@@ -6,9 +6,9 @@ import {
 	type EquipmentVariant,
 	IDENTIFIABLE_ITEM_KINDS,
 	type ItemKind,
-} from "../game/events.js";
-import type { ItemAppearances } from "../game/items/appearances.js";
-import { resolveUnidentifiedName } from "./appearanceNames.js";
+} from "../game/events.ts";
+import type { ItemAppearances } from "../game/items/appearances.ts";
+import { resolveUnidentifiedName } from "./appearanceNames.ts";
 
 // The name dictionaries behind eventMessages.ts / messages.ts — same i18n discipline: the
 // core never produces strings, and a locale swap touches this pair of files

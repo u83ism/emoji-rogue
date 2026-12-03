@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { stepUniform } from "../rng.js";
-import { advanceTurn } from "./advanceTurn.js";
-import { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
-import type { Enemy } from "./state.js";
+import { stepUniform } from "../rng.ts";
+import { advanceTurn } from "./advanceTurn.ts";
+import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
+import type { Enemy } from "./state.ts";
 
 describe("teleport", () => {
 	it("is deterministic: the same state always teleports to the same tile", () => {

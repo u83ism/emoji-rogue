@@ -4,9 +4,9 @@ import {
 	DART_TRAP_DAMAGE_DICE,
 	MAX_TRAPS_PER_FLOOR,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
-} from "../../game/balance.js";
-import type { ItemKind, TrapKind } from "../../game/events.js";
-import { calculateItemDrawSharePercent } from "../../game/floor/spawnTable.js";
+} from "../../game/balance.ts";
+import type { ItemKind, TrapKind } from "../../game/events.ts";
+import { calculateItemDrawSharePercent } from "../../game/floor/spawnTable.ts";
 
 // The trap half of docs/catalog.md's prose data, plus the shared SpawnInfo/
 // ItemCategory types every catalog file builds on (items live in

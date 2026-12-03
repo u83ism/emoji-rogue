@@ -7,8 +7,8 @@ import {
 	toItemVerbAction,
 	toSelectedHeldItem,
 	toTargetedUseAction,
-} from "../game/inventoryKeymap.js";
-import type { Action, Direction, HeldItem } from "../game/state.js";
+} from "../game/inventoryKeymap.ts";
+import type { Action, Direction, HeldItem } from "../game/state.ts";
 
 /**
  * The inventory overlay's key-handling state machine, extracted out of

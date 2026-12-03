@@ -1,8 +1,8 @@
-import type { Rng } from "../../../rng.js";
-import { buildEmptyColumns } from "../../columns.js";
-import { drawLevelPassages } from "./levelPassages.js";
-import { drawLevelRooms } from "./levelRooms.js";
-import { addDoors, type Room } from "./roomShape.js";
+import type { Rng } from "../../../rng.ts";
+import { buildEmptyColumns } from "../../columns.ts";
+import { drawLevelPassages } from "./levelPassages.ts";
+import { drawLevelRooms } from "./levelRooms.ts";
+import { addDoors, type Room } from "./roomShape.ts";
 
 // A new level's terrain: original Rogue 5.4's do_rooms() (levelRooms.ts,
 // levelMaze.ts) and do_passages() (levelPassages.ts) dug into solid rock.

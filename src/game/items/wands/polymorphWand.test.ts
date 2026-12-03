@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy, Item } from "../../state.js";
-import { applyUsePolymorphWand } from "./polymorphWand.js";
+import { seedToState, stepUniform } from "../../../rng.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy, Item } from "../../state.ts";
+import { applyUsePolymorphWand } from "./polymorphWand.ts";
 
 const potion: Item = { x: 0, y: 0, kind: "heal-potion" };
 const zombie: Enemy = {

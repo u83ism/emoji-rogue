@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import { resolveStairsHint } from "./systemMessages.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import { resolveStairsHint } from "./systemMessages.ts";
 
 describe("resolveStairsHint", () => {
 	it("tells the key while the player stands on the staircase, and nothing elsewhere", () => {

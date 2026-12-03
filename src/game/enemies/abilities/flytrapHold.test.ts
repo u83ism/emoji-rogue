@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../../rng.js";
-import type { Enemy } from "../../state.js";
-import { isHeldByFlytrap, resolveFlytrapAttack } from "./flytrapHold.js";
+import { seedToState } from "../../../rng.ts";
+import type { Enemy } from "../../state.ts";
+import { isHeldByFlytrap, resolveFlytrapAttack } from "./flytrapHold.ts";
 
 const RNG = seedToState(1);
 const SURE_HIT = 100;

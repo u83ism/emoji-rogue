@@ -3,30 +3,30 @@ import {
 	ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD,
 	ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD,
 	ROOM_GOLD_CHANCE_PERCENT,
-} from "../../game/balance.js";
-import type { DamageDice } from "../../game/combat/damage.js";
-import { ENEMY_GLYPHS } from "../../game/emoji/enemyGlyphs.js";
-import { ITEM_GLYPHS, TRAP_CELL } from "../../game/emoji/glyphs.js";
+} from "../../game/balance.ts";
+import type { DamageDice } from "../../game/combat/damage.ts";
+import { ENEMY_GLYPHS } from "../../game/emoji/enemyGlyphs.ts";
+import { ITEM_GLYPHS, TRAP_CELL } from "../../game/emoji/glyphs.ts";
 import {
 	ENEMY_HP_DICE_SIDES,
 	ENEMY_STATS,
-} from "../../game/enemies/enemyStats.js";
+} from "../../game/enemies/enemyStats.ts";
 import {
 	ENEMY_KIND_VALUES,
 	ITEM_KIND_VALUES,
 	TRAP_KIND_VALUES,
-} from "../../game/events.js";
-import { calculateEnemyFloorRange } from "../../game/floor/enemies.js";
-import { TRAP_NAMES } from "../dungeonEventMessages.js";
-import { ENEMY_NAMES, resolveItemDisplayName } from "../gameNames.js";
+} from "../../game/events.ts";
+import { calculateEnemyFloorRange } from "../../game/floor/enemies.ts";
+import { TRAP_NAMES } from "../dungeonEventMessages.ts";
+import { ENEMY_NAMES, resolveItemDisplayName } from "../gameNames.ts";
 import {
 	type ItemCategory,
 	type SpawnInfo,
 	TRAP_CATALOG,
-} from "./catalogData.js";
-import { ENEMY_BEHAVIOR } from "./enemyCatalog.js";
-import { buildEquipmentSection } from "./equipmentSection.js";
-import { ITEM_CATALOG } from "./itemCatalog.js";
+} from "./catalogData.ts";
+import { ENEMY_BEHAVIOR } from "./enemyCatalog.ts";
+import { buildEquipmentSection } from "./equipmentSection.ts";
+import { ITEM_CATALOG } from "./itemCatalog.ts";
 
 // Builds docs/catalog.md from the same tables the game runs on (balance.ts,
 // glyphs.ts, gameNames.ts, catalogData.ts). Freshness is enforced by

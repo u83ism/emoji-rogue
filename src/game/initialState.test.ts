@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../rng.js";
-import { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
+import { seedToState } from "../rng.ts";
+import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
 
 describe("buildArenaGameState", () => {
 	const state = buildArenaGameState(5, 4, 12345);

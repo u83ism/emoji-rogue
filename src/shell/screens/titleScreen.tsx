@@ -1,12 +1,12 @@
 import { Box, Text } from "ink";
 import { useEffect, useState } from "react";
-import type { TerminalProfile } from "../../renderer/index.js";
+import type { TerminalProfile } from "../../renderer/index.ts";
 import {
 	buildTitleLogoRows,
 	TITLE_LOGO_CELL_COUNT,
 	TITLE_LOGO_COLUMNS,
-} from "./titleLogo.js";
-import { listTitleMenu, type TitleMenuItem } from "./titleSteps.js";
+} from "./titleLogo.ts";
+import { listTitleMenu, type TitleMenuItem } from "./titleSteps.ts";
 
 // The title (setupScreen.tsx has 冒険の準備, which はじめから leads to).
 // Original Rogue has no title screen — it prints one greeting line and

@@ -1,8 +1,8 @@
-import type { Cell } from "./cell.js";
+import type { Cell } from "./cell.ts";
 import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
-} from "./terminalProfile.js";
+} from "./terminalProfile.ts";
 
 /**
  * A run of consecutive cells sharing the same colors, collapsed into a

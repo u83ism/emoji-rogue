@@ -1,5 +1,5 @@
-import { buildEventLog, isFoodKind } from "../../events.js";
-import type { GameState, Item, SensedItem } from "../../state.js";
+import { buildEventLog, isFoodKind } from "../../events.ts";
+import type { GameState, Item, SensedItem } from "../../state.ts";
 
 /**
  * Original Rogue's is_magic() on a floor item: a potion, scroll, ring or

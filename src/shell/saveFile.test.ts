@@ -2,12 +2,12 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildDungeonGameState } from "../game/initialState.js";
+import { buildDungeonGameState } from "../game/initialState.ts";
 import {
 	deleteSavedGame,
 	loadSavedGameState,
 	saveGameState,
-} from "./saveFile.js";
+} from "./saveFile.ts";
 
 let testDirectory: string;
 let testFilePath: string;

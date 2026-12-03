@@ -4,11 +4,11 @@ import {
 	IDENTIFIABLE_ITEM_KINDS,
 	type ItemKind,
 	isWandKind,
-} from "../events.js";
-import type { Direction, GameState } from "../state.js";
-import { revealsItemKind } from "./identification.js";
-import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.js";
-import { applyItemEffect } from "./itemEffect.js";
+} from "../events.ts";
+import type { Direction, GameState } from "../state.ts";
+import { revealsItemKind } from "./identification.ts";
+import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.ts";
+import { applyItemEffect } from "./itemEffect.ts";
 
 /** `identifiedItemKinds` with `kind` added, if it is a kind with a hidden name (IDENTIFIABLE_ITEM_KINDS) not already there. */
 const identifyItemKind = (

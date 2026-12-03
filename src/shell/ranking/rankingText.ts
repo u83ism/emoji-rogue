@@ -1,8 +1,8 @@
-import type { DeathCause, EnemyKind } from "../../game/events.js";
-import { ENEMY_NAMES } from "../gameNames.js";
-import { PLAYER_NAME_MAX_COLUMNS } from "../screens/setupSteps.js";
-import { calculateTextWidth } from "../screens/textPages/pagination.js";
-import type { RankingEntry } from "./ranking.js";
+import type { DeathCause, EnemyKind } from "../../game/events.ts";
+import { ENEMY_NAMES } from "../gameNames.ts";
+import { PLAYER_NAME_MAX_COLUMNS } from "../screens/setupSteps.ts";
+import { calculateTextWidth } from "../screens/textPages/pagination.ts";
+import type { RankingEntry } from "./ranking.ts";
 
 // The words for how a run ended — one line of the ranking, and the cause
 // written on the tombstone. original Rogue's killname() and score()'s

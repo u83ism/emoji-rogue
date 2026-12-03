@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.js";
+import { createRng } from "../../../rng.ts";
 import {
 	FOUND_BONUS_ADJUSTMENT_MAX,
 	FOUND_BONUS_ADJUSTMENT_MIN,
 	WAND_CHARGES_MAX,
 	WAND_CHARGES_MIN,
-} from "../../balance.js";
-import { ARMOR_KIND_VALUES, WEAPON_KIND_VALUES } from "../../events.js";
-import { buildFloorItem, toHeldItem } from "./heldItemFactory.js";
+} from "../../balance.ts";
+import { ARMOR_KIND_VALUES, WEAPON_KIND_VALUES } from "../../events.ts";
+import { buildFloorItem, toHeldItem } from "./heldItemFactory.ts";
 
 const rollWeaponIdentities = (count: number) => {
 	const rng = createRng(1);

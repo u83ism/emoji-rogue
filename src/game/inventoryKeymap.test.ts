@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INVENTORY_CAPACITY } from "./balance.js";
+import { INVENTORY_CAPACITY } from "./balance.ts";
 import {
 	asksZapDirection,
 	canThrowItem,
@@ -9,8 +9,8 @@ import {
 	toItemVerbAction,
 	toSelectedHeldItem,
 	toTargetedUseAction,
-} from "./inventoryKeymap.js";
-import type { HeldItem } from "./state.js";
+} from "./inventoryKeymap.ts";
+import type { HeldItem } from "./state.ts";
 
 const potion = (itemId: number): HeldItem => ({ itemId, kind: "heal-potion" });
 const weapon = (itemId: number): HeldItem => ({

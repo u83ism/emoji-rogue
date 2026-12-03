@@ -1,6 +1,6 @@
-import { encodePointKey } from "../pointkey.js";
-import type { EnemyName } from "./events.js";
-import type { DungeonRoom, Enemy, GameState, Position } from "./state.js";
+import { encodePointKey } from "../pointkey.ts";
+import type { EnemyName } from "./events.ts";
+import type { DungeonRoom, Enemy, GameState, Position } from "./state.ts";
 
 /** The room whose floor or walls `position` lies in (doors included), if any — original Rogue's roomin(). */
 export const findRoomAt = (

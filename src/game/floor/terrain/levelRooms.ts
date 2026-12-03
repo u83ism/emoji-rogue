@@ -1,6 +1,6 @@
-import type { Rng } from "../../../rng.js";
-import type { Position } from "../../state.js";
-import { carveMaze } from "./levelMaze.js";
+import type { Rng } from "../../../rng.ts";
+import type { Position } from "../../state.ts";
+import { carveMaze } from "./levelMaze.ts";
 
 // Original Rogue 5.4's rooms.c do_rooms(): the level is a 3x3 grid of
 // cells, and each cell holds one room kept entirely inside it — or, for

@@ -1,19 +1,19 @@
-import type { ItemKind } from "../game/events.js";
-import type { Action, Direction, GameState, Position } from "../game/state.js";
-import { encodePointKey } from "../pointkey.js";
+import type { ItemKind } from "../game/events.ts";
+import type { Action, Direction, GameState, Position } from "../game/state.ts";
+import { encodePointKey } from "../pointkey.ts";
 import {
 	decideWeaponToThrow,
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
-} from "./combatPolicy.js";
-import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.js";
-import { decideItemToUse } from "./itemUsePolicy.js";
+} from "./combatPolicy.ts";
+import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.ts";
+import { decideItemToUse } from "./itemUsePolicy.ts";
 import {
 	type BotMemory,
 	isCyclingInPlace,
 	updateMemoryForTurn,
-} from "./memory.js";
-import { findNearestReachableTarget } from "./pathfinding.js";
+} from "./memory.ts";
+import { findNearestReachableTarget } from "./pathfinding.ts";
 
 /**
  * Consecutive no-progress turns (see memory.ts's signature) before the bot

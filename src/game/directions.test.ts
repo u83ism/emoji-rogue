@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { canStepBetween, isWithinReach } from "./directions.js";
-import { buildArenaGameState } from "./initialState.js";
+import { canStepBetween, isWithinReach } from "./directions.ts";
+import { buildArenaGameState } from "./initialState.ts";
 
 /* a 5x5 arena: floor at 1..3, walls around */
 const { terrain } = buildArenaGameState(5, 5, 1);

@@ -1,9 +1,9 @@
-import { type RngState, stepUniform } from "../../rng.js";
-import type { EnemyKind } from "../events.js";
-import { hasEquippedRing } from "../items/rings/rings.js";
-import type { Enemy, GameState } from "../state.js";
-import { findPlayerRoom, findRoomAt } from "../vision.js";
-import { applyMedusaGaze } from "./abilities/medusaGaze.js";
+import { type RngState, stepUniform } from "../../rng.ts";
+import type { EnemyKind } from "../events.ts";
+import { hasEquippedRing } from "../items/rings/rings.ts";
+import type { Enemy, GameState } from "../state.ts";
+import { findPlayerRoom, findRoomAt } from "../vision.ts";
+import { applyMedusaGaze } from "./abilities/medusaGaze.ts";
 
 /**
  * Original Rogue's ISMEAN flag per kind: a mean monster may start chasing

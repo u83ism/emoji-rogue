@@ -4,20 +4,20 @@ import {
 	type RngState,
 	seedToState,
 	stepUniform,
-} from "../../rng.js";
+} from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	PLAYER_MAX_HP,
 	PLAYER_START_STRENGTH,
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
-} from "../balance.js";
-import type { EnemyKind, GameEvent } from "../events.js";
-import { buildArenaGameState } from "../initialState.js";
-import { rollItemAppearances } from "../items/appearances.js";
-import { calculatePlayerDefense } from "../items/equipment/equipmentStats.js";
-import type { Enemy, GameState, HeldItem } from "../state.js";
-import { advanceEnemies } from "./enemies.js";
+} from "../balance.ts";
+import type { EnemyKind, GameEvent } from "../events.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import { rollItemAppearances } from "../items/appearances.ts";
+import { calculatePlayerDefense } from "../items/equipment/equipmentStats.ts";
+import type { Enemy, GameState, HeldItem } from "../state.ts";
+import { advanceEnemies } from "./enemies.ts";
 
 /** An equipped armor HeldItem with the given defenseBonus — the new stand-in for the old playerDefense field. */
 const equippedArmor = (

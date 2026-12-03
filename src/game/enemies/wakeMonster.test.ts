@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../rng.js";
-import type { EnemyKind } from "../events.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { Enemy, GameState, HeldItem } from "../state.js";
+import { type RngState, seedToState, stepUniform } from "../../rng.ts";
+import type { EnemyKind } from "../events.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { Enemy, GameState, HeldItem } from "../state.ts";
 import {
 	applyLookWake,
 	applyRoomEntryWake,
 	ENEMY_IS_MEAN,
-} from "./wakeMonster.js";
+} from "./wakeMonster.ts";
 
 const sleeper = (kind: EnemyKind, x: number, y: number): Enemy => ({
 	x,

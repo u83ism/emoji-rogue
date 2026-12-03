@@ -1,8 +1,8 @@
 import { Box } from "ink";
-import type { Cell } from "./cell.js";
-import { MapRow } from "./MapRow.js";
-import { groupIntoRuns } from "./runs.js";
-import type { TerminalProfile } from "./terminalProfile.js";
+import type { Cell } from "./cell.ts";
+import { MapRow } from "./MapRow.tsx";
+import { groupIntoRuns } from "./runs.ts";
+import type { TerminalProfile } from "./terminalProfile.ts";
 
 export interface GameScreenProps {
 	readonly grid: readonly (readonly Cell[])[];

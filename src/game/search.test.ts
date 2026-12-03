@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { stepUniform } from "../rng.js";
-import { buildArenaGameState } from "./initialState.js";
-import { applySearch } from "./search.js";
-import type { GameState } from "./state.js";
+import { stepUniform } from "../rng.ts";
+import { buildArenaGameState } from "./initialState.ts";
+import { applySearch } from "./search.ts";
+import type { GameState } from "./state.ts";
 
 /* a 9x5 arena, the player at (4,2), a secret door in the top wall at (4,0) */
 const withSecretDoor = (): GameState => {

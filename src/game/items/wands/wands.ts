@@ -3,15 +3,15 @@ import {
 	calculateMagicSaveChancePercent,
 	MAGIC_MISSILE_DAMAGE_BONUS,
 	MAGIC_MISSILE_DAMAGE_DICE,
-} from "../../balance.js";
-import { applyEnemyHit } from "../../combat/combat.js";
-import { rollDamageDice, rollToHit } from "../../combat/damage.js";
-import { ENEMY_STATS } from "../../enemies/enemyStats.js";
-import { buildEventLog } from "../../events.js";
-import type { Direction, Enemy, GameState } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
-import { calculatePlayerDamageBonus } from "../equipment/equipmentStats.js";
-import { traceFlight } from "../throw.js";
+} from "../../balance.ts";
+import { applyEnemyHit } from "../../combat/combat.ts";
+import { rollDamageDice, rollToHit } from "../../combat/damage.ts";
+import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
+import { buildEventLog } from "../../events.ts";
+import type { Direction, Enemy, GameState } from "../../state.ts";
+import { nameEnemy } from "../../vision.ts";
+import { calculatePlayerDamageBonus } from "../equipment/equipmentStats.ts";
+import { traceFlight } from "../throw.ts";
 
 /**
  * A wand of slow monster on the nearest visible enemy, as original Rogue's

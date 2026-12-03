@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { GameState } from "../game/state.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { GameState } from "../game/state.ts";
 import {
 	createInitialBotMemory,
 	isCyclingInPlace,
 	updateMemoryForTurn,
-} from "./memory.js";
+} from "./memory.ts";
 
 const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 

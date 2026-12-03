@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../initialState.js";
-import type { HeldItem } from "../../state.js";
-import { applyUseIdentifyScroll } from "./identifyScrolls.js";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { HeldItem } from "../../state.ts";
+import { applyUseIdentifyScroll } from "./identifyScrolls.ts";
 
 const held: readonly HeldItem[] = [
 	{ itemId: 1, kind: "poison-potion" },

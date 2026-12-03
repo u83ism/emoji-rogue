@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../initialState.js";
-import { applyItemEffect } from "./itemEffect.js";
+import { buildArenaGameState } from "../initialState.ts";
+import { applyItemEffect } from "./itemEffect.ts";
 
 describe("applyItemEffect", () => {
 	it("hands each kind to its own effect — eating food fills the player", () => {

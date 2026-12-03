@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSeedArgument } from "./cliArgs.js";
+import { parseSeedArgument } from "./cliArgs.ts";
 
 describe("parseSeedArgument", () => {
 	it("returns the seed from --seed=<number>", () => {

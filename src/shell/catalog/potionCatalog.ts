@@ -12,9 +12,9 @@ import {
 	POISON_POTION_STRENGTH_LOSS_MAX,
 	SEE_INVISIBLE_POTION_DURATION,
 	STRENGTH_POTION_STRENGTH_GAIN,
-} from "../../game/balance.js";
-import type { PotionKind } from "../../game/events.js";
-import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.js";
+} from "../../game/balance.ts";
+import type { PotionKind } from "../../game/events.ts";
+import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.ts";
 
 // The potion rows of the item catalog — composed into ITEM_CATALOG in
 // itemCatalog.ts. Same rules as catalogData.ts: numbers interpolated from

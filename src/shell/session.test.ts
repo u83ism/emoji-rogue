@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import { createNewSession, recordAction, toResumedSession } from "./session.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import { createNewSession, recordAction, toResumedSession } from "./session.ts";
 
 describe("createNewSession", () => {
 	it("records a replay from the given seed, on original Rogue's 80x24 level", () => {

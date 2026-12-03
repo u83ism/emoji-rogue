@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { RankingEntry } from "./ranking.js";
-import { buildRankingContent, parseRankingContent } from "./rankingFormat.js";
+import type { RankingEntry } from "./ranking.ts";
+import { buildRankingContent, parseRankingContent } from "./rankingFormat.ts";
 
 const ENTRY: RankingEntry = {
 	score: 1234,

@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { encodePointKey } from "../pointkey.js";
-import { createRng as createAppearanceRng, seedToState } from "../rng.js";
-import { PLAYER_MAX_HP, PLAYER_START_STRENGTH } from "./balance.js";
-import { buildArenaGameState } from "./initialState.js";
-import { rollItemAppearances } from "./items/appearances.js";
-import type { Enemy, GameState } from "./state.js";
+import { encodePointKey } from "../pointkey.ts";
+import { createRng as createAppearanceRng, seedToState } from "../rng.ts";
+import { PLAYER_MAX_HP, PLAYER_START_STRENGTH } from "./balance.ts";
+import { buildArenaGameState } from "./initialState.ts";
+import { rollItemAppearances } from "./items/appearances.ts";
+import type { Enemy, GameState } from "./state.ts";
 import {
 	computePlayerVisiblePoints,
 	deriveExploredState,
 	findVisibleEnemies,
 	nameEnemy,
-} from "./vision.js";
+} from "./vision.ts";
 
 /**
  * A 7x3 corridor (column-major): one walkable row at y=1, cut in half by a

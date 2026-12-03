@@ -1,15 +1,15 @@
 import licenseText from "../license.txt?raw";
-import { buildReplayFileContent } from "../src/game/format/replayFormat.js";
+import { buildReplayFileContent } from "../src/game/format/replayFormat.ts";
 import {
 	buildSaveFileContent,
 	parseSaveFileContent,
-} from "../src/game/format/saveFormat.js";
-import { parseSeedArgument } from "../src/shell/cliArgs.js";
+} from "../src/game/format/saveFormat.ts";
+import { parseSeedArgument } from "../src/shell/cliArgs.ts";
 import {
 	buildRankingContent,
 	parseRankingContent,
-} from "../src/shell/ranking/rankingFormat.js";
-import type { Platform } from "../src/shell/screens/platform.js";
+} from "../src/shell/ranking/rankingFormat.ts";
+import type { Platform } from "../src/shell/screens/platform.ts";
 
 // The browser's Platform: the same save and replay formats as the CLI's
 // files, kept in localStorage; the seed comes from `?seed=`; and leaving

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.js";
-import { drawLevelRooms, LEVEL_CELLS } from "./levelRooms.js";
+import { createRng } from "../../../rng.ts";
+import { drawLevelRooms, LEVEL_CELLS } from "./levelRooms.ts";
 
 const SEEDS = Array.from({ length: 300 }, (_, index) => index * 7919 + 1);
 

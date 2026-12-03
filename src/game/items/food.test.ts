@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../advanceTurn.js";
+import { advanceTurn } from "../advanceTurn.ts";
 import {
 	FOOD_AWFUL_CHANCE_PERCENT,
 	FOOD_RATION_RESTORE_MAX,
 	FOOD_RATION_RESTORE_MIN,
 	PLAYER_MAX_FOOD,
-} from "../balance.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { GameState } from "../state.js";
-import { applyUseFood } from "./food.js";
+} from "../balance.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { GameState } from "../state.ts";
+import { applyUseFood } from "./food.ts";
 
 const buildState = (playerFood: number): GameState => ({
 	...buildArenaGameState(9, 3, 1),

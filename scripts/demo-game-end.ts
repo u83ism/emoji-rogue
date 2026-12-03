@@ -11,21 +11,21 @@
 // game's own size (160 columns or more).
 import { render, useApp, useInput } from "ink";
 import React, { useState } from "react";
-import { INVENTORY_CAPACITY } from "../src/game/balance.js";
-import { POTION_KIND_VALUES, SCROLL_KIND_VALUES } from "../src/game/events.js";
+import { INVENTORY_CAPACITY } from "../src/game/balance.ts";
+import { POTION_KIND_VALUES, SCROLL_KIND_VALUES } from "../src/game/events.ts";
 import {
 	buildDungeonGameState,
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
-} from "../src/game/index.js";
-import type { GameState, HeldItem } from "../src/game/state.js";
-import { parseTerminalProfile } from "../src/renderer/index.js";
+} from "../src/game/index.ts";
+import type { GameState, HeldItem } from "../src/game/state.ts";
+import { parseTerminalProfile } from "../src/renderer/index.ts";
 import {
 	buildRankingEntry,
 	type RankingEntry,
-} from "../src/shell/ranking/ranking.js";
-import type { GameEndPage } from "../src/shell/screens/gameEnd/gameEndSteps.js";
-import { GameEndView } from "../src/shell/screens/gameEnd/gameEndView.js";
+} from "../src/shell/ranking/ranking.ts";
+import type { GameEndPage } from "../src/shell/screens/gameEnd/gameEndSteps.ts";
+import { GameEndView } from "../src/shell/screens/gameEnd/gameEndView.tsx";
 
 const seed = Number(process.argv[2] ?? Date.now());
 const baseState = buildDungeonGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, seed);

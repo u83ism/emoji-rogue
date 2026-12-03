@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import type { GameState } from "../../game/state.js";
-import { App } from "./app.js";
-import type { Platform } from "./platform.js";
+import type { GameState } from "../../game/state.ts";
+import { App } from "./app.tsx";
+import type { Platform } from "./platform.ts";
 
 const ENTER = "\r";
 

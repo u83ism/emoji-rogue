@@ -1,17 +1,17 @@
-import { UNARMORED_ARMOR_CLASS } from "../../game/balance.js";
-import type { DamageDice } from "../../game/combat/damage.js";
-import { ITEM_GLYPHS } from "../../game/emoji/glyphs.js";
+import { UNARMORED_ARMOR_CLASS } from "../../game/balance.ts";
+import type { DamageDice } from "../../game/combat/damage.ts";
+import { ITEM_GLYPHS } from "../../game/emoji/glyphs.ts";
 import {
 	ARMOR_KIND_VALUES,
 	type ArmorKind,
 	WEAPON_KIND_VALUES,
-} from "../../game/events.js";
+} from "../../game/events.ts";
 import {
 	ARMOR_STATS,
 	WEAPON_STATS,
-} from "../../game/items/equipment/equipmentKinds.js";
-import { ARMOR_WORTH } from "../../game/items/itemWorth.js";
-import { EQUIPMENT_NAMES } from "../gameNames.js";
+} from "../../game/items/equipment/equipmentKinds.ts";
+import { ARMOR_WORTH } from "../../game/items/itemWorth.ts";
+import { EQUIPMENT_NAMES } from "../gameNames.ts";
 
 // The catalog's weapon and armor sections (catalog.ts assembles the whole
 // page) — split out once catalog.ts reached the 200-line structure limit.

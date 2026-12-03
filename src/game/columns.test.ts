@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEmptyColumns, buildUnexploredColumns } from "./columns.js";
+import { buildEmptyColumns, buildUnexploredColumns } from "./columns.ts";
 
 describe("column builders", () => {
 	it("buildEmptyColumns creates one empty column per x", () => {

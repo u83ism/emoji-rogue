@@ -1,5 +1,5 @@
 import type { Key } from "ink";
-import type { Action, Direction } from "./state.js";
+import type { Action, Direction } from "./state.ts";
 
 const moveAction = (direction: Direction): Action => ({
 	type: "move",

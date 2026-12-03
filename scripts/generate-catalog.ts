@@ -5,7 +5,7 @@
 // match the generator's output, so a balance change without regeneration
 // fails `npm test`.
 import { writeFileSync } from "node:fs";
-import { buildCatalogHtml, buildCatalogMarkdown } from "../src/game/index.js";
+import { buildCatalogHtml, buildCatalogMarkdown } from "../src/game/index.ts";
 
 writeFileSync("docs/catalog.md", buildCatalogMarkdown(), "utf8");
 writeFileSync("web/catalog.html", buildCatalogHtml(), "utf8");

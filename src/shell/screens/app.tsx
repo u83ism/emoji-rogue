@@ -1,33 +1,33 @@
 import { useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
-import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.js";
-import type { GameState } from "../../game/state.js";
-import { useInventoryInteraction } from "../inventoryInteraction.js";
-import { useRanking } from "../ranking/useRanking.js";
+import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
+import type { GameState } from "../../game/state.ts";
+import { useInventoryInteraction } from "../inventoryInteraction.ts";
+import { useRanking } from "../ranking/useRanking.ts";
 import {
 	createNewSession,
 	recordAction,
 	type Session,
 	toResumedSession,
-} from "../session.js";
-import { SAVE_DISCARDED_NOTICE } from "../systemMessages.js";
-import { listGameEndPages } from "./gameEnd/gameEndSteps.js";
-import type { Platform } from "./platform.js";
-import { advanceScreen } from "./screen.js";
+} from "../session.ts";
+import { SAVE_DISCARDED_NOTICE } from "../systemMessages.ts";
+import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
+import type { Platform } from "./platform.ts";
+import { advanceScreen } from "./screen.ts";
 import {
 	PLAYING_SCREEN,
 	type Screen,
 	type ScreenEffect,
 	TITLE_SCREEN,
-} from "./screenTypes.js";
-import { ScreenView } from "./screenView.js";
-import { resolvePlayerName } from "./setupSteps.js";
+} from "./screenTypes.ts";
+import { ScreenView } from "./screenView.tsx";
+import { resolvePlayerName } from "./setupSteps.ts";
 import {
 	calculateFits,
 	TerminalTooSmall,
 	useTerminalSize,
-} from "./terminalFit.js";
-import { buildTextPages } from "./textPages/textPages.js";
+} from "./terminalFit.tsx";
+import { buildTextPages } from "./textPages/textPages.ts";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,
 // 図鑑, license), dispatches actions into the pure reducer while a run is on screen,

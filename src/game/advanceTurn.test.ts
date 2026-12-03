@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { at } from "../indexing.js";
-import { createRng, stepUniform } from "../rng.js";
-import { advanceTurn } from "./advanceTurn.js";
-import { AMULET_FLOOR, PLAYER_MAX_HP, PLAYER_START_FOOD } from "./balance.js";
-import { buildFrameGrid } from "./emoji/frame.js";
-import { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
-import type { Action, Direction, Enemy, GameState, HeldItem } from "./state.js";
+import { at } from "../indexing.ts";
+import { createRng, stepUniform } from "../rng.ts";
+import { advanceTurn } from "./advanceTurn.ts";
+import { AMULET_FLOOR, PLAYER_MAX_HP, PLAYER_START_FOOD } from "./balance.ts";
+import { buildFrameGrid } from "./emoji/frame.ts";
+import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
+import type { Action, Direction, Enemy, GameState, HeldItem } from "./state.ts";
 
 /** Fixture enemy HP — more than any one player hit in these tests removes. */
 const TEST_ENEMY_HP = 30;

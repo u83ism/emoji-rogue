@@ -1,7 +1,7 @@
-import { applyRoomEntryWake } from "../../enemies/wakeMonster.js";
-import { buildEventLog } from "../../events.js";
-import type { Direction, GameState } from "../../state.js";
-import { deriveExploredState, findPlayerRoom } from "../../vision.js";
+import { applyRoomEntryWake } from "../../enemies/wakeMonster.ts";
+import { buildEventLog } from "../../events.ts";
+import type { Direction, GameState } from "../../state.ts";
+import { deriveExploredState, findPlayerRoom } from "../../vision.ts";
 
 /**
  * A wand of light, as original Rogue's do_zap() (WS_LIGHT): the room the

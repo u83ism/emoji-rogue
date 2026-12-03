@@ -6,11 +6,11 @@ import {
 	PLAYER_WEAK_THRESHOLD,
 	RING_FOOD_USE,
 	STARVATION_TURNS,
-} from "../balance.js";
-import type { ItemKind } from "../events.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { GameState, HeldItem } from "../state.js";
-import { applyHungerTick } from "./hunger.js";
+} from "../balance.ts";
+import type { ItemKind } from "../events.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { GameState, HeldItem } from "../state.ts";
+import { applyHungerTick } from "./hunger.ts";
 
 const equippedRing = (
 	kind: Extract<

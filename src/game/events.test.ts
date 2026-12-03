@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEventLog, EVENT_LOG_LIMIT, type GameEvent } from "./events.js";
+import { buildEventLog, EVENT_LOG_LIMIT, type GameEvent } from "./events.ts";
 
 const hit = (damage: number): GameEvent => ({
 	type: "player-hit",

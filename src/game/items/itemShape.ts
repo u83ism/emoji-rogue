@@ -6,8 +6,8 @@ import {
 	type RingKind,
 	type ValuedRingKind,
 	type WandKind,
-} from "../events.js";
-import type { HeldItem, Item } from "../state.js";
+} from "../events.ts";
+import type { HeldItem, Item } from "../state.ts";
 
 // The one place that sorts the item kinds into the shapes HeldItem and Item
 // take (weapon, armor, two kinds of ring, wand, the rest). Code that only

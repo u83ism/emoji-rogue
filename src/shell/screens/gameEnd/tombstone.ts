@@ -1,8 +1,8 @@
 import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
-} from "../../../renderer/index.js";
-import { calculateTextWidth, wrapText } from "../textPages/pagination.js";
+} from "../../../renderer/index.ts";
+import { calculateTextWidth, wrapText } from "../textPages/pagination.ts";
 
 // The tombstone a death ends on — original Rogue's rip[] (rip.c's death()),
 // drawn in emoji tiles like the title's logo (本人, 2026-12-03): a stone of

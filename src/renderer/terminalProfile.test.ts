@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	formatGlyphForTerminal,
 	parseTerminalProfile,
-} from "./terminalProfile.js";
+} from "./terminalProfile.ts";
 
 describe("formatGlyphForTerminal", () => {
 	it("pads a Unicode 13+ glyph with one space in the vscode profile", () => {

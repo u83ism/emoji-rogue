@@ -1,11 +1,11 @@
 import {
 	INVENTORY_CAPACITY,
 	PLAYER_HUNGER_WARNING_THRESHOLD,
-} from "../game/balance.js";
-import { isFoodKind } from "../game/events.js";
-import type { GameState, Position } from "../game/state.js";
-import { encodePointKey } from "../pointkey.js";
-import { findNearestReachableTarget } from "./pathfinding.js";
+} from "../game/balance.ts";
+import { isFoodKind } from "../game/events.ts";
+import type { GameState, Position } from "../game/state.ts";
+import { encodePointKey } from "../pointkey.ts";
+import { findNearestReachableTarget } from "./pathfinding.ts";
 
 export type BotGoalKind = "loot" | "stairs";
 

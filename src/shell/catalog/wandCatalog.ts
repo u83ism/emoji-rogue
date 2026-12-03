@@ -5,9 +5,9 @@ import {
 	MAGIC_MISSILE_DAMAGE_DICE,
 	WAND_CHARGES_MAX,
 	WAND_CHARGES_MIN,
-} from "../../game/balance.js";
-import type { WandKind } from "../../game/events.js";
-import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.js";
+} from "../../game/balance.ts";
+import type { WandKind } from "../../game/events.ts";
+import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.ts";
 
 /** How many zaps a found wand holds — appended to every wand's effect. */
 const WAND_CHARGES_TEXT = `使える回数は${WAND_CHARGES_MIN}〜${WAND_CHARGES_MAX}回で、尽きると振っても何も起きない(杖は残る)`;

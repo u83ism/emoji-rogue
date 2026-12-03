@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateTextWidth, paginateBlocks, wrapText } from "./pagination.js";
+import { calculateTextWidth, paginateBlocks, wrapText } from "./pagination.ts";
 
 describe("calculateTextWidth", () => {
 	it("counts ASCII as one column and Japanese or emoji as two", () => {

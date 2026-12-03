@@ -1,8 +1,8 @@
-import { at } from "../../indexing.js";
-import type { RngState } from "../../rng.js";
-import { calculatePoisonSaveChancePercent } from "../balance.js";
-import type { GameState, HeldItem } from "../state.js";
-import { rollToHit } from "./damage.js";
+import { at } from "../../indexing.ts";
+import type { RngState } from "../../rng.ts";
+import { calculatePoisonSaveChancePercent } from "../balance.ts";
+import type { GameState, HeldItem } from "../state.ts";
+import { rollToHit } from "./damage.ts";
 
 /** Strength never leaves this range — original Rogue's add_str(). */
 export const STRENGTH_MIN = 3;

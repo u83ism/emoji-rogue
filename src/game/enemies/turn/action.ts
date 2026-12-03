@@ -1,16 +1,16 @@
-import { type RngState, stepUniform } from "../../../rng.js";
-import { isWithinReach } from "../../directions.js";
-import type { EnemyName, GameEvent } from "../../events.js";
-import type { Enemy, GameState, HeldItem, Position } from "../../state.js";
-import { resolveDragonFlame } from "../abilities/dragonFlame.js";
-import { resolveAdjacentAction } from "./adjacentAction.js";
-import { ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.js";
+import { type RngState, stepUniform } from "../../../rng.ts";
+import { isWithinReach } from "../../directions.ts";
+import type { EnemyName, GameEvent } from "../../events.ts";
+import type { Enemy, GameState, HeldItem, Position } from "../../state.ts";
+import { resolveDragonFlame } from "../abilities/dragonFlame.ts";
+import { resolveAdjacentAction } from "./adjacentAction.ts";
+import { ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.ts";
 import {
 	isScareTile,
 	resolveEnemyMovement,
 	stepChase,
 	stepWandering,
-} from "./enemyMovement.js";
+} from "./enemyMovement.ts";
 
 /**
  * Everything the enemies' turn has changed on the player's side so far,

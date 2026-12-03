@@ -1,10 +1,10 @@
 import {
 	EXTRA_HEALING_POTION_DICE_SIDES,
 	HEAL_POTION_DICE_SIDES,
-} from "../../balance.js";
-import { rollDamageDice } from "../../combat/damage.js";
-import { buildEventLog, type GameEvent } from "../../events.js";
-import type { GameState } from "../../state.js";
+} from "../../balance.ts";
+import { rollDamageDice } from "../../combat/damage.ts";
+import { buildEventLog, type GameEvent } from "../../events.ts";
+import type { GameState } from "../../state.ts";
 
 const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
 	...state,

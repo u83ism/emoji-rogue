@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.js";
+import { createRng } from "../../rng.ts";
 import {
 	FAINT_CHANCE_PERCENT,
 	FAINT_TURNS_MAX,
@@ -7,10 +7,10 @@ import {
 	PLAYER_WEAK_THRESHOLD,
 	RING_FOOD_USE,
 	STARVATION_TURNS,
-} from "../balance.js";
-import { buildEventLog, type GameEvent } from "../events.js";
-import { findWornRings } from "../items/rings/rings.js";
-import type { GameState } from "../state.js";
+} from "../balance.ts";
+import { buildEventLog, type GameEvent } from "../events.ts";
+import { findWornRings } from "../items/rings/rings.ts";
+import type { GameState } from "../state.ts";
 
 /**
  * Original Rogue's hungry_state, which io.c's status() shows as

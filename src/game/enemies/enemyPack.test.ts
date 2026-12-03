@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { Enemy, GameState, Item } from "../state.js";
-import { applyEnemyPickups, findItemGoal } from "./enemyPack.js";
+import { createRng } from "../../rng.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { Enemy, GameState, Item } from "../state.ts";
+import { applyEnemyPickups, findItemGoal } from "./enemyPack.ts";
 
 const monster = (kind: Enemy["kind"], x: number, y: number): Enemy => ({
 	x,

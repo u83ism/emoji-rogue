@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../../rng.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy, GameState } from "../../state.js";
-import { applyMedusaGaze } from "./medusaGaze.js";
+import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { applyMedusaGaze } from "./medusaGaze.ts";
 
 const medusa = (x: number, y: number): Enemy => ({
 	x,

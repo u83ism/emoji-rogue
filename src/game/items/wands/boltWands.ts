@@ -1,17 +1,17 @@
-import { stepUniform } from "../../../rng.js";
+import { stepUniform } from "../../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculateMagicSaveChancePercent,
 	calculatePlayerMagicSaveChancePercent,
-} from "../../balance.js";
-import { applyEnemyHit } from "../../combat/combat.js";
-import { calculateStrengthDamageBonus } from "../../combat/strength.js";
-import { DIRECTION_VECTORS } from "../../directions.js";
-import { ENEMY_STATS } from "../../enemies/enemyStats.js";
-import { type BoltKind, buildEventLog, type GameEvent } from "../../events.js";
-import type { Direction, GameState, Position } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
-import { sumRingBonus } from "../equipment/equipmentStats.js";
+} from "../../balance.ts";
+import { applyEnemyHit } from "../../combat/combat.ts";
+import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
+import { DIRECTION_VECTORS } from "../../directions.ts";
+import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
+import { type BoltKind, buildEventLog, type GameEvent } from "../../events.ts";
+import type { Direction, GameState, Position } from "../../state.ts";
+import { nameEnemy } from "../../vision.ts";
+import { sumRingBonus } from "../equipment/equipmentStats.ts";
 
 /** Original Rogue's BOLT_LENGTH: how many tiles a bolt flies. */
 const BOLT_LENGTH = 6;

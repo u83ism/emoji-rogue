@@ -1,13 +1,13 @@
-import { INVENTORY_CAPACITY } from "../../balance.js";
-import { buildEventLog, hasItemIdentity } from "../../events.js";
-import type { GameState } from "../../state.js";
-import { toItemEventPayload } from "../equipment/equipmentKinds.js";
-import { toHeldItem } from "./heldItemFactory.js";
+import { INVENTORY_CAPACITY } from "../../balance.ts";
+import { buildEventLog, hasItemIdentity } from "../../events.ts";
+import type { GameState } from "../../state.ts";
+import { toItemEventPayload } from "../equipment/equipmentKinds.ts";
+import { toHeldItem } from "./heldItemFactory.ts";
 import {
 	addToInventory,
 	findStackTarget,
 	replaceHeldItem,
-} from "./inventory.js";
+} from "./inventory.ts";
 
 /**
  * Picks up the item under the player's feet into inventory, if any — no

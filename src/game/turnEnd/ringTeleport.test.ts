@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../rng.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { GameState } from "../state.js";
-import { applyTeleportationRingTick } from "./ringTeleport.js";
+import { type RngState, seedToState, stepUniform } from "../../rng.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { GameState } from "../state.ts";
+import { applyTeleportationRingTick } from "./ringTeleport.ts";
 
 const withRing = (rng: RngState): GameState => ({
 	...buildArenaGameState(15, 15, 1),

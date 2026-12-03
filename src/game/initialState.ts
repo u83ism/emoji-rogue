@@ -1,4 +1,4 @@
-import { createRng, seedToState } from "../rng.js";
+import { createRng, seedToState } from "../rng.ts";
 import {
 	PLAYER_MAX_HP,
 	PLAYER_START_FOOD,
@@ -6,15 +6,15 @@ import {
 	STARTING_ARROWS_MAX,
 	STARTING_ARROWS_MIN,
 	WANDERER_DELAY_TURNS,
-} from "./balance.js";
-import { buildArenaColumns, buildUnexploredColumns } from "./columns.js";
-import { applyRoomEntryWake } from "./enemies/wakeMonster.js";
-import { buildFloorLayout } from "./floor/layout.js";
-import { rollItemAppearances } from "./items/appearances.js";
-import { buildStartingInventory } from "./items/startingInventory.js";
-import type { GameState, Position, Stairs } from "./state.js";
-import { drawWandererDelay } from "./turnEnd/wanderer.js";
-import { deriveExploredState } from "./vision.js";
+} from "./balance.ts";
+import { buildArenaColumns, buildUnexploredColumns } from "./columns.ts";
+import { applyRoomEntryWake } from "./enemies/wakeMonster.ts";
+import { buildFloorLayout } from "./floor/layout.ts";
+import { rollItemAppearances } from "./items/appearances.ts";
+import { buildStartingInventory } from "./items/startingInventory.ts";
+import type { GameState, Position, Stairs } from "./state.ts";
+import { drawWandererDelay } from "./turnEnd/wanderer.ts";
+import { deriveExploredState } from "./vision.ts";
 
 /**
  * A level's size in tiles, as original Rogue's: the whole 80x24 screen (NUMCOLS x NUMLINES), its message

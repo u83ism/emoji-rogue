@@ -1,18 +1,18 @@
-import type { Direction, GameState, HeldItem } from "../state.js";
+import type { Direction, GameState, HeldItem } from "../state.ts";
 import {
 	applyToggleArmorEquip,
 	applyToggleWeaponEquip,
-} from "./equipment/equipment.js";
+} from "./equipment/equipment.ts";
 import {
 	applyUseEnchantArmorScroll,
 	applyUseEnchantWeaponScroll,
 	applyUseProtectArmorScroll,
 	applyUseRemoveCurseScroll,
-} from "./equipment/equipmentScrolls.js";
-import { applyUseFood } from "./food.js";
-import { applyUsePotion } from "./potions/potions.js";
-import { applyToggleRingEquip } from "./rings/rings.js";
-import { applyUseIdentifyScroll } from "./scrolls/identifyScrolls.js";
+} from "./equipment/equipmentScrolls.ts";
+import { applyUseFood } from "./food.ts";
+import { applyUsePotion } from "./potions/potions.ts";
+import { applyToggleRingEquip } from "./rings/rings.ts";
+import { applyUseIdentifyScroll } from "./scrolls/identifyScrolls.ts";
 import {
 	applyUseAggravateMonstersScroll,
 	applyUseConfuseMonsterScroll,
@@ -23,27 +23,27 @@ import {
 	applyUseScareMonsterScroll,
 	applyUseSleepScroll,
 	applyUseTeleportScroll,
-} from "./scrolls/scrolls.js";
+} from "./scrolls/scrolls.ts";
 import {
 	applyUseColdWand,
 	applyUseFireWand,
 	applyUseLightningWand,
-} from "./wands/boltWands.js";
-import { applyUseDrainLifeWand } from "./wands/drainWand.js";
-import { applyUseLightWand } from "./wands/lightWand.js";
-import { applyUsePolymorphWand } from "./wands/polymorphWand.js";
+} from "./wands/boltWands.ts";
+import { applyUseDrainLifeWand } from "./wands/drainWand.ts";
+import { applyUseLightWand } from "./wands/lightWand.ts";
+import { applyUsePolymorphWand } from "./wands/polymorphWand.ts";
 import {
 	applyUseCancellationWand,
 	applyUseInvisibilityWand,
 	applyUseTeleportToWand,
 	applyUseTeleportWand,
-} from "./wands/teleportWands.js";
+} from "./wands/teleportWands.ts";
 import {
 	applyUseHasteMonsterWand,
 	applyUseMagicMissileWand,
 	applyUseNothingWand,
 	applyUseSlowWand,
-} from "./wands/wands.js";
+} from "./wands/wands.ts";
 
 /**
  * The per-item effect. Deliberately exhaustive with no default: adding an

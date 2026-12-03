@@ -1,21 +1,21 @@
-import { createRng, type RngState } from "../rng.js";
+import { createRng, type RngState } from "../rng.ts";
 import {
 	ARROW_TRAP_DAMAGE_DICE,
 	BEAR_TRAP_STUCK_TURNS,
 	DART_TRAP_DAMAGE_DICE,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
-} from "./balance.js";
-import { rollDamageDice, rollToHit } from "./combat/damage.js";
+} from "./balance.ts";
+import { rollDamageDice, rollToHit } from "./combat/damage.ts";
 import {
 	calculateArrowTrapHitChancePercent,
 	calculateDartTrapHitChancePercent,
-} from "./combat/hitChance.js";
-import { isStrengthSustained, resolvePoisonDrain } from "./combat/strength.js";
-import { buildEventLog, type GameEvent, type TrapKind } from "./events.js";
-import { descendStairs } from "./floor/transitions.js";
-import { resolveArmorRust } from "./items/equipment/armorRust.js";
-import type { GameState, Item } from "./state.js";
-import { applyRandomTeleport } from "./teleport.js";
+} from "./combat/hitChance.ts";
+import { isStrengthSustained, resolvePoisonDrain } from "./combat/strength.ts";
+import { buildEventLog, type GameEvent, type TrapKind } from "./events.ts";
+import { descendStairs } from "./floor/transitions.ts";
+import { resolveArmorRust } from "./items/equipment/armorRust.ts";
+import type { GameState, Item } from "./state.ts";
+import { applyRandomTeleport } from "./teleport.ts";
 
 /** How many different sensations a mysterious trap can give (original Rogue's T_MYST: \`rnd(11)\`). */
 const MYSTERY_VARIANTS = 11;

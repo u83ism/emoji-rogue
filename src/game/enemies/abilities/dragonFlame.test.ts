@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy, GameState } from "../../state.js";
-import { advanceEnemies } from "../enemies.js";
+import { seedToState, stepUniform } from "../../../rng.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { advanceEnemies } from "../enemies.ts";
 
 const dragon = (x: number, y: number): Enemy => ({
 	x,

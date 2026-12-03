@@ -1,10 +1,10 @@
-import type { Rng } from "../../rng.js";
+import type { Rng } from "../../rng.ts";
 import {
 	FOUND_BONUS_ADJUSTMENT_MAX,
 	FOUND_BONUS_ADJUSTMENT_MIN,
-} from "../balance.js";
-import { isValuedRingKind, type RingKind } from "../events.js";
-import type { Item, Position } from "../state.js";
+} from "../balance.ts";
+import { isValuedRingKind, type RingKind } from "../events.ts";
+import type { Item, Position } from "../state.ts";
 
 // The random rolls behind a found item's identity — which weighted kind,
 // how cursed or enchanted, a ring's value — split out of heldItemFactory.ts

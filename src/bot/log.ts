@@ -1,6 +1,6 @@
-import type { GameEvent } from "../game/events.js";
-import type { Action, GameState } from "../game/state.js";
-import type { BotGoal } from "./goals.js";
+import type { GameEvent } from "../game/events.ts";
+import type { Action, GameState } from "../game/state.ts";
+import type { BotGoal } from "./goals.ts";
 
 /**
  * One structured, pure-data line per turn for offline analysis — the driver

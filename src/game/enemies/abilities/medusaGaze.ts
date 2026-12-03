@@ -1,12 +1,12 @@
-import { stepUniform } from "../../../rng.js";
+import { stepUniform } from "../../../rng.ts";
 import {
 	CONFUSION_POTION_DURATION,
 	calculatePlayerMagicSaveChancePercent,
-} from "../../balance.js";
-import { buildEventLog } from "../../events.js";
-import { sumRingBonus } from "../../items/equipment/equipmentStats.js";
-import type { Enemy, GameState } from "../../state.js";
-import { findPlayerRoom } from "../../vision.js";
+} from "../../balance.ts";
+import { buildEventLog } from "../../events.ts";
+import { sumRingBonus } from "../../items/equipment/equipmentStats.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { findPlayerRoom } from "../../vision.ts";
 
 /** Original Rogue's LAMPDIST: how near (squared distance below this) a medusa must be to gaze from the dark. */
 const LAMP_DISTANCE_SQUARED = 3;

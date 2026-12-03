@@ -4,8 +4,8 @@
 // lives in enemies/enemyStats.ts, and what stays here is the player's side
 // plus the knobs of this game's own mechanics.
 
-import type { DamageDice } from "./combat/damage.js";
-import type { RingKind } from "./events.js";
+import type { DamageDice } from "./combat/damage.ts";
+import type { RingKind } from "./events.ts";
 
 /** Original Rogue's starting hit points (INIT_STATS). */
 export const PLAYER_MAX_HP = 12;

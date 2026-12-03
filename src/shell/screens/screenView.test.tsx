@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../game/initialState.js";
-import type { Screen } from "./screenTypes.js";
-import { ScreenView } from "./screenView.js";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { Screen } from "./screenTypes.ts";
+import { ScreenView } from "./screenView.tsx";
 
 const session = { state: buildArenaGameState(9, 3, 1), replay: undefined };
 const closedInventory = {

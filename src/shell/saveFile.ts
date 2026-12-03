@@ -4,8 +4,8 @@ import { dirname, join } from "node:path";
 import {
 	buildSaveFileContent,
 	parseSaveFileContent,
-} from "../game/format/saveFormat.js";
-import type { GameState } from "../game/state.js";
+} from "../game/format/saveFormat.ts";
+import type { GameState } from "../game/state.ts";
 
 // Shell-side file effects around the pure save format (src/game/format/saveFormat.ts).
 // The path parameter exists for tests; the game always uses the default.

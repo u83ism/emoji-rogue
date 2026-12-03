@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../../rng.js";
-import { advanceTurn } from "../../advanceTurn.js";
+import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
+import { advanceTurn } from "../../advanceTurn.ts";
 import {
 	calculateMagicSaveChancePercent,
 	MAGIC_MISSILE_DAMAGE_BONUS,
 	PLAYER_START_STRENGTH,
-} from "../../balance.js";
-import { calculateStrengthDamageBonus } from "../../combat/strength.js";
-import { ENEMY_STATS } from "../../enemies/enemyStats.js";
-import type { EnemyKind } from "../../events.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy } from "../../state.js";
-import { applyMagicMissileWandStrike } from "./wands.js";
+} from "../../balance.ts";
+import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
+import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
+import type { EnemyKind } from "../../events.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy } from "../../state.ts";
+import { applyMagicMissileWandStrike } from "./wands.ts";
 
 /** add_dam[] for the starting strength of 16. */
 const START_STRENGTH_DAMAGE = calculateStrengthDamageBonus(

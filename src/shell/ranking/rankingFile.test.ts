@@ -7,7 +7,7 @@ import {
 	loadRanking,
 	savePlayerName,
 	saveRanking,
-} from "./rankingFile.js";
+} from "./rankingFile.ts";
 
 let testDirectory: string;
 

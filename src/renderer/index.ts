@@ -1,12 +1,12 @@
-export type { Cell, TileGlyphs } from "./cell.js";
-export type { GameScreenProps } from "./GameScreen.js";
-export { GameScreen } from "./GameScreen.js";
-export type { MapRowProps } from "./MapRow.js";
-export { MapRow } from "./MapRow.js";
-export type { CellRun } from "./runs.js";
-export { groupIntoRuns } from "./runs.js";
-export type { TerminalProfile } from "./terminalProfile.js";
+export type { Cell, TileGlyphs } from "./cell.ts";
+export type { GameScreenProps } from "./GameScreen.tsx";
+export { GameScreen } from "./GameScreen.tsx";
+export type { MapRowProps } from "./MapRow.tsx";
+export { MapRow } from "./MapRow.tsx";
+export type { CellRun } from "./runs.ts";
+export { groupIntoRuns } from "./runs.ts";
+export type { TerminalProfile } from "./terminalProfile.ts";
 export {
 	formatGlyphForTerminal,
 	parseTerminalProfile,
-} from "./terminalProfile.js";
+} from "./terminalProfile.ts";

@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { at } from "../../../indexing.js";
-import { createRng } from "../../../rng.js";
-import { advanceTurn } from "../../advanceTurn.js";
-import { INVENTORY_CAPACITY } from "../../balance.js";
+import { at } from "../../../indexing.ts";
+import { createRng } from "../../../rng.ts";
+import { advanceTurn } from "../../advanceTurn.ts";
+import { INVENTORY_CAPACITY } from "../../balance.ts";
 import {
 	ITEM_KIND_VALUES,
 	isRingKind,
 	isValuedRingKind,
 	isWandKind,
-} from "../../events.js";
+} from "../../events.ts";
 import {
 	buildArenaGameState,
 	buildDungeonGameState,
-} from "../../initialState.js";
-import type { Action, Direction, HeldItem } from "../../state.js";
-import { buildFloorItem } from "./heldItemFactory.js";
+} from "../../initialState.ts";
+import type { Action, Direction, HeldItem } from "../../state.ts";
+import { buildFloorItem } from "./heldItemFactory.ts";
 
 const move = (direction: Direction): Action => ({
 	type: "move",

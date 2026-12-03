@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.js";
-import { TREASURE_ROOM_MIN } from "../balance.js";
-import type { Position } from "../state.js";
-import type { Room } from "./terrain/roomShape.js";
-import { drawTreasureRoom } from "./treasureRoom.js";
+import { createRng, type Rng } from "../../rng.ts";
+import { TREASURE_ROOM_MIN } from "../balance.ts";
+import type { Position } from "../state.ts";
+import type { Room } from "./terrain/roomShape.ts";
+import { drawTreasureRoom } from "./treasureRoom.ts";
 
 /** Every roll at its lowest: the 1-in-20 treasure roll lands. */
 const createLowestRollRng = (): Rng => ({

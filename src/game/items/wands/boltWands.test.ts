@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy, GameState } from "../../state.js";
-import { applyBolt } from "./boltWands.js";
+import { seedToState, stepUniform } from "../../../rng.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { applyBolt } from "./boltWands.ts";
 
 const monster = (kind: Enemy["kind"], x: number, y: number): Enemy => ({
 	x,
@@ -84,7 +84,7 @@ describe("applyBolt", () => {
 
 describe("applyUseColdWand", () => {
 	it("fires a ice bolt the chosen way, spending a charge for nothing with no direction", async () => {
-		const { applyUseColdWand } = await import("./boltWands.js");
+		const { applyUseColdWand } = await import("./boltWands.ts");
 		const state = {
 			...buildArenaGameState(9, 3, 1),
 			enemies: [monster("zombie", 6, 1)],
@@ -103,7 +103,7 @@ describe("applyUseColdWand", () => {
 
 describe("applyUseLightningWand", () => {
 	it("fires a bolt bolt the chosen way, spending a charge for nothing with no direction", async () => {
-		const { applyUseLightningWand } = await import("./boltWands.js");
+		const { applyUseLightningWand } = await import("./boltWands.ts");
 		const state = {
 			...buildArenaGameState(9, 3, 1),
 			enemies: [monster("zombie", 6, 1)],

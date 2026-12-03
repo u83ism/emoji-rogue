@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatScoreSummary } from "./messages.js";
+import { formatScoreSummary } from "./messages.ts";
 
 describe("formatScoreSummary", () => {
 	it("includes the score, level, floor, gold, and amulet status", () => {

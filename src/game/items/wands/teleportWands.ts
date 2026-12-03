@@ -1,9 +1,9 @@
-import { DIRECTION_VECTORS } from "../../directions.js";
-import { removeDisguise } from "../../enemies/abilities/xerocDisguise.js";
-import { buildEventLog } from "../../events.js";
-import type { Direction, GameState } from "../../state.js";
-import { applyEnemyTeleport } from "../../teleport.js";
-import { traceFlight } from "../throw.js";
+import { DIRECTION_VECTORS } from "../../directions.ts";
+import { removeDisguise } from "../../enemies/abilities/xerocDisguise.ts";
+import { buildEventLog } from "../../events.ts";
+import type { Direction, GameState } from "../../state.ts";
+import { applyEnemyTeleport } from "../../teleport.ts";
+import { traceFlight } from "../throw.ts";
 
 /**
  * The wands that move a monster, hide it or strip its powers.

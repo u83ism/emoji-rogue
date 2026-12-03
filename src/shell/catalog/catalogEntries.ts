@@ -1,4 +1,4 @@
-import { buildCatalogMarkdown } from "./catalog.js";
+import { buildCatalogMarkdown } from "./catalog.ts";
 
 // The in-game 図鑑 (shell/screens/textPages/catalogPages.ts) reads the same document
 // as docs/catalog.md and demo/catalog.html, split back into sections and

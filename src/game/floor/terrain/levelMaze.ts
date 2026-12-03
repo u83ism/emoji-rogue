@@ -1,5 +1,5 @@
-import { encodePointKey } from "../../../pointkey.js";
-import type { Position } from "../../state.js";
+import { encodePointKey } from "../../../pointkey.ts";
+import type { Position } from "../../state.ts";
 
 /** The bounding box a maze room fills: rooms.c's r_pos and r_max. */
 export interface MazeBox {

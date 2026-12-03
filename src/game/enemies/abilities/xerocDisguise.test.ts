@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.js";
-import { advanceTurn } from "../../advanceTurn.js";
-import { AMULET_FLOOR } from "../../balance.js";
-import { buildSpawnedEnemy } from "../../floor/enemies.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy, GameState } from "../../state.js";
-import { drawXerocDisguise, XEROC_DISGUISES } from "./xerocDisguise.js";
+import { createRng } from "../../../rng.ts";
+import { advanceTurn } from "../../advanceTurn.ts";
+import { AMULET_FLOOR } from "../../balance.ts";
+import { buildSpawnedEnemy } from "../../floor/enemies.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { drawXerocDisguise, XEROC_DISGUISES } from "./xerocDisguise.ts";
 
 /** A 9x3 arena with a sleeping xeroc disguised as gold right of the player. */
 const buildXerocState = (overrides: Partial<GameState> = {}): GameState => {

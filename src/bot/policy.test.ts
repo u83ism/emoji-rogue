@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { Action, Enemy, GameState, Item } from "../game/state.js";
-import { createInitialBotMemory } from "./memory.js";
-import { decideAction, STAGNATION_QUIT_TURNS } from "./policy.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { Action, Enemy, GameState, Item } from "../game/state.ts";
+import { createInitialBotMemory } from "./memory.ts";
+import { decideAction, STAGNATION_QUIT_TURNS } from "./policy.ts";
 
 const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 

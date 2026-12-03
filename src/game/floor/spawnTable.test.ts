@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ITEM_KIND_VALUES } from "../events.js";
+import { ITEM_KIND_VALUES } from "../events.ts";
 import {
 	calculateItemDrawSharePercent,
 	ITEM_CATEGORY_TOTAL_WEIGHT,
 	ITEM_KIND_WEIGHTS,
 	pickByWeight,
-} from "./spawnTable.js";
+} from "./spawnTable.ts";
 
 describe("spawnTable", () => {
 	it("the category weights are original Rogue's things[], summing to 100", () => {

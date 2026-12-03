@@ -1,11 +1,11 @@
-import { advanceTurn } from "../game/advanceTurn.js";
-import type { Replay } from "../game/format/replay.js";
+import { advanceTurn } from "../game/advanceTurn.ts";
+import type { Replay } from "../game/format/replay.ts";
 import {
 	buildDungeonGameState,
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
-} from "../game/initialState.js";
-import type { Action, GameState } from "../game/state.js";
+} from "../game/initialState.ts";
+import type { Action, GameState } from "../game/state.ts";
 
 /** A run in progress, plus the bookkeeping main.tsx needs but GameState doesn't. */
 export interface Session {

@@ -1,4 +1,4 @@
-import { createRng, type RngState, stepUniform } from "../../rng.js";
+import { createRng, type RngState, stepUniform } from "../../rng.ts";
 
 export interface DamageRoll {
 	readonly damage: number;

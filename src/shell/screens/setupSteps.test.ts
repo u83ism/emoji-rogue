@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { ScreenKey } from "./screenTypes.js";
+import type { ScreenKey } from "./screenTypes.ts";
 import {
 	advanceSetup,
 	buildSetupScreen,
 	parseSeedText,
 	resolvePlayerName,
 	type SetupScreen,
-} from "./setupSteps.js";
+} from "./setupSteps.ts";
 
 const buildKey = (overrides: Partial<ScreenKey> = {}): ScreenKey => ({
 	upArrow: false,

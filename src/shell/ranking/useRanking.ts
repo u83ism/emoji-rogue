@@ -1,10 +1,10 @@
 import { useState } from "react";
-import type { GameState } from "../../game/state.js";
+import type { GameState } from "../../game/state.ts";
 import {
 	buildRankingEntry,
 	insertRankingEntry,
 	type RankingEntry,
-} from "./ranking.js";
+} from "./ranking.ts";
 
 // The app's hold on the ranking: the list as last read or written, and
 // where the run that just ended placed. Reading and writing go through the

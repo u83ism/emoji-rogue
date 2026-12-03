@@ -1,8 +1,8 @@
-import { createRng } from "../../rng.js";
-import { TELEPORTATION_RING_CHANCE_DENOMINATOR } from "../balance.js";
-import { findWornRings } from "../items/rings/rings.js";
-import type { GameState } from "../state.js";
-import { applyRandomTeleport } from "../teleport.js";
+import { createRng } from "../../rng.ts";
+import { TELEPORTATION_RING_CHANCE_DENOMINATOR } from "../balance.ts";
+import { findWornRings } from "../items/rings/rings.ts";
+import type { GameState } from "../state.ts";
+import { applyRandomTeleport } from "../teleport.ts";
 
 /**
  * Original Rogue's command(), after the daemons: each hand with a ring of

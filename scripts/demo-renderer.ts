@@ -12,8 +12,8 @@ import {
 	buildFrameGrid,
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
-} from "../src/game/index.js";
-import { GameScreen, parseTerminalProfile } from "../src/renderer/index.js";
+} from "../src/game/index.ts";
+import { GameScreen, parseTerminalProfile } from "../src/renderer/index.ts";
 
 const seed = Number(process.argv[2] ?? Date.now());
 const state = buildDungeonGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, seed);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../../rng.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { GameState, Position } from "../../state.js";
-import { stepChase } from "./enemyMovement.js";
+import { seedToState } from "../../../rng.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { GameState, Position } from "../../state.ts";
+import { stepChase } from "./enemyMovement.ts";
 
 /**
  * Two rooms joined by a corridor: room A's floor x 1..5, room B's 14..18

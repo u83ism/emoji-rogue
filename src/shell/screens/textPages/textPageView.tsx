@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import type { TerminalProfile } from "../../../renderer/index.js";
-import { formatSeedNotice } from "../../systemMessages.js";
-import { CATALOG_KEY, MANUAL_KEY } from "../screen.js";
-import type { Screen } from "../screenTypes.js";
-import { BLANK_PAGE_LINE, type PageLine } from "./pagination.js";
-import { CatalogCover, TextPage } from "./textPage.js";
-import type { TextPages } from "./textPages.js";
+import type { TerminalProfile } from "../../../renderer/index.ts";
+import { formatSeedNotice } from "../../systemMessages.ts";
+import { CATALOG_KEY, MANUAL_KEY } from "../screen.ts";
+import type { Screen } from "../screenTypes.ts";
+import { BLANK_PAGE_LINE, type PageLine } from "./pagination.ts";
+import { CatalogCover, TextPage } from "./textPage.tsx";
+import type { TextPages } from "./textPages.ts";
 
 // Which text page the current screen shows (screenView.tsx picks between
 // this and the other screens): the manual's, the 図鑑's cover or page, or

@@ -1,10 +1,10 @@
-import { STRENGTH_MAX, STRENGTH_MIN } from "../combat/strength.js";
+import { STRENGTH_MAX, STRENGTH_MIN } from "../combat/strength.ts";
 import {
 	ARMOR_KIND_VALUES,
 	FOOD_KINDS,
 	type GameEvent,
 	WEAPON_KIND_VALUES,
-} from "../events.js";
+} from "../events.ts";
 import {
 	isBooleanValue,
 	isEnemyKind,
@@ -13,7 +13,7 @@ import {
 	isNonNegativeInteger,
 	isOneOf,
 	isPositiveInteger,
-} from "./primitives.js";
+} from "./primitives.ts";
 
 // The payload checks of the events about the player's own items — the same
 // events src/shell/itemEventMessages.ts words (ItemUseEvent). The rest, and

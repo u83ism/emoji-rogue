@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.js";
+import { advanceTurn } from "../../advanceTurn.ts";
 import {
 	buildArenaGameState,
 	buildDungeonGameState,
-} from "../../initialState.js";
+} from "../../initialState.ts";
 
 describe("items/scrolls", () => {
 	it("using a held scroll teleports the player, consumes the scroll, and consumes rng", () => {

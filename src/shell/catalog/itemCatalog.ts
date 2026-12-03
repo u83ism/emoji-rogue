@@ -16,12 +16,12 @@ import {
 	SLEEP_SCROLL_TURNS_MIN,
 	WEAPON_CURSE_CHANCE_PERCENT,
 	WEAPON_FOUND_ENCHANTED_CHANCE_PERCENT,
-} from "../../game/balance.js";
-import type { ItemKind } from "../../game/events.js";
-import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.js";
-import { POTION_CATALOG } from "./potionCatalog.js";
-import { RING_CATALOG } from "./ringCatalog.js";
-import { WAND_CATALOG } from "./wandCatalog.js";
+} from "../../game/balance.ts";
+import type { ItemKind } from "../../game/events.ts";
+import { type ItemCatalogEntry, itemDrawShare } from "./catalogData.ts";
+import { POTION_CATALOG } from "./potionCatalog.ts";
+import { RING_CATALOG } from "./ringCatalog.ts";
+import { WAND_CATALOG } from "./wandCatalog.ts";
 
 // The scroll/weapon/armor/food rows of the item catalog, composed with
 // POTION_CATALOG, RING_CATALOG and WAND_CATALOG into the full Record<ItemKind, ...> — the

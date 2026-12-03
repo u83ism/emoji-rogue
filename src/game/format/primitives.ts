@@ -7,7 +7,7 @@ import {
 	type ItemKind,
 	TRAP_KIND_VALUES,
 	type TrapKind,
-} from "../events.js";
+} from "../events.ts";
 
 // The leaf checks the save and replay validators share: plain type guards
 // over untrusted values (a parsed file is user-editable data on disk).

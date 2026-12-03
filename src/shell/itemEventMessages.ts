@@ -1,12 +1,12 @@
-import { UNARMORED_ARMOR_CLASS } from "../game/balance.js";
-import type { FoodKind, GameEvent, ItemKind } from "../game/events.js";
-import type { ItemAppearances } from "../game/items/appearances.js";
+import { UNARMORED_ARMOR_CLASS } from "../game/balance.ts";
+import type { FoodKind, GameEvent, ItemKind } from "../game/events.ts";
+import type { ItemAppearances } from "../game/items/appearances.ts";
 import {
 	ENEMY_NAMES,
 	EQUIPMENT_NAMES,
 	resolveItemDisplayName,
-} from "./gameNames.js";
-import { formatSignedBonus } from "./inventoryLabels.js";
+} from "./gameNames.ts";
+import { formatSignedBonus } from "./inventoryLabels.ts";
 
 /**
  * The flavor text for ring-equipped log line, one entry per ring

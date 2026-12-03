@@ -1,4 +1,4 @@
-import type { GameState, Position } from "../state.js";
+import type { GameState, Position } from "../state.ts";
 
 /**
  * The checks between fields, once every field is well-formed on its own: the

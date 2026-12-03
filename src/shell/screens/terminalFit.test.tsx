@@ -5,7 +5,7 @@ import {
 	REQUIRED_COLUMNS,
 	REQUIRED_ROWS,
 	TerminalTooSmall,
-} from "./terminalFit.js";
+} from "./terminalFit.tsx";
 
 describe("calculateFits", () => {
 	it("needs the whole 80x24 map at two columns a tile, plus the rows around it", () => {

@@ -1,26 +1,26 @@
-import type { RngState } from "../../rng.js";
-import { createRng } from "../../rng.js";
+import type { RngState } from "../../rng.ts";
+import { createRng } from "../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculatePlayerMagicSaveChancePercent,
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
-} from "../balance.js";
-import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.js";
-import { applyCarriedItemsDrop } from "../enemies/enemyPack.js";
-import { calculateEnemyExperienceReward } from "../enemies/enemyStats.js";
-import { buildEventLog, type GameEvent } from "../events.js";
-import { drawGoldAmount } from "../floor/rooms.js";
+} from "../balance.ts";
+import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.ts";
+import { applyCarriedItemsDrop } from "../enemies/enemyPack.ts";
+import { calculateEnemyExperienceReward } from "../enemies/enemyStats.ts";
+import { buildEventLog, type GameEvent } from "../events.ts";
+import { drawGoldAmount } from "../floor/rooms.ts";
 import {
 	calculatePlayerDamageBonus,
 	calculatePlayerDamageDice,
 	calculateRingMeleeDamageBonus,
 	sumRingBonus,
-} from "../items/equipment/equipmentStats.js";
-import type { Enemy, GameState, Position } from "../state.js";
-import { nameEnemy } from "../vision.js";
-import { type DamageRoll, rollDamageDice, rollToHit } from "./damage.js";
-import { applyExperienceGain } from "./experience.js";
-import { calculatePlayerHitChancePercent } from "./hitChance.js";
+} from "../items/equipment/equipmentStats.ts";
+import type { Enemy, GameState, Position } from "../state.ts";
+import { nameEnemy } from "../vision.ts";
+import { type DamageRoll, rollDamageDice, rollToHit } from "./damage.ts";
+import { applyExperienceGain } from "./experience.ts";
+import { calculatePlayerHitChancePercent } from "./hitChance.ts";
 
 /**
  * The gold an orc or thief leaves behind, dropped straight into

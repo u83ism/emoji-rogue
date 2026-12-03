@@ -1,4 +1,4 @@
-import { err } from "../../result.js";
+import { err } from "../../result.ts";
 import {
 	ARMOR_KIND_VALUES,
 	type ItemKind,
@@ -7,7 +7,7 @@ import {
 	type ValuedRingKind,
 	type WandKind,
 	WEAPON_KIND_VALUES,
-} from "../events.js";
+} from "../events.ts";
 import {
 	type ConsumableKind,
 	type FloorItemView,
@@ -16,10 +16,10 @@ import {
 	isPlainRingKind,
 	type PlainRingKind,
 	shapeOfKind,
-} from "../items/itemShape.js";
-import type { HeldItem, Item } from "../state.js";
-import { isBooleanValue, isItemKind, isOneOf, isRecord } from "./primitives.js";
-import { type Check, guarded, integer, literal, objectOf } from "./schema.js";
+} from "../items/itemShape.ts";
+import type { HeldItem, Item } from "../state.ts";
+import { isBooleanValue, isItemKind, isOneOf, isRecord } from "./primitives.ts";
+import { type Check, guarded, integer, literal, objectOf } from "./schema.ts";
 
 // Save-file checks for floor Items and HeldItems: one object check per item
 // shape (items/itemShape.ts), picked by the kind's shape. Where an item lies

@@ -1,9 +1,9 @@
-import { encodePointKey } from "../pointkey.js";
-import { createRng } from "../rng.js";
-import { applyRoomEntryWake } from "./enemies/wakeMonster.js";
-import { buildEventLog, type TeleportSource } from "./events.js";
-import type { Enemy, GameState, Position } from "./state.js";
-import { deriveExploredState } from "./vision.js";
+import { encodePointKey } from "../pointkey.ts";
+import { createRng } from "../rng.ts";
+import { applyRoomEntryWake } from "./enemies/wakeMonster.ts";
+import { buildEventLog, type TeleportSource } from "./events.ts";
+import type { Enemy, GameState, Position } from "./state.ts";
+import { deriveExploredState } from "./vision.ts";
 
 /**
  * Every floor tile a teleport scroll (or teleport trap) may land on: not the

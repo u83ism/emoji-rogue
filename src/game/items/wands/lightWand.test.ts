@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../initialState.js";
-import { applyUseLightWand } from "./lightWand.js";
+import { buildArenaGameState } from "../../initialState.ts";
+import { applyUseLightWand } from "./lightWand.ts";
 
 describe("applyUseLightWand", () => {
 	it("lights a dark room for good, or only glows in a corridor", () => {

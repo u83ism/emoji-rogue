@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { encodePointKey } from "../../pointkey.js";
+import { encodePointKey } from "../../pointkey.ts";
 import {
 	AMULET_FLOOR,
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	ITEM_DRAW_ATTEMPTS_PER_FLOOR,
 	TREASURE_ROOM_MAX,
-} from "../balance.js";
-import { buildDungeonGameState } from "../initialState.js";
-import { calculateEnemyFloorRange } from "./enemies.js";
-import { ascendStairs, descendStairs } from "./transitions.js";
+} from "../balance.ts";
+import { buildDungeonGameState } from "../initialState.ts";
+import { calculateEnemyFloorRange } from "./enemies.ts";
+import { ascendStairs, descendStairs } from "./transitions.ts";
 
 describe("descendStairs", () => {
 	const start = buildDungeonGameState(40, 20, 12345);

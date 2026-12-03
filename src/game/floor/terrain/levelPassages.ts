@@ -1,6 +1,6 @@
-import type { Rng } from "../../../rng.js";
-import type { Position } from "../../state.js";
-import { LEVEL_CELLS, type PlannedRoom, rollRogue } from "./levelRooms.js";
+import type { Rng } from "../../../rng.ts";
+import type { Position } from "../../state.ts";
+import { LEVEL_CELLS, type PlannedRoom, rollRogue } from "./levelRooms.ts";
 
 // Original Rogue 5.4's passages.c: do_passages() joins the nine cells
 // (levelRooms.ts) with a spanning tree plus 0 to 4 extra passages; conn()

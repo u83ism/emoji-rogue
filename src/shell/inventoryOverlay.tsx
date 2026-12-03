@@ -3,19 +3,19 @@ import {
 	asksZapDirection,
 	filterScrollTargets,
 	toInventoryLetter,
-} from "../game/inventoryKeymap.js";
-import type { GameState, HeldItem } from "../game/state.js";
+} from "../game/inventoryKeymap.ts";
+import type { GameState, HeldItem } from "../game/state.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,
 	resolveItemVerbPrompt,
-} from "./inventoryLabels.js";
+} from "./inventoryLabels.ts";
 import {
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
-} from "./systemMessages.js";
+} from "./systemMessages.ts";
 
 /** One lettered row — shared by the main list and the target-selection list. */
 const HeldItemRow = ({

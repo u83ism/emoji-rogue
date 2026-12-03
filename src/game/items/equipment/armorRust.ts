@@ -1,11 +1,11 @@
-import type { GameEvent } from "../../events.js";
-import type { HeldItem } from "../../state.js";
-import { replaceHeldItem } from "../inventory/inventory.js";
+import type { GameEvent } from "../../events.ts";
+import type { HeldItem } from "../../state.ts";
+import { replaceHeldItem } from "../inventory/inventory.ts";
 import {
 	RUST_ARMOR_CLASS_LIMIT,
 	RUSTPROOF_ARMOR_KIND,
-} from "./equipmentKinds.js";
-import { calculateArmorClass, findEquippedArmor } from "./equipmentStats.js";
+} from "./equipmentKinds.ts";
+import { calculateArmorClass, findEquippedArmor } from "./equipmentStats.ts";
 
 /** What one rust attempt did: the (possibly worsened) inventory and the event to log, if any. */
 export interface ArmorRust {

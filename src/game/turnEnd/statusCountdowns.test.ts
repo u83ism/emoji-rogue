@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../initialState.js";
-import type { GameState } from "../state.js";
+import { buildArenaGameState } from "../initialState.ts";
+import type { GameState } from "../state.ts";
 import {
 	applyStatusCountdownTicks,
 	applyTimedPotion,
-} from "./statusCountdowns.js";
+} from "./statusCountdowns.ts";
 
 const COUNTDOWNS = [
 	["confusedTurnsRemaining", "confusion-faded"],

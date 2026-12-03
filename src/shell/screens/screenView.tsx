@@ -1,25 +1,25 @@
 import { Text } from "ink";
 import type { ReactNode } from "react";
-import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.js";
-import type { TerminalProfile } from "../../renderer/index.js";
-import type { RankingEntry } from "../ranking/ranking.js";
-import { RankingScreen } from "../ranking/rankingScreen.js";
-import type { Session } from "../session.js";
+import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
+import type { TerminalProfile } from "../../renderer/index.ts";
+import type { RankingEntry } from "../ranking/ranking.ts";
+import { RankingScreen } from "../ranking/rankingScreen.tsx";
+import type { Session } from "../session.ts";
 import {
 	FULL_WIDTH_INPUT_WARNING,
 	GAME_SAVED_MESSAGE,
 	QUIT_CONFIRM_PROMPT,
 	RUN_ENDED_PROMPT,
 	resolveStairsHint,
-} from "../systemMessages.js";
-import { listGameEndPages } from "./gameEnd/gameEndSteps.js";
-import { GameEndView } from "./gameEnd/gameEndView.js";
-import { type GameNotice, GameView, type InventoryView } from "./gameView.js";
-import type { Screen } from "./screenTypes.js";
-import { SetupScreen } from "./setupScreen.js";
-import type { TextPages } from "./textPages/textPages.js";
-import { renderTextPage } from "./textPages/textPageView.js";
-import { TitleScreen } from "./titleScreen.js";
+} from "../systemMessages.ts";
+import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
+import { GameEndView } from "./gameEnd/gameEndView.tsx";
+import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";
+import type { Screen } from "./screenTypes.ts";
+import { SetupScreen } from "./setupScreen.tsx";
+import type { TextPages } from "./textPages/textPages.ts";
+import { renderTextPage } from "./textPages/textPageView.tsx";
+import { TitleScreen } from "./titleScreen.tsx";
 
 // Picks what to draw for the current screen. The title and text screens
 // take the map's footprint (160 × 24); the manual and 図鑑 opened mid-run

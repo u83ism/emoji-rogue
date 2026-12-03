@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../rng.js";
-import { PLAYER_START_STRENGTH } from "../balance.js";
-import { buildArenaGameState } from "../initialState.js";
+import { seedToState } from "../../rng.ts";
+import { PLAYER_START_STRENGTH } from "../balance.ts";
+import { buildArenaGameState } from "../initialState.ts";
 import {
 	applyStrengthChange,
 	calculateStrengthDamageBonus,
@@ -9,7 +9,7 @@ import {
 	resolvePoisonDrain,
 	STRENGTH_MAX,
 	STRENGTH_MIN,
-} from "./strength.js";
+} from "./strength.ts";
 
 describe("calculateStrengthHitBonus / calculateStrengthDamageBonus", () => {
 	it("are original Rogue's str_plus[] and add_dam[]", () => {

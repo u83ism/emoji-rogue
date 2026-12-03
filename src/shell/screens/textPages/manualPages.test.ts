@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildManualPages } from "./manualPages.js";
-import { calculateTextWidth, PAGE_BODY_LINES } from "./pagination.js";
+import { buildManualPages } from "./manualPages.ts";
+import { calculateTextWidth, PAGE_BODY_LINES } from "./pagination.ts";
 
 describe("buildManualPages", () => {
 	const pages = buildManualPages();

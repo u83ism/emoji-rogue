@@ -1,11 +1,11 @@
-import { buildEventLog, type GameEvent } from "../../events.js";
-import type { GameState, HeldItem } from "../../state.js";
-import { replaceHeldItem } from "../inventory/inventory.js";
+import { buildEventLog, type GameEvent } from "../../events.ts";
+import type { GameState, HeldItem } from "../../state.ts";
+import { replaceHeldItem } from "../inventory/inventory.ts";
 import {
 	type ArmorItem,
 	calculateArmorClass,
 	type WeaponItem,
-} from "./equipmentStats.js";
+} from "./equipmentStats.ts";
 
 type EquippableItem = Extract<HeldItem, { equipped: boolean }>;
 

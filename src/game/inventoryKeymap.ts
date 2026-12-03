@@ -1,10 +1,10 @@
-import { at } from "../indexing.js";
-import { type ItemKind, isWandKind } from "./events.js";
+import { at } from "../indexing.ts";
+import { type ItemKind, isWandKind } from "./events.ts";
 import {
 	IDENTIFY_SCROLL_TARGETS,
 	isIdentifyScrollKind,
-} from "./items/scrolls/identifyScrolls.js";
-import type { Action, Direction, HeldItem } from "./state.js";
+} from "./items/scrolls/identifyScrolls.ts";
+import type { Action, Direction, HeldItem } from "./state.ts";
 
 /**
  * Selection letters for inventory rows, in assignment order: all of a-z, one

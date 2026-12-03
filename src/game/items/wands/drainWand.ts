@@ -1,5 +1,5 @@
-import { applyEnemyHit } from "../../combat/combat.js";
-import { buildEventLog } from "../../events.js";
+import { applyEnemyHit } from "../../combat/combat.ts";
+import { buildEventLog } from "../../events.ts";
 import {
 	type Area,
 	buildPassageMap,
@@ -7,9 +7,9 @@ import {
 	findAreaExits,
 	findDoorCorridor,
 	isSameArea,
-} from "../../floor/passages.js";
-import type { Direction, Enemy, GameState } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
+} from "../../floor/passages.ts";
+import type { Direction, Enemy, GameState } from "../../state.ts";
+import { nameEnemy } from "../../vision.ts";
 
 /**
  * The monsters a drain life zap reaches, as original Rogue's drain(): those

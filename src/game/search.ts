@@ -1,15 +1,15 @@
-import { createRng } from "../rng.js";
+import { createRng } from "../rng.ts";
 import {
 	SEARCH_BLIND_PENALTY,
 	SEARCH_DOOR_FIND_DENOMINATOR,
 	SEARCH_HALLUCINATING_PENALTY,
 	SEARCH_PASSAGE_FIND_DENOMINATOR,
 	SEARCH_TRAP_FIND_DENOMINATOR,
-} from "./balance.js";
-import { buildEventLog, type GameEvent } from "./events.js";
-import { findWornRings } from "./items/rings/rings.js";
-import type { GameState, HiddenTile, Position } from "./state.js";
-import { deriveExploredState } from "./vision.js";
+} from "./balance.ts";
+import { buildEventLog, type GameEvent } from "./events.ts";
+import { findWornRings } from "./items/rings/rings.ts";
+import type { GameState, HiddenTile, Position } from "./state.ts";
+import { deriveExploredState } from "./vision.ts";
 
 /** Whether `tile` is one of the eight around the player. */
 const isAround = (state: GameState, tile: Position): boolean =>

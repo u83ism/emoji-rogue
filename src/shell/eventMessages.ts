@@ -1,6 +1,6 @@
-import type { GameEvent, ItemKind } from "../game/events.js";
-import type { ItemAppearances } from "../game/items/appearances.js";
-import { formatDungeonEvent, isDungeonEvent } from "./dungeonEventMessages.js";
+import type { GameEvent, ItemKind } from "../game/events.ts";
+import type { ItemAppearances } from "../game/items/appearances.ts";
+import { formatDungeonEvent, isDungeonEvent } from "./dungeonEventMessages.ts";
 import {
 	BOLT_NAMES,
 	ENEMY_NAMES,
@@ -8,8 +8,8 @@ import {
 	formatDeathMessage,
 	formatEnemyName,
 	resolveItemDisplayName,
-} from "./gameNames.js";
-import { formatItemUseEvent } from "./itemEventMessages.js";
+} from "./gameNames.ts";
+import { formatItemUseEvent } from "./itemEventMessages.ts";
 
 /**
  * The single place where game events become human-readable text (Japanese

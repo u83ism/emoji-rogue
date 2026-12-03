@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { calculateTextWidth } from "../screens/textPages/pagination.js";
-import type { RankingEntry } from "./ranking.js";
+import { calculateTextWidth } from "../screens/textPages/pagination.ts";
+import type { RankingEntry } from "./ranking.ts";
 import {
 	formatDeathPhrase,
 	formatRankingHeader,
 	formatRankingLine,
 	formatRunEnd,
-} from "./rankingText.js";
+} from "./rankingText.ts";
 
 const ENTRY: RankingEntry = {
 	score: 1234,

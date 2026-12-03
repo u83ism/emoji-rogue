@@ -1,8 +1,8 @@
-import { buildEventLog } from "../../events.js";
-import type { GameState, HeldItem, Item, Position } from "../../state.js";
-import { toItemEventPayload } from "../equipment/equipmentKinds.js";
-import { viewHeldItem } from "../itemShape.js";
-import { removeHeldItem } from "./inventory.js";
+import { buildEventLog } from "../../events.ts";
+import type { GameState, HeldItem, Item, Position } from "../../state.ts";
+import { toItemEventPayload } from "../equipment/equipmentKinds.ts";
+import { viewHeldItem } from "../itemShape.ts";
+import { removeHeldItem } from "./inventory.ts";
 
 /**
  * The floor Item a dropped HeldItem becomes. A weapon/armor/ring carries its

@@ -1,6 +1,6 @@
-import { encodePointKey } from "../../pointkey.js";
-import type { DungeonRoom, GameState, Position } from "../state.js";
-import { findRoomAt } from "../vision.js";
+import { encodePointKey } from "../../pointkey.ts";
+import type { DungeonRoom, GameState, Position } from "../state.ts";
+import { findRoomAt } from "../vision.ts";
 
 /** Where a tile lies, as original Rogue's rooms and passages (ISGONE rooms) do: a room, walls and doors included, or a corridor by its number. */
 export type Area =

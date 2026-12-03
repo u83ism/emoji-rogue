@@ -1,11 +1,11 @@
-import { PLAYER_HUNGER_WARNING_THRESHOLD } from "../game/balance.js";
-import type { ItemKind } from "../game/events.js";
-import type { GameState, HeldItem } from "../game/state.js";
+import { PLAYER_HUNGER_WARNING_THRESHOLD } from "../game/balance.ts";
+import type { ItemKind } from "../game/events.ts";
+import type { GameState, HeldItem } from "../game/state.ts";
 import {
 	decideArmorToEquip,
 	decideRingToEquip,
 	decideWeaponToEquip,
-} from "./equipmentPolicy.js";
+} from "./equipmentPolicy.ts";
 
 /** What to send as the "use-item" action's payload this turn. */
 export interface ItemUseDecision {

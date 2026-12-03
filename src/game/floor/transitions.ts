@@ -1,11 +1,11 @@
-import { createRng } from "../../rng.js";
-import { AMULET_FLOOR } from "../balance.js";
-import { buildUnexploredColumns } from "../columns.js";
-import { applyRoomEntryWake } from "../enemies/wakeMonster.js";
-import { buildEventLog, type GameEvent } from "../events.js";
-import type { GameState } from "../state.js";
-import { deriveExploredState } from "../vision.js";
-import { buildFloorLayout } from "./layout.js";
+import { createRng } from "../../rng.ts";
+import { AMULET_FLOOR } from "../balance.ts";
+import { buildUnexploredColumns } from "../columns.ts";
+import { applyRoomEntryWake } from "../enemies/wakeMonster.ts";
+import { buildEventLog, type GameEvent } from "../events.ts";
+import type { GameState } from "../state.ts";
+import { deriveExploredState } from "../vision.ts";
+import { buildFloorLayout } from "./layout.ts";
 
 /**
  * Replaces the current floor with a freshly generated one at `nextFloor`

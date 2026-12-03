@@ -1,21 +1,21 @@
 import { readFileSync } from "node:fs";
 import { render } from "ink";
-import { parseTerminalProfile } from "./renderer/index.js";
-import { parseSeedArgument } from "./shell/cliArgs.js";
+import { parseTerminalProfile } from "./renderer/index.ts";
+import { parseSeedArgument } from "./shell/cliArgs.ts";
 import {
 	loadPlayerName,
 	loadRanking,
 	savePlayerName,
 	saveRanking,
-} from "./shell/ranking/rankingFile.js";
-import { saveReplay } from "./shell/replayFile.js";
+} from "./shell/ranking/rankingFile.ts";
+import { saveReplay } from "./shell/replayFile.ts";
 import {
 	deleteSavedGame,
 	loadSavedGameState,
 	saveGameState,
-} from "./shell/saveFile.js";
-import { App } from "./shell/screens/app.js";
-import type { Platform } from "./shell/screens/platform.js";
+} from "./shell/saveFile.ts";
+import { App } from "./shell/screens/app.tsx";
+import type { Platform } from "./shell/screens/platform.ts";
 
 // The CLI entry point: the terminal app (shell/screens/app.tsx) with its
 // effects landing in files under ~/.emoji-rogue/ and leaving ending the

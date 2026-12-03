@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildTitleLogoRows, TITLE_LOGO_CELL_COUNT } from "./titleLogo.js";
-import { TitleScreen } from "./titleScreen.js";
+import { buildTitleLogoRows, TITLE_LOGO_CELL_COUNT } from "./titleLogo.ts";
+import { TitleScreen } from "./titleScreen.tsx";
 
 /** The logo's last row once every tile is laid. */
 const BUILT_LAST_ROW = (

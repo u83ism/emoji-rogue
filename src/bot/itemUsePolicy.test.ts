@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { PLAYER_HUNGER_WARNING_THRESHOLD } from "../game/balance.js";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { GameState, HeldItem } from "../game/state.js";
-import { decideItemToUse } from "./itemUsePolicy.js";
+import { PLAYER_HUNGER_WARNING_THRESHOLD } from "../game/balance.ts";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { GameState, HeldItem } from "../game/state.ts";
+import { decideItemToUse } from "./itemUsePolicy.ts";
 
 const baseState = (): GameState => buildArenaGameState(5, 5, 1);
 

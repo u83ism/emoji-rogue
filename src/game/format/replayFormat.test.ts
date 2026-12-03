@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { Replay } from "./replay.js";
+import type { Replay } from "./replay.ts";
 import {
 	buildReplayFileContent,
 	parseReplayFileContent,
-} from "./replayFormat.js";
+} from "./replayFormat.ts";
 
 const REPLAY: Replay = {
 	width: 40,

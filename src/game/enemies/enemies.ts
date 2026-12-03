@@ -1,17 +1,17 @@
-import { encodePointKey } from "../../pointkey.js";
-import { createRng } from "../../rng.js";
-import { applyEnemyHit } from "../combat/combat.js";
-import { buildEventLog } from "../events.js";
-import type { Enemy, GameState } from "../state.js";
-import { findRoomAt } from "../vision.js";
-import { isHeldByFlytrap } from "./abilities/flytrapHold.js";
+import { encodePointKey } from "../../pointkey.ts";
+import { createRng } from "../../rng.ts";
+import { applyEnemyHit } from "../combat/combat.ts";
+import { buildEventLog } from "../events.ts";
+import type { Enemy, GameState } from "../state.ts";
+import { findRoomAt } from "../vision.ts";
+import { isHeldByFlytrap } from "./abilities/flytrapHold.ts";
 import {
 	mergeXerocUnmasking,
 	removeDisguise,
-} from "./abilities/xerocDisguise.js";
-import { applyEnemyPickups, findItemGoal } from "./enemyPack.js";
-import type { EnemyTurnProgress, FlameStrike } from "./turn/action.js";
-import { resolveEnemyTurnActions } from "./turn/enemySpeed.js";
+} from "./abilities/xerocDisguise.ts";
+import { applyEnemyPickups, findItemGoal } from "./enemyPack.ts";
+import type { EnemyTurnProgress, FlameStrike } from "./turn/action.ts";
+import { resolveEnemyTurnActions } from "./turn/enemySpeed.ts";
 
 /**
  * One turn for every enemy, in array order. A sleeping enemy does nothing —

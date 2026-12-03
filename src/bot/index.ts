@@ -2,11 +2,11 @@
 // from src/game/index.ts because this is a dev/analysis tool, not part of
 // the shipped game.
 
-export { findAdjacentEnemyDirection } from "./combatPolicy.js";
-export type { BotGoal, BotGoalKind } from "./goals.js";
-export type { TurnLogEntry } from "./log.js";
-export { buildTurnLogEntry } from "./log.js";
-export type { BotMemory } from "./memory.js";
-export { createInitialBotMemory } from "./memory.js";
-export type { BotDecision } from "./policy.js";
-export { decideAction, STAGNATION_QUIT_TURNS } from "./policy.js";
+export { findAdjacentEnemyDirection } from "./combatPolicy.ts";
+export type { BotGoal, BotGoalKind } from "./goals.ts";
+export type { TurnLogEntry } from "./log.ts";
+export { buildTurnLogEntry } from "./log.ts";
+export type { BotMemory } from "./memory.ts";
+export { createInitialBotMemory } from "./memory.ts";
+export type { BotDecision } from "./policy.ts";
+export { decideAction, STAGNATION_QUIT_TURNS } from "./policy.ts";

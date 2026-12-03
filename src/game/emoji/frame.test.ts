@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../advanceTurn.js";
-import { buildArenaGameState } from "../initialState.js";
-import { deriveExploredState } from "../vision.js";
-import { ENEMY_GLYPHS } from "./enemyGlyphs.js";
-import { buildFrameGrid } from "./frame.js";
+import { advanceTurn } from "../advanceTurn.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import { deriveExploredState } from "../vision.ts";
+import { ENEMY_GLYPHS } from "./enemyGlyphs.ts";
+import { buildFrameGrid } from "./frame.ts";
 
 describe("buildFrameGrid", () => {
 	const state = buildArenaGameState(5, 4, 1);

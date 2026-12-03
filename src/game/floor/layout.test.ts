@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.js";
-import { calculateGoldAmountMax, GOLD_AMOUNT_MIN } from "../balance.js";
-import { buildFloorLayout } from "./layout.js";
-import { isInsideRoom } from "./spawnPool.js";
-import type { Room } from "./terrain/roomShape.js";
+import { createRng } from "../../rng.ts";
+import { calculateGoldAmountMax, GOLD_AMOUNT_MIN } from "../balance.ts";
+import { buildFloorLayout } from "./layout.ts";
+import { isInsideRoom } from "./spawnPool.ts";
+import type { Room } from "./terrain/roomShape.ts";
 
 // Layout-level tests only. Per-kind spawn behavior is covered
 // deterministically in floorEnemies.test.ts / floorItems.test.ts, and the

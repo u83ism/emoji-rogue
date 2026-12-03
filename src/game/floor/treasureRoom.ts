@@ -1,17 +1,17 @@
-import type { Rng } from "../../rng.js";
+import type { Rng } from "../../rng.ts";
 import {
 	TREASURE_ROOM_CHANCE_DENOMINATOR,
 	TREASURE_ROOM_MAX,
 	TREASURE_ROOM_MIN,
-} from "../balance.js";
-import { rollsCarriedItem } from "../enemies/enemyPack.js";
-import { hasItemIdentity, isFoodKind } from "../events.js";
-import { buildFloorItem } from "../items/inventory/heldItemFactory.js";
-import type { Enemy, Item, Position } from "../state.js";
-import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.js";
-import { drawItemKind } from "./items.js";
-import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.js";
-import type { Room } from "./terrain/roomShape.js";
+} from "../balance.ts";
+import { rollsCarriedItem } from "../enemies/enemyPack.ts";
+import { hasItemIdentity, isFoodKind } from "../events.ts";
+import { buildFloorItem } from "../items/inventory/heldItemFactory.ts";
+import type { Enemy, Item, Position } from "../state.ts";
+import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.ts";
+import { drawItemKind } from "./items.ts";
+import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.ts";
+import type { Room } from "./terrain/roomShape.ts";
 
 /** What a treasure room adds to a floor — nothing on most floors. */
 export interface TreasureRoom {

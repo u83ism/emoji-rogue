@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../rng.js";
-import { rollDamageDice, rollToHit } from "./damage.js";
+import { seedToState } from "../../rng.ts";
+import { rollDamageDice, rollToHit } from "./damage.ts";
 
 describe("rollToHit", () => {
 	it("is deterministic: same rng and hit chance in, same result out", () => {

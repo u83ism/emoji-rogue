@@ -6,15 +6,15 @@ import {
 	DART_TRAP_LEVEL_BONUS,
 	HIT_CHANCE_PERCENT_PER_POINT,
 	NOT_RUNNING_HIT_BONUS,
-} from "../balance.js";
-import { ENEMY_STATS } from "../enemies/enemyStats.js";
-import type { EnemyKind } from "../events.js";
+} from "../balance.ts";
+import { ENEMY_STATS } from "../enemies/enemyStats.ts";
+import type { EnemyKind } from "../events.ts";
 import {
 	calculatePlayerArmorClass,
 	calculatePlayerHitBonus,
-} from "../items/equipment/equipmentStats.js";
-import type { GameState, HeldItem } from "../state.js";
-import { calculateStrengthHitBonus } from "./strength.js";
+} from "../items/equipment/equipmentStats.ts";
+import type { GameState, HeldItem } from "../state.ts";
+import { calculateStrengthHitBonus } from "./strength.ts";
 
 /**
  * Original Rogue's swing() as a percent: a d20 (0-19) plus `hitBonus` must

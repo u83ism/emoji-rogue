@@ -1,4 +1,4 @@
-import type { GameState } from "../game/state.js";
+import type { GameState } from "../game/state.ts";
 // System notices (app/session concerns, never part of GameState). They speak
 // in polite style to contrast with the plain style of in-world log lines —
 // see the log/notice distinction in docs/tasks/game.md.

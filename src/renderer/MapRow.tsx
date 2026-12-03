@@ -1,5 +1,5 @@
 import { Box, Text } from "ink";
-import type { CellRun } from "./runs.js";
+import type { CellRun } from "./runs.ts";
 
 export interface MapRowProps {
 	readonly runs: readonly CellRun[];

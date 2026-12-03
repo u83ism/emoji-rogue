@@ -20,6 +20,7 @@ describe("listTitleMenu", () => {
 			"new",
 			"manual",
 			"catalog",
+			"ranking",
 			"license",
 			"exit",
 		]);
@@ -28,6 +29,7 @@ describe("listTitleMenu", () => {
 			"continue",
 			"manual",
 			"catalog",
+			"ranking",
 			"license",
 			"exit",
 		]);
@@ -48,9 +50,9 @@ describe("advanceTitle", () => {
 			kind: "title",
 			cursor: 0,
 		});
-		expect(advanceTitle(4, "j", buildKey(), false, undefined).screen).toEqual({
+		expect(advanceTitle(5, "j", buildKey(), false, undefined).screen).toEqual({
 			kind: "title",
-			cursor: 4,
+			cursor: 5,
 		});
 	});
 
@@ -78,10 +80,14 @@ describe("advanceTitle", () => {
 			returnTo: "title",
 		});
 		expect(advanceTitle(3, "", enter, false, undefined).screen).toEqual({
+			kind: "ranking",
+			afterRun: false,
+		});
+		expect(advanceTitle(4, "", enter, false, undefined).screen).toEqual({
 			kind: "license",
 			page: 0,
 		});
-		expect(advanceTitle(4, "", enter, false, undefined).effect).toEqual({
+		expect(advanceTitle(5, "", enter, false, undefined).effect).toEqual({
 			type: "exit-app",
 		});
 	});

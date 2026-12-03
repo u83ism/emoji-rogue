@@ -54,9 +54,9 @@ describe("advanceScreen while playing", () => {
 describe("advanceScreen on the quit confirmation", () => {
 	const confirming = { kind: "confirming-quit" } as const;
 
-	it("quits the run on y and returns to the title", () => {
+	it("quits the run on y and shows the ranking", () => {
 		expect(advanceScreen(confirming, "y", buildKey(), context)).toEqual({
-			screen: { kind: "title", cursor: 0 },
+			screen: { kind: "ranking", afterRun: true },
 			effect: { type: "quit-run" },
 		});
 	});
@@ -157,9 +157,17 @@ describe("advanceScreen on the text pages", () => {
 });
 
 describe("advanceScreen after the run ended", () => {
-	it("returns to the title on any key", () => {
+	it("moves on to the ranking on any key, and from there to the title", () => {
 		expect(
 			advanceScreen({ kind: "run-ended" }, "x", buildKey(), context),
+		).toEqual({ screen: { kind: "ranking", afterRun: true } });
+		expect(
+			advanceScreen(
+				{ kind: "ranking", afterRun: true },
+				"x",
+				buildKey(),
+				context,
+			),
 		).toEqual({ screen: { kind: "title", cursor: 0 } });
 	});
 });

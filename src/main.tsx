@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { render } from "ink";
 import { parseTerminalProfile } from "./renderer/index.js";
 import { parseSeedArgument } from "./shell/cliArgs.js";
-import { loadPlayerName, savePlayerName } from "./shell/ranking/rankingFile.js";
+import {
+	loadPlayerName,
+	loadRanking,
+	savePlayerName,
+	saveRanking,
+} from "./shell/ranking/rankingFile.js";
 import { saveReplay } from "./shell/replayFile.js";
 import {
 	deleteSavedGame,
@@ -29,6 +34,8 @@ const CLI_PLATFORM: Platform = {
 		readFileSync(new URL("../license.txt", import.meta.url), "utf8"),
 	loadPlayerName: () => loadPlayerName(),
 	savePlayerName: (name) => savePlayerName(name),
+	loadRanking: () => loadRanking(),
+	saveRanking: (ranking) => saveRanking(ranking),
 };
 
 render(<App platform={CLI_PLATFORM} />);

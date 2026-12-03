@@ -166,9 +166,14 @@ export const advanceScreen = (
 				: undefined;
 		case "confirming-quit":
 			return input === "y" || input === "Y"
-				? { screen: TITLE_SCREEN, effect: { type: "quit-run" } }
+				? {
+						screen: { kind: "ranking", afterRun: true },
+						effect: { type: "quit-run" },
+					}
 				: { screen: PLAYING_SCREEN };
 		case "run-ended":
+			return { screen: { kind: "ranking", afterRun: true } };
+		case "ranking":
 			return { screen: TITLE_SCREEN };
 	}
 };

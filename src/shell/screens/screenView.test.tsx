@@ -21,6 +21,17 @@ const renderScreen = (screen: Screen): string =>
 			hasSave={false}
 			titleNotice={undefined}
 			showFullWidthWarning={false}
+			ranking={[
+				{
+					score: 1234,
+					playerName: "ゆうやみ",
+					outcome: "killed",
+					floor: 12,
+					deathCause: "troll",
+					endedAt: 1,
+				},
+			]}
+			lastRank={0}
 			pages={{
 				manual: [[{ text: "マップ", tone: "heading" }]],
 				catalog: [
@@ -81,6 +92,13 @@ describe("ScreenView", () => {
 		});
 		expect(frame).toContain("敵        26種");
 		expect(frame).toContain("» アイテム  64種 «");
+		expect(frame).not.toContain("💓");
+	});
+
+	it("draws the ranking on its own, the run that just ended marked", () => {
+		const frame = renderScreen({ kind: "ranking", afterRun: true });
+		expect(frame).toContain("ランキング");
+		expect(frame).toMatch(/1 +1234 +ゆうやみ +B12Fでトロルに倒された/);
 		expect(frame).not.toContain("💓");
 	});
 

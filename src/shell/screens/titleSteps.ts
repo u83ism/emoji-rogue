@@ -15,14 +15,15 @@ export type TitleMenuItem =
 	| "continue"
 	| "manual"
 	| "catalog"
+	| "ranking"
 	| "license"
 	| "exit";
 
 /** The title's menu, top to bottom — つづきから only while a save exists. */
 export const listTitleMenu = (hasSave: boolean): readonly TitleMenuItem[] =>
 	hasSave
-		? ["new", "continue", "manual", "catalog", "license", "exit"]
-		: ["new", "manual", "catalog", "license", "exit"];
+		? ["new", "continue", "manual", "catalog", "ranking", "license", "exit"]
+		: ["new", "manual", "catalog", "ranking", "license", "exit"];
 
 export const advanceTitle = (
 	cursor: number,
@@ -57,6 +58,8 @@ export const advanceTitle = (
 			return {
 				screen: { kind: "catalog-cover", cursor: 0, returnTo: "title" },
 			};
+		case "ranking":
+			return { screen: { kind: "ranking", afterRun: false } };
 		case "license":
 			return { screen: { kind: "license", page: 0 } };
 		case "exit":

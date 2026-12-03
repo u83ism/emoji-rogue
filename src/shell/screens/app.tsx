@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.js";
 import type { GameState } from "../../game/state.js";
 import { useInventoryInteraction } from "../inventoryInteraction.js";
+import { useRanking } from "../ranking/useRanking.js";
 import {
 	createNewSession,
 	recordAction,
@@ -56,6 +57,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	/* The inventory overlay's open/selected-row/pending-target state machine —
 	 * display state, not part of the run (see inventoryInteraction.ts). */
 	const inventory = useInventoryInteraction();
+	const rankingHold = useRanking(platform);
 	const terminalSize = useTerminalSize();
 	const fits = calculateFits(terminalSize);
 
@@ -142,7 +144,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	});
 
 	const status = session?.state.status;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: leave and platform are fixed for the app's lifetime; the effect runs on run-status changes only
+	// biome-ignore lint/correctness/useExhaustiveDependencies: leave, platform and rankingHold are fixed for the app's lifetime; the effect runs on run-status changes only
 	useEffect(() => {
 		if (session === undefined || status === "playing") {
 			return;
@@ -158,11 +160,11 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		if (session.replay !== undefined) {
 			platform.saveReplay(session.replay);
 		}
-		if (status === "exited") {
-			setSession(undefined);
-			return;
+		rankingHold.recordRun(session.state);
+		/* a quit has already moved on to the ranking (screen.ts) */
+		if (status !== "exited") {
+			setScreen({ kind: "run-ended" });
 		}
-		setScreen({ kind: "run-ended" });
 	}, [session, status]);
 
 	if (terminalSize !== undefined && !fits) {
@@ -179,6 +181,8 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			}
 			showFullWidthWarning={showFullWidthWarning}
 			pages={pages}
+			ranking={rankingHold.ranking}
+			lastRank={rankingHold.lastRank}
 			terminalProfile={platform.terminalProfile}
 		/>
 	);

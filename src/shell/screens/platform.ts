@@ -1,6 +1,7 @@
 import type { Replay } from "../../game/format/replay.js";
 import type { GameState } from "../../game/state.js";
 import type { TerminalProfile } from "../../renderer/index.js";
+import type { RankingStore } from "../ranking/useRanking.js";
 import type { LoadSaveOutcome } from "../saveFile.js";
 
 // What the terminal app (app.tsx) asks of where it runs. The CLI
@@ -8,7 +9,7 @@ import type { LoadSaveOutcome } from "../saveFile.js";
 // the browser (web/browserPlatform.ts) keeps the same in localStorage.
 
 /** Where the app's effects land — the only thing the CLI and the browser do differently. */
-export interface Platform {
+export interface Platform extends RankingStore {
 	readonly terminalProfile: TerminalProfile;
 	/** A seed that skips the title and starts that dungeon (CLI `--seed=`, browser `?seed=`). */
 	readonly seed: number | undefined;

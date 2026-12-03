@@ -37,8 +37,10 @@ export type Screen =
 	| { readonly kind: "playing" }
 	/** Original Rogue's `Q`: "really quit?" over the map, `y` to confirm. */
 	| { readonly kind: "confirming-quit" }
-	/** Dead or won: the last frame stays up until a key returns to the title. */
-	| { readonly kind: "run-ended" };
+	/** Dead or won: the last frame stays up until a key moves on to the ranking. */
+	| { readonly kind: "run-ended" }
+	/** The top ten — `afterRun` marks the run that just ended (opened from the title, nothing is marked). */
+	| { readonly kind: "ranking"; readonly afterRun: boolean };
 
 export type ScreenEffect =
 	| {

@@ -5,6 +5,10 @@ import {
 	parseSaveFileContent,
 } from "../src/game/format/saveFormat.js";
 import { parseSeedArgument } from "../src/shell/cliArgs.js";
+import {
+	buildRankingContent,
+	parseRankingContent,
+} from "../src/shell/ranking/rankingFormat.js";
 import type { Platform } from "../src/shell/screens/platform.js";
 
 // The browser's Platform: the same save and replay formats as the CLI's
@@ -25,6 +29,7 @@ their licenses: third-party-licenses.md, next to this page.
 const SAVE_STORAGE_KEY = "emoji-rogue-save";
 const REPLAY_STORAGE_KEY = "emoji-rogue-replay";
 const PLAYER_NAME_STORAGE_KEY = "emoji-rogue-player-name";
+const RANKING_STORAGE_KEY = "emoji-rogue-ranking";
 
 /** `?seed=` read with the CLI's own `--seed=` rule (finite and positive). */
 const readSeedFromUrl = (): number | undefined => {
@@ -62,4 +67,14 @@ export const createBrowserPlatform = (): Platform => ({
 		window.localStorage.getItem(PLAYER_NAME_STORAGE_KEY) ?? undefined,
 	savePlayerName: (name) =>
 		window.localStorage.setItem(PLAYER_NAME_STORAGE_KEY, name),
+	loadRanking: () => {
+		const content = window.localStorage.getItem(RANKING_STORAGE_KEY);
+		const parsed = content === null ? undefined : parseRankingContent(content);
+		return parsed?.ok === true ? parsed.value : [];
+	},
+	saveRanking: (ranking) =>
+		window.localStorage.setItem(
+			RANKING_STORAGE_KEY,
+			buildRankingContent(ranking),
+		),
 });

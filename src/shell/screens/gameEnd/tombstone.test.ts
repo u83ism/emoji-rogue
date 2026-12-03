@@ -38,12 +38,10 @@ describe("buildTombstoneRows", () => {
 		}
 	});
 
-	it("lays the ground as many tiles wide as asked, three bouquets in the middle", () => {
+	it("lays the ground as many tiles wide as asked, two bouquets in the middle", () => {
 		const ground = buildGroundRow(80);
 		expect(calculateTextWidth(ground)).toBe(160);
-		const offering = ground.indexOf(" 💐💐💐 ");
-		expect(calculateTextWidth(ground.slice(0, offering))).toBe(76);
-		expect(ground.replace(" 💐💐💐 ", "")).toBe("🌱".repeat(76));
+		expect(ground).toBe(`${"🌱".repeat(39)}💐💐${"🌱".repeat(39)}`);
 	});
 
 	it("pads the headstone for VS Code's terminal, which counts it one column", () => {

@@ -7,7 +7,7 @@ import { calculateTextWidth, wrapText } from "../textPages/pagination.js";
 // The tombstone a death ends on — original Rogue's rip[] (rip.c's death()),
 // drawn in emoji tiles like the title's logo (本人, 2026-12-03): a stone of
 // 🪦, the words written inside it, standing on grass that runs the
-// screen's whole width with three bouquets laid at its foot (本人,
+// screen's whole width with two bouquets laid at its foot (本人,
 // 2026-12-03).
 //
 // Like the map, a tile is a fixed two columns and every row is one plain
@@ -17,10 +17,9 @@ import { calculateTextWidth, wrapText } from "../textPages/pagination.js";
 const STONE = "🪦";
 const GRASS = "🌱";
 const BOUQUET = "💐";
-/** The bouquets side by side, a column of space either side: 8 columns, so it centers on the tile grid. */
-const OFFERING = ` ${BOUQUET.repeat(3)} `;
-/** The tiles the offering takes the place of. */
-const OFFERING_CELLS = 4;
+/** Two bouquets side by side: two tiles, so they center on the stone's even width. */
+const OFFERING = BOUQUET.repeat(2);
+const OFFERING_CELLS = 2;
 const BLANK_CELL = "  ";
 
 /** Tiles across the whole stone, its two sides included. */

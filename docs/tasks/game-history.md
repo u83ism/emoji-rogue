@@ -2244,7 +2244,7 @@ idea側の議論・経緯は`idea`リポジトリ`ideas/ai-program-skill-rules-s
 
 - 冒険の準備に名前の入力欄(↑↓かTabで項目を移る)。`GameState.playerName`(セーブ形式103)。前回の名前はCLIが`~/.emoji-rogue/player-name.txt`、ブラウザ版がlocalStorage
 - ランキング(`src/shell/ranking/`): 本家の`score()`どおり、死亡・やめた・生還のどれも記録し、高い順に10件(同点は先の記録が上、スコア0は載らない)。今回の記録を黄色で示す。タイトルに「ランキング」
-- 冒険の終わりの画面(`src/shell/screens/gameEnd/`): 死んだら墓石(🪦・🌱・💐。名前・所持金・死因・年。草は画面の幅いっぱい、花束3つを石の下に供える——本人指摘で直した)、やめたら所持金の1行、生還したら祝いの言葉と売値の一覧(`src/game/score.ts`の`listItemSales`)。死んだ・生還した直後は最後の地図を先に見せる
+- 冒険の終わりの画面(`src/shell/screens/gameEnd/`): 死んだら墓石(🪦・🌱・💐。名前・所持金・死因・年。草は画面の幅いっぱい、花束2つを石の下に供える——本人指摘で直した)、やめたら所持金の1行、生還したら祝いの言葉と売値の一覧(`src/game/score.ts`の`listItemSales`)。死んだ・生還した直後は最後の地図を先に見せる
 - フォルダ: 文章の画面を`screens/textPages/`へ、ランキングを`shell/ranking/`、冒険の終わりを`screens/gameEnd/`(いずれも本人裁可)。`Platform`の型を`platform.ts`へ
 - 確認: テストを足して全部通過。ブラウザ版で、名前の入力→餓死→墓石→ランキング→タイトル、生還→祝い→売値の一覧→ランキングを画面で確かめた。Windows Terminalでの見え方は`playtest-checklist.md`の32〜35
 

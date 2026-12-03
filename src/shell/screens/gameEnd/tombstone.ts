@@ -6,8 +6,9 @@ import { calculateTextWidth, wrapText } from "../textPages/pagination.js";
 
 // The tombstone a death ends on — original Rogue's rip[] (rip.c's death()),
 // drawn in emoji tiles like the title's logo (本人, 2026-12-03): a stone of
-// 🪦, the words written inside it, standing on grass and flowers that run
-// the screen's whole width (本人, 2026-12-03).
+// 🪦, the words written inside it, standing on grass that runs the
+// screen's whole width with three bouquets laid at its foot (本人,
+// 2026-12-03).
 //
 // Like the map, a tile is a fixed two columns and every row is one plain
 // string. The words inside are padded to an exact column count; Japanese
@@ -15,15 +16,17 @@ import { calculateTextWidth, wrapText } from "../textPages/pagination.js";
 
 const STONE = "🪦";
 const GRASS = "🌱";
-const FLOWER = "🌷";
+const BOUQUET = "💐";
+/** The bouquets side by side, a column of space either side: 8 columns, so it centers on the tile grid. */
+const OFFERING = ` ${BOUQUET.repeat(3)} `;
+/** The tiles the offering takes the place of. */
+const OFFERING_CELLS = 4;
 const BLANK_CELL = "  ";
 
 /** Tiles across the whole stone, its two sides included. */
 const STONE_CELLS = 14;
 /** Columns between the two sides, where the words go. */
 const INSIDE_COLUMNS = (STONE_CELLS - 2) * 2;
-/** Every third tile of the grass is a flower. */
-const FLOWER_EVERY = 3;
 
 export interface TombstoneText {
 	readonly playerName: string;
@@ -71,8 +74,9 @@ export const buildTombstoneRows = (
 	];
 };
 
-/** The ground the stone stands on: `cells` tiles of grass, every third a flower. */
-export const buildGroundRow = (cells: number): string =>
-	Array.from({ length: cells }, (_, index) =>
-		index % FLOWER_EVERY === 1 ? FLOWER : GRASS,
-	).join("");
+/** The ground the stone stands on: `cells` tiles of grass, the bouquets in the middle. */
+export const buildGroundRow = (cells: number): string => {
+	const left = Math.floor((cells - OFFERING_CELLS) / 2);
+	const right = cells - OFFERING_CELLS - left;
+	return GRASS.repeat(left) + OFFERING + GRASS.repeat(right);
+};

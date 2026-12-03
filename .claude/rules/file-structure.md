@@ -5,7 +5,11 @@
 - Split a file once it holds more than one responsibility, regardless of line count.
 - If a file exports 3 or more things, consider whether it should be split.
 - One test file per source file, colocated: `foo.ts` → `foo.test.ts` in the same directory (not a separate
-  `tests/` tree).
+  `tests/` tree). Enforced by `scripts/check-tests.ts` (in `npm run lint`, 2026-12-04): a source file that
+  contains any function needs its own test — including one split out of a larger file, which used to go
+  without (docs/review-2026-12-04-architecture.md). Files with no function (types, re-export barrels, data
+  tables) are exempt by construction. Anything else is allowed only with a human-approved
+  `test-exception: <reason>` comment in its first lines — never written by AI on its own.
 
 ## Enforcement: justification-based lint
 

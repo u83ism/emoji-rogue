@@ -448,6 +448,12 @@ export interface GameState {
 	 */
 	readonly playerName: string;
 	/**
+	 * The seed this run's dungeon was built from (original Rogue's dnum, which
+	 * wizard mode shows). Kept in the state so a resumed run still knows it —
+	 * shown on the manual's last page and when the run ends.
+	 */
+	readonly seed: number;
+	/**
 	 * Recent combat events, newest last, capped at EVENT_LOG_LIMIT. Pure data
 	 * (no strings) — the shell turns these into log lines. Part of the state
 	 * so saves and replays reproduce the log.

@@ -76,6 +76,14 @@ describe("ScreenView", () => {
 		});
 		expect(frame).toContain("操作方法");
 		expect(frame).toContain("💓");
+		/* the one page is the last, so it ends with the run's seed */
+		expect(frame).toContain("この冒険のシード: 1");
+	});
+
+	it("leaves the seed off the manual opened from the title", () => {
+		expect(
+			renderScreen({ kind: "manual", page: 0, returnTo: "title" }),
+		).not.toContain("シード");
 	});
 
 	it("draws the 図鑑 opened from the title without a run around it", () => {
@@ -109,6 +117,7 @@ describe("ScreenView", () => {
 		expect(frame).toContain("ゆうやみ");
 		expect(frame).toContain("トロルに倒された");
 		expect(frame).toContain("ランキングへ");
+		expect(frame).toContain("この冒険のシード: 1");
 		expect(frame).not.toContain("💓");
 	});
 

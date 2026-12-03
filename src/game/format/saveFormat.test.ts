@@ -112,6 +112,7 @@ describe("save file shape guard", () => {
 				floor: "number",
 				deepestFloor: "number",
 				playerName: "string",
+				seed: "number",
 				turnsOnCurrentFloor: "number",
 				quietTurns: "number",
 				flytrapHoldDamage: "number",

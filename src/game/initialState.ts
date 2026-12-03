@@ -17,10 +17,9 @@ import { drawWandererDelay } from "./turnEnd/wanderer.js";
 import { deriveExploredState } from "./vision.js";
 
 /**
- * A level's size in tiles, as original Rogue's: the whole 80x24 screen
- * (NUMCOLS x NUMLINES), its message and status lines kept as rock rows
- * (levelRooms.ts). All of it shown at once — no scrolling (本人, 2026-12-01). An emoji tile is two terminal
- * columns wide, so the map alone needs a 160-column terminal.
+ * A level's size in tiles, as original Rogue's: the whole 80x24 screen (NUMCOLS x NUMLINES), its message
+ * and status lines kept as rock rows (levelRooms.ts). All of it shown at once — no scrolling (本人,
+ * 2026-12-01). An emoji tile is two terminal columns wide, so the map alone needs a 160-column terminal.
  */
 export const DUNGEON_WIDTH = 80;
 export const DUNGEON_HEIGHT = 24;
@@ -136,6 +135,7 @@ export const buildArenaGameState = (
 		/* a separate stream, so the fixture's own rng stays exactly the seed's */
 		appearances: rollItemAppearances(createRng(seed)),
 		rng: seedToState(seed),
+		seed,
 	});
 };
 
@@ -190,6 +190,7 @@ export const buildDungeonGameState = (
 			/* original Rogue draws these first (init.c); last here keeps every seed's floors as they were */
 			appearances: rollItemAppearances(rng),
 			rng: rng.getState(),
+			seed,
 			nextItemId: layout.nextItemId,
 			floorsWithoutFood: layout.floorsWithoutFood,
 			wandererDelayTurns,

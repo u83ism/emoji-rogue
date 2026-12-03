@@ -69,7 +69,9 @@ export const advanceTitle = (
 		case "manual":
 			return { screen: { kind: "manual", page: 0, returnTo: "title" } };
 		case "catalog":
-			return { screen: { kind: "catalog", page: 0, returnTo: "title" } };
+			return {
+				screen: { kind: "catalog-cover", cursor: 0, returnTo: "title" },
+			};
 		case "license":
 			return { screen: { kind: "license", page: 0 } };
 		case "exit":

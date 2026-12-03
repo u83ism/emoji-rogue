@@ -31,6 +31,10 @@ const renderScreen = (screen: Screen): string =>
 						lines: [{ glyph: "🧟", text: "ゾンビ", tone: "heading" }],
 					},
 				],
+				catalogSections: [
+					{ title: "敵", entryCount: 26 },
+					{ title: "アイテム", entryCount: 64 },
+				],
 				catalogSectionStarts: [0],
 				license: [[{ text: "Copyright (c) 2026", tone: "body" }]],
 			}}
@@ -66,6 +70,17 @@ describe("ScreenView", () => {
 		const frame = renderScreen({ kind: "license", page: 0 });
 		expect(frame).toContain("ライセンス");
 		expect(frame).toContain("Copyright (c) 2026");
+		expect(frame).not.toContain("💓");
+	});
+
+	it("draws the 図鑑's cover with its sections, the picked one marked", () => {
+		const frame = renderScreen({
+			kind: "catalog-cover",
+			cursor: 1,
+			returnTo: "title",
+		});
+		expect(frame).toContain("敵        26種");
+		expect(frame).toContain("» アイテム  64種 «");
 		expect(frame).not.toContain("💓");
 	});
 

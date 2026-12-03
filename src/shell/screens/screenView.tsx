@@ -13,7 +13,7 @@ import {
 import { type GameNotice, GameView, type InventoryView } from "./gameView.js";
 import { CATALOG_KEY, MANUAL_KEY } from "./screen.js";
 import type { Screen } from "./screenTypes.js";
-import { TextPage } from "./textPage.js";
+import { CatalogCover, TextPage } from "./textPage.js";
 import type { TextPages } from "./textPages.js";
 import { SetupScreen, TitleScreen } from "./titleScreen.js";
 
@@ -31,7 +31,8 @@ const CATALOG_TITLE = "図鑑";
 const LICENSE_TITLE = "ライセンス";
 const MANUAL_FOOTER = `←→(h l)でページ / Escか${MANUAL_KEY}で閉じる`;
 const LICENSE_FOOTER = "←→(h l)でページ / Escで閉じる";
-const CATALOG_FOOTER = `←→(h l)でページ / ↑↓(j k)で種類 / Escか${CATALOG_KEY}で閉じる`;
+const CATALOG_FOOTER = `←→(h l)でページ / ↑↓(j k)で種類 / Escで表紙 / ${CATALOG_KEY}で閉じる`;
+const CATALOG_COVER_FOOTER = `↑↓(j k)で選んで Enter / Escか${CATALOG_KEY}で閉じる`;
 
 export interface ScreenViewProps {
 	readonly screen: Screen;
@@ -91,6 +92,18 @@ const renderTextPage = (
 				pageLabel={formatPageLabel(screen.page, lines.length)}
 				lines={lines[screen.page] ?? []}
 				footer={footer}
+			/>
+		);
+	}
+	if (screen.kind === "catalog-cover") {
+		return (
+			<CatalogCover
+				width={PAGE_WIDTH}
+				height={MAP_HEIGHT}
+				title={CATALOG_TITLE}
+				sections={pages.catalogSections}
+				cursor={screen.cursor}
+				footer={CATALOG_COVER_FOOTER}
 			/>
 		);
 	}
@@ -164,6 +177,7 @@ export const ScreenView = ({
 				/>
 			);
 		case "manual":
+		case "catalog-cover":
 		case "catalog":
 			return screen.returnTo === "playing" ? renderRun(textPage) : textPage;
 		case "license":

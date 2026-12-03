@@ -19,6 +19,12 @@ export type Screen =
 			readonly page: number;
 			readonly returnTo: ReturnTarget;
 	  }
+	/** The 図鑑's cover: its sections, one picked with ↑↓ before any page. */
+	| {
+			readonly kind: "catalog-cover";
+			readonly cursor: number;
+			readonly returnTo: ReturnTarget;
+	  }
 	| {
 			readonly kind: "catalog";
 			readonly page: number;

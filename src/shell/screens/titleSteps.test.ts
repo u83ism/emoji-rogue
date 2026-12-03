@@ -80,8 +80,8 @@ describe("advanceTitle", () => {
 			returnTo: "title",
 		});
 		expect(advanceTitle(2, "", enter, false).screen).toEqual({
-			kind: "catalog",
-			page: 0,
+			kind: "catalog-cover",
+			cursor: 0,
 			returnTo: "title",
 		});
 		expect(advanceTitle(3, "", enter, false).screen).toEqual({

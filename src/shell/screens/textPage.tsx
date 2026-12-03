@@ -3,13 +3,16 @@ import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
 } from "../../renderer/index.js";
-import type { PageLine } from "./pagination.js";
+import { calculateTextWidth, type PageLine } from "./pagination.js";
+import type { CatalogSectionSummary } from "./textPages.js";
 
-// The frame shared by the 操作方法 and 図鑑 screens: a title row, the
-// page's pre-wrapped lines (pagination.ts), and a key-hint footer, pinned
-// to the map's footprint like the inventory overlay so the screen never
-// grows or shifts. Lines are truncated rather than re-wrapped by Ink —
-// pagination.ts already wrapped them and counted the rows.
+// The frame shared by the 操作方法, 図鑑 and ライセンス screens: a title
+// row, the page's pre-wrapped lines (pagination.ts), and a key-hint
+// footer, pinned to the map's footprint like the inventory overlay so the
+// screen never grows or shifts. Lines are truncated rather than re-wrapped
+// by Ink — pagination.ts already wrapped them and counted the rows. The
+// 図鑑's cover uses the same frame, with a menu of its sections in the
+// middle in the title screen's look.
 
 export interface TextPageProps {
 	readonly title: string;
@@ -59,3 +62,64 @@ export const TextPage = ({
 		<Text dimColor>{footer}</Text>
 	</Box>
 );
+
+export interface CatalogCoverProps {
+	readonly title: string;
+	readonly sections: readonly CatalogSectionSummary[];
+	readonly cursor: number;
+	readonly footer: string;
+	readonly width: number;
+	readonly height: number;
+}
+
+const COVER_BORDER_COLOR = "#78644a";
+const COVER_IDLE_COLOR = "#8c8ca0";
+const COVER_SELECTED_COLOR = "#b4b4ff";
+
+/** e.g. "敵        26種" — the counts lined up past the longest name. */
+const formatSectionLine = (
+	{ title, entryCount }: CatalogSectionSummary,
+	nameWidth: number,
+): string =>
+	`${title}${" ".repeat(nameWidth - calculateTextWidth(title) + 2)}${String(entryCount).padStart(2)}種`;
+
+export const CatalogCover = ({
+	title,
+	sections,
+	cursor,
+	footer,
+	width,
+	height,
+}: CatalogCoverProps) => {
+	const nameWidth = Math.max(
+		...sections.map((section) => calculateTextWidth(section.title)),
+	);
+	return (
+		<Box height={height} width={width} flexDirection="column">
+			<Text bold color="cyan">
+				{title}
+			</Text>
+			<Box flexGrow={1} alignItems="center" justifyContent="center">
+				<Box
+					flexDirection="column"
+					borderStyle="round"
+					borderColor={COVER_BORDER_COLOR}
+					paddingX={2}
+				>
+					{sections.map((section, index) =>
+						index === cursor ? (
+							<Text key={section.title} bold color={COVER_SELECTED_COLOR}>
+								{`» ${formatSectionLine(section, nameWidth)} «`}
+							</Text>
+						) : (
+							<Text key={section.title} color={COVER_IDLE_COLOR}>
+								{`  ${formatSectionLine(section, nameWidth)}  `}
+							</Text>
+						),
+					)}
+				</Box>
+			</Box>
+			<Text dimColor>{footer}</Text>
+		</Box>
+	);
+};

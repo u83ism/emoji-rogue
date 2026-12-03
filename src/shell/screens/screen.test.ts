@@ -32,8 +32,8 @@ describe("advanceScreen while playing", () => {
 			returnTo: "playing",
 		});
 		expect(advanceScreen(playing, "/", buildKey(), context)?.screen).toEqual({
-			kind: "catalog",
-			page: 0,
+			kind: "catalog-cover",
+			cursor: 0,
 			returnTo: "playing",
 		});
 	});
@@ -93,6 +93,46 @@ describe("advanceScreen on the text pages", () => {
 		expect(
 			advanceScreen({ ...catalog, page: 5 }, "j", buildKey(), context)?.screen,
 		).toMatchObject({ page: 5 });
+	});
+
+	it("picks a section on the 図鑑's cover and opens its first page", () => {
+		const cover = {
+			kind: "catalog-cover",
+			cursor: 1,
+			returnTo: "title",
+		} as const;
+		expect(
+			advanceScreen(cover, "", buildKey({ downArrow: true }), context)?.screen,
+		).toEqual({ ...cover, cursor: 2 });
+		expect(
+			advanceScreen({ ...cover, cursor: 2 }, "j", buildKey(), context)?.screen,
+		).toEqual({ ...cover, cursor: 2 });
+		expect(advanceScreen(cover, "k", buildKey(), context)?.screen).toEqual({
+			...cover,
+			cursor: 0,
+		});
+		expect(
+			advanceScreen(cover, "", buildKey({ return: true }), context)?.screen,
+		).toEqual({ kind: "catalog", page: 2, returnTo: "title" });
+	});
+
+	it("goes back from a 図鑑 page to the cover on Esc, at that page's section", () => {
+		expect(
+			advanceScreen(
+				{ kind: "catalog", page: 4, returnTo: "playing" },
+				"",
+				buildKey({ escape: true }),
+				context,
+			)?.screen,
+		).toEqual({ kind: "catalog-cover", cursor: 1, returnTo: "playing" });
+		expect(
+			advanceScreen(
+				{ kind: "catalog-cover", cursor: 1, returnTo: "playing" },
+				"",
+				buildKey({ escape: true }),
+				context,
+			)?.screen,
+		).toEqual({ kind: "playing" });
 	});
 
 	it("closes on Esc or its own key, back to where it was opened", () => {

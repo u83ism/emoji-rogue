@@ -1,3 +1,4 @@
+import { advanceGameEnd } from "./gameEnd/gameEndSteps.js";
 import {
 	clampIndex,
 	PLAYING_SCREEN,
@@ -8,7 +9,8 @@ import {
 	type ScreenStep,
 	TITLE_SCREEN,
 } from "./screenTypes.js";
-import { advanceSetup, advanceTitle } from "./titleSteps.js";
+import { advanceSetup } from "./setupSteps.js";
+import { advanceTitle } from "./titleSteps.js";
 
 // How a keypress moves between the CLI's screens (screenTypes.ts has the
 // vocabulary, titleSteps.ts the title and seed entry). Pure: main.tsx
@@ -89,9 +91,15 @@ export const advanceScreen = (
 ): ScreenStep | undefined => {
 	switch (screen.kind) {
 		case "title":
-			return advanceTitle(screen.cursor, input, key, context.hasSave);
+			return advanceTitle(
+				screen.cursor,
+				input,
+				key,
+				context.hasSave,
+				context.lastPlayerName,
+			);
 		case "setup":
-			return advanceSetup(screen.seedText, input, key);
+			return advanceSetup(screen, input, key);
 		case "manual": {
 			if (key.escape || input === MANUAL_KEY) {
 				return leavePage(screen.returnTo);
@@ -159,9 +167,16 @@ export const advanceScreen = (
 				: undefined;
 		case "confirming-quit":
 			return input === "y" || input === "Y"
-				? { screen: TITLE_SCREEN, effect: { type: "quit-run" } }
+				? {
+						screen: { kind: "game-end", page: 0 },
+						effect: { type: "quit-run" },
+					}
 				: { screen: PLAYING_SCREEN };
 		case "run-ended":
+			return { screen: { kind: "game-end", page: 0 } };
+		case "game-end":
+			return advanceGameEnd(screen.page, context.gameEndPageCount);
+		case "ranking":
 			return { screen: TITLE_SCREEN };
 	}
 };

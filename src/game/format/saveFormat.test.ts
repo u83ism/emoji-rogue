@@ -111,6 +111,7 @@ describe("save file shape guard", () => {
 				hungerStage: "string",
 				floor: "number",
 				deepestFloor: "number",
+				playerName: "string",
 				turnsOnCurrentFloor: "number",
 				quietTurns: "number",
 				flytrapHoldDamage: "number",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalogSections } from "../catalog/catalogEntries.js";
+import { buildCatalogSections } from "../../catalog/catalogEntries.js";
 import { buildCatalogPages, findCatalogSectionStarts } from "./catalogPages.js";
 import {
 	calculateTextWidth,

@@ -1,7 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { GameState } from "../../game/state.js";
-import { App, type Platform } from "./app.js";
+import { App } from "./app.js";
+import type { Platform } from "./platform.js";
 
 const ENTER = "\r";
 
@@ -18,6 +19,10 @@ const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
 		saveReplay: () => {},
 		leaveTo,
 		readLicenseText: () => "Copyright (c) 2026",
+		loadPlayerName: () => undefined,
+		savePlayerName: () => {},
+		loadRanking: () => [],
+		saveRanking: () => {},
 	};
 	return { platform, saves };
 };
@@ -60,11 +65,34 @@ describe("App", () => {
 			seed: undefined,
 		};
 		const view = render(<App platform={platform} />);
-		for (let i = 0; i < 4; i++) {
+		for (let i = 0; i < 5; i++) {
 			await press(view.stdin, "\u001B[B");
 		}
 		await press(view.stdin, ENTER);
 		expect(view.lastFrame()).toContain("はじめから");
+		view.unmount();
+	});
+
+	it("records a quit run and shows the ranking, then the title", async () => {
+		const rankings: unknown[] = [];
+		const platform: Platform = {
+			...buildPlatform("title").platform,
+			saveRanking: (ranking) => {
+				rankings.push(ranking);
+			},
+		};
+		const view = render(<App platform={platform} />);
+		await press(view.stdin, "Q");
+		await press(view.stdin, "y");
+		await vi.waitFor(() =>
+			expect(view.lastFrame()).toContain("B1Fで冒険をやめた"),
+		);
+		/* a run with no gold scores 0, which never ranks */
+		expect(rankings).toEqual([[]]);
+		await press(view.stdin, ENTER);
+		await vi.waitFor(() => expect(view.lastFrame()).toContain("ランキング"));
+		await press(view.stdin, ENTER);
+		await vi.waitFor(() => expect(view.lastFrame()).toContain("はじめから"));
 		view.unmount();
 	});
 });

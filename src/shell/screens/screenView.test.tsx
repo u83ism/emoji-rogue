@@ -21,6 +21,25 @@ const renderScreen = (screen: Screen): string =>
 			hasSave={false}
 			titleNotice={undefined}
 			showFullWidthWarning={false}
+			ranking={[
+				{
+					score: 1234,
+					playerName: "ゆうやみ",
+					outcome: "killed",
+					floor: 12,
+					deathCause: "troll",
+					endedAt: 1,
+				},
+			]}
+			lastEntry={{
+				score: 1234,
+				playerName: "ゆうやみ",
+				outcome: "killed",
+				floor: 12,
+				deathCause: "troll",
+				endedAt: 1,
+			}}
+			lastRank={0}
 			pages={{
 				manual: [[{ text: "マップ", tone: "heading" }]],
 				catalog: [
@@ -84,13 +103,31 @@ describe("ScreenView", () => {
 		expect(frame).not.toContain("💓");
 	});
 
+	it("draws a death's tombstone on its own", () => {
+		const frame = renderScreen({ kind: "game-end", page: 0 });
+		expect(frame).toContain("安らかに眠れ");
+		expect(frame).toContain("ゆうやみ");
+		expect(frame).toContain("トロルに倒された");
+		expect(frame).toContain("ランキングへ");
+		expect(frame).not.toContain("💓");
+	});
+
+	it("draws the ranking on its own, the run that just ended marked", () => {
+		const frame = renderScreen({ kind: "ranking", afterRun: true });
+		expect(frame).toContain("ランキング");
+		expect(frame).toMatch(/1 +1234 +ゆうやみ +B12Fでトロルに倒された/);
+		expect(frame).not.toContain("💓");
+	});
+
 	it("asks before quitting, over the map", () => {
 		expect(renderScreen({ kind: "confirming-quit" })).toContain(
 			"本当にやめますか",
 		);
 	});
 
-	it("tells how to go back once the run has ended", () => {
-		expect(renderScreen({ kind: "run-ended" })).toContain("タイトルに戻ります");
+	it("tells how to go on once the run has ended", () => {
+		expect(renderScreen({ kind: "run-ended" })).toContain(
+			"何かキーを押すと次へ",
+		);
 	});
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "./initialState.js";
-import { calculateScore } from "./score.js";
+import { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
+import { AMULET_WORTH, calculateScore, listItemSales } from "./score.js";
 import type { GameState } from "./state.js";
 
 const buildState = (overrides: Partial<GameState>): GameState => ({
@@ -43,5 +43,21 @@ describe("calculateScore", () => {
 			],
 		});
 		expect(calculateScore(state)).toBe(1234 + 1000 + 2 + 165);
+	});
+});
+
+describe("listItemSales", () => {
+	it("prices the pack in order, and a win's score is the purse, the amulet and these", () => {
+		const state: GameState = {
+			...buildDungeonGameState(80, 24, 7),
+			status: "won",
+			hasAmulet: true,
+			goldCollected: 50,
+		};
+		const sales = listItemSales(state);
+		expect(sales.map((sale) => sale.item)).toEqual(state.inventory);
+		expect(calculateScore(state)).toBe(
+			50 + AMULET_WORTH + sales.reduce((total, sale) => total + sale.worth, 0),
+		);
 	});
 });

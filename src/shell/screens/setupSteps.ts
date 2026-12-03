@@ -1,0 +1,132 @@
+import {
+	PLAYING_SCREEN,
+	type Screen,
+	type ScreenKey,
+	type ScreenStep,
+	TITLE_SCREEN,
+} from "./screenTypes.js";
+import { calculateTextWidth } from "./textPages/pagination.js";
+
+// Keypresses on 冒険の準備 (はじめから → the name and the seed): ↑↓ or Tab
+// move between the two fields, Enter sets off, Esc goes back to the title.
+
+export type SetupField = "name" | "seed";
+
+export type SetupScreen = Extract<Screen, { readonly kind: "setup" }>;
+
+/** The name a run gets when the field is left blank (original Rogue falls back to the login name). */
+export const DEFAULT_PLAYER_NAME = "名無し";
+
+/** Display columns a name may take — it has to fit on the tombstone and the ranking. */
+export const PLAYER_NAME_MAX_COLUMNS = 16;
+
+/** Seeds are typed as digits; 15 keeps them inside Number's exact-integer range. */
+const SEED_MAX_DIGITS = 15;
+const DIGIT_PATTERN = /^[0-9]$/;
+const FIRST_PRINTABLE_CODE = 0x20;
+const DELETE_CODE = 0x7f;
+
+/** C0 controls and DEL: keys like Tab or Ctrl+letter arrive as these, never as a name. */
+const hasControlCharacter = (text: string): boolean =>
+	Array.from(text).some((character) => {
+		const code = character.codePointAt(0) ?? 0;
+		return code < FIRST_PRINTABLE_CODE || code === DELETE_CODE;
+	});
+
+/** 冒険の準備 as はじめから opens it: last time's name offered, the cursor on it. */
+export const buildSetupScreen = (
+	lastPlayerName: string | undefined,
+): Screen => ({
+	kind: "setup",
+	nameText: lastPlayerName ?? "",
+	seedText: "",
+	field: "name",
+	showsSeedError: false,
+});
+
+/**
+ * The typed seed: undefined for a blank field (a random seed), the number
+ * when positive, null when rejected (0 — the same "finite, positive" rule
+ * as `--seed=`, cliArgs.ts).
+ */
+export const parseSeedText = (seedText: string): number | undefined | null => {
+	if (seedText === "") {
+		return undefined;
+	}
+	const seed = Number(seedText);
+	return seed > 0 ? seed : null;
+};
+
+/** The typed name, or DEFAULT_PLAYER_NAME when it is blank. */
+export const resolvePlayerName = (nameText: string): string =>
+	nameText.trim() === "" ? DEFAULT_PLAYER_NAME : nameText.trim();
+
+/** `text` with `input` added, character by character, while it fits in PLAYER_NAME_MAX_COLUMNS. */
+const appendToName = (text: string, input: string): string =>
+	Array.from(input).reduce(
+		(current, character) =>
+			calculateTextWidth(current + character) <= PLAYER_NAME_MAX_COLUMNS
+				? current + character
+				: current,
+		text,
+	);
+
+const editName = (nameText: string, input: string, key: ScreenKey): string => {
+	if (key.backspace || key.delete) {
+		return Array.from(nameText).slice(0, -1).join("");
+	}
+	return input === "" || hasControlCharacter(input)
+		? nameText
+		: appendToName(nameText, input);
+};
+
+const editSeed = (seedText: string, input: string, key: ScreenKey): string => {
+	if (key.backspace || key.delete) {
+		return seedText.slice(0, -1);
+	}
+	return DIGIT_PATTERN.test(input) && seedText.length < SEED_MAX_DIGITS
+		? seedText + input
+		: seedText;
+};
+
+export const advanceSetup = (
+	setup: SetupScreen,
+	input: string,
+	key: ScreenKey,
+): ScreenStep => {
+	if (key.escape) {
+		return { screen: TITLE_SCREEN };
+	}
+	if (key.return) {
+		const seed = parseSeedText(setup.seedText);
+		return seed === null
+			? { screen: { ...setup, field: "seed", showsSeedError: true } }
+			: {
+					screen: PLAYING_SCREEN,
+					effect: {
+						type: "start-run",
+						seed,
+						playerName: resolvePlayerName(setup.nameText),
+					},
+				};
+	}
+	if (key.upArrow || key.downArrow || key.tab === true) {
+		return {
+			screen: {
+				...setup,
+				field: setup.field === "name" ? "seed" : "name",
+				showsSeedError: false,
+			},
+		};
+	}
+	return {
+		screen:
+			setup.field === "name"
+				? { ...setup, nameText: editName(setup.nameText, input, key) }
+				: {
+						...setup,
+						seedText: editSeed(setup.seedText, input, key),
+						showsSeedError: false,
+					},
+	};
+};

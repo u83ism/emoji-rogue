@@ -8,10 +8,12 @@ export type ReturnTarget = "title" | "playing";
 
 export type Screen =
 	| { readonly kind: "title"; readonly cursor: number }
-	/** 冒険の準備: the seed being typed, and whether the last Enter rejected it. */
+	/** 冒険の準備: the name and seed being typed, which of the two has the cursor, and whether the last Enter rejected the seed. */
 	| {
 			readonly kind: "setup";
+			readonly nameText: string;
 			readonly seedText: string;
+			readonly field: "name" | "seed";
 			readonly showsSeedError: boolean;
 	  }
 	| {
@@ -35,11 +37,19 @@ export type Screen =
 	| { readonly kind: "playing" }
 	/** Original Rogue's `Q`: "really quit?" over the map, `y` to confirm. */
 	| { readonly kind: "confirming-quit" }
-	/** Dead or won: the last frame stays up until a key returns to the title. */
-	| { readonly kind: "run-ended" };
+	/** Dead or won: the last frame stays up until a key moves on to the ending. */
+	| { readonly kind: "run-ended" }
+	/** The finished run's ending — the tombstone, the quit notice, or a win's two pages (gameEnd/). */
+	| { readonly kind: "game-end"; readonly page: number }
+	/** The top ten — `afterRun` marks the run that just ended (opened from the title, nothing is marked). */
+	| { readonly kind: "ranking"; readonly afterRun: boolean };
 
 export type ScreenEffect =
-	| { readonly type: "start-run"; readonly seed: number | undefined }
+	| {
+			readonly type: "start-run";
+			readonly seed: number | undefined;
+			readonly playerName: string;
+	  }
 	| { readonly type: "resume-run" }
 	/** The quit was confirmed: end the run (the reducer's `quit` action). */
 	| { readonly type: "quit-run" }
@@ -60,13 +70,19 @@ export interface ScreenKey {
 	readonly escape: boolean;
 	readonly backspace: boolean;
 	readonly delete: boolean;
+	/** Moves between 冒険の準備's fields; optional so tests can leave it out. */
+	readonly tab?: boolean;
 }
 
 export interface ScreenContext {
 	readonly hasSave: boolean;
+	/** The name typed last time, offered again on 冒険の準備. */
+	readonly lastPlayerName: string | undefined;
 	readonly manualPageCount: number;
 	readonly catalogPageCount: number;
 	readonly licensePageCount: number;
+	/** Pages the finished run's ending has (gameEnd/gameEndSteps.ts). */
+	readonly gameEndPageCount: number;
 	/** The first page of each catalog section, ascending — ↑↓ jump between them. */
 	readonly catalogSectionStarts: readonly number[];
 }

@@ -61,6 +61,7 @@ const INITIAL_RUN_STATE = {
 	goldCollected: 0,
 	floor: 1,
 	deepestFloor: 1,
+	playerName: "",
 	turnsOnCurrentFloor: 0,
 	quietTurns: 0,
 	flytrapHoldDamage: 0,

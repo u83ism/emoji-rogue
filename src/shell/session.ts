@@ -19,13 +19,20 @@ export interface Session {
 }
 
 /**
- * A fresh dungeon — はじめから, or `--seed=` skipping the title. A missing
- * seed falls back to the wall clock, which is why this is an effect.
+ * A fresh dungeon for `playerName` — はじめから, or `--seed=` skipping the
+ * title. A missing seed falls back to the wall clock, which is why this is
+ * an effect.
  */
-export const createNewSession = (seed: number | undefined): Session => {
+export const createNewSession = (
+	seed: number | undefined,
+	playerName: string,
+): Session => {
 	const resolvedSeed = seed ?? Date.now();
 	return {
-		state: buildDungeonGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, resolvedSeed),
+		state: {
+			...buildDungeonGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, resolvedSeed),
+			playerName,
+		},
 		replay: {
 			width: DUNGEON_WIDTH,
 			height: DUNGEON_HEIGHT,

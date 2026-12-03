@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildTitleLogoRows, TITLE_LOGO_CELL_COUNT } from "./titleLogo.js";
-import { SetupScreen, TitleScreen } from "./titleScreen.js";
+import { TitleScreen } from "./titleScreen.js";
 
 /** The logo's last row once every tile is laid. */
 const BUILT_LAST_ROW = (
@@ -83,17 +83,5 @@ describe("TitleScreen", () => {
 				/>,
 			).lastFrame() ?? "";
 		expect(frame).toContain("読み込めませんでした");
-	});
-});
-
-describe("SetupScreen", () => {
-	it("shows the typed seed, and the error once 0 was rejected", () => {
-		const frame =
-			render(
-				<SetupScreen seedText="0" showsSeedError width={80} height={20} />,
-			).lastFrame() ?? "";
-		expect(frame).toContain("冒険の準備");
-		expect(frame).toContain("シード: 0");
-		expect(frame).toContain("1以上の数");
 	});
 });

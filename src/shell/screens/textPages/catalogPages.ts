@@ -1,7 +1,7 @@
 import type {
 	CatalogEntry,
 	CatalogSection,
-} from "../catalog/catalogEntries.js";
+} from "../../catalog/catalogEntries.js";
 import {
 	BLANK_PAGE_LINE,
 	PAGE_BODY_LINES,

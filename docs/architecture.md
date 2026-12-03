@@ -110,7 +110,7 @@ npm run check       # 上の5つを順に全部(コミット前はこれ1本)
 
 CI(`.github/workflows/ci.yml`)はPRと`main`へのpushでだけ同じ5つを走らせる。無料枠のプロジェクトなので日常の`develop`作業ではCIを回さず、**ローカルの`npm run check`が正**(2026-11-12本人決定)。
 
-実機確認の手段: `npm run build && npm start`(Windows TerminalかVS Codeの内蔵ターミナル)、`npx unrun scripts/demo-renderer.ts`(レンダラー単体)、`npx unrun scripts/replay-verify.ts`(リプレイ再構築)、ブラウザ版(`npm run build`のあと`npx vite preview --config web/vite.config.ts`)。
+実機確認の手段: `npm run build && npm start`(Windows TerminalかVS Codeの内蔵ターミナル)、`npx unrun scripts/demo-renderer.ts`(レンダラー単体)、`npx unrun scripts/demo-game-end.ts`(冒険の終わりの画面を順に)、`npx unrun scripts/replay-verify.ts`(リプレイ再構築)、ブラウザ版(`npm run build`のあと`npx vite preview --config web/vite.config.ts`)。
 
 ## 設計上の既知の決定
 

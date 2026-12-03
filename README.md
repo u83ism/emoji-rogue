@@ -100,6 +100,7 @@ npx vite preview --config web/vite.config.ts
 - [docs/tasks/game-notes.md](docs/tasks/game-notes.md) — 開発メモ(経緯・判断の記録と条件付きの保留)
 - [docs/tasks/game-history.md](docs/tasks/game-history.md) — 完了済みマイルストーンの全記録
 - [docs/review-2026-12-02.md](docs/review-2026-12-02.md) — プロジェクト全体レビュー(コード・履歴・rules/skills・ライセンス、2026-12-02時点の記録)
+- [docs/review-2026-12-04-architecture.md](docs/review-2026-12-04-architecture.md) — アーキテクチャレビュー(規約・構造lint・設計判断の効き目と、slime・Kaachanへのフィードバック、2026-12-04時点の記録)
 - [docs/tasks/modernization.md](docs/tasks/modernization.md) — rot.js近代化改修の全記録(完了済み)
 
 ## 近代化rot.jsコアだけ欲しい場合

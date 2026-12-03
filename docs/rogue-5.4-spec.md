@@ -215,12 +215,128 @@ emoji-rogueにも14種すべてがある(マイルストーン120で揃った)�
 | `!` | シェルに抜ける | なし |
 | `v` | バージョンとダンジョン番号 | なし |
 
+## ゲームの終わり — `rip.c`の`death()`・`total_winner()`・`score()`、`common.c`の`quit()`
+
+2026-12-03、lcn2/rogue5.4 `4b14284`で確認。ゲーム内で墓石とスコアの一覧を作るときの元(`docs/tasks/game.md`の「墓石とスコアの一覧」)。
+
+### 終わり方は4通り
+
+`score(amount, flags, monst)`の`flags`(スコアの記録に残る「終わり方」):
+
+| flags | 表示(`reason[]`) | どこから | スコア(`amount`) |
+|---|---|---|---|
+| 0 | killed | `death()`(魔除けを持っていない) | 所持金から1/10(切り捨て)を引いた額 |
+| 3 | killed with Amulet | `death()`(魔除けを持っている) | 同上 |
+| 1 | quit | `quit()`(`Q`のあと`y`/`Y`) | 所持金そのまま |
+| 2 | A total winner | `total_winner()`(魔除けを持って1階から上り階段を上がり、`level`が0になったとき。`command.c`の`u_level()`) | 所持金+持ち物を全部売った額 |
+
+1/10を引くのは`death()`の中で、`purse`そのものを減らしてから墓石とスコアに使う。
+
+### 死因(`death(monst)`の`monst`と`killname()`)
+
+| monst | 名前 | どこで |
+|---|---|---|
+| 敵の文字(`A`〜`Z`) | その敵の名前(`monsters[]`の`m_name`)、冠詞あり | 戦闘(`fight.c`)。ハエトリソウの締め付けは`'F'`、レイスがレベルを奪って経験値0なら`'W'`。竜の炎(`sticks.c`の`fire_bolt()`)に焼かれたら撃った敵の文字 |
+| `a` | arrow、冠詞あり | 矢の罠(`move.c`の`T_ARROW`) |
+| `d` | dart、冠詞あり | 毒矢の罠(`move.c`の`T_DART`) |
+| `b` | bolt、冠詞あり | 自分が撃った稲妻・炎・冷気が跳ね返って自分に当たった(`fire_bolt()`で`start == &hero`) |
+| `h` | hypothermia、冠詞なし | アイスモンスターの凍結が重なって`BORE_LEVEL`を超えた(`fight.c`) |
+| `s` | starvation、冠詞なし | 餓死(`daemons.c`の`stomach()`) |
+| `z` | signal | 端末が切れたなど(`save.c`)。1/10を引かない。ゲームでは起きない |
+| それ以外 | Wally the Wonder Badger | ウィザードモードの`death_monst()`だけ。ゲームでは起きない |
+
+冠詞は`vowelstr()`で、母音で始まる名前なら「an」。
+
+### 死んだとき(`death()`)
+
+1. 所持金から1/10を引く(死因が`z`のときを除く)
+2. 画面を消す
+3. `tombstone`オプション(既定でオン、`extern.c`)がオンなら墓石を描く。オフなら下から2行目に「Killed by a 〜 with N gold」の1行だけ(餓死・凍死は冠詞なし)
+4. スコアの処理(`score()`、下記)へ
+
+墓石の絵(`rip[]`、画面の8行目から描く)と、上に重ねて書く文字:
+
+```
+                       __________
+                      /          \
+                     /    REST    \
+                    /      IN      \
+                   /     PEACE      \
+                  /                  \
+                  |                  |
+                  |                  |
+                  |   killed by a    |
+                  |                  |
+                  |       1980       |
+                 *|     *  *  *      | *
+         ________)/\\_//(\/(/\)/\//\/|_)_______
+```
+
+- 14行目: 名前を中央に(`center()`は`28 - (文字数+1)/2`列目から)
+- 15行目: 「N Au」(1/10を引いたあとの所持金)を中央に
+- 16行目: 「killed by a」の「a」を、名前の頭が母音なら「an」に(33列目)。餓死・凍死は冠詞を消す(32列目を空白に)
+- 17行目: 死因の名前を中央に
+- 18行目: その年を4桁で26列目に(絵の「1980」に重ねる)
+
+### やめたとき(`quit()`)
+
+「really quit?」で`y`/`Y`のときだけ: 画面を消し、下から2行目に「You quit with N gold pieces」。所持金は引かない。そのあとスコアの処理へ。
+
+### 生還したとき(`total_winner()`)
+
+1. 画面を消し、反転表示で「You Made It!」の大きな文字(`@`で描いた7行)と「Congratulations, you have made it to the light of day!」
+2. 通常表示で「You have joined the elite ranks of those who have escaped the Dungeons of Doom alive. You journey home and sell all your loot at a great profit and are admitted to the Fighters' Guild.」
+3. 最下行に「--More--」を出し、スペースを待つ
+4. 画面を消し、「   Worth  Item」の見出しの下に、持ち物を1つずつ「a)  価値  名前」で並べ、最後に「   N  Gold Pieces」(元の所持金)。売った額は所持金に足していく。この一覧では全部の正体が明かされる(名前は`inv_name()`で、鑑定済みにしてから出す)
+5. スコアの処理へ(スコアは所持金+売った額の合計)
+
+売った額(マイナスは0にする)。emoji-rogueでは`src/game/items/itemWorth.ts`に移植済み:
+
+| 種類 | 額 |
+|---|---|
+| 食料 | 2×個数 |
+| 武器 | `oi_worth`×(3×(命中補正+ダメージ補正)+個数) |
+| 防具 | `oi_worth`+(9−今のAC)×100+10×(その防具の元のAC−今のAC) |
+| 巻物・薬 | `oi_worth`×個数。その種類が未鑑定なら半分 |
+| 指輪 | `oi_worth`。怪力・増傷・守り・命中の指輪は、値が正なら+値×100、0以下なら10にする。その指輪が未鑑定なら半分 |
+| 杖 | `oi_worth`+20×残り回数。その杖が未鑑定なら半分 |
+| 魔除け | 1000 |
+
+### スコアの処理(`score()`)
+
+1. 最下行に「[Press return to continue]」を出し、Enterを待つ
+2. スコアファイルを読み、今回の記録が上位に入るなら差し込む。同点は先の記録が上
+3. 一覧を出す:
+   - 見出し「Top 10 Scores:」(lcn2版の既定。`ALLSCORES`を切ると「Top 10 Rogueists:」)と「   Score Name」
+   - 1行ずつ「順位(2桁) スコア(5桁) 名前: 終わり方 on level 階」。死んだとき(flags 0・3)は続けて「 by 〜」(冠詞つきの死因)。行の終わりに「.」
+   - 階は、生還なら到達した最深階(`max_level`)、ほかは終わった階
+   - 今回の記録の行は反転表示
+   - スコア0の行は出さず、そこで止める
+4. 上位10件(`NUMSCORES`)をスコアファイルに書き戻す
+5. ゲームを終える(プロセスが終わる)
+
+記録の中身(`score.h`の`sc_ent`): プレイヤーのID・スコア・終わり方・死因・名前(32文字まで)・階・日時。
+
+細則:
+- 名前は`name`オプション。無ければログイン名(それも無ければ「nobody」)。起動時の「Hello 名前, ...」と同じもの
+- 同じ人の記録: lcn2版は`ALLSCORES`が既定で、同じ人の記録も全部残す。切ると「同じ人は1件まで(生還の記録は別)」。元の5.4の既定はどちらか未確認
+- ウィザードモードを一度でも使った冒険は記録しない(`noscore`)。一覧は出る
+- 起動オプション`-s`で、遊ばずに一覧だけ出す
+
+### emoji-rogueの対応
+
+- スコアの計算は本家どおり(`src/game/score.ts`・`src/game/items/itemWorth.ts`)
+- 表示: 死んだとき・生還したときは、画面の下にスコアを1行出すだけ(`src/shell/messages.ts`の`formatScoreSummary`)。墓石・「You Made It!」・売った額の一覧・上位の一覧・その保存は無い。やめたときは何も出さずにタイトルへ戻る
+- 死因: `DeathCause`(`src/game/events.ts`)は敵の種類・`"hunger"`・`"trap"`・`"hypothermia"`・`"bolt"`。矢の罠と毒矢の罠を`"trap"`にまとめていて、本家の`a`と`d`を区別できない。竜の炎で死んだときに竜の名前になるか、自分の杖の跳ね返りで`"bolt"`になるかは未確認
+- 名前: プレイヤーの名前が無い(`docs/tasks/game.md`の「プレイヤーの名前」)
+- 現代化として変えてよい点(`docs/design.md`のコンセプト方針の範囲で、本人が決める): 文言の日本語化、墓石の絵を絵文字でどう描くか、ゲームを終えずにタイトルへ戻ること(本家はプロセスが終わる)、スコアファイルの置き場所(CLIは`~/.emoji-rogue/`、ブラウザ版はlocalStorage)
+
 ## emoji-rogueに存在せず、本家にも存在しない要素(不思議のダンジョン由来と確認)
 
 ソース全文を確認した範囲で、以下は本家Rogue 5.4のどこにも実装が見当たらない——`docs/idea-memo.md`が「シレン由来」と明記している通り、**本家に一切の precedent がない、完全な移植要素**:
 
 - **クロンの風**(フロア滞在ターン数による強制排出、`WINDS_OF_KRON_*`)
-- **モンスターハウス**(部屋単位の大量湧き、`MONSTER_HOUSE_*`)
+- **モンスターハウス**(部屋単位の大量湧き、`MONSTER_HOUSE_*`)。本家の宝物庫(`new_level.c`の`treas_room()`。1/20の階で部屋1つに品物と1つ下の階の敵を置く)は別物で、`src/game/floor/treasureRoom.ts`に移植済み
 
 この2つは削除対象とし、マイルストーン106で削除した。
 

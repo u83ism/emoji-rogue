@@ -8,7 +8,7 @@
 // such as "−" counted as 2 but drawn as 1 just ends the line early), so a
 // wrapped line never overflows and gets wrapped a second time by Ink.
 
-import { DUNGEON_HEIGHT } from "../../game/initialState.js";
+import { DUNGEON_HEIGHT } from "../../../game/initialState.js";
 
 const WIDE_CHARACTER_START = 0x1100;
 

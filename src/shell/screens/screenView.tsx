@@ -13,8 +13,8 @@ import {
 import { type GameNotice, GameView, type InventoryView } from "./gameView.js";
 import { CATALOG_KEY, MANUAL_KEY } from "./screen.js";
 import type { Screen } from "./screenTypes.js";
-import { CatalogCover, TextPage } from "./textPage.js";
-import type { TextPages } from "./textPages.js";
+import { CatalogCover, TextPage } from "./textPages/textPage.js";
+import type { TextPages } from "./textPages/textPages.js";
 import { SetupScreen, TitleScreen } from "./titleScreen.js";
 
 // Picks what to draw for the current screen. The title and text screens

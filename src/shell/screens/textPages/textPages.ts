@@ -1,4 +1,4 @@
-import { buildCatalogSections } from "../catalog/catalogEntries.js";
+import { buildCatalogSections } from "../../catalog/catalogEntries.js";
 import {
 	buildCatalogPages,
 	type CatalogPage,

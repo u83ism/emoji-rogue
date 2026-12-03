@@ -1,6 +1,6 @@
 import { buildCatalogMarkdown } from "./catalog.js";
 
-// The in-game 図鑑 (shell/screens/catalogPages.ts) reads the same document
+// The in-game 図鑑 (shell/screens/textPages/catalogPages.ts) reads the same document
 // as docs/catalog.md and demo/catalog.html, split back into sections and
 // one entry per table row — so the three can never disagree, and adding a
 // kind to the catalog adds it to the in-game pages with no screen code

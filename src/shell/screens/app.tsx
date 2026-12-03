@@ -26,7 +26,7 @@ import {
 	TerminalTooSmall,
 	useTerminalSize,
 } from "./terminalFit.js";
-import { buildTextPages } from "./textPages.js";
+import { buildTextPages } from "./textPages/textPages.js";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,
 // 図鑑, license), dispatches actions into the pure reducer while a run is on screen,

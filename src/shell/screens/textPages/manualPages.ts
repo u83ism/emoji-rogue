@@ -1,3 +1,4 @@
+import { CATALOG_KEY, MANUAL_KEY, QUIT_KEY } from "../screen.js";
 import {
 	BLANK_PAGE_LINE,
 	calculateTextWidth,
@@ -5,7 +6,6 @@ import {
 	type PageLine,
 	paginateBlocks,
 } from "./pagination.js";
-import { CATALOG_KEY, MANUAL_KEY, QUIT_KEY } from "./screen.js";
 
 // The 操作方法 screen's text: key operations only (本人, 2026-11-28 — no
 // how-to-play). Bindings themselves live in game/keymap.ts and

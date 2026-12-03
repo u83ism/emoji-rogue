@@ -4,7 +4,7 @@ import { buildLicensePages } from "./licensePages.js";
 import { PAGE_BODY_LINES } from "./pagination.js";
 
 const LICENSE_TEXT = readFileSync(
-	new URL("../../../license.txt", import.meta.url),
+	new URL("../../../../license.txt", import.meta.url),
 	"utf8",
 );
 

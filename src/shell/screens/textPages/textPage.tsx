@@ -2,7 +2,7 @@ import { Box, Text } from "ink";
 import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
-} from "../../renderer/index.js";
+} from "../../../renderer/index.js";
 import { calculateTextWidth, type PageLine } from "./pagination.js";
 import type { CatalogSectionSummary } from "./textPages.js";
 

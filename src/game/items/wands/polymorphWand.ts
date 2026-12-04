@@ -13,7 +13,7 @@ import { traceFlight } from "../throw.ts";
  * ring of aggravate monster), keeping only its place and its pack. Seeing
  * the change (enemy-polymorphed) names the wand.
  */
-export const applyUsePolymorphWand = (
+export const deriveUsePolymorphWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {

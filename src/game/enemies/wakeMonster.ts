@@ -86,7 +86,7 @@ const guardGold = (state: GameState, woken: Enemy, before: Enemy): Enemy => {
 };
 
 /** `calls` wake_monster() calls on every enemy `isNear` picks, in array order — each one also the medusa's chance to gaze (medusaGaze.ts). */
-const applyWakeRolls = (
+const deriveWakeRollsState = (
 	state: GameState,
 	isNear: (enemy: Enemy) => boolean,
 	calls: number,
@@ -123,12 +123,12 @@ const applyWakeRolls = (
  * gets two wake_monster() calls. Run whenever the player arrives in a room
  * — walking in through a door, teleporting, reaching a new floor.
  */
-export const applyRoomEntryWake = (state: GameState): GameState => {
+export const deriveRoomEntryWakeState = (state: GameState): GameState => {
 	const room = findPlayerRoom(state);
 	if (room === undefined) {
 		return state;
 	}
-	return applyWakeRolls(
+	return deriveWakeRollsState(
 		state,
 		(enemy) =>
 			enemy.x >= room.x1 - 1 &&
@@ -148,8 +148,8 @@ const isFloor = (state: GameState, x: number, y: number): boolean =>
  * one diagonal to the player across a corner, both tiles between them
  * being rock.
  */
-export const applyLookWake = (state: GameState): GameState =>
-	applyWakeRolls(
+export const deriveLookWakeState = (state: GameState): GameState =>
+	deriveWakeRollsState(
 		state,
 		(enemy) => {
 			const deltaX = enemy.x - state.player.x;

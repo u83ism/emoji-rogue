@@ -14,7 +14,7 @@ import {
 
 /**
  * Everything the enemies' turn has changed on the player's side so far,
- * threaded through every enemy's every action (advanceEnemies folds it back
+ * threaded through every enemy's every action (deriveEnemyTurnState folds it back
  * into GameState at the end). `died` cuts short all remaining actions.
  */
 export interface EnemyTurnProgress {

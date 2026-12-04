@@ -5,16 +5,16 @@ import {
 } from "../balance.ts";
 import { isStrengthSustained, resolvePoisonDrain } from "../combat/strength.ts";
 import { deriveStateWithEvents, type TrapKind } from "../events.ts";
-import { descendStairs } from "../floor/transitions.ts";
+import { deriveDescentState } from "../floor/transitions.ts";
 import { resolveArmorRust } from "../items/equipment/armorRust.ts";
 import type { GameState, Item } from "../state.ts";
-import { applyRandomTeleport } from "../teleport.ts";
+import { deriveRandomTeleportState } from "../teleport.ts";
 
 /** How many different sensations a mysterious trap can give (original Rogue's T_MYST: \`rnd(11)\`). */
 const MYSTERY_VARIANTS = 11;
 
 /** An arrow that missed: one plain arrow left on the player's tile — unless something already lies there (original Rogue's fall() finding no spot). */
-const dropMissedArrow = (state: GameState): GameState => {
+const deriveMissedArrowDropState = (state: GameState): GameState => {
 	if (
 		state.items.some(
 			(item) => item.x === state.player.x && item.y === state.player.y,
@@ -47,7 +47,7 @@ const dropMissedArrow = (state: GameState): GameState => {
  * rather than an if-chain (functional-style.md).
  */
 /** A dart that hit: its poison may drain a point of strength (resolvePoisonDrain). */
-const applyDartPoison = (state: GameState): GameState => {
+const deriveDartPoisonState = (state: GameState): GameState => {
 	const drain = resolvePoisonDrain(
 		state.playerStrength,
 		state.playerLevel,
@@ -72,8 +72,8 @@ const applyDartPoison = (state: GameState): GameState => {
 export const TRAP_SIDE_EFFECTS: Readonly<
 	Partial<Record<TrapKind, (state: GameState, damage: number) => GameState>>
 > = {
-	trapdoor: (state) => descendStairs(state),
-	teleport: (state) => applyRandomTeleport(state, "teleport-trap"),
+	trapdoor: (state) => deriveDescentState(state),
+	teleport: (state) => deriveRandomTeleportState(state, "teleport-trap"),
 	/* original Rogue's no_move: moving is what fails, everything else still works */
 	bear: (state) => ({
 		...state,
@@ -96,8 +96,9 @@ export const TRAP_SIDE_EFFECTS: Readonly<
 				]);
 	},
 	/* a dart that hit is poisoned: it may cost a point of strength */
-	dart: (state, damage) => (damage > 0 ? applyDartPoison(state) : state),
-	arrow: (state, damage) => (damage > 0 ? state : dropMissedArrow(state)),
+	dart: (state, damage) => (damage > 0 ? deriveDartPoisonState(state) : state),
+	arrow: (state, damage) =>
+		damage > 0 ? state : deriveMissedArrowDropState(state),
 	mysterious: (state) => {
 		const rng = createRng(1).setState(state.rng);
 		const variant = rng.getUniformInt(0, MYSTERY_VARIANTS - 1);

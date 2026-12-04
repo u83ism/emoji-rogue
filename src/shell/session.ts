@@ -1,10 +1,10 @@
-import { advanceTurn } from "../game/advanceTurn.ts";
 import type { Replay } from "../game/format/replay.ts";
 import {
 	buildDungeonGameState,
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
 } from "../game/initialState.ts";
+import { deriveNextTurnState } from "../game/nextTurnState.ts";
 import type { Action, GameState } from "../game/state.ts";
 
 /** A run in progress, plus the bookkeeping main.tsx needs but GameState doesn't. */
@@ -51,7 +51,7 @@ export const toResumedSession = (state: GameState): Session => ({
 /** Advances the reducer and, if this session is recording one, appends to the replay. */
 export const recordAction = (session: Session, action: Action): Session => ({
 	...session,
-	state: advanceTurn(session.state, action),
+	state: deriveNextTurnState(session.state, action),
 	replay:
 		session.replay === undefined
 			? undefined

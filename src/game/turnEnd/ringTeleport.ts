@@ -2,7 +2,7 @@ import { createRng } from "../../rng.ts";
 import { TELEPORTATION_RING_CHANCE_DENOMINATOR } from "../balance.ts";
 import { findWornRings } from "../items/rings/rings.ts";
 import type { GameState } from "../state.ts";
-import { applyRandomTeleport } from "../teleport.ts";
+import { deriveRandomTeleportState } from "../teleport.ts";
 
 /**
  * Original Rogue's command(), after the daemons: each hand with a ring of
@@ -11,7 +11,9 @@ import { applyRandomTeleport } from "../teleport.ts";
  * first worn ring in pack order). A no-op, rng untouched, with no such
  * ring worn or the run over.
  */
-export const applyTeleportationRingTick = (state: GameState): GameState => {
+export const deriveTeleportationRingTickState = (
+	state: GameState,
+): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}
@@ -22,6 +24,8 @@ export const applyTeleportationRingTick = (state: GameState): GameState => {
 			const jumps =
 				rng.getUniformInt(0, TELEPORTATION_RING_CHANCE_DENOMINATOR - 1) === 0;
 			const rolled = { ...current, rng: rng.getState() };
-			return jumps ? applyRandomTeleport(rolled, "teleportation-ring") : rolled;
+			return jumps
+				? deriveRandomTeleportState(rolled, "teleportation-ring")
+				: rolled;
 		}, state);
 };

@@ -1,4 +1,4 @@
-import { applyEnemyHit } from "../combat/combat.ts";
+import { deriveEnemyHitState } from "../combat/combat.ts";
 import { rollDamageDice, rollToHit } from "../combat/damage.ts";
 import { calculateThrowHitChancePercent } from "../combat/hitChance.ts";
 import { DIRECTION_VECTORS } from "../directions.ts";
@@ -12,7 +12,7 @@ import {
 	type WeaponItem,
 } from "./equipment/equipmentStats.ts";
 import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.ts";
-import { applyMissileLanding } from "./missileLanding.ts";
+import { deriveMissileLandingState } from "./missileLanding.ts";
 
 const FLIGHT_STEPS = DIRECTION_VECTORS;
 
@@ -58,7 +58,7 @@ export const traceFlight = (
  * the missile; a miss drops it near the target (drawLandingTile), where it
  * can be picked up again. Either way the target wakes.
  */
-export const applyThrowItem = (
+export const deriveThrowItemState = (
 	state: GameState,
 	itemId: number,
 	direction: Direction,
@@ -100,7 +100,13 @@ export const applyThrowItem = (
 	};
 
 	if (sighted === undefined) {
-		return applyMissileLanding(launched, item, stop, state.rng, undefined);
+		return deriveMissileLandingState(
+			launched,
+			item,
+			stop,
+			state.rng,
+			undefined,
+		);
 	}
 	/* fight() unmasks a xeroc, then rolls as usual for a thrown weapon */
 	const { state: thrown, target } = applyXerocUnmasking(launched, sighted);
@@ -110,7 +116,7 @@ export const applyThrowItem = (
 	);
 	if (hitRoll.hit) {
 		const damageRoll = rollDamageDice(hitRoll.rng, damageDice, damageBonus, 0);
-		return applyEnemyHit(
+		return deriveEnemyHitState(
 			{ ...thrown, rng: damageRoll.rng },
 			target,
 			damageRoll.damage,
@@ -125,5 +131,5 @@ export const applyThrowItem = (
 		);
 	}
 
-	return applyMissileLanding(thrown, item, target, hitRoll.rng, target);
+	return deriveMissileLandingState(thrown, item, target, hitRoll.rng, target);
 };

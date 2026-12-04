@@ -10,7 +10,7 @@ import {
 import type { ItemKind } from "../events.ts";
 import { buildArenaGameState } from "../initialState.ts";
 import type { GameState, HeldItem } from "../state.ts";
-import { applyHungerTick } from "./hunger.ts";
+import { deriveHungerTickState } from "./hunger.ts";
 
 const equippedRing = (
 	kind: Extract<
@@ -34,16 +34,16 @@ const tickUntil = (
 		if (isDone(state)) {
 			return state;
 		}
-		state = applyHungerTick(state);
+		state = deriveHungerTickState(state);
 	}
 	throw new Error("the condition never became true within 5000 ticks");
 };
 
-describe("applyHungerTick", () => {
+describe("deriveHungerTickState", () => {
 	it("starts a run at original Rogue's 1300 and drops by one a turn, with no event and no rng", () => {
 		const state = buildArenaGameState(5, 5, 1);
 		expect(state.playerFood).toBe(1300);
-		const next = applyHungerTick(state);
+		const next = deriveHungerTickState(state);
 		expect(next.playerFood).toBe(1299);
 		expect(next.events).toEqual([]);
 		expect(next.rng).toEqual(state.rng);
@@ -54,27 +54,27 @@ describe("applyHungerTick", () => {
 			...buildState(PLAYER_HUNGER_WARNING_THRESHOLD + 1),
 			playerRunFlag: true,
 		};
-		expect(applyHungerTick(running).playerRunFlag).toBe(false);
+		expect(deriveHungerTickState(running).playerRunFlag).toBe(false);
 		const steady = {
 			...buildState(PLAYER_HUNGER_WARNING_THRESHOLD + 10),
 			playerRunFlag: true,
 		};
-		expect(applyHungerTick(steady).playerRunFlag).toBe(true);
+		expect(deriveHungerTickState(steady).playerRunFlag).toBe(true);
 	});
 
 	it("keeps original Rogue's hungry_state: Hungry below 300, Weak below 150, Faint only once the player faints", () => {
 		expect(buildArenaGameState(5, 5, 1).hungerStage).toBe("fed");
-		const hungry = applyHungerTick(
+		const hungry = deriveHungerTickState(
 			buildState(PLAYER_HUNGER_WARNING_THRESHOLD + 1),
 		);
 		expect(hungry.hungerStage).toBe("hungry");
-		const weak = applyHungerTick({
+		const weak = deriveHungerTickState({
 			...buildState(PLAYER_WEAK_THRESHOLD + 1),
 			hungerStage: "hungry",
 		});
 		expect(weak.hungerStage).toBe("weak");
 		/* an empty stomach alone is still Weak: Faint comes with the faint */
-		const empty = applyHungerTick({ ...weak, playerFood: 0 });
+		const empty = deriveHungerTickState({ ...weak, playerFood: 0 });
 		const fainted = tickUntil(
 			{ ...empty, events: [] },
 			(state) => state.paralyzedTurnsRemaining > 0,
@@ -118,12 +118,12 @@ describe("applyHungerTick", () => {
 
 	it("carrying the amulet takes the base 1 food away (original Rogue's `+ 1 - amulet`)", () => {
 		const carrying = { ...buildState(1000), hasAmulet: true };
-		expect(applyHungerTick(carrying).playerFood).toBe(1000);
+		expect(deriveHungerTickState(carrying).playerFood).toBe(1000);
 		const ringed = {
 			...carrying,
 			inventory: [equippedRing("regeneration-ring")],
 		};
-		expect(applyHungerTick(ringed).playerFood).toBe(1000 - 2);
+		expect(deriveHungerTickState(ringed).playerFood).toBe(1000 - 2);
 	});
 
 	it("two worn rings each use their own food", () => {
@@ -134,21 +134,21 @@ describe("applyHungerTick", () => {
 				{ ...equippedRing("stealth-ring"), itemId: 2 },
 			],
 		};
-		expect(applyHungerTick(state).playerFood).toBe(1000 - 1 - 2 - 1);
+		expect(deriveHungerTickState(state).playerFood).toBe(1000 - 1 - 2 - 1);
 	});
 
 	it("fires player-hungry exactly once, the turn food crosses the warning threshold", () => {
 		const state = buildState(PLAYER_HUNGER_WARNING_THRESHOLD + 1);
-		const next = applyHungerTick(state);
+		const next = deriveHungerTickState(state);
 		expect(next.events).toEqual([{ type: "player-hungry", payload: {} }]);
-		expect(applyHungerTick(next).events).toEqual(next.events);
+		expect(deriveHungerTickState(next).events).toEqual(next.events);
 	});
 
 	it("fires player-weak exactly once, the turn food crosses PLAYER_WEAK_THRESHOLD", () => {
 		const state = buildState(PLAYER_WEAK_THRESHOLD + 1);
-		const next = applyHungerTick(state);
+		const next = deriveHungerTickState(state);
 		expect(next.events).toEqual([{ type: "player-weak", payload: {} }]);
-		expect(applyHungerTick(next).events).toEqual(next.events);
+		expect(deriveHungerTickState(next).events).toEqual(next.events);
 	});
 
 	it("a ring of regeneration and a ring of stealth burn extra food every turn", () => {
@@ -156,14 +156,14 @@ describe("applyHungerTick", () => {
 			...buildState(1000),
 			inventory: [equippedRing("regeneration-ring")],
 		};
-		expect(applyHungerTick(regenerating).playerFood).toBe(
+		expect(deriveHungerTickState(regenerating).playerFood).toBe(
 			1000 - 1 - RING_FOOD_USE["regeneration-ring"],
 		);
 		const sneaking = {
 			...buildState(1000),
 			inventory: [equippedRing("stealth-ring")],
 		};
-		expect(applyHungerTick(sneaking).playerFood).toBe(
+		expect(deriveHungerTickState(sneaking).playerFood).toBe(
 			1000 - 1 - RING_FOOD_USE["stealth-ring"],
 		);
 	});
@@ -173,7 +173,7 @@ describe("applyHungerTick", () => {
 			...buildState(PLAYER_HUNGER_WARNING_THRESHOLD + 2),
 			inventory: [equippedRing("regeneration-ring")],
 		};
-		expect(applyHungerTick(state).events).toEqual([
+		expect(deriveHungerTickState(state).events).toEqual([
 			{ type: "player-hungry", payload: {} },
 		]);
 	});
@@ -185,7 +185,7 @@ describe("applyHungerTick", () => {
 		};
 		const startRng = state.rng;
 		for (let tick = 0; tick < 400; tick++) {
-			state = applyHungerTick(state);
+			state = deriveHungerTickState(state);
 		}
 		const spent = 1000 - state.playerFood;
 		expect(spent).toBeGreaterThan(150);
@@ -195,7 +195,7 @@ describe("applyHungerTick", () => {
 
 	it("an empty stomach keeps counting below zero instead of dealing damage", () => {
 		const state = buildState(0);
-		const next = applyHungerTick(state);
+		const next = deriveHungerTickState(state);
 		expect(next.playerFood).toBe(-1);
 		expect(next.playerHp).toBe(state.playerHp);
 		expect(next.status).toBe("playing");
@@ -220,7 +220,7 @@ describe("applyHungerTick", () => {
 
 	it("does not roll for another faint while already out cold", () => {
 		const state = { ...buildState(-10), paralyzedTurnsRemaining: 5 };
-		const next = applyHungerTick(state);
+		const next = deriveHungerTickState(state);
 		expect(next.playerFood).toBe(-11);
 		expect(next.paralyzedTurnsRemaining).toBe(5);
 		expect(next.rng).toEqual(state.rng);
@@ -232,9 +232,9 @@ describe("applyHungerTick", () => {
 			...buildState(-STARVATION_TURNS),
 			paralyzedTurnsRemaining: 5,
 		};
-		expect(applyHungerTick(lastTurn).status).toBe("playing");
+		expect(deriveHungerTickState(lastTurn).status).toBe("playing");
 
-		const dead = applyHungerTick({
+		const dead = deriveHungerTickState({
 			...buildState(-STARVATION_TURNS - 1),
 			paralyzedTurnsRemaining: 5,
 		});
@@ -251,11 +251,11 @@ describe("applyHungerTick", () => {
 			paralyzedTurnsRemaining: 5,
 			inventory: [equippedRing("sustenance-ring")],
 		};
-		expect(applyHungerTick(state).playerFood).toBe(-6);
+		expect(deriveHungerTickState(state).playerFood).toBe(-6);
 	});
 
 	it("is a no-op once the run is no longer playing", () => {
 		const state: GameState = { ...buildState(500), status: "dead" };
-		expect(applyHungerTick(state)).toBe(state);
+		expect(deriveHungerTickState(state)).toBe(state);
 	});
 });

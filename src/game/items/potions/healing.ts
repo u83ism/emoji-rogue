@@ -7,7 +7,7 @@ import { deriveStateWithEvents } from "../../events.ts";
 import type { GameState } from "../../state.ts";
 
 /** Blindness cured by a healing potion (original Rogue's sight()) — logged only if the player was blind. */
-const cureBlindness = (state: GameState): GameState =>
+const deriveBlindnessCuredState = (state: GameState): GameState =>
 	state.blindTurnsRemaining > 0
 		? deriveStateWithEvents({ ...state, blindTurnsRemaining: 0 }, [
 				{ type: "blindness-faded", payload: {} },
@@ -20,7 +20,7 @@ const cureBlindness = (state: GameState): GameState =>
  * potion overhealing by more than level + 1 raises it by 2. Either cures
  * blindness; extra healing also ends a hallucination (come_down()).
  */
-export const applyHealingPotion = (
+export const deriveHealingPotionState = (
 	state: GameState,
 	kind: "heal-potion" | "extra-healing-potion",
 ): GameState => {
@@ -58,5 +58,5 @@ export const applyHealingPotion = (
 			},
 		],
 	);
-	return cureBlindness(drunk);
+	return deriveBlindnessCuredState(drunk);
 };

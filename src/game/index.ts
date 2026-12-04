@@ -22,7 +22,6 @@ export {
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../shell/systemMessages.ts";
-export { advanceTurn } from "./advanceTurn.ts";
 export {
 	AMULET_FLOOR,
 	PLAYER_HUNGER_WARNING_THRESHOLD,
@@ -66,6 +65,7 @@ export {
 	toTargetedUseAction,
 } from "./inventoryKeymap.ts";
 export { calculatePlayerDefense } from "./items/equipment/equipmentStats.ts";
+export { deriveNextTurnState } from "./nextTurnState.ts";
 export { calculateScore } from "./score.ts";
 export type {
 	Action,

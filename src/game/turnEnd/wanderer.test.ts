@@ -9,7 +9,7 @@ import { calculateEnemyFloorRange } from "../floor/enemies.ts";
 import { buildArenaGameState, buildDungeonGameState } from "../initialState.ts";
 import type { GameState } from "../state.ts";
 import { findPlayerRoom } from "../vision.ts";
-import { applyWandererTick, drawWandererDelay } from "./wanderer.ts";
+import { deriveWandererTickState, drawWandererDelay } from "./wanderer.ts";
 
 /** A real dungeon (plenty of floor out of sight) with no residents, so every enemy in it is a wanderer. */
 const buildEmptyDungeon = (seed: number): GameState => ({
@@ -23,7 +23,7 @@ const tickUntilArrival = (
 ): { readonly state: GameState; readonly ticks: number } => {
 	let state = start;
 	for (let ticks = 1; ticks <= 5000; ticks++) {
-		state = applyWandererTick(state);
+		state = deriveWandererTickState(state);
 		if (state.enemies.length > start.enemies.length) {
 			return { state, ticks };
 		}
@@ -42,10 +42,10 @@ describe("drawWandererDelay", () => {
 	});
 });
 
-describe("applyWandererTick", () => {
+describe("deriveWandererTickState", () => {
 	it("first only counts the delay down, touching nothing else", () => {
 		const state = buildEmptyDungeon(1);
-		const next = applyWandererTick(state);
+		const next = deriveWandererTickState(state);
 		expect(next.wandererDelayTurns).toBe(state.wandererDelayTurns - 1);
 		expect(next.enemies).toEqual([]);
 		expect(next.rng).toEqual(state.rng);
@@ -55,11 +55,11 @@ describe("applyWandererTick", () => {
 		let state: GameState = { ...buildEmptyDungeon(1), wandererDelayTurns: 0 };
 		const startRng = state.rng;
 		for (let tick = 1; tick < WANDERER_ROLL_INTERVAL_TURNS; tick++) {
-			state = applyWandererTick(state);
+			state = deriveWandererTickState(state);
 			expect(state.rng).toEqual(startRng);
 			expect(state.wandererRollTurns).toBe(tick);
 		}
-		state = applyWandererTick(state);
+		state = deriveWandererTickState(state);
 		expect(state.rng).not.toEqual(startRng);
 		expect(state.wandererRollTurns).toBe(0);
 	});
@@ -137,7 +137,7 @@ describe("applyWandererTick", () => {
 			wandererDelayTurns: 0,
 		};
 		for (let tick = 0; tick < 600; tick++) {
-			state = applyWandererTick(state);
+			state = deriveWandererTickState(state);
 		}
 		expect(state.enemies).toEqual([]);
 		expect(state.wandererDelayTurns).toBe(0);
@@ -145,6 +145,6 @@ describe("applyWandererTick", () => {
 
 	it("is a no-op (same reference) once the run is no longer playing", () => {
 		const state: GameState = { ...buildEmptyDungeon(1), status: "dead" };
-		expect(applyWandererTick(state)).toBe(state);
+		expect(deriveWandererTickState(state)).toBe(state);
 	});
 });

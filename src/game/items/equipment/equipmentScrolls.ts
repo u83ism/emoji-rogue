@@ -26,7 +26,7 @@ const findEquippedArmor = (state: GameState): ArmorItem | undefined =>
 	);
 
 /** A read scroll that found nothing to work on — still used up (original Rogue's "you feel a strange sense of loss"). */
-export const applyScrollWasted = (
+export const deriveScrollWastedState = (
 	state: GameState,
 	kind: ItemKind,
 ): GameState => ({
@@ -41,10 +41,12 @@ export const applyScrollWasted = (
  * (consuming state.rng once) raises either its hitBonus or its damageBonus,
  * and its curse is lifted. With no weapon wielded the scroll is wasted.
  */
-export const applyUseEnchantWeaponScroll = (state: GameState): GameState => {
+export const deriveUseEnchantWeaponScrollState = (
+	state: GameState,
+): GameState => {
 	const target = findEquippedWeapon(state);
 	if (target === undefined) {
-		return applyScrollWasted(state, "enchant-weapon-scroll");
+		return deriveScrollWastedState(state, "enchant-weapon-scroll");
 	}
 	const coinFlip = stepUniform(state.rng);
 	const stat = coinFlip.value < 0.5 ? "hit" : "damage";
@@ -68,10 +70,12 @@ export const applyUseEnchantWeaponScroll = (state: GameState): GameState => {
 };
 
 /** Raises the worn armor's own defenseBonus and lifts its curse — wasted with no armor worn. */
-export const applyUseEnchantArmorScroll = (state: GameState): GameState => {
+export const deriveUseEnchantArmorScrollState = (
+	state: GameState,
+): GameState => {
 	const target = findEquippedArmor(state);
 	if (target === undefined) {
-		return applyScrollWasted(state, "enchant-armor-scroll");
+		return deriveScrollWastedState(state, "enchant-armor-scroll");
 	}
 	return {
 		...state,
@@ -91,10 +95,12 @@ export const applyUseEnchantArmorScroll = (state: GameState): GameState => {
  * degrades that armor again. Wasted with no armor worn; on armor already
  * protected it shimmers again all the same, as in the original.
  */
-export const applyUseProtectArmorScroll = (state: GameState): GameState => {
+export const deriveUseProtectArmorScrollState = (
+	state: GameState,
+): GameState => {
 	const target = findEquippedArmor(state);
 	if (target === undefined) {
-		return applyScrollWasted(state, "protect-armor-scroll");
+		return deriveScrollWastedState(state, "protect-armor-scroll");
 	}
 	return {
 		...state,
@@ -113,13 +119,15 @@ export const applyUseProtectArmorScroll = (state: GameState): GameState => {
  * slots). Held-but-unequipped items keep whatever hidden curse they rolled
  * at pickup untouched. With nothing worn cursed the scroll is wasted.
  */
-export const applyUseRemoveCurseScroll = (state: GameState): GameState => {
+export const deriveUseRemoveCurseScrollState = (
+	state: GameState,
+): GameState => {
 	const cursedEquipped = state.inventory.filter(
 		(item): item is Extract<HeldItem, { equipped: boolean }> =>
 			"equipped" in item && item.equipped && item.cursed,
 	);
 	if (cursedEquipped.length === 0) {
-		return applyScrollWasted(state, "remove-curse-scroll");
+		return deriveScrollWastedState(state, "remove-curse-scroll");
 	}
 	const inventory = cursedEquipped.reduce(
 		(currentInventory, item) =>

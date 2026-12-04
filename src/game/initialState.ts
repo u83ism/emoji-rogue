@@ -8,7 +8,7 @@ import {
 	WANDERER_DELAY_TURNS,
 } from "./balance.ts";
 import { buildArenaColumns, buildUnexploredColumns } from "./columns.ts";
-import { applyRoomEntryWake } from "./enemies/wakeMonster.ts";
+import { deriveRoomEntryWakeState } from "./enemies/wakeMonster.ts";
 import { buildFloorLayout } from "./floor/layout.ts";
 import { rollItemAppearances } from "./items/appearances.ts";
 import { buildStartingInventory } from "./items/startingInventory.ts";
@@ -170,7 +170,7 @@ export const buildDungeonGameState = (
 	);
 
 	/* original Rogue's new_level() — the first floor's too — ends in enter_room() */
-	return applyRoomEntryWake(
+	return deriveRoomEntryWakeState(
 		deriveExploredState({
 			...INITIAL_RUN_STATE,
 			width,

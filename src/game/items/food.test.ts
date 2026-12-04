@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../advanceTurn.ts";
 import {
 	FOOD_AWFUL_CHANCE_PERCENT,
 	FOOD_RATION_RESTORE_MAX,
@@ -7,18 +6,19 @@ import {
 	PLAYER_MAX_FOOD,
 } from "../balance.ts";
 import { buildArenaGameState } from "../initialState.ts";
+import { deriveNextTurnState } from "../nextTurnState.ts";
 import type { GameState } from "../state.ts";
-import { applyUseFood } from "./food.ts";
+import { deriveUseFoodState } from "./food.ts";
 
 const buildState = (playerFood: number): GameState => ({
 	...buildArenaGameState(9, 3, 1),
 	playerFood,
 });
 
-describe("applyUseFood", () => {
+describe("deriveUseFoodState", () => {
 	it("adds 1100-1499 food, as original Rogue's ration does, and logs only how it tasted", () => {
 		const state = { ...buildState(100), hungerStage: "weak" as const };
-		const next = applyUseFood(state, "food-ration");
+		const next = deriveUseFoodState(state, "food-ration");
 		const gained = next.playerFood - state.playerFood;
 		expect(gained).toBeGreaterThanOrEqual(FOOD_RATION_RESTORE_MIN);
 		expect(gained).toBeLessThanOrEqual(FOOD_RATION_RESTORE_MAX);
@@ -32,7 +32,7 @@ describe("applyUseFood", () => {
 
 	it("never fills past PLAYER_MAX_FOOD — a full stomach still eats, and the rest is lost", () => {
 		const state = buildState(PLAYER_MAX_FOOD - 10);
-		const next = applyUseFood(state, "food-ration");
+		const next = deriveUseFoodState(state, "food-ration");
 		expect(next.playerFood).toBe(PLAYER_MAX_FOOD);
 		expect(next.events[0]?.type).toBe("player-ate");
 	});
@@ -42,7 +42,7 @@ describe("applyUseFood", () => {
 		let state = buildState(100);
 		const trials = 2000;
 		for (let i = 0; i < trials; i++) {
-			const next = applyUseFood(
+			const next = deriveUseFoodState(
 				{ ...state, playerFood: 100, events: [] },
 				"food-ration",
 			);
@@ -65,7 +65,7 @@ describe("applyUseFood", () => {
 	it("the fruit fills the same, but never tastes awful and is worth no experience", () => {
 		let state = buildState(100);
 		for (let i = 0; i < 200; i++) {
-			const next = applyUseFood(
+			const next = deriveUseFoodState(
 				{ ...state, playerFood: 100, events: [] },
 				"fruit",
 			);
@@ -84,17 +84,17 @@ describe("applyUseFood", () => {
 	});
 
 	it("brings a starving stomach back to zero first, then adds the ration", () => {
-		const next = applyUseFood(buildState(-400), "food-ration");
+		const next = deriveUseFoodState(buildState(-400), "food-ration");
 		expect(next.playerFood).toBeGreaterThanOrEqual(FOOD_RATION_RESTORE_MIN);
 		expect(next.playerFood).toBeLessThanOrEqual(FOOD_RATION_RESTORE_MAX);
 	});
 
-	it("eating through advanceTurn consumes the ration and spends the turn", () => {
+	it("eating through deriveNextTurnState consumes the ration and spends the turn", () => {
 		const state = {
 			...buildState(100),
 			inventory: [{ itemId: 1, kind: "food-ration" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { Enemy, Item } from "../../state.ts";
-import { applyMagicDetectionPotion } from "./magicDetection.ts";
+import { deriveMagicDetectionPotionState } from "./magicDetection.ts";
 
 const plainSword: Item = {
 	x: 2,
@@ -17,7 +17,7 @@ const plainSword: Item = {
 	},
 };
 
-describe("applyMagicDetectionPotion", () => {
+describe("deriveMagicDetectionPotionState", () => {
 	it("shows magic on the floor and on monsters carrying it, but not plain gear or food", () => {
 		const carrier: Enemy = {
 			x: 6,
@@ -44,7 +44,7 @@ describe("applyMagicDetectionPotion", () => {
 			],
 			enemies: [carrier],
 		};
-		const drunk = applyMagicDetectionPotion(state);
+		const drunk = deriveMagicDetectionPotionState(state);
 		expect(drunk.sensedItems).toEqual([
 			{ x: 7, y: 1, kind: "magic" },
 			{ x: 6, y: 1, kind: "magic" },
@@ -56,7 +56,7 @@ describe("applyMagicDetectionPotion", () => {
 	});
 
 	it("finds nothing with no magic about", () => {
-		const drunk = applyMagicDetectionPotion({
+		const drunk = deriveMagicDetectionPotionState({
 			...buildArenaGameState(9, 3, 1),
 			items: [plainSword],
 		});

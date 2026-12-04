@@ -77,7 +77,7 @@ const findDropTile = (
 };
 
 /** A killed monster's pack falls around where it died (original Rogue's remove_mon() with fall()). */
-export const applyCarriedItemsDrop = (
+export const deriveCarriedItemsDropState = (
 	state: GameState,
 	enemy: Enemy,
 ): GameState => {
@@ -143,7 +143,7 @@ export const findItemGoal = (
  * again here), one on the gold it guards just stops there. A goal with
  * nothing left on it (the player took it) is given up for the player.
  */
-export const applyEnemyPickups = (state: GameState): GameState => {
+export const deriveEnemyPickupsState = (state: GameState): GameState => {
 	if (!state.enemies.some((enemy) => enemy.goal !== undefined)) {
 		return state;
 	}

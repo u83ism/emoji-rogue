@@ -4,7 +4,7 @@ import {
 	calculateMagicSaveChancePercent,
 	calculatePlayerMagicSaveChancePercent,
 } from "../../balance.ts";
-import { applyEnemyHit } from "../../combat/combat.ts";
+import { deriveEnemyHitState } from "../../combat/combat.ts";
 import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
 import { DIRECTION_VECTORS } from "../../directions.ts";
 import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
@@ -44,7 +44,7 @@ const rollBoltDamage = (
  * (hit_monster()). Coming back at the player, it is dodged with a save
  * against magic or deals 6d6. A strike ends the flight.
  */
-export const applyBolt = (
+export const deriveBoltState = (
 	start: GameState,
 	direction: Direction,
 	kind: BoltKind,
@@ -100,7 +100,7 @@ export const applyBolt = (
 			const roll = rollBoltDamage(state);
 			const damage =
 				roll.damage + calculateStrengthDamageBonus(state.playerStrength);
-			return applyEnemyHit(roll.state, monster, damage, {
+			return deriveEnemyHitState(roll.state, monster, damage, {
 				type: "bolt-hit",
 				payload: { kind, target: name, damage },
 			});
@@ -142,23 +142,29 @@ export const applyBolt = (
 	return state;
 };
 
-/** A wand of fire (original Rogue's WS_FIRE): a flame bolt \`direction\` (applyBolt). Zapping it names it. */
-export const applyUseFireWand = (
+/** A wand of fire (original Rogue's WS_FIRE): a flame bolt \`direction\` (deriveBoltState). Zapping it names it. */
+export const deriveUseFireWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState =>
-	direction === undefined ? state : { ...applyBolt(state, direction, "flame") };
+	direction === undefined
+		? state
+		: { ...deriveBoltState(state, direction, "flame") };
 
-/** A wand of cold: a ice bolt `direction` (applyBolt). Zapping it names it. */
-export const applyUseColdWand = (
+/** A wand of cold: a ice bolt `direction` (deriveBoltState). Zapping it names it. */
+export const deriveUseColdWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState =>
-	direction === undefined ? state : { ...applyBolt(state, direction, "ice") };
+	direction === undefined
+		? state
+		: { ...deriveBoltState(state, direction, "ice") };
 
-/** A wand of lightning: a bolt bolt `direction` (applyBolt). Zapping it names it. */
-export const applyUseLightningWand = (
+/** A wand of lightning: a bolt bolt `direction` (deriveBoltState). Zapping it names it. */
+export const deriveUseLightningWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState =>
-	direction === undefined ? state : { ...applyBolt(state, direction, "bolt") };
+	direction === undefined
+		? state
+		: { ...deriveBoltState(state, direction, "bolt") };

@@ -21,7 +21,9 @@ const isMagicFloorItem = (item: Item): boolean => {
  * — shows for the turn (sensedItems); known then. Finding none, only a
  * strange feeling passes.
  */
-export const applyMagicDetectionPotion = (state: GameState): GameState => {
+export const deriveMagicDetectionPotionState = (
+	state: GameState,
+): GameState => {
 	const onFloor = state.items.filter(isMagicFloorItem);
 	const carried = state.enemies.filter((enemy) =>
 		enemy.carried.some(isMagicFloorItem),

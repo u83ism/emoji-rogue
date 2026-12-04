@@ -8,7 +8,7 @@ import type { Room } from "./terrain/roomShape.ts";
 // Layout-level tests only. Per-kind spawn behavior is covered
 // deterministically in floorEnemies.test.ts / floorItems.test.ts, and the
 // full real-seed integration (nothing overlaps, everything on floor tiles)
-// in floor.test.ts's descendStairs suite.
+// in floor.test.ts's deriveDescentState suite.
 
 describe("buildFloorLayout", () => {
 	it("is deterministic: the same rng state produces the same layout", () => {

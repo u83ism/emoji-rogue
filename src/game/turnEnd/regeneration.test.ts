@@ -6,7 +6,7 @@ import {
 } from "../balance.ts";
 import { buildArenaGameState } from "../initialState.ts";
 import type { GameState, HeldItem } from "../state.ts";
-import { applyRegenerationTick } from "./regeneration.ts";
+import { deriveRegenerationTickState } from "./regeneration.ts";
 
 const equippedRegenerationRing: HeldItem = {
 	itemId: 1,
@@ -27,7 +27,7 @@ const buildWoundedState = (playerLevel: number): GameState => ({
 const countTicksUntilHealed = (start: GameState): number => {
 	let state = start;
 	for (let tick = 1; tick <= 100; tick++) {
-		state = applyRegenerationTick(state);
+		state = deriveRegenerationTickState(state);
 		if (state.playerHp !== start.playerHp) {
 			return tick;
 		}
@@ -35,10 +35,10 @@ const countTicksUntilHealed = (start: GameState): number => {
 	throw new Error("never healed within 100 ticks");
 };
 
-describe("applyRegenerationTick", () => {
+describe("deriveRegenerationTickState", () => {
 	it("counts a quiet turn and heals nothing while it has not been quiet long enough", () => {
 		const state = buildWoundedState(1);
-		const next = applyRegenerationTick(state);
+		const next = deriveRegenerationTickState(state);
 		expect(next.quietTurns).toBe(1);
 		expect(next.playerHp).toBe(state.playerHp);
 		expect(next.events).toEqual([]);
@@ -52,7 +52,7 @@ describe("applyRegenerationTick", () => {
 	it("resets quietTurns when it heals, so the wait starts over", () => {
 		let state = buildWoundedState(7);
 		for (let tick = 0; tick < 7; tick++) {
-			state = applyRegenerationTick(state);
+			state = deriveRegenerationTickState(state);
 		}
 		expect(state.playerHp).toBe(11);
 		expect(state.quietTurns).toBe(0);
@@ -62,10 +62,12 @@ describe("applyRegenerationTick", () => {
 	it("a fight (quietTurns back to 0) postpones the next heal", () => {
 		let state = buildWoundedState(7);
 		for (let tick = 0; tick < 6; tick++) {
-			state = applyRegenerationTick(state);
+			state = deriveRegenerationTickState(state);
 		}
 		const interrupted = { ...state, quietTurns: 0 };
-		expect(applyRegenerationTick(interrupted).playerHp).toBe(state.playerHp);
+		expect(deriveRegenerationTickState(interrupted).playerHp).toBe(
+			state.playerHp,
+		);
 	});
 
 	it(`from level ${NATURAL_HEALING_FAST_LEVEL} on, heals 1..(level - 7) HP every ${NATURAL_HEALING_FAST_INTERVAL} quiet turns, rolling state.rng`, () => {
@@ -73,7 +75,7 @@ describe("applyRegenerationTick", () => {
 		expect(countTicksUntilHealed(start)).toBe(NATURAL_HEALING_FAST_INTERVAL);
 		let state = start;
 		for (let tick = 0; tick < NATURAL_HEALING_FAST_INTERVAL; tick++) {
-			state = applyRegenerationTick(state);
+			state = deriveRegenerationTickState(state);
 		}
 		const healed = state.playerHp - start.playerHp;
 		expect(healed).toBeGreaterThanOrEqual(1);
@@ -84,7 +86,7 @@ describe("applyRegenerationTick", () => {
 	it("below the fast level it never touches state.rng", () => {
 		let state = buildWoundedState(7);
 		for (let tick = 0; tick < 30; tick++) {
-			state = applyRegenerationTick(state);
+			state = deriveRegenerationTickState(state);
 		}
 		expect(state.rng).toEqual(buildWoundedState(7).rng);
 	});
@@ -94,10 +96,10 @@ describe("applyRegenerationTick", () => {
 			...buildWoundedState(1),
 			inventory: [equippedRegenerationRing],
 		};
-		const next = applyRegenerationTick(state);
+		const next = deriveRegenerationTickState(state);
 		expect(next.playerHp).toBe(state.playerHp + RING_REGEN_AMOUNT);
 		expect(next.events).toEqual([]);
-		expect(applyRegenerationTick(next).playerHp).toBe(
+		expect(deriveRegenerationTickState(next).playerHp).toBe(
 			state.playerHp + RING_REGEN_AMOUNT * 2,
 		);
 	});
@@ -108,7 +110,7 @@ describe("applyRegenerationTick", () => {
 			playerHp: 100,
 			inventory: [equippedRegenerationRing],
 		};
-		expect(applyRegenerationTick(state).playerHp).toBe(100);
+		expect(deriveRegenerationTickState(state).playerHp).toBe(100);
 	});
 
 	it("is a no-op (same reference) once the run is no longer playing", () => {
@@ -116,6 +118,6 @@ describe("applyRegenerationTick", () => {
 			...buildWoundedState(1),
 			status: "dead",
 		};
-		expect(applyRegenerationTick(state)).toBe(state);
+		expect(deriveRegenerationTickState(state)).toBe(state);
 	});
 });

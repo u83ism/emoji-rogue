@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../indexing.ts";
 import { createRng } from "../../rng.ts";
-import { advanceTurn } from "../advanceTurn.ts";
 import { PLAYER_MAX_HP } from "../balance.ts";
 import { buildDungeonGameState } from "../initialState.ts";
+import { deriveNextTurnState } from "../nextTurnState.ts";
 import type { Action } from "../state.ts";
 import { buildReplayGameState, type Replay } from "./replay.ts";
 
@@ -25,7 +25,7 @@ describe("buildReplayGameState", () => {
 		expect(buildReplayGameState(replay)).toEqual(buildReplayGameState(replay));
 	});
 
-	it("matches folding advanceTurn over the same actions by hand", () => {
+	it("matches folding deriveNextTurnState over the same actions by hand", () => {
 		const actions: readonly Action[] = [
 			{ type: "move", payload: { direction: "north" } },
 			{ type: "wait" },
@@ -33,7 +33,7 @@ describe("buildReplayGameState", () => {
 		];
 		let expected = buildDungeonGameState(40, 20, 42);
 		for (const action of actions) {
-			expected = advanceTurn(expected, action);
+			expected = deriveNextTurnState(expected, action);
 		}
 
 		const replay: Replay = { width: 40, height: 20, seed: 42, actions };
@@ -62,7 +62,7 @@ describe("buildReplayGameState", () => {
 					actionPicker.getUniformInt(0, candidateActions.length - 1),
 				);
 				actions.push(picked);
-				expected = advanceTurn(expected, picked);
+				expected = deriveNextTurnState(expected, picked);
 			}
 
 			const replay: Replay = { width: 40, height: 20, seed, actions };

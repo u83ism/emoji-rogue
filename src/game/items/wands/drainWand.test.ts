@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { Enemy } from "../../state.ts";
-import { applyUseDrainLifeWand } from "./drainWand.ts";
+import { deriveUseDrainLifeWandState } from "./drainWand.ts";
 
 const zombie = (x: number, y: number, hp: number): Enemy => ({
 	x,
@@ -20,7 +20,7 @@ const zombie = (x: number, y: number, hp: number): Enemy => ({
 	invisible: false,
 });
 
-describe("applyUseDrainLifeWand", () => {
+describe("deriveUseDrainLifeWandState", () => {
 	it("halves the player's HP and shares it out among the monsters of the room, killing the weak as the player's kills", () => {
 		/* a 9x5 arena, one room: both zombies are in it */
 		const state = {
@@ -29,7 +29,7 @@ describe("applyUseDrainLifeWand", () => {
 			playerMaxHp: 30,
 			enemies: [zombie(6, 1, 30), zombie(2, 3, 4)],
 		};
-		const next = applyUseDrainLifeWand(state, "north");
+		const next = deriveUseDrainLifeWandState(state, "north");
 		/* 21 halved to 10 (a level gained from the kill may add some back) */
 		expect(next.events).toContainEqual({
 			type: "life-drained",
@@ -50,10 +50,10 @@ describe("applyUseDrainLifeWand", () => {
 
 	it("only tingles with no monster in reach, and cannot be used under 2 HP", () => {
 		const alone = buildArenaGameState(9, 5, 1);
-		const tingled = applyUseDrainLifeWand(alone, "north");
+		const tingled = deriveUseDrainLifeWandState(alone, "north");
 		expect(tingled.playerHp).toBe(alone.playerHp);
 		expect(tingled.events.at(-1)?.type).toBe("tingling");
 		const weak = { ...alone, playerHp: 1, enemies: [zombie(6, 1, 30)] };
-		expect(applyUseDrainLifeWand(weak, "north")).toBe(weak);
+		expect(deriveUseDrainLifeWandState(weak, "north")).toBe(weak);
 	});
 });

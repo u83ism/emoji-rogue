@@ -166,7 +166,7 @@ export const stepWandering = (
 	return { position: picked ?? enemy, rng: step.state };
 };
 
-/** Where a non-adjacent enemy's move takes it, and the rng after — see enemies.ts's advanceEnemies. */
+/** Where a non-adjacent enemy's move takes it, and the rng after — see enemies.ts's deriveEnemyTurnState. */
 export interface EnemyMovementResult {
 	readonly position: Position;
 	readonly rng: RngState;

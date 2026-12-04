@@ -28,7 +28,7 @@ const isAround = (state: GameState, tile: Position): boolean =>
  * into floor — a door says so (secret-door-found), a passage just appears.
  * Consumes one rng step per hidden thing in reach.
  */
-export const applySearch = (state: GameState): GameState => {
+export const deriveSearchState = (state: GameState): GameState => {
 	const penalty =
 		(state.hallucinatingTurnsRemaining > 0 ? SEARCH_HALLUCINATING_PENALTY : 0) +
 		(state.blindTurnsRemaining > 0 ? SEARCH_BLIND_PENALTY : 0);
@@ -85,9 +85,9 @@ export const applySearch = (state: GameState): GameState => {
 };
 
 /** Original Rogue's command(): every worn ring of searching searches once a turn, after the daemons. */
-export const applySearchingRingTick = (state: GameState): GameState =>
+export const deriveSearchingRingTickState = (state: GameState): GameState =>
 	state.status !== "playing"
 		? state
 		: findWornRings(state.inventory)
 				.filter((ring) => ring.kind === "searching-ring")
-				.reduce((current) => applySearch(current), state);
+				.reduce((current) => deriveSearchState(current), state);

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { type RngState, seedToState, stepUniform } from "../../rng.ts";
-import { advanceTurn } from "../advanceTurn.ts";
 import {
 	BEAR_TRAP_STUCK_TURNS,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
@@ -9,7 +8,8 @@ import { buildFrameGrid } from "../emoji/frame.ts";
 import { TRAP_CELL } from "../emoji/glyphs.ts";
 import type { TrapKind } from "../events.ts";
 import { buildArenaGameState, buildDungeonGameState } from "../initialState.ts";
-import { applySearch } from "../search.ts";
+import { deriveNextTurnState } from "../nextTurnState.ts";
+import { deriveSearchState } from "../search.ts";
 import type { Action, Direction, GameState } from "../state.ts";
 
 /** Levels at which a dart's or arrow's to-hit chance clamps to 100% / 0% (see combat/hitChance.ts). */
@@ -51,22 +51,25 @@ const buildOpenDungeonStart = () => {
 	};
 };
 
-describe("applyTrapTrigger", () => {
+describe("deriveTrapTriggerState", () => {
 	it("a sprung trap is seen from then on, stays armed, and springs again on the next step onto it", () => {
 		const state = withTrapEast("dart", { playerLevel: SURE_HIT_LEVEL });
-		const sprung = advanceTurn(state, move("east"));
+		const sprung = deriveNextTurnState(state, move("east"));
 		expect(sprung.traps).toEqual([{ x: 5, y: 1, kind: "dart", seen: true }]);
 		const damage = state.playerHp - sprung.playerHp;
 		expect(damage).toBeGreaterThanOrEqual(1);
 		expect(damage).toBeLessThanOrEqual(4);
-		const back = advanceTurn(advanceTurn(sprung, move("west")), move("east"));
+		const back = deriveNextTurnState(
+			deriveNextTurnState(sprung, move("west")),
+			move("east"),
+		);
 		expect(
 			back.events.filter((event) => event.type === "trap-triggered"),
 		).toHaveLength(2);
 	});
 
 	it("a dart or arrow that misses does no harm; a missed arrow drops at the player's feet", () => {
-		const dart = advanceTurn(
+		const dart = deriveNextTurnState(
 			withTrapEast("dart", { playerLevel: SURE_MISS_LEVEL }),
 			move("east"),
 		);
@@ -74,7 +77,7 @@ describe("applyTrapTrigger", () => {
 			type: "trap-triggered",
 			payload: { kind: "dart", damage: 0 },
 		});
-		const arrow = advanceTurn(
+		const arrow = deriveNextTurnState(
 			withTrapEast("arrow", { playerLevel: SURE_MISS_LEVEL }),
 			move("east"),
 		);
@@ -90,7 +93,7 @@ describe("applyTrapTrigger", () => {
 
 	it("an arrow that hits does 1d6", () => {
 		const state = withTrapEast("arrow", { playerLevel: SURE_HIT_LEVEL });
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		const damage = state.playerHp - next.playerHp;
 		expect(damage).toBeGreaterThanOrEqual(1);
 		expect(damage).toBeLessThanOrEqual(6);
@@ -98,22 +101,25 @@ describe("applyTrapTrigger", () => {
 	});
 
 	it("a bear trap holds the player: moves fail and use the hold up, other actions still work", () => {
-		const caught = advanceTurn(withTrapEast("bear"), move("east"));
+		const caught = deriveNextTurnState(withTrapEast("bear"), move("east"));
 		expect(caught.stuckTurnsRemaining).toBe(BEAR_TRAP_STUCK_TURNS);
 		expect(caught.paralyzedTurnsRemaining).toBe(0);
-		const tried = advanceTurn(caught, move("east"));
+		const tried = deriveNextTurnState(caught, move("east"));
 		expect(tried.player).toEqual(caught.player);
 		expect(tried.stuckTurnsRemaining).toBe(BEAR_TRAP_STUCK_TURNS - 1);
 		expect(tried.events).toContainEqual({ type: "player-stuck", payload: {} });
 		let free = tried;
 		for (let attempt = 1; attempt < BEAR_TRAP_STUCK_TURNS; attempt++) {
-			free = advanceTurn(free, move("east"));
+			free = deriveNextTurnState(free, move("east"));
 		}
-		expect(advanceTurn(free, move("east")).player).toEqual({ x: 6, y: 1 });
+		expect(deriveNextTurnState(free, move("east")).player).toEqual({
+			x: 6,
+			y: 1,
+		});
 	});
 
 	it("sleeping gas puts the player to sleep and takes the run flag away", () => {
-		const next = advanceTurn(
+		const next = deriveNextTurnState(
 			withTrapEast("sleeping-gas", { playerRunFlag: true }),
 			move("east"),
 		);
@@ -126,7 +132,7 @@ describe("applyTrapTrigger", () => {
 
 	it("a mysterious trap only gives a sensation", () => {
 		const state = withTrapEast("mysterious");
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.playerHp).toBe(state.playerHp);
 		expect(next.events.map((event) => event.type)).toEqual([
 			"trap-triggered",
@@ -137,14 +143,14 @@ describe("applyTrapTrigger", () => {
 	it("a teleport trap moves the player, and a trapdoor drops them a floor", () => {
 		const start = buildOpenDungeonStart();
 		const east = { x: start.player.x + 1, y: start.player.y };
-		const teleported = advanceTurn(
+		const teleported = deriveNextTurnState(
 			{ ...start, traps: [{ ...east, kind: "teleport", seen: false }] },
 			move("east"),
 		);
 		expect(teleported.events).toContainEqual(
 			expect.objectContaining({ type: "player-teleported" }),
 		);
-		const fallen = advanceTurn(
+		const fallen = deriveNextTurnState(
 			{ ...start, traps: [{ ...east, kind: "trapdoor", seen: false }] },
 			move("east"),
 		);
@@ -152,7 +158,7 @@ describe("applyTrapTrigger", () => {
 	});
 
 	it("levitating, the player floats over a trap without springing it", () => {
-		const next = advanceTurn(
+		const next = deriveNextTurnState(
 			withTrapEast("bear", { levitationTurnsRemaining: 5 }),
 			move("east"),
 		);
@@ -171,13 +177,13 @@ describe("applyTrapTrigger", () => {
 	});
 });
 
-describe("applySearch", () => {
+describe("deriveSearchState", () => {
 	/** How many of `tries` searches (each from a different rng state) find the trap next to the player. */
 	const countFinds = (state: GameState, tries: number): number => {
 		let rng: RngState = seedToState(9);
 		let finds = 0;
 		for (let attempt = 0; attempt < tries; attempt++) {
-			if (applySearch({ ...state, rng }).traps[0]?.seen) {
+			if (deriveSearchState({ ...state, rng }).traps[0]?.seen) {
 				finds += 1;
 			}
 			rng = stepUniform(rng).state;
@@ -200,7 +206,7 @@ describe("applySearch", () => {
 			traps: [{ x: 7, y: 1, kind: "dart" as const, seen: false }],
 		};
 		expect(countFinds(far, 50)).toBe(0);
-		const searched = advanceTurn(far, { type: "search" });
+		const searched = deriveNextTurnState(far, { type: "search" });
 		expect(searched.playerFood).toBe(far.playerFood - 1);
 	});
 });

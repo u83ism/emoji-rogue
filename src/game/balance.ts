@@ -39,7 +39,7 @@ export const UNARMED_DAMAGE_DICE: DamageDice = { count: 1, sides: 4 };
 /**
  * Max items the player can hold at once — one slot per held item (no
  * stacking: two heal potions cost two slots). Any pickup is refused once at
- * capacity — see applyItemPickup. Original Rogue 5.4's MAXPACK, which counts
+ * capacity — see deriveItemPickupState. Original Rogue 5.4's MAXPACK, which counts
  * potions/scrolls/food individually the same way and pairs each slot with
  * one of the selection letters a-z (see inventoryKeymap.ts).
  */
@@ -181,7 +181,7 @@ export const STRENGTH_POTION_STRENGTH_GAIN = 1;
  * carries it. The dungeon has no bottom; climbing all the way back to the
  * surface with the amulet is what wins the run. Monsters below this floor
  * grow stronger by one level per floor (floor/enemies.ts). See
- * floor/transitions.ts's descendStairs/ascendStairs.
+ * floor/transitions.ts's deriveDescentState/deriveAscentState.
  */
 export const AMULET_FLOOR = 26;
 
@@ -341,7 +341,7 @@ export const ENCHANT_WEAPON_BONUS = 1;
  */
 export const ENCHANT_ARMOR_BONUS = 1;
 
-/** A magic missile's damage dice — original Rogue's bolt `o_hurldmg` "1x4" (see items/wands/wands.ts's applyMagicMissileWandStrike). */
+/** A magic missile's damage dice — original Rogue's bolt `o_hurldmg` "1x4" (see items/wands/wands.ts's deriveMagicMissileWandStrikeState). */
 export const MAGIC_MISSILE_DAMAGE_DICE = { count: 1, sides: 4 } as const;
 /** Added to every magic missile's roll — the bolt's own `o_dplus` of 1, before the player's strength and wielded-weapon bonuses. */
 export const MAGIC_MISSILE_DAMAGE_BONUS = 1;

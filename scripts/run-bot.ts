@@ -27,11 +27,11 @@ import {
 	type TurnLogEntry,
 } from "../src/bot/index.ts";
 import {
-	advanceTurn,
 	buildDungeonGameState,
 	calculateScore,
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
+	deriveNextTurnState,
 	type ItemKind,
 } from "../src/game/index.ts";
 
@@ -101,7 +101,7 @@ while (state.status === "playing" && turn < maxTurns) {
 	turn++;
 	const decision = decideAction(state, memory, disabledItemKinds);
 	memory = decision.memory;
-	state = advanceTurn(state, decision.action);
+	state = deriveNextTurnState(state, decision.action);
 
 	if (state.status === "dead" && deathCause === undefined) {
 		const lastEvent = state.events.at(-1);

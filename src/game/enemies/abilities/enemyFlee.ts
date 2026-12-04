@@ -14,7 +14,7 @@ import type { HeldItem } from "../../state.ts";
 
 /**
  * The outcome of a thief/nymph's adjacent "steal and flee" turn — split out
- * of enemies.ts's advanceEnemies (milestone 90 follow-up) once that file
+ * of enemies.ts's deriveEnemyTurnState (milestone 90 follow-up) once that file
  * passed the 200-line structure-lint limit.
  */
 export interface FleeingTheftResult {

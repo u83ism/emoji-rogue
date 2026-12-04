@@ -8,7 +8,7 @@ import {
 import type { Direction, GameState } from "../state.ts";
 import { revealsItemKind } from "./identification.ts";
 import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.ts";
-import { applyItemEffect } from "./itemEffect.ts";
+import { deriveItemEffectState } from "./itemEffect.ts";
 
 /** `identifiedItemKinds` with `kind` added, if it is a kind with a hidden name (IDENTIFIABLE_ITEM_KINDS) not already there. */
 const identifyItemKind = (
@@ -20,7 +20,7 @@ const identifyItemKind = (
 		: identifiedItemKinds;
 
 /**
- * Uses the held item matching `itemId`: the effect from applyItemEffect,
+ * Uses the held item matching `itemId`: the effect from deriveItemEffectState,
  * then — for consumable kinds only — one item removed from inventory, in
  * this one place so a handler can never forget to consume. A wand instead
  * spends one charge, and with none left only logs wand-empty (the turn
@@ -33,7 +33,7 @@ const identifyItemKind = (
  * GameState.identifiedItemKinds) — unless it is a potion or scroll whose
  * effect did not show (identification.ts's revealsItemKind).
  */
-export const applyUseItem = (
+export const deriveUseItemState = (
 	state: GameState,
 	itemId: number,
 	targetItemId: number | undefined,
@@ -52,7 +52,12 @@ export const applyUseItem = (
 			]),
 		};
 	}
-	const afterEffect = applyItemEffect(state, item, targetItemId, direction);
+	const afterEffect = deriveItemEffectState(
+		state,
+		item,
+		targetItemId,
+		direction,
+	);
 	if (afterEffect === state) {
 		return state;
 	}

@@ -55,7 +55,10 @@ const toFloorItem = (item: HeldItem, position: Position): Item => {
  * simply share the tile; picking either back up
  * takes repeated visits, an accepted rare edge case.
  */
-export const applyItemDrop = (state: GameState, itemId: number): GameState => {
+export const deriveItemDropState = (
+	state: GameState,
+	itemId: number,
+): GameState => {
 	const item = state.inventory.find((entry) => entry.itemId === itemId);
 	if (item === undefined) {
 		return state;

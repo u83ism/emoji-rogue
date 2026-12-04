@@ -10,8 +10,8 @@ import {
 	drawEnemyKindForFloor,
 } from "../../floor/enemies.ts";
 import type { GameState, Position } from "../../state.ts";
-import { applyRandomTeleport } from "../../teleport.ts";
-import { applyScrollWasted } from "../equipment/equipmentScrolls.ts";
+import { deriveRandomTeleportState } from "../../teleport.ts";
+import { deriveScrollWastedState } from "../equipment/equipmentScrolls.ts";
 
 // The area/environment-affecting scroll kinds — see equipmentScrolls.ts for
 // the weapon/armor-targeting ones, split out once this file passed the
@@ -20,15 +20,15 @@ import { applyScrollWasted } from "../equipment/equipmentScrolls.ts";
 // here — a handler only applies its effect.
 
 /** A teleport scroll relocates the player exactly like a teleport trap does. */
-export const applyUseTeleportScroll = (state: GameState): GameState =>
-	applyRandomTeleport(state, "teleport-scroll");
+export const deriveUseTeleportScrollState = (state: GameState): GameState =>
+	deriveRandomTeleportState(state, "teleport-scroll");
 
 /**
  * A magic mapping scroll reveals the whole floor as explored. As original
  * Rogue's S_MAP, it also gives away every secret door and passage — they
  * turn into plain floor, silently, as if searched out (search.ts).
  */
-export const applyUseMappingScroll = (state: GameState): GameState => ({
+export const deriveUseMappingScrollState = (state: GameState): GameState => ({
 	...state,
 	terrain: state.terrain.map((column, x) =>
 		column.map((value, y) =>
@@ -45,9 +45,11 @@ export const applyUseMappingScroll = (state: GameState): GameState => ({
 /**
  * A confuse monster scroll, as original Rogue's read_scroll(): the player's
  * hands begin to glow (CANHUH), and the next monster they hit is confused
- * — see combat/combat.ts's applyEnemyHit. Always used up.
+ * — see combat/combat.ts's deriveEnemyHitState. Always used up.
  */
-export const applyUseConfuseMonsterScroll = (state: GameState): GameState => ({
+export const deriveUseConfuseMonsterScrollState = (
+	state: GameState,
+): GameState => ({
 	...state,
 	nextHitConfuses: true,
 	events: buildEventLog(state.events, [{ type: "hands-glowing", payload: {} }]),
@@ -60,7 +62,9 @@ export const applyUseConfuseMonsterScroll = (state: GameState): GameState => ({
  * until the player attacks or zaps it (enemies.ts). Asleep ones are left
  * alone. With none in range the scroll is wasted.
  */
-export const applyUseHoldMonsterScroll = (state: GameState): GameState => {
+export const deriveUseHoldMonsterScrollState = (
+	state: GameState,
+): GameState => {
 	const targets = state.enemies.filter(
 		(enemy) =>
 			enemy.awake &&
@@ -69,7 +73,7 @@ export const applyUseHoldMonsterScroll = (state: GameState): GameState => {
 			Math.abs(enemy.y - state.player.y) <= HOLD_MONSTER_SCROLL_RANGE,
 	);
 	if (targets.length === 0) {
-		return applyScrollWasted(state, "hold-monster-scroll");
+		return deriveScrollWastedState(state, "hold-monster-scroll");
 	}
 	const targetSet = new Set(targets);
 	const events: GameEvent[] = targets.map((target) => ({
@@ -86,7 +90,7 @@ export const applyUseHoldMonsterScroll = (state: GameState): GameState => {
 };
 
 /** Original Rogue's sleep scroll: asleep for SLEEP_SCROLL_TURNS_MIN..MAX turns, the run flag gone. */
-export const applyUseSleepScroll = (state: GameState): GameState => {
+export const deriveUseSleepScrollState = (state: GameState): GameState => {
 	const rng = createRng(1).setState(state.rng);
 	const turns = rng.getUniformInt(
 		SLEEP_SCROLL_TURNS_MIN,
@@ -110,7 +114,9 @@ export const applyUseSleepScroll = (state: GameState): GameState => {
  * (rnd(++i) == 0), asleep like any newly made monster. With no free tile
  * there is only "a faint cry of anguish in the distance".
  */
-export const applyUseCreateMonsterScroll = (state: GameState): GameState => {
+export const deriveUseCreateMonsterScrollState = (
+	state: GameState,
+): GameState => {
 	const free: Position[] = [];
 	for (let x = state.player.x - 1; x <= state.player.x + 1; x++) {
 		for (let y = state.player.y - 1; y <= state.player.y + 1; y++) {
@@ -147,7 +153,7 @@ export const applyUseCreateMonsterScroll = (state: GameState): GameState => {
 };
 
 /** Original Rogue's aggravate monsters scroll (aggravate()): every monster on the floor wakes and comes for the player. */
-export const applyUseAggravateMonstersScroll = (
+export const deriveUseAggravateMonstersScrollState = (
 	state: GameState,
 ): GameState => ({
 	...state,
@@ -166,7 +172,9 @@ export const applyUseAggravateMonstersScroll = (
  * every ration on the floor shows for the turn (sensedItems) — known then
  * — or only the nose tingles.
  */
-export const applyUseFoodDetectionScroll = (state: GameState): GameState => {
+export const deriveUseFoodDetectionScrollState = (
+	state: GameState,
+): GameState => {
 	const food = state.items.filter((item) => isFoodKind(item.kind));
 	return {
 		...state,
@@ -178,7 +186,9 @@ export const applyUseFoodDetectionScroll = (state: GameState): GameState => {
 };
 
 /** A scare monster scroll read (original Rogue's S_SCARE): a mistake — only distant laughter. Its use is lying on the floor (see Item). */
-export const applyUseScareMonsterScroll = (state: GameState): GameState => ({
+export const deriveUseScareMonsterScrollState = (
+	state: GameState,
+): GameState => ({
 	...state,
 	events: buildEventLog(state.events, [
 		{ type: "maniacal-laughter", payload: {} },

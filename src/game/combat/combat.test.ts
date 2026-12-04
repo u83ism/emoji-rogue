@@ -10,7 +10,11 @@ import { calculateEnemyExperienceReward } from "../enemies/enemyStats.ts";
 import type { EnemyKind } from "../events.ts";
 import { buildArenaGameState } from "../initialState.ts";
 import type { Enemy, HeldItem } from "../state.ts";
-import { applyEnemyHit, applyPlayerAttack, isAdjacent } from "./combat.ts";
+import {
+	deriveEnemyHitState,
+	derivePlayerAttackState,
+	isAdjacent,
+} from "./combat.ts";
 import { calculateStrengthDamageBonus } from "./strength.ts";
 
 /** add_dam[] for the starting strength of 16 — what every fixture hit adds on top of its dice. */
@@ -99,12 +103,12 @@ describe("isAdjacent", () => {
 	});
 });
 
-describe("applyPlayerAttack wakes its target, hit or miss", () => {
+describe("derivePlayerAttackState wakes its target, hit or miss", () => {
 	it("a swing at a sleeping or held enemy wakes it and breaks the hold even when it misses", () => {
 		const target = { ...zombie(5, 4, TEST_ENEMY_HP, false), held: true };
 		const misses = buildSpreadRngStates()
 			.map((rng) =>
-				applyPlayerAttack(
+				derivePlayerAttackState(
 					{ ...buildArenaGameState(9, 9, 1), rng, enemies: [target] },
 					target,
 				),
@@ -119,7 +123,7 @@ describe("applyPlayerAttack wakes its target, hit or miss", () => {
 	});
 });
 
-describe("applyPlayerAttack", () => {
+describe("derivePlayerAttackState", () => {
 	const state = {
 		...buildArenaGameState(9, 9, 1),
 		playerLevel: SURE_HIT_LEVEL,
@@ -133,7 +137,7 @@ describe("applyPlayerAttack", () => {
 	it("damages the target by the unarmed roll (1d4 + the strength bonus) and logs the hit", () => {
 		const target = zombie(5, 4);
 		const bystander = zombie(7, 7);
-		const next = applyPlayerAttack(
+		const next = derivePlayerAttackState(
 			{ ...state, enemies: [target, bystander] },
 			target,
 		);
@@ -152,7 +156,7 @@ describe("applyPlayerAttack", () => {
 	it("removes a target whose hp reaches zero and logs the defeat", () => {
 		const target = zombie(5, 4, 1);
 		const bystander = zombie(7, 7);
-		const next = applyPlayerAttack(
+		const next = derivePlayerAttackState(
 			{ ...state, enemies: [target, bystander] },
 			target,
 		);
@@ -168,7 +172,10 @@ describe("applyPlayerAttack", () => {
 
 	it("does not move the player or touch the terrain", () => {
 		const target = zombie(5, 4);
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(next.player).toEqual(state.player);
 		expect(next.terrain).toBe(state.terrain);
 	});
@@ -176,7 +183,7 @@ describe("applyPlayerAttack", () => {
 	it("an equipped weapon rolls its own dice and adds its attackBonus", () => {
 		const target = zombie(5, 4, 100);
 		const armed = { ...state, inventory: [weaponWith(2)], enemies: [target] };
-		const next = applyPlayerAttack(armed, target);
+		const next = derivePlayerAttackState(armed, target);
 		const damage = readDamage(next);
 		/* 3d4 + the strength bonus + 2 */
 		expect(damage).toBeGreaterThanOrEqual(3 + START_STRENGTH_DAMAGE + 2);
@@ -192,7 +199,7 @@ describe("applyPlayerAttack", () => {
 			inventory: [weaponWith(-50)],
 			enemies: [target],
 		};
-		const next = applyPlayerAttack(cursed, target);
+		const next = derivePlayerAttackState(cursed, target);
 		expect(next.events).toEqual([
 			{ type: "enemy-hit", payload: { target: "zombie", damage: 0 } },
 		]);
@@ -201,7 +208,10 @@ describe("applyPlayerAttack", () => {
 
 	it("a hit on a sleeping target deals the normal roll (no multiplier), logs enemy-hit and wakes it", () => {
 		const target = zombie(5, 4, 100, false);
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		const damage = readDamage(next);
 		expect(damage).toBeGreaterThanOrEqual(1 + START_STRENGTH_DAMAGE);
 		expect(damage).toBeLessThanOrEqual(4 + START_STRENGTH_DAMAGE);
@@ -213,7 +223,10 @@ describe("applyPlayerAttack", () => {
 
 	it("a kill awards the experience that individual is worth", () => {
 		const target = zombie(5, 4, 1);
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(next.playerExperience).toBe(
 			calculateEnemyExperienceReward("zombie", TEST_ENEMY_HP),
 		);
@@ -221,7 +234,10 @@ describe("applyPlayerAttack", () => {
 
 	it("a non-lethal hit awards no experience", () => {
 		const target = zombie(5, 4);
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(next.playerExperience).toBe(state.playerExperience);
 	});
 
@@ -229,7 +245,10 @@ describe("applyPlayerAttack", () => {
 		/* a -100 to hit puts the chance at 0% */
 		const missState = { ...state, inventory: [weaponWith(-100)] };
 		const target = zombie(5, 4);
-		const next = applyPlayerAttack({ ...missState, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...missState, enemies: [target] },
+			target,
+		);
 		expect(next.enemies).toEqual([target]);
 		expect(next.events).toEqual([
 			{ type: "player-attack-missed", payload: { target: "zombie" } },
@@ -241,7 +260,10 @@ describe("applyPlayerAttack", () => {
 	it("a sleeping target can still be missed — sleep only adds to the to-hit roll", () => {
 		const missState = { ...state, inventory: [weaponWith(-100)] };
 		const target = zombie(5, 4, 10, false);
-		const next = applyPlayerAttack({ ...missState, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...missState, enemies: [target] },
+			target,
+		);
 		expect(next.events).toEqual([
 			{ type: "player-attack-missed", payload: { target: "zombie" } },
 		]);
@@ -259,14 +281,17 @@ describe("enemy gold drop", () => {
 
 	/** A kill that consumes no rng of its own — so every seed of a spread is one. */
 	const killOutright = (from: typeof state, target: Enemy): typeof state =>
-		applyEnemyHit(from, target, target.hp, {
+		deriveEnemyHitState(from, target, target.hp, {
 			type: "enemy-hit",
 			payload: { target: target.kind, damage: target.hp },
 		});
 
 	it("an orc drops no gold — original Rogue's orc only guards the room's gold", () => {
 		const target = orc(5, 4, 1);
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(next.goldCollected).toBe(state.goldCollected);
 		expect(next.events.some((event) => event.type === "enemy-gold-drop")).toBe(
 			false,
@@ -332,14 +357,23 @@ describe("enemy gold drop", () => {
 
 	it("is deterministic for a given rng state", () => {
 		const target = thief(5, 4);
-		const first = applyPlayerAttack({ ...state, enemies: [target] }, target);
-		const second = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const first = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
+		const second = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(first.goldCollected).toBe(second.goldCollected);
 	});
 
 	it("does not drop gold when a kind other than the thief is killed", () => {
 		const target = zombie(5, 4, 1);
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(next.goldCollected).toBe(state.goldCollected);
 		expect(next.events.some((event) => event.type === "enemy-gold-drop")).toBe(
 			false,
@@ -348,7 +382,10 @@ describe("enemy gold drop", () => {
 
 	it("does not drop gold on a non-lethal hit", () => {
 		const target = orc(5, 4);
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(next.goldCollected).toBe(state.goldCollected);
 	});
 });
@@ -376,7 +413,10 @@ describe("dragon", () => {
 			cancelled: false,
 			invisible: false,
 		};
-		const next = applyPlayerAttack({ ...state, enemies: [target] }, target);
+		const next = derivePlayerAttackState(
+			{ ...state, enemies: [target] },
+			target,
+		);
 		expect(next.playerExperience).toBe(
 			calculateEnemyExperienceReward("dragon", 1),
 		);
@@ -386,7 +426,7 @@ describe("dragon", () => {
 	});
 });
 
-describe("applyEnemyHit with glowing hands", () => {
+describe("deriveEnemyHitState with glowing hands", () => {
 	it("confuses a monster that lives through the hit, and the glow is spent", () => {
 		const target = zombie(5, 4);
 		const state = {
@@ -394,7 +434,7 @@ describe("applyEnemyHit with glowing hands", () => {
 			enemies: [target],
 			nextHitConfuses: true,
 		};
-		const hit = applyEnemyHit(state, target, 1, {
+		const hit = deriveEnemyHitState(state, target, 1, {
 			type: "enemy-hit",
 			payload: { target: "zombie", damage: 1 },
 		});
@@ -406,7 +446,7 @@ describe("applyEnemyHit with glowing hands", () => {
 			"enemy-confused",
 		]);
 		/* without the glow nothing of the kind */
-		const plain = applyEnemyHit(
+		const plain = deriveEnemyHitState(
 			{ ...state, nextHitConfuses: false },
 			target,
 			1,

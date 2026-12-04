@@ -46,7 +46,7 @@ const rollTrapDamage = (
  * be_trapped(): it becomes seen — drawn from now on — and stays armed for
  * the next step onto it. A poison dart or an arrow may cost HP
  * (rollTrapDamage); a fatal one ends the run with player-died(by: "trap"),
- * and advanceTurn's move case checks status right after this, so enemies
+ * and deriveNextTurnState's move case checks status right after this, so enemies
  * never get a same-turn hit on an already-dead player. The kind's
  * TRAP_SIDE_EFFECTS entry then applies: a trapdoor drops to the next floor,
  * a teleport trap moves the player at random, a bear trap holds them
@@ -55,7 +55,7 @@ const rollTrapDamage = (
  * mysterious trap only gives a sensation. While levitating, no trap
  * triggers at all — the player floats over it.
  */
-export const applyTrapTrigger = (state: GameState): GameState => {
+export const deriveTrapTriggerState = (state: GameState): GameState => {
 	if (state.levitationTurnsRemaining > 0) {
 		return state;
 	}

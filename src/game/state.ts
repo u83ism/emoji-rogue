@@ -28,7 +28,7 @@ export type Direction =
 
 /**
  * Everything the player (or an AI actor) can do in one turn, as a plain
- * discriminated union. The reducer (`advanceTurn`) is the only interpreter.
+ * discriminated union. The reducer (`deriveNextTurnState`) is the only interpreter.
  */
 export type Action =
 	| {
@@ -38,7 +38,7 @@ export type Action =
 	| { readonly type: "wait" }
 	/** Look for hidden traps on the eight tiles around (original Rogue's `s`) — see search.ts. */
 	| { readonly type: "search" }
-	/** Take the staircase under the player down (original Rogue's `>`) — see advanceTurn's applyStairs. */
+	/** Take the staircase under the player down (original Rogue's `>`) — see deriveNextTurnState's deriveStairsState. */
 	| { readonly type: "descend" }
 	/** Take the staircase under the player up, which needs the amulet (`<`). */
 	| { readonly type: "ascend" }
@@ -99,7 +99,7 @@ export type Enemy = Position & {
 	readonly hp: number;
 	/** What `hp` was rolled as at spawn (level d8, see floor/enemies.ts) — the cap for regeneration and lifesteal, and part of the experience it is worth. */
 	readonly maxHp: number;
-	/** Sleeping enemies take no action at all until woken — see advanceEnemies. */
+	/** Sleeping enemies take no action at all until woken — see deriveEnemyTurnState. */
 	readonly awake: boolean;
 	/**
 	 * How often it acts (original Rogue's ISHASTE/ISSLOW, enemies/turn/enemySpeed.ts):
@@ -109,7 +109,7 @@ export type Enemy = Position & {
 	 * it skips.
 	 */
 	readonly speed: EnemySpeed;
-	/** Stopped where it stands by a hold monster scroll (original Rogue's ISHELD) until the player attacks or zaps it — see advanceEnemies. */
+	/** Stopped where it stands by a hold monster scroll (original Rogue's ISHELD) until the player attacks or zaps it — see deriveEnemyTurnState. */
 	readonly held: boolean;
 	/** What it carries (original Rogue's t_pack) — dropped where it dies (enemies/enemyPack.ts). Positions are meaningless until then. */
 	readonly carried: readonly Item[];
@@ -157,7 +157,7 @@ type ValuedRingIdentity = Omit<
  * generation (floor/items.ts's drawFloorItems) — the item already "is" what
  * it is the moment it exists in the dungeon, same as original Rogue; the
  * player just doesn't know yet (see HeldItem's doc comment on when it's
- * revealed). Dropping it again (applyItemDrop) carries the same `identity`
+ * revealed). Dropping it again (deriveItemDropState) carries the same `identity`
  * along unchanged, so a dropped +2 weapon or a cursed ring doesn't reroll
  * into a fresh one on re-pickup (milestone 81 follow-up).
  */
@@ -192,7 +192,7 @@ export type Item = Position &
 
 /**
  * One held item. `itemId` is assigned once at pickup (see GameState.nextItemId
- * / applyItemPickup) and never changes or gets reused — Actions address a
+ * / deriveItemPickupState) and never changes or gets reused — Actions address a
  * held item by this id, never by its position in the inventory array, so
  * replays stay correct even if the array's order or contents shift (see
  * docs/tasks/game-notes.md's cursor-selection note on index fragility).
@@ -270,7 +270,7 @@ export type GoldPile = Position & {
  * The floor's single staircase, as in original Rogue: it leads both ways.
  * Standing on it, "descend" (`>`) always goes one floor deeper and "ascend"
  * (`<`) climbs one floor — but only while carrying the amulet (see
- * advanceTurn's applyStairs). Stepping onto it does nothing by itself.
+ * deriveNextTurnState's deriveStairsState). Stepping onto it does nothing by itself.
  */
 export type Stairs = Position;
 
@@ -336,11 +336,11 @@ export interface GameState {
 	readonly explored: readonly (readonly boolean[])[];
 	readonly player: Position;
 	readonly playerHp: number;
-	/** Current ceiling on playerHp — grows on level-up. See applyExperienceGain. */
+	/** Current ceiling on playerHp — grows on level-up. See deriveExperienceGainState. */
 	readonly playerMaxHp: number;
-	/** Starts at 1. See applyExperienceGain. */
+	/** Starts at 1. See deriveExperienceGainState. */
 	readonly playerLevel: number;
-	/** Cumulative kills-based experience. See applyExperienceGain and LEVEL_EXPERIENCE_THRESHOLDS. */
+	/** Cumulative kills-based experience. See deriveExperienceGainState and LEVEL_EXPERIENCE_THRESHOLDS. */
 	readonly playerExperience: number;
 	/** Original Rogue's strength (3-31, starting at 16): adds to every to-hit and damage roll of the player's (strength.ts). Raised by gain strength potions, lowered by poison. */
 	readonly playerStrength: number;
@@ -350,13 +350,13 @@ export interface GameState {
 	readonly playerFood: number;
 	/** Original Rogue's hungry_state — what the status bar shows instead of playerFood. See turnEnd/hunger.ts's HUNGER_STAGES. */
 	readonly hungerStage: HungerStage;
-	/** Turns left of randomized movement — see applyStatusCountdownTicks and applyMove. 0 means not confused. */
+	/** Turns left of randomized movement — see deriveStatusCountdownTicksState and applyMove. 0 means not confused. */
 	readonly confusedTurnsRemaining: number;
-	/** Turns left of floating over traps unharmed — see applyStatusCountdownTicks and applyTrapTrigger. */
+	/** Turns left of floating over traps unharmed — see deriveStatusCountdownTicksState and deriveTrapTriggerState. */
 	readonly levitationTurnsRemaining: number;
-	/** Turns left of shrunk field of view — see applyStatusCountdownTicks and resolveViewRadius. */
+	/** Turns left of shrunk field of view — see deriveStatusCountdownTicksState and resolveViewRadius. */
 	readonly blindTurnsRemaining: number;
-	/** Turns left of being unable to act at all — see applyStatusCountdownTicks and advanceTurn. */
+	/** Turns left of being unable to act at all — see deriveStatusCountdownTicksState and deriveNextTurnState. */
 	readonly paralyzedTurnsRemaining: number;
 	/** Whether paralyzedTurnsRemaining comes from an ice monster's freeze — the status bar shows it as frozen. Set by the freeze, cleared by any other way of being laid out (sleep, a faint). */
 	readonly frozen: boolean;
@@ -371,17 +371,17 @@ export interface GameState {
 	 * 2026-11-22 (docs/design.md's コンセプト方針).
 	 */
 	readonly playerRunFlag: boolean;
-	/** Original Rogue's CANHUH: the player's hands glow from a confuse monster scroll, and the next monster they hit is confused (combat/combat.ts's applyEnemyHit). */
+	/** Original Rogue's CANHUH: the player's hands glow from a confuse monster scroll, and the next monster they hit is confused (combat/combat.ts's deriveEnemyHitState). */
 	readonly nextHitConfuses: boolean;
 	/** Move attempts left before a bear trap lets go (original Rogue's no_move) — each attempt uses one up. */
 	readonly stuckTurnsRemaining: number;
 	/** Turns left of a see invisible potion — invisible monsters show while it lasts (vision.ts's canSeeInvisible). */
 	readonly seeInvisibleTurnsRemaining: number;
-	/** Turns left of a haste self potion — two player moves to every monster turn (advanceTurn). */
+	/** Turns left of a haste self potion — two player moves to every monster turn (deriveNextTurnState). */
 	readonly hasteTurnsRemaining: number;
 	/** While hasted: the first of this turn's two moves is spent, so the next one ends the turn. */
 	readonly hasteMoveSpent: boolean;
-	/** Turns left of seeing every enemy regardless of FOV — see applyStatusCountdownTicks and frame.ts. */
+	/** Turns left of seeing every enemy regardless of FOV — see deriveStatusCountdownTicksState and frame.ts. */
 	readonly detectMonstersTurnsRemaining: number;
 	/** Turns left of enemy glyphs being displayed as a decoy — see turnEnd/statusCountdowns.ts and frame.ts. Cosmetic only: real kind, hp, and behavior are unaffected. */
 	readonly hallucinatingTurnsRemaining: number;
@@ -393,10 +393,10 @@ export interface GameState {
 	 * two entries and cost two of INVENTORY_CAPACITY's (balance.ts) slots, not
 	 * one stack of quantity 2. Equipping a weapon/armor/ring does not remove it
 	 * from here — the entry's own `equipped` flips instead (see HeldItem). See
-	 * applyItemPickup.
+	 * deriveItemPickupState.
 	 */
 	readonly inventory: readonly HeldItem[];
-	/** The itemId the next picked-up item will be assigned — incremented by applyItemPickup, never reused. */
+	/** The itemId the next picked-up item will be assigned — incremented by deriveItemPickupState, never reused. */
 	readonly nextItemId: number;
 	/** How the run's unidentified kinds look (appearances.ts) — rolled once at the start. */
 	readonly appearances: ItemAppearances;
@@ -404,7 +404,7 @@ export interface GameState {
 	readonly identifiedItemKinds: readonly ItemKind[];
 	/** The items (by itemId) whose own numbers the player knows — original Rogue's ISKNOW: a ring's bonus, a wand's charges, set by an identify scroll (items/scrolls/identifyScrolls.ts). */
 	readonly knownItemIds: readonly number[];
-	/** What a detection showed this turn (SensedItem) — drawn over the map until the next command (advanceTurn clears it). */
+	/** What a detection showed this turn (SensedItem) — drawn over the map until the next command (deriveNextTurnState clears it). */
 	readonly sensedItems: readonly SensedItem[];
 	readonly goldPiles: readonly GoldPile[];
 	/** Running total of gold collected across the whole run — also the de facto final score. */
@@ -438,7 +438,7 @@ export interface GameState {
 	readonly rooms: readonly DungeonRoom[];
 	/** The Amulet of Yendor, lying on every floor from AMULET_FLOOR down until picked up. */
 	readonly amulet: Position | undefined;
-	/** Set for good once the amulet is picked up — see applyAmuletPickup. */
+	/** Set for good once the amulet is picked up — see deriveAmuletPickupState. */
 	readonly hasAmulet: boolean;
 	/**
 	 * The name the player typed on 冒険の準備 (original Rogue's whoami),

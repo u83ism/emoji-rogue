@@ -5,7 +5,7 @@ import {
 	FOOD_RATION_RESTORE_MIN,
 	PLAYER_MAX_FOOD,
 } from "../balance.ts";
-import { applyExperienceGain } from "../combat/experience.ts";
+import { deriveExperienceGainState } from "../combat/experience.ts";
 import { buildEventLog, type FoodKind } from "../events.ts";
 import type { GameState } from "../state.ts";
 
@@ -19,7 +19,10 @@ import type { GameState } from "../state.ts";
  * check_level()). Consumption from inventory happens in the dispatcher
  * (items/use.ts).
  */
-export const applyUseFood = (state: GameState, kind: FoodKind): GameState => {
+export const deriveUseFoodState = (
+	state: GameState,
+	kind: FoodKind,
+): GameState => {
 	const roll = stepUniform(state.rng);
 	const restoreAmount =
 		FOOD_RATION_RESTORE_MIN +
@@ -48,5 +51,5 @@ export const applyUseFood = (state: GameState, kind: FoodKind): GameState => {
 			},
 		]),
 	};
-	return awful ? applyExperienceGain(eaten, 1) : eaten;
+	return awful ? deriveExperienceGainState(eaten, 1) : eaten;
 };

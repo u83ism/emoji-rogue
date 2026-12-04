@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stepUniform } from "../rng.ts";
-import { advanceTurn } from "./advanceTurn.ts";
 import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
+import { deriveNextTurnState } from "./nextTurnState.ts";
 import type { Enemy } from "./state.ts";
 
 describe("teleport", () => {
@@ -14,7 +14,9 @@ describe("teleport", () => {
 			type: "use-item",
 			payload: { itemId: 1 },
 		} as const;
-		expect(advanceTurn(state, action)).toEqual(advanceTurn(state, action));
+		expect(deriveNextTurnState(state, action)).toEqual(
+			deriveNextTurnState(state, action),
+		);
 	});
 
 	it("never teleports onto a tile occupied by an enemy", () => {
@@ -24,7 +26,7 @@ describe("teleport", () => {
 			inventory: [{ itemId: 1, kind: "teleport-scroll" } as const],
 		};
 		for (let attempt = 0; attempt < 20; attempt++) {
-			const next = advanceTurn(state, {
+			const next = deriveNextTurnState(state, {
 				type: "use-item",
 				payload: { itemId: 1 },
 			});
@@ -61,7 +63,7 @@ describe("teleport wand", () => {
 			enemies: [target],
 			inventory: [{ itemId: 1, kind: "teleport-wand" as const, charges: 5 }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
@@ -94,7 +96,7 @@ describe("teleport wand", () => {
 		}
 		let rng = arena.rng;
 		for (let attempt = 0; attempt < 20; attempt++) {
-			const next = advanceTurn(
+			const next = deriveNextTurnState(
 				{
 					...arena,
 					rng,
@@ -116,7 +118,7 @@ describe("teleport wand", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "teleport-wand" as const, charges: 5 }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});

@@ -3,7 +3,7 @@ import { at } from "../../indexing.ts";
 import { buildDungeonGameState } from "../initialState.ts";
 import type { GameState } from "../state.ts";
 import type { WeaponItem } from "./equipment/equipmentStats.ts";
-import { applyMissileLanding } from "./missileLanding.ts";
+import { deriveMissileLandingState } from "./missileLanding.ts";
 
 const state = buildDungeonGameState(80, 24, 3);
 
@@ -39,9 +39,9 @@ const solidRock = (game: GameState): { x: number; y: number } => {
 	throw new Error("unreachable: a dungeon floor has solid rock");
 };
 
-describe("applyMissileLanding", () => {
+describe("deriveMissileLandingState", () => {
 	it("lands a missed missile on a free floor tile next to where it fell", () => {
-		const landed = applyMissileLanding(
+		const landed = deriveMissileLandingState(
 			state,
 			mace,
 			state.player,
@@ -62,7 +62,7 @@ describe("applyMissileLanding", () => {
 	});
 
 	it("keeps the id of a single weapon, and gives one split off a stack a fresh id", () => {
-		const single = applyMissileLanding(
+		const single = deriveMissileLandingState(
 			state,
 			mace,
 			state.player,
@@ -74,7 +74,7 @@ describe("applyMissileLanding", () => {
 		});
 		expect(single.nextItemId).toBe(state.nextItemId);
 
-		const split = applyMissileLanding(
+		const split = deriveMissileLandingState(
 			state,
 			arrows,
 			state.player,
@@ -88,7 +88,7 @@ describe("applyMissileLanding", () => {
 	});
 
 	it("loses the missile when no tile around is free", () => {
-		const lost = applyMissileLanding(
+		const lost = deriveMissileLandingState(
 			state,
 			arrows,
 			solidRock(state),
@@ -101,7 +101,7 @@ describe("applyMissileLanding", () => {
 
 	it("wakes the enemy it missed", () => {
 		const target = { ...at(state.enemies, 0), awake: false, held: true };
-		const missed = applyMissileLanding(
+		const missed = deriveMissileLandingState(
 			{ ...state, enemies: [target] },
 			mace,
 			state.player,

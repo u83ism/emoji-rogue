@@ -8,7 +8,7 @@ import {
 	SCROLL_KIND_VALUES,
 } from "../../events.ts";
 import type { GameState } from "../../state.ts";
-import { applyScrollWasted } from "../equipment/equipmentScrolls.ts";
+import { deriveScrollWastedState } from "../equipment/equipmentScrolls.ts";
 
 /** Original Rogue's identify scrolls (S_ID_POTION …), each naming one kind of thing. */
 export const IDENTIFY_SCROLL_KINDS = [
@@ -57,7 +57,7 @@ const TELLS_NUMBERS: ReadonlySet<IdentifyScrollKind> = new Set([
  * scroll for rings and wands also tells that very one's numbers — its
  * bonus or charges (ISKNOW, GameState.knownItemIds).
  */
-export const applyUseIdentifyScroll = (
+export const deriveUseIdentifyScrollState = (
 	state: GameState,
 	scroll: IdentifyScrollKind,
 	targetItemId: number | undefined,
@@ -68,7 +68,7 @@ export const applyUseIdentifyScroll = (
 			IDENTIFY_SCROLL_TARGETS[scroll](item.kind),
 	);
 	if (target === undefined) {
-		return applyScrollWasted(state, scroll);
+		return deriveScrollWastedState(state, scroll);
 	}
 	const knowsNumbers =
 		TELLS_NUMBERS.has(scroll) && !state.knownItemIds.includes(target.itemId);

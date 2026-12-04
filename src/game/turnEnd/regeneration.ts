@@ -20,9 +20,9 @@ import type { GameState } from "../state.ts";
  * turn on top. Any healing resets quietTurns — so with the ring on, a low-level
  * player heals by the ring alone, exactly as in the original. Silent: no
  * event, the HP readout is the feedback. A no-op once the run is no longer
- * playing, for the same reason applyHungerTick is.
+ * playing, for the same reason deriveHungerTickState is.
  */
-export const applyRegenerationTick = (state: GameState): GameState => {
+export const deriveRegenerationTickState = (state: GameState): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}

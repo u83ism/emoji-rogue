@@ -70,7 +70,7 @@ const pickWandererTile = (state: GameState, rng: Rng): Position | undefined => {
  * gamble rather than a free refill. Silent: no event. A no-op once the run
  * is no longer playing.
  */
-export const applyWandererTick = (state: GameState): GameState => {
+export const deriveWandererTickState = (state: GameState): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}

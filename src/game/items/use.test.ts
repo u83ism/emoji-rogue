@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../advanceTurn.ts";
 import { buildArenaGameState } from "../initialState.ts";
+import { deriveNextTurnState } from "../nextTurnState.ts";
 import type { Enemy } from "../state.ts";
 
 const zombie = (x: number, y: number): Enemy => ({
@@ -20,7 +20,7 @@ const zombie = (x: number, y: number): Enemy => ({
 	invisible: false,
 });
 
-describe("applyUseItem dispatch", () => {
+describe("deriveUseItemState dispatch", () => {
 	it("using an item spends a turn: adjacent enemies still get to act", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
@@ -39,7 +39,7 @@ describe("applyUseItem dispatch", () => {
 			],
 			enemies: [zombie(5, 1)] /* adjacent to the player */,
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -55,7 +55,7 @@ describe("applyUseItem dispatch", () => {
 				{ itemId: 2, kind: "poison-potion" as const },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -74,13 +74,13 @@ describe("applyUseItem dispatch", () => {
 				},
 			],
 		};
-		const worn = advanceTurn(state, {
+		const worn = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
 		expect(worn.inventory[0]).toMatchObject({ equipped: true });
 		expect(worn.identifiedItemKinds).toEqual([]);
-		const removed = advanceTurn(worn, {
+		const removed = deriveNextTurnState(worn, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -94,12 +94,12 @@ describe("applyUseItem dispatch", () => {
 				{ itemId: 1, kind: "magic-missile-wand" as const, charges: 5 },
 			],
 		};
-		const noTarget = advanceTurn(held, {
+		const noTarget = deriveNextTurnState(held, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
 		expect(noTarget.identifiedItemKinds).toEqual([]);
-		const zapped = advanceTurn(
+		const zapped = deriveNextTurnState(
 			{ ...held, enemies: [zombie(6, 1)] },
 			{ type: "use-item", payload: { itemId: 1, direction: "east" } },
 		);
@@ -107,7 +107,7 @@ describe("applyUseItem dispatch", () => {
 	});
 
 	it("zapping a slow wand slows its target but leaves the wand unknown", () => {
-		const zapped = advanceTurn(
+		const zapped = deriveNextTurnState(
 			{
 				...buildArenaGameState(9, 3, 1),
 				enemies: [zombie(6, 1)],
@@ -124,7 +124,7 @@ describe("applyUseItem dispatch", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "mapping-scroll" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -136,7 +136,7 @@ describe("applyUseItem dispatch", () => {
 			...buildArenaGameState(9, 3, 1),
 			enemies: [zombie(5, 1)] /* adjacent — would hit if enemies acted */,
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});

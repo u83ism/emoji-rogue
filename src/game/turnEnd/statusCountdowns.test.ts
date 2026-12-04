@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../initialState.ts";
 import type { GameState } from "../state.ts";
 import {
-	applyStatusCountdownTicks,
-	applyTimedPotion,
+	deriveStatusCountdownTicksState,
+	deriveTimedPotionState,
 } from "./statusCountdowns.ts";
 
 const COUNTDOWNS = [
@@ -15,13 +15,13 @@ const COUNTDOWNS = [
 	["hallucinatingTurnsRemaining", "hallucination-faded"],
 ] as const;
 
-describe("applyTimedPotion", () => {
+describe("deriveTimedPotionState", () => {
 	it("a status already running is lengthened, not restarted (original Rogue's lengthen())", () => {
 		const confused = {
 			...buildArenaGameState(5, 5, 1),
 			confusedTurnsRemaining: 7,
 		};
-		const next = applyTimedPotion(confused, "confusion-potion");
+		const next = deriveTimedPotionState(confused, "confusion-potion");
 		const [event] = next.events;
 		if (event?.type !== "player-confused") {
 			throw new Error("expected player-confused");
@@ -32,41 +32,41 @@ describe("applyTimedPotion", () => {
 	});
 });
 
-describe("applyStatusCountdownTicks", () => {
+describe("deriveStatusCountdownTicksState", () => {
 	it("a paralysis wearing off turns the player's run flag on (original Rogue's \"you can move again\")", () => {
 		const state = {
 			...buildArenaGameState(5, 5, 1),
 			paralyzedTurnsRemaining: 1,
 			playerRunFlag: false,
 		};
-		expect(applyStatusCountdownTicks(state).playerRunFlag).toBe(true);
+		expect(deriveStatusCountdownTicksState(state).playerRunFlag).toBe(true);
 		const still = { ...state, paralyzedTurnsRemaining: 2 };
-		expect(applyStatusCountdownTicks(still).playerRunFlag).toBe(false);
+		expect(deriveStatusCountdownTicksState(still).playerRunFlag).toBe(false);
 	});
 
 	it("is a no-op (same reference) when no countdown is active", () => {
 		const state = buildArenaGameState(5, 5, 1);
-		expect(applyStatusCountdownTicks(state)).toBe(state);
+		expect(deriveStatusCountdownTicksState(state)).toBe(state);
 	});
 
 	describe.each(COUNTDOWNS)("%s", (field, fadedEventType) => {
 		it("counts down by one without firing an event above 0", () => {
 			const state: GameState = { ...buildArenaGameState(5, 5, 1), [field]: 3 };
-			const next = applyStatusCountdownTicks(state);
+			const next = deriveStatusCountdownTicksState(state);
 			expect(next[field]).toBe(2);
 			expect(next.events).toEqual([]);
 		});
 
 		it("fires its faded event the turn it reaches 0", () => {
 			const state: GameState = { ...buildArenaGameState(5, 5, 1), [field]: 1 };
-			const next = applyStatusCountdownTicks(state);
+			const next = deriveStatusCountdownTicksState(state);
 			expect(next[field]).toBe(0);
 			expect(next.events).toEqual([{ type: fadedEventType, payload: {} }]);
 		});
 
 		it("never touches rng — the countdown itself is deterministic", () => {
 			const state: GameState = { ...buildArenaGameState(5, 5, 1), [field]: 5 };
-			expect(applyStatusCountdownTicks(state).rng).toEqual(state.rng);
+			expect(deriveStatusCountdownTicksState(state).rng).toEqual(state.rng);
 		});
 
 		it("is a no-op once the run is no longer playing", () => {
@@ -75,7 +75,7 @@ describe("applyStatusCountdownTicks", () => {
 				[field]: 3,
 				status: "dead",
 			};
-			expect(applyStatusCountdownTicks(state)).toBe(state);
+			expect(deriveStatusCountdownTicksState(state)).toBe(state);
 		});
 	});
 
@@ -86,7 +86,7 @@ describe("applyStatusCountdownTicks", () => {
 			blindTurnsRemaining: 4,
 			hallucinatingTurnsRemaining: 1,
 		};
-		const next = applyStatusCountdownTicks(state);
+		const next = deriveStatusCountdownTicksState(state);
 		expect(next.confusedTurnsRemaining).toBe(0);
 		expect(next.blindTurnsRemaining).toBe(3);
 		expect(next.hallucinatingTurnsRemaining).toBe(0);
@@ -106,7 +106,7 @@ describe("every timed status field", () => {
 	 * with the reason it doesn't.
 	 */
 	const NOT_PER_TURN: readonly string[] = [
-		/* a bear trap's hold counts move attempts, not turns (advanceTurn) */
+		/* a bear trap's hold counts move attempts, not turns (deriveNextTurnState) */
 		"stuckTurnsRemaining",
 	];
 
@@ -117,7 +117,7 @@ describe("every timed status field", () => {
 		);
 		expect(fields.length).toBeGreaterThanOrEqual(8);
 		for (const field of fields) {
-			const next = applyStatusCountdownTicks({ ...base, [field]: 1 });
+			const next = deriveStatusCountdownTicksState({ ...base, [field]: 1 });
 			expect(Reflect.get(next, field), field).toBe(0);
 			expect(next.events.length, field).toBe(base.events.length + 1);
 		}

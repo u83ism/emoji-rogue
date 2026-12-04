@@ -1,6 +1,6 @@
 import { encodePointKey } from "../../pointkey.ts";
 import { createRng } from "../../rng.ts";
-import { applyEnemyHit } from "../combat/combat.ts";
+import { deriveEnemyHitState } from "../combat/combat.ts";
 import { buildEventLog } from "../events.ts";
 import type { Enemy, GameState } from "../state.ts";
 import { findRoomAt } from "../vision.ts";
@@ -9,7 +9,7 @@ import {
 	mergeXerocUnmasking,
 	removeDisguise,
 } from "./abilities/xerocDisguise.ts";
-import { applyEnemyPickups, findItemGoal } from "./enemyPack.ts";
+import { deriveEnemyPickupsState, findItemGoal } from "./enemyPack.ts";
 import type { EnemyTurnProgress, FlameStrike } from "./turn/action.ts";
 import { resolveEnemyTurnActions } from "./turn/enemySpeed.ts";
 
@@ -28,7 +28,7 @@ import { resolveEnemyTurnActions } from "./turn/enemySpeed.ts";
  * after that one still take their turn, but resolveEnemyAction's attack
  * path stops rolling against a dead player.
  */
-export const advanceEnemies = (state: GameState): GameState => {
+export const deriveEnemyTurnState = (state: GameState): GameState => {
 	if (state.enemies.length === 0) {
 		return state.flytrapHoldDamage === 0
 			? state
@@ -131,8 +131,8 @@ export const advanceEnemies = (state: GameState): GameState => {
 		);
 	}
 
-	return applyEnemyPickups(
-		applyFlameStrikes(
+	return deriveEnemyPickupsState(
+		deriveFlameStrikesState(
 			{
 				...state,
 				playerHp: Math.max(0, progress.playerHp),
@@ -168,10 +168,10 @@ export const advanceEnemies = (state: GameState): GameState => {
 /**
  * The monsters a dragon's flame struck this turn take their 6d6 as a hit
  * of the player's (original Rogue's hit_monster() — experience, drops, the
- * glowing hands and all; combat.ts's applyEnemyHit). `sources` lines up
+ * glowing hands and all; combat.ts's deriveEnemyHitState). `sources` lines up
  * with the enemies after the loop; a struck one that fled is spared.
  */
-const applyFlameStrikes = (
+const deriveFlameStrikesState = (
 	state: GameState,
 	strikes: readonly FlameStrike[],
 	sources: readonly Enemy[],
@@ -185,7 +185,7 @@ const applyFlameStrikes = (
 			continue;
 		}
 		const before = current.enemies.length;
-		current = applyEnemyHit(current, target, strike.damage, {
+		current = deriveEnemyHitState(current, target, strike.damage, {
 			type: "enemy-flamed",
 			payload: { target: strike.name, damage: strike.damage },
 		});

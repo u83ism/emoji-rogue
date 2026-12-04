@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seedToState, stepUniform } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
-import { advanceEnemies } from "../enemies.ts";
+import { deriveEnemyTurnState } from "../enemies.ts";
 
 const dragon = (x: number, y: number): Enemy => ({
 	x,
@@ -36,7 +36,7 @@ const countFlames = (enemy: Enemy) => {
 	let flamed = 0;
 	let dodged = 0;
 	for (let i = 0; i < 300; i++) {
-		const next = advanceEnemies({ ...arena(enemy), rng });
+		const next = deriveEnemyTurnState({ ...arena(enemy), rng });
 		for (const event of next.events) {
 			if (event.type === "player-flamed") {
 				flamed++;
@@ -106,7 +106,7 @@ describe("a bounced flame", () => {
 		let rng = seedToState(1);
 		let struck = 0;
 		for (let i = 0; i < 300; i++) {
-			const next = advanceEnemies({
+			const next = deriveEnemyTurnState({
 				...base,
 				rng,
 				enemies: [zombie, dragon(4, 1)],

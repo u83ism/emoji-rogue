@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../../initialState.ts";
-import { applyItemDrop } from "./drop.ts";
+import { deriveItemDropState } from "./drop.ts";
 
-describe("applyItemDrop", () => {
+describe("deriveItemDropState", () => {
 	it("moves one held slot from inventory onto the player's tile", () => {
 		const state = {
 			...buildArenaGameState(9, 3, 1),
@@ -11,7 +11,7 @@ describe("applyItemDrop", () => {
 				{ itemId: 2, kind: "heal-potion" as const },
 			],
 		};
-		const next = applyItemDrop(state, 1);
+		const next = deriveItemDropState(state, 1);
 		expect(next.inventory).toEqual([{ itemId: 2, kind: "heal-potion" }]);
 		expect(next.items).toEqual([
 			{ x: state.player.x, y: state.player.y, kind: "heal-potion" },
@@ -26,13 +26,13 @@ describe("applyItemDrop", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "food-ration" as const }],
 		};
-		const next = applyItemDrop(state, 1);
+		const next = deriveItemDropState(state, 1);
 		expect(next.inventory).toEqual([]);
 	});
 
 	it("is a no-op when the itemId is not held", () => {
 		const state = { ...buildArenaGameState(9, 3, 1), inventory: [] };
-		const next = applyItemDrop(state, 1);
+		const next = deriveItemDropState(state, 1);
 		expect(next).toBe(state);
 	});
 
@@ -52,7 +52,7 @@ describe("applyItemDrop", () => {
 				},
 			],
 		};
-		const next = applyItemDrop(state, 1);
+		const next = deriveItemDropState(state, 1);
 		expect(next.inventory).toEqual(state.inventory);
 		expect(next.items).toEqual(state.items);
 		expect(next.events).toEqual([
@@ -75,7 +75,7 @@ describe("applyItemDrop", () => {
 				},
 			],
 		};
-		const next = applyItemDrop(state, 1);
+		const next = deriveItemDropState(state, 1);
 		expect(next.inventory).toEqual([]);
 		expect(next.items).toEqual([
 			{
@@ -109,7 +109,7 @@ describe("applyItemDrop", () => {
 				},
 			],
 		};
-		const next = applyItemDrop(state, 1);
+		const next = deriveItemDropState(state, 1);
 		expect(next.inventory).toEqual([]);
 	});
 
@@ -129,7 +129,7 @@ describe("applyItemDrop", () => {
 				},
 			],
 		};
-		const next = applyItemDrop(state, 7);
+		const next = deriveItemDropState(state, 7);
 		expect(next.items).toEqual([
 			{
 				x: state.player.x,

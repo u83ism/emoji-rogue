@@ -1,4 +1,4 @@
-import { applyRoomEntryWake } from "../../enemies/wakeMonster.ts";
+import { deriveRoomEntryWakeState } from "../../enemies/wakeMonster.ts";
 import { buildEventLog } from "../../events.ts";
 import type { Direction, GameState } from "../../state.ts";
 import { deriveExploredState, findPlayerRoom } from "../../vision.ts";
@@ -10,7 +10,7 @@ import { deriveExploredState, findPlayerRoom } from "../../vision.ts";
  * otherwise shows only around the player, is drawn whole once — every
  * passage of it remembered from then on. In a corridor it only glows and fades. Asked a direction like every wand, it ignores it.
  */
-export const applyUseLightWand = (
+export const deriveUseLightWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
@@ -37,7 +37,7 @@ export const applyUseLightWand = (
 		x <= room.x2 + 1 &&
 		y >= room.y1 - 1 &&
 		y <= room.y2 + 1;
-	return applyRoomEntryWake(
+	return deriveRoomEntryWakeState(
 		room.maze
 			? {
 					...shown,

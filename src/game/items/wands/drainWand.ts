@@ -1,4 +1,4 @@
-import { applyEnemyHit } from "../../combat/combat.ts";
+import { deriveEnemyHitState } from "../../combat/combat.ts";
 import { buildEventLog } from "../../events.ts";
 import {
 	type Area,
@@ -42,7 +42,7 @@ const findDrainees = (state: GameState): readonly Enemy[] => {
  * player's kill. With none in reach only a tingle (the charge spent all the
  * same). Zapping it does not name it.
  */
-export const applyUseDrainLifeWand = (
+export const deriveUseDrainLifeWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
@@ -84,7 +84,7 @@ export const applyUseDrainLifeWand = (
 			continue;
 		}
 		/* killed outright (killed()) — not a blow, so the glowing hands keep their glow */
-		const killed = applyEnemyHit(
+		const killed = deriveEnemyHitState(
 			{ ...current, nextHitConfuses: false },
 			target,
 			share,

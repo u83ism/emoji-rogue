@@ -29,7 +29,7 @@ const findOtherEquipped = (
 	);
 
 /** A refused take-off (or swap away from) a cursed weapon/armor: only the equip-blocked-cursed event, nothing else changes. */
-const applyCurseBlocked = (
+const deriveCurseBlockedState = (
 	state: GameState,
 	kind: "weapon" | "armor",
 ): GameState => ({
@@ -46,13 +46,13 @@ const applyCurseBlocked = (
  * (original Rogue's wield() runs dropcheck() on cur_weapon) — is refused
  * (logs equip-blocked-cursed, no other state change).
  */
-export const applyToggleWeaponEquip = (
+export const deriveToggleWeaponEquipState = (
 	state: GameState,
 	item: WeaponItem,
 ): GameState => {
 	if (item.equipped) {
 		if (item.cursed) {
-			return applyCurseBlocked(state, "weapon");
+			return deriveCurseBlockedState(state, "weapon");
 		}
 		return {
 			...state,
@@ -67,7 +67,7 @@ export const applyToggleWeaponEquip = (
 	}
 	const wielded = findOtherEquipped(state.inventory, item.itemId, "weapon");
 	if (wielded?.cursed === true) {
-		return applyCurseBlocked(state, "weapon");
+		return deriveCurseBlockedState(state, "weapon");
 	}
 	const unwielded =
 		wielded === undefined
@@ -99,7 +99,7 @@ export const applyToggleWeaponEquip = (
 /**
  * What a use-item on `itemId` would do as original Rogue's wear(): "put-on"
  * for held armor going on with none worn (which wastes a turn first —
- * advanceTurn.ts runs it), "refused" for armor while some is already worn
+ * nextTurnState.ts runs it), "refused" for armor while some is already worn
  * (armor-already-worn, no turn spent), undefined for anything else.
  */
 export const resolveArmorWear = (
@@ -121,13 +121,13 @@ export const resolveArmorWear = (
  * other armor is worn (armor-already-worn — take that off first). The event
  * carries the armor class the player now has from it.
  */
-export const applyToggleArmorEquip = (
+export const deriveToggleArmorEquipState = (
 	state: GameState,
 	item: ArmorItem,
 ): GameState => {
 	if (item.equipped) {
 		if (item.cursed) {
-			return applyCurseBlocked(state, "armor");
+			return deriveCurseBlockedState(state, "armor");
 		}
 		return {
 			...state,

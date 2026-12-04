@@ -93,7 +93,7 @@ export const findWornAddStrengthBonuses = (
  * strength potion brings a drained strength back to). A drain leaves the
  * maximum where it was.
  */
-export const applyStrengthChange = (
+export const deriveStrengthChangeState = (
 	state: GameState,
 	amount: number,
 ): GameState => {

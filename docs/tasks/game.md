@@ -4,7 +4,7 @@
 
 ## ゲーム層の設計方針(2026-07-13決定)
 
-- ゲーム層は純粋リデューサ `advanceTurn(state: GameState, action: Action): GameState`。シェル(入力読み取り・描画)だけが命令的レイヤー
+- ゲーム層は純粋リデューサ `deriveNextTurnState(state: GameState, action: Action): GameState`。シェル(入力読み取り・描画)だけが命令的レイヤー
 - `RngState` を `GameState` に含める。乱数消費は必ず状態経由 → セーブ(GameStateのシリアライズ)・リプレイ(初期状態+アクションログ)・シード共有(デイリーチャレンジ)が構造的にほぼ無料になる
 - 関数値(`passable` コールバック等)は `GameState` に入れない(シリアライズ不能・純粋性を壊す)。地形はデータとして持ち、`isPassable(state.map, x, y)` のような純粋関数で導出する
 - `Action` は判別可能union(`{ type: "...", payload: {...} }`)

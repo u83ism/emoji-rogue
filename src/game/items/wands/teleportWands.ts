@@ -2,7 +2,7 @@ import { DIRECTION_VECTORS } from "../../directions.ts";
 import { removeDisguise } from "../../enemies/abilities/xerocDisguise.ts";
 import { buildEventLog } from "../../events.ts";
 import type { Direction, GameState } from "../../state.ts";
-import { applyEnemyTeleport } from "../../teleport.ts";
+import { deriveEnemyTeleportState } from "../../teleport.ts";
 import { traceFlight } from "../throw.ts";
 
 /**
@@ -11,7 +11,7 @@ import { traceFlight } from "../throw.ts";
  * A teleport wand forcibly relocates the first monster its bolt meets to a
  * random floor tile and wakes it — aimed like the slow wand.
  */
-export const applyUseTeleportWand = (
+export const deriveUseTeleportWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
@@ -23,7 +23,7 @@ export const applyUseTeleportWand = (
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
 	}
-	return applyEnemyTeleport(state, target);
+	return deriveEnemyTeleportState(state, target);
 };
 
 /**
@@ -31,7 +31,7 @@ export const applyUseTeleportWand = (
  * its bolt meets is brought to the tile next to the player in the zapped
  * direction, awake and after them. Aimed like the slow wand.
  */
-export const applyUseTeleportToWand = (
+export const deriveUseTeleportToWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
@@ -66,7 +66,7 @@ export const applyUseTeleportToWand = (
  * monster its bolt meets turns invisible — unseen from now on without see
  * invisible. It is not woken. Aimed like the slow wand.
  */
-export const applyUseInvisibilityWand = (
+export const deriveUseInvisibilityWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
@@ -87,7 +87,7 @@ export const applyUseInvisibilityWand = (
  * monster its bolt meets loses every special power — no special attack, no
  * gaze, no flame, no disguise — and its invisibility. It is not woken.
  */
-export const applyUseCancellationWand = (
+export const deriveUseCancellationWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {

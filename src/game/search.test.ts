@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stepUniform } from "../rng.ts";
 import { buildArenaGameState } from "./initialState.ts";
-import { applySearch } from "./search.ts";
+import { deriveSearchState } from "./search.ts";
 import type { GameState } from "./state.ts";
 
 /* a 9x5 arena, the player at (4,2), a secret door in the top wall at (4,0) */
@@ -13,11 +13,11 @@ const withSecretDoor = (): GameState => {
 	};
 };
 
-describe("applySearch and secret doors", () => {
+describe("deriveSearchState and secret doors", () => {
 	it("finds nothing out of reach", () => {
 		const state = withSecretDoor();
 		const far = { ...state, player: { x: 4, y: 3 } };
-		expect(applySearch(far).hiddenTiles).toEqual(state.hiddenTiles);
+		expect(deriveSearchState(far).hiddenTiles).toEqual(state.hiddenTiles);
 	});
 
 	it("finds a secret door next to the player one time in five, opening it", () => {
@@ -25,7 +25,7 @@ describe("applySearch and secret doors", () => {
 		let rng = base.rng;
 		let found = 0;
 		for (let i = 0; i < 300; i++) {
-			const next = applySearch({ ...base, rng });
+			const next = deriveSearchState({ ...base, rng });
 			if (next.hiddenTiles.length === 0) {
 				found++;
 				expect(next.terrain[4]?.[0]).toBe(0);
@@ -50,7 +50,7 @@ describe("applySearch and secret doors", () => {
 		};
 		let rng = base.rng;
 		for (let i = 0; i < 50; i++) {
-			const next = applySearch({ ...base, rng });
+			const next = deriveSearchState({ ...base, rng });
 			if (next.hiddenTiles.length === 0) {
 				expect(next.events).toEqual(base.events);
 				return;

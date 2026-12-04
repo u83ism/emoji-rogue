@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.ts";
 import { PLAYER_WEAK_THRESHOLD } from "../../balance.ts";
 import { buildArenaGameState } from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
 import type { HeldItem } from "../../state.ts";
 import {
 	calculatePlayerDamageBonus as calculatePlayerAttackDamage,
@@ -33,7 +33,7 @@ describe("items/equipment", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -91,7 +91,7 @@ describe("items/equipment", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 2 },
 		});
@@ -138,7 +138,7 @@ describe("items/equipment", () => {
 				},
 			],
 		};
-		const equipped = advanceTurn(state, {
+		const equipped = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -169,7 +169,7 @@ describe("items/equipment", () => {
 			{ type: "curse-revealed", payload: { kind: "weapon" } },
 		]);
 
-		const unequipAttempt = advanceTurn(equipped, {
+		const unequipAttempt = deriveNextTurnState(equipped, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -205,7 +205,7 @@ describe("items/equipment", () => {
 			},
 		];
 		const state = { ...buildArenaGameState(9, 3, 1), inventory };
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 2 },
 		});
@@ -230,7 +230,7 @@ describe("items/equipment", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -278,7 +278,7 @@ describe("items/equipment", () => {
 			},
 		];
 		const state = { ...buildArenaGameState(9, 3, 1), inventory };
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 2 },
 		});
@@ -298,13 +298,13 @@ describe("items/equipment", () => {
 			rustProtected: false,
 		};
 		const state = { ...buildArenaGameState(9, 3, 1), inventory: [armor] };
-		const worn = advanceTurn(state, {
+		const worn = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
 		expect(worn.inventory).toEqual([{ ...armor, equipped: true }]);
 		expect(worn.playerFood).toBe(state.playerFood - 2);
-		const takenOff = advanceTurn(worn, {
+		const takenOff = deriveNextTurnState(worn, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -327,7 +327,7 @@ describe("items/equipment", () => {
 				},
 			],
 		};
-		const equipped = advanceTurn(state, {
+		const equipped = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -341,7 +341,7 @@ describe("items/equipment", () => {
 			{ type: "curse-revealed", payload: { kind: "armor" } },
 		]);
 
-		const unequipAttempt = advanceTurn(equipped, {
+		const unequipAttempt = deriveNextTurnState(equipped, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});

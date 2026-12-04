@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.ts";
 import {
 	buildArenaGameState,
 	buildDungeonGameState,
 } from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
 
 describe("items/scrolls", () => {
 	it("using a held scroll teleports the player, consumes the scroll, and consumes rng", () => {
@@ -14,7 +14,7 @@ describe("items/scrolls", () => {
 				{ itemId: 2, kind: "teleport-scroll" as const },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -38,7 +38,7 @@ describe("items/scrolls", () => {
 			...state,
 			inventory: [{ itemId: 1, kind: "mapping-scroll" as const }],
 		};
-		const next = advanceTurn(withScroll, {
+		const next = deriveNextTurnState(withScroll, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -61,7 +61,7 @@ describe("items/scrolls", () => {
 		const terrain = state.terrain.map((column, x) =>
 			column.map((value, y) => (y === 1 && (x === 1 || x === 2) ? 1 : value)),
 		);
-		const next = advanceTurn(
+		const next = deriveNextTurnState(
 			{
 				...state,
 				terrain,
@@ -84,7 +84,7 @@ describe("items/scrolls", () => {
 				{ itemId: 2, kind: "blindness-potion" as const },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, targetItemId: 2 },
 		});
@@ -107,7 +107,7 @@ describe("items/scrolls", () => {
 				{ itemId: 2, kind: "blindness-potion" as const },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, targetItemId: 2 },
 		});
@@ -127,7 +127,7 @@ describe("items/scrolls", () => {
 					{ itemId: 3, kind: "food-ration" as const },
 				],
 			};
-			const next = advanceTurn(state, {
+			const next = deriveNextTurnState(state, {
 				type: "use-item",
 				payload,
 			});
@@ -144,7 +144,7 @@ describe("items/scrolls", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "confuse-monster-scroll" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -191,7 +191,7 @@ describe("items/scrolls", () => {
 			enemies: [near, far],
 			inventory: [{ itemId: 1, kind: "hold-monster-scroll" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -213,7 +213,7 @@ describe("items/scrolls", () => {
 			...buildArenaGameState(9, 9, 1),
 			inventory: [{ itemId: 1, kind: "hold-monster-scroll" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -229,7 +229,7 @@ describe("items/scrolls", () => {
 			playerRunFlag: true,
 			inventory: [{ itemId: 1, kind: "sleep-scroll" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -248,7 +248,7 @@ describe("items/scrolls", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "create-monster-scroll" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -264,7 +264,7 @@ describe("items/scrolls", () => {
 			...buildArenaGameState(3, 3, 1),
 			inventory: [{ itemId: 1, kind: "create-monster-scroll" as const }],
 		};
-		const cried = advanceTurn(cramped, {
+		const cried = deriveNextTurnState(cramped, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -297,7 +297,7 @@ describe("items/scrolls", () => {
 			enemies: [sleeper],
 			inventory: [{ itemId: 1, kind: "aggravate-monsters-scroll" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -318,16 +318,19 @@ describe("the food detection scroll", () => {
 			items: [{ x: 7, y: 1, kind: "food-ration" as const }],
 			inventory: [{ itemId: 1, kind: "food-detection-scroll" as const }],
 		};
-		const read = advanceTurn(state, {
+		const read = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
 		expect(read.sensedItems).toEqual([{ x: 7, y: 1, kind: "food" }]);
 		expect(read.identifiedItemKinds).toContain("food-detection-scroll");
-		expect(advanceTurn(read, { type: "wait" }).sensedItems).toEqual([]);
+		expect(deriveNextTurnState(read, { type: "wait" }).sensedItems).toEqual([]);
 		/* a bump into a wall spends nothing: the flash stays */
 		expect(
-			advanceTurn(read, { type: "move", payload: { direction: "north" } }),
+			deriveNextTurnState(read, {
+				type: "move",
+				payload: { direction: "north" },
+			}),
 		).toBe(read);
 	});
 
@@ -336,7 +339,7 @@ describe("the food detection scroll", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "food-detection-scroll" as const }],
 		};
-		const read = advanceTurn(state, {
+		const read = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -372,7 +375,7 @@ describe("the scare monster scroll", () => {
 			],
 			enemies: [zombie],
 		};
-		const next = advanceTurn(state, { type: "wait" });
+		const next = deriveNextTurnState(state, { type: "wait" });
 		expect(next.playerHp).toBe(state.playerHp);
 		expect(
 			next.events.some((event) => event.type === "enemy-attack-missed"),
@@ -386,7 +389,7 @@ describe("the scare monster scroll", () => {
 				{ x: 5, y: 1, kind: "scare-monster-scroll" as const, pickedUp: true },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "move",
 			payload: { direction: "east" },
 		});
@@ -401,8 +404,10 @@ describe("the scare monster scroll", () => {
 			],
 		};
 		expect(
-			advanceTurn(fresh, { type: "move", payload: { direction: "east" } })
-				.inventory,
+			deriveNextTurnState(fresh, {
+				type: "move",
+				payload: { direction: "east" },
+			}).inventory,
 		).toHaveLength(1);
 	});
 });

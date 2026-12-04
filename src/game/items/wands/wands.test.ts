@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
-import { advanceTurn } from "../../advanceTurn.ts";
 import {
 	calculateMagicSaveChancePercent,
 	MAGIC_MISSILE_DAMAGE_BONUS,
@@ -10,8 +9,9 @@ import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
 import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
 import type { EnemyKind } from "../../events.ts";
 import { buildArenaGameState } from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
 import type { Enemy } from "../../state.ts";
-import { applyMagicMissileWandStrike } from "./wands.ts";
+import { deriveMagicMissileWandStrikeState } from "./wands.ts";
 
 /** add_dam[] for the starting strength of 16. */
 const START_STRENGTH_DAMAGE = calculateStrengthDamageBonus(
@@ -53,7 +53,7 @@ describe("items/wands", () => {
 			enemies: [zombie(7, 1)],
 			inventory: [{ itemId: 1, kind: "slow-wand" as const, charges: 0 }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
@@ -73,12 +73,12 @@ describe("items/wands", () => {
 			enemies: [target],
 			inventory: [{ itemId: 1, kind: "slow-wand" as const, charges: 5 }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
 		expect(next.player).toEqual(state.player); /* the player does not move */
-		/* advanceEnemies runs as part of the same turn: the slowed zombie acts
+		/* deriveEnemyTurnState runs as part of the same turn: the slowed zombie acts
 		 * on that move (one step west) and rests on the next */
 		expect(next.enemies).toEqual([
 			{ ...target, x: 6, awake: true, speed: "slowed-resting" },
@@ -93,7 +93,7 @@ describe("items/wands", () => {
 
 	it("a slow wand on a hasted monster only takes its haste away", () => {
 		const target = { ...zombie(7, 1), speed: "hasted" as const };
-		const next = advanceTurn(
+		const next = deriveNextTurnState(
 			{
 				...buildArenaGameState(9, 3, 1),
 				enemies: [target],
@@ -115,7 +115,7 @@ describe("items/wands", () => {
 			enemies: [far, near],
 			inventory: [{ itemId: 1, kind: "slow-wand" as const, charges: 5 }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
@@ -134,9 +134,9 @@ describe("items/wands", () => {
 			inventory: [{ itemId: 1, kind: "slow-wand" as const, charges: 5 }],
 		};
 		expect(
-			advanceTurn(state, { type: "use-item", payload: { itemId: 1 } }),
+			deriveNextTurnState(state, { type: "use-item", payload: { itemId: 1 } }),
 		).toBe(state);
-		const missed = advanceTurn(state, {
+		const missed = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
@@ -153,7 +153,7 @@ describe("items/wands", () => {
 			inventory: [{ itemId: 1, kind: "slow-wand" as const, charges: 5 }],
 		};
 		/* west meets only the wall */
-		const west = advanceTurn(state, {
+		const west = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "west" },
 		});
@@ -170,7 +170,7 @@ describe("items/wands", () => {
 					{ itemId: 1, kind: "magic-missile-wand" as const, charges: 5 },
 				],
 			};
-			const next = advanceTurn(state, {
+			const next = deriveNextTurnState(state, {
 				type: "use-item",
 				payload: { itemId: 1, direction: "east" },
 			});
@@ -191,7 +191,7 @@ describe("items/wands", () => {
 				{ itemId: 1, kind: "magic-missile-wand" as const, charges: 5 },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
@@ -202,11 +202,14 @@ describe("items/wands", () => {
 	});
 });
 
-describe("applyMagicMissileWandStrike", () => {
+describe("deriveMagicMissileWandStrikeState", () => {
 	const state = buildArenaGameState(9, 9, 1);
 	const outcomesFor = (target: Enemy) =>
 		buildSpreadRngStates().map((rng) =>
-			applyMagicMissileWandStrike({ ...state, rng, enemies: [target] }, target),
+			deriveMagicMissileWandStrikeState(
+				{ ...state, rng, enemies: [target] },
+				target,
+			),
 		);
 
 	it("a landed bolt deals 1d4 + 1 + the player's damage bonus and logs wand-struck; a saved one vanishes harmlessly", () => {
@@ -268,7 +271,10 @@ describe("the haste monster wand", () => {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		} as const;
-		const hasted = advanceTurn({ ...base, enemies: [zombie(7, 1)] }, zap);
+		const hasted = deriveNextTurnState(
+			{ ...base, enemies: [zombie(7, 1)] },
+			zap,
+		);
 		expect(hasted.enemies[0]?.speed).toBe("hasted");
 		expect(hasted.events[0]).toEqual({
 			type: "enemy-hasted",
@@ -276,7 +282,7 @@ describe("the haste monster wand", () => {
 		});
 		expect(hasted.identifiedItemKinds).toEqual([]);
 		const slowed = { ...zombie(7, 1), speed: "slowed-acting" as const };
-		const unslowed = advanceTurn({ ...base, enemies: [slowed] }, zap);
+		const unslowed = deriveNextTurnState({ ...base, enemies: [slowed] }, zap);
 		expect(unslowed.enemies[0]?.speed).toBe("normal");
 		expect(unslowed.events[0]?.type).toBe("enemy-unslowed");
 	});
@@ -289,7 +295,7 @@ describe("the wand of nothing", () => {
 			enemies: [zombie(7, 1)],
 			inventory: [{ itemId: 1, kind: "nothing-wand" as const, charges: 5 }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});

@@ -28,7 +28,7 @@ export const findStackTarget = (
 	);
 };
 
-/** The inventory with a freshly built HeldItem appended — see applyItemPickup, which builds it. */
+/** The inventory with a freshly built HeldItem appended — see deriveItemPickupState, which builds it. */
 export const addToInventory = (
 	inventory: readonly HeldItem[],
 	item: HeldItem,

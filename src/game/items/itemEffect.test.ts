@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../initialState.ts";
-import { applyItemEffect } from "./itemEffect.ts";
+import { deriveItemEffectState } from "./itemEffect.ts";
 
-describe("applyItemEffect", () => {
+describe("deriveItemEffectState", () => {
 	it("hands each kind to its own effect — eating food fills the player", () => {
 		const hungry = { ...buildArenaGameState(9, 3, 1), playerFood: 100 };
-		const fed = applyItemEffect(
+		const fed = deriveItemEffectState(
 			hungry,
 			{ itemId: 1, kind: "food-ration" },
 			undefined,
@@ -17,7 +17,7 @@ describe("applyItemEffect", () => {
 	it("leaves the state alone for a wand zapped with no direction", () => {
 		const state = buildArenaGameState(9, 3, 1);
 		expect(
-			applyItemEffect(
+			deriveItemEffectState(
 				state,
 				{ itemId: 1, kind: "slow-wand", charges: 3 },
 				undefined,

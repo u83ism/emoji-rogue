@@ -43,7 +43,7 @@ const drawLandingTile = (
  * `target` wakes up (missile-missed); with none it just lands
  * (missile-landed).
  */
-export const applyMissileLanding = (
+export const deriveMissileLandingState = (
 	thrown: GameState,
 	item: WeaponItem,
 	at: Position,

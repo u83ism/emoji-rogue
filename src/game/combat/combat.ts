@@ -6,7 +6,7 @@ import {
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
 } from "../balance.ts";
 import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.ts";
-import { applyCarriedItemsDrop } from "../enemies/enemyPack.ts";
+import { deriveCarriedItemsDropState } from "../enemies/enemyPack.ts";
 import { calculateEnemyExperienceReward } from "../enemies/enemyStats.ts";
 import { buildEventLog, type GameEvent } from "../events.ts";
 import { drawGoldAmount } from "../floor/rooms.ts";
@@ -19,7 +19,7 @@ import {
 import type { Enemy, GameState, Position } from "../state.ts";
 import { nameEnemy } from "../vision.ts";
 import { type DamageRoll, rollDamageDice, rollToHit } from "./damage.ts";
-import { applyExperienceGain } from "./experience.ts";
+import { deriveExperienceGainState } from "./experience.ts";
 import { calculatePlayerHitChancePercent } from "./hitChance.ts";
 
 /**
@@ -31,9 +31,9 @@ import { calculatePlayerHitChancePercent } from "./hitChance.ts";
  * save — but only on the deepest floor reached so far, never while
  * climbing back up (the original's guard against farming them on the way
  * out). Consumes state.rng via the same "temporarily wake a stateful Rng"
- * pattern as teleport.ts's applyRandomTeleport.
+ * pattern as teleport.ts's deriveRandomTeleportState.
  */
-const applyThiefGoldDrop = (state: GameState): GameState => {
+const deriveThiefGoldDropState = (state: GameState): GameState => {
 	if (state.floor < state.deepestFloor) {
 		return state;
 	}
@@ -72,7 +72,7 @@ export const isAdjacent = (left: Position, right: Position): boolean =>
  * target, confusing it if it lives — said only while the player can see. Only how the damage and the event are produced differs between
  * melee, wand (the callers below) and a thrown weapon (items/throw.ts).
  */
-export const applyEnemyHit = (
+export const deriveEnemyHitState = (
 	state: GameState,
 	target: Enemy,
 	damage: number,
@@ -120,7 +120,7 @@ export const applyEnemyHit = (
 	if (remainingHp > 0) {
 		return next;
 	}
-	const withExperience = applyExperienceGain(
+	const withExperience = deriveExperienceGainState(
 		next,
 		calculateEnemyExperienceReward(
 			target.kind,
@@ -128,8 +128,8 @@ export const applyEnemyHit = (
 			calculateEnemyLevelBonus(state.floor),
 		),
 	);
-	const dropped = applyCarriedItemsDrop(withExperience, target);
-	return target.kind === "thief" ? applyThiefGoldDrop(dropped) : dropped;
+	const dropped = deriveCarriedItemsDropState(withExperience, target);
+	return target.kind === "thief" ? deriveThiefGoldDropState(dropped) : dropped;
 };
 
 /**
@@ -156,7 +156,7 @@ const rollPlayerDamage = (rng: RngState, state: GameState): DamageRoll =>
  * player does not move — attacking is what the movement turn was spent on.
  * Bumping a disguised xeroc only unmasks it: fight() returns before rolling.
  */
-export const applyPlayerAttack = (
+export const derivePlayerAttackState = (
 	state: GameState,
 	target: Enemy,
 ): GameState => {
@@ -186,7 +186,7 @@ export const applyPlayerAttack = (
 		};
 	}
 	const diceRoll = rollPlayerDamage(hitRoll.rng, state);
-	return applyEnemyHit(
+	return deriveEnemyHitState(
 		{ ...state, rng: diceRoll.rng },
 		target,
 		diceRoll.damage,

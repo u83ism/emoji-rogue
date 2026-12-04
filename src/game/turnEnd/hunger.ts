@@ -31,7 +31,7 @@ export type HungerStage = (typeof HUNGER_STAGES)[number];
  * state.rng) to faint for FAINT_TURNS_MIN..MAX turns — the same
  * paralyzedTurnsRemaining a paralysis potion sets.
  */
-const applyStarvationTurn = (state: GameState): GameState => {
+const deriveStarvationTurnState = (state: GameState): GameState => {
 	if (state.playerFood < -STARVATION_TURNS) {
 		return {
 			...state,
@@ -74,7 +74,7 @@ const applyStarvationTurn = (state: GameState): GameState => {
  * turn it crosses PLAYER_HUNGER_WARNING_THRESHOLD going down and a one-time
  * player-weak warning at PLAYER_WEAK_THRESHOLD (only a warning: original
  * Rogue's Weak stage changes nothing in combat). With nothing left it
- * becomes applyStarvationTurn instead. A no-op once the run is no longer
+ * becomes deriveStarvationTurnState instead. A no-op once the run is no longer
  * playing — called after combat/movement resolves each turn-consuming
  * action, so a death from an enemy this same turn must not also take a
  * hunger tick.
@@ -82,12 +82,12 @@ const applyStarvationTurn = (state: GameState): GameState => {
  * Only a ring with a chance in RING_FOOD_USE rolls state.rng; without one
  * an ordinary (not starving) tick never touches it.
  */
-export const applyHungerTick = (state: GameState): GameState => {
+export const deriveHungerTickState = (state: GameState): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}
 	if (state.playerFood <= 0) {
-		return applyStarvationTurn(state);
+		return deriveStarvationTurnState(state);
 	}
 
 	const rng = createRng(1).setState(state.rng);

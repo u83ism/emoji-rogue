@@ -20,8 +20,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
+	buildInitialBotMemory,
 	buildTurnLogEntry,
-	createInitialBotMemory,
 	decideAction,
 	STAGNATION_QUIT_TURNS,
 	type TurnLogEntry,
@@ -87,7 +87,7 @@ const printStatusLine = (entry: TurnLogEntry): void => {
 };
 
 let state = buildDungeonGameState(width, height, seed);
-let memory = createInitialBotMemory();
+let memory = buildInitialBotMemory();
 let turn = 0;
 let previousFloor = state.floor;
 let deathCause: string | undefined;

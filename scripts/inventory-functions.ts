@@ -23,6 +23,7 @@ const EFFECT_VERBS = [
 	"write",
 	"send",
 	"emit",
+	"perform",
 ];
 /** Verbs retired on 2026-12-04 (functional-style.md): they say nothing about what comes back. */
 const RETIRED_VERBS = ["apply", "resolve"];

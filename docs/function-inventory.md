@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 547093b 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 5a865d1 時点。
 
 ## 判定の仕方
 
@@ -22,27 +22,23 @@
 
 全652個。純粋614・外側を書き換え4・副作用20・フック6・副作用(間接)8。
 
-## 規約との食い違い(9)
+## 規約との食い違い(5)
 
 | 名前 | 食い違い | 判定 | 戻り値 | 場所 |
 |---|---|---|---|---|
-| `createInitialBotMemory` | 副作用の動詞なのに純粋 | 純粋 | `BotMemory` | [src/bot/memory.ts:22](../src/bot/memory.ts#L22) |
-| `updateMemoryForTurn` | 副作用の動詞なのに純粋 | 純粋 | `BotMemory` | [src/bot/memory.ts:63](../src/bot/memory.ts#L63) |
 | `close` | 副作用なのに副作用の動詞でない | 副作用 | `void` | [src/shell/inventoryInteraction.ts:58](../src/shell/inventoryInteraction.ts#L58) |
 | `handleInput` | 副作用なのに副作用の動詞でない | 副作用 | `Action \| undefined` | [src/shell/inventoryInteraction.ts:65](../src/shell/inventoryInteraction.ts#L65) |
 | `open` | 副作用なのに副作用の動詞でない | 副作用 | `-` | [src/shell/inventoryInteraction.ts:137](../src/shell/inventoryInteraction.ts#L137) |
-| `recordRun` | 副作用なのに副作用の動詞でない | 副作用 | `void` | [src/shell/ranking/useRanking.ts:34](../src/shell/ranking/useRanking.ts#L34) |
 | `leave` | 副作用なのに副作用の動詞でない | 副作用 | `void` | [src/shell/screens/app.tsx:65](../src/shell/screens/app.tsx#L65) |
-| `carryOut` | 副作用なのに副作用の動詞でない | 副作用 | `void` | [src/shell/screens/app.tsx:74](../src/shell/screens/app.tsx#L74) |
 | `readTerminalSize` | 副作用の動詞なのに純粋 | 純粋 | `TerminalSize \| undefined` | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 
 ## 動詞ごとの数
 
 | 動詞 | 個数 | 内訳 |
 |---|---|---|
-| `derive` | 109 | 純粋109 |
+| `derive` | 110 | 純粋110 |
 | `is` | 80 | 純粋80 |
-| `build` | 38 | 純粋38 |
+| `build` | 39 | 純粋39 |
 | `format` | 36 | 純粋36 |
 | `find` | 35 | 純粋35 |
 | `calculate` | 34 | 純粋34 |
@@ -52,9 +48,9 @@
 | `roll` | 13 | 純粋13 |
 | `get` | 11 | 純粋10・外側を書き換え1 |
 | `count` | 9 | 純粋9 |
+| `save` | 9 | 副作用5・副作用(間接)4 |
 | `decide` | 8 | 純粋8 |
 | `parse` | 8 | 純粋8 |
-| `save` | 8 | 副作用4・副作用(間接)4 |
 | `load` | 7 | 副作用4・副作用(間接)3 |
 | `list` | 6 | 純粋6 |
 | `pick` | 6 | 純粋6 |
@@ -65,12 +61,12 @@
 | `add` | 4 | 純粋4 |
 | `collect` | 4 | 純粋4 |
 | `has` | 4 | 純粋4 |
-| `create` | 3 | 純粋1・副作用2 |
 | `render` | 3 | 純粋3 |
 | `step` | 3 | 純粋3 |
 | `append` | 2 | 純粋2 |
 | `center` | 2 | 純粋2 |
 | `check` | 2 | 純粋2 |
+| `create` | 2 | 副作用2 |
 | `delete` | 2 | 副作用1・副作用(間接)1 |
 | `dice` | 2 | 純粋2 |
 | `dig` | 2 | 純粋2 |
@@ -81,13 +77,11 @@
 | `name` | 2 | 純粋2 |
 | `pad` | 2 | 純粋2 |
 | `read` | 2 | 副作用1・純粋1 |
-| `record` | 2 | 副作用1・純粋1 |
 | `rolls` | 2 | 純粋2 |
 | `score` | 2 | 純粋2 |
 | `set` | 2 | 外側を書き換え2 |
 | `split` | 2 | 純粋2 |
 | `sum` | 2 | 純粋2 |
-| `update` | 2 | 純粋1・副作用1 |
 | `validate` | 2 | 純粋2 |
 | `view` | 2 | 純粋2 |
 | `with` | 2 | 純粋2 |
@@ -102,7 +96,6 @@
 | `attack` | 1 | 純粋1 |
 | `bear` | 1 | 純粋1 |
 | `blanks` | 1 | 純粋1 |
-| `carry` | 1 | 副作用1 |
 | `carve` | 1 | 純粋1 |
 | `cell` | 1 | 純粋1 |
 | `choose` | 1 | 純粋1 |
@@ -152,8 +145,10 @@
 | `paginate` | 1 | 純粋1 |
 | `pair` | 1 | 純粋1 |
 | `passable` | 1 | 純粋1 |
+| `perform` | 1 | 副作用1 |
 | `picked` | 1 | 純粋1 |
 | `put` | 1 | 純粋1 |
+| `record` | 1 | 純粋1 |
 | `refine` | 1 | 純粋1 |
 | `replace` | 1 | 純粋1 |
 | `reveals` | 1 | 純粋1 |
@@ -171,12 +166,13 @@
 | `toggle` | 1 | 純粋1 |
 | `trace` | 1 | 純粋1 |
 | `trapdoor` | 1 | 純粋1 |
+| `update` | 1 | 副作用1 |
 | `vampire` | 1 | 純粋1 |
 | `wraith` | 1 | 純粋1 |
 
 ## 一覧(動詞ごと)
 
-### `derive` (109)
+### `derive` (110)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -228,6 +224,7 @@
 | `deriveMissedArrowDropState` | 純粋 |  | `GameState` | ファイル内 | [src/game/traps/trapEffects.ts:17](../src/game/traps/trapEffects.ts#L17) |
 | `deriveMissileLandingState` | 純粋 |  | `GameState` | 公開 | [src/game/items/missileLanding.ts:46](../src/game/items/missileLanding.ts#L46) |
 | `deriveMoveOutcome` | 純粋 |  | `MoveOutcome` | ファイル内 | [src/game/nextTurnState.ts:110](../src/game/nextTurnState.ts#L110) |
+| `deriveNextBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:63](../src/bot/memory.ts#L63) |
 | `deriveNextTurnState` | 純粋 |  | `GameState` | 公開 | [src/game/nextTurnState.ts:404](../src/game/nextTurnState.ts#L404) |
 | `derivePlayerAttackState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/combat.ts:159](../src/game/combat/combat.ts#L159) |
 | `derivePlayerTurnEndState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:213](../src/game/nextTurnState.ts#L213) |
@@ -375,7 +372,7 @@
 | `isWornRing` | 純粋 |  | `item is RingItem` | ファイル内 | [src/game/items/rings/rings.ts:15](../src/game/items/rings/rings.ts#L15) |
 | `isXerocUnmasked` | 純粋 |  | `boolean` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:39](../src/game/enemies/abilities/xerocDisguise.ts#L39) |
 
-### `build` (38)
+### `build` (39)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -397,6 +394,7 @@
 | `buildFloorRing` | 純粋 |  | `Item` | 公開 | [src/game/items/identityRolls.ts:64](../src/game/items/identityRolls.ts#L64) |
 | `buildFrameGrid` | 純粋 |  | `Cell[][]` | 公開 | [src/game/emoji/frame.ts:94](../src/game/emoji/frame.ts#L94) |
 | `buildGroundRow` | 純粋 |  | `string` | 公開 | [src/shell/screens/gameEnd/tombstone.ts:83](../src/shell/screens/gameEnd/tombstone.ts#L83) |
+| `buildInitialBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:22](../src/bot/memory.ts#L22) |
 | `buildItemSection` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:90](../src/shell/catalog/catalog.ts#L90) |
 | `buildLicensePages` | 純粋 |  | `readonly (readonly PageLine[])[]` | 公開 | [src/shell/screens/textPages/licensePages.ts:26](../src/shell/screens/textPages/licensePages.ts#L26) |
 | `buildManualPages` | 純粋 |  | `readonly (readonly PageLine[])[]` | 公開 | [src/shell/screens/textPages/manualPages.ts:66](../src/shell/screens/textPages/manualPages.ts#L66) |
@@ -675,6 +673,20 @@
 | `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:101](../src/shell/statusBar.tsx#L101) |
 | `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:107](../src/shell/statusBar.tsx#L107) |
 
+### `save` (9)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `saveGameState` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/saveFile.ts:16](../src/shell/saveFile.ts#L16) |
+| `savePlayerName` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/ranking/rankingFile.ts:30](../src/shell/ranking/rankingFile.ts#L30) |
+| `saveRanking` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/ranking/rankingFile.ts:56](../src/shell/ranking/rankingFile.ts#L56) |
+| `saveReplay` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/replayFile.ts:16](../src/shell/replayFile.ts#L16) |
+| `saveRunToRanking` | 副作用 | 外部: Date.now, Reactの状態(setRanking), Reactの状態(setLastEntry), Reactの状態(setLastRank) | `void` | 内側(useRanking) | [src/shell/ranking/useRanking.ts:34](../src/shell/ranking/useRanking.ts#L34) |
+| `saveGame` | 副作用(間接) | 呼ぶ: saveGameState | `-` | メソッド | [src/shell/screens/cliPlatform.ts:36](../src/shell/screens/cliPlatform.ts#L36) |
+| `savePlayerName` | 副作用(間接) | 呼ぶ: savePlayerName | `-` | メソッド | [src/shell/screens/cliPlatform.ts:42](../src/shell/screens/cliPlatform.ts#L42) |
+| `saveRanking` | 副作用(間接) | 呼ぶ: saveRanking | `-` | メソッド | [src/shell/screens/cliPlatform.ts:44](../src/shell/screens/cliPlatform.ts#L44) |
+| `saveReplay` | 副作用(間接) | 呼ぶ: saveReplay | `-` | メソッド | [src/shell/screens/cliPlatform.ts:38](../src/shell/screens/cliPlatform.ts#L38) |
+
 ### `decide` (8)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -700,19 +712,6 @@
 | `parseSeedArgument` | 純粋 |  | `number \| undefined` | 公開 | [src/shell/cliArgs.ts:10](../src/shell/cliArgs.ts#L10) |
 | `parseSeedText` | 純粋 |  | `number \| undefined \| null` | 公開 | [src/shell/screens/setupSteps.ts:58](../src/shell/screens/setupSteps.ts#L58) |
 | `parseTerminalProfile` | 純粋 |  | `TerminalProfile` | 公開 | [src/renderer/terminalProfile.ts:54](../src/renderer/terminalProfile.ts#L54) |
-
-### `save` (8)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `saveGameState` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/saveFile.ts:16](../src/shell/saveFile.ts#L16) |
-| `savePlayerName` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/ranking/rankingFile.ts:30](../src/shell/ranking/rankingFile.ts#L30) |
-| `saveRanking` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/ranking/rankingFile.ts:56](../src/shell/ranking/rankingFile.ts#L56) |
-| `saveReplay` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/replayFile.ts:16](../src/shell/replayFile.ts#L16) |
-| `saveGame` | 副作用(間接) | 呼ぶ: saveGameState | `-` | メソッド | [src/shell/screens/cliPlatform.ts:36](../src/shell/screens/cliPlatform.ts#L36) |
-| `savePlayerName` | 副作用(間接) | 呼ぶ: savePlayerName | `-` | メソッド | [src/shell/screens/cliPlatform.ts:42](../src/shell/screens/cliPlatform.ts#L42) |
-| `saveRanking` | 副作用(間接) | 呼ぶ: saveRanking | `-` | メソッド | [src/shell/screens/cliPlatform.ts:44](../src/shell/screens/cliPlatform.ts#L44) |
-| `saveReplay` | 副作用(間接) | 呼ぶ: saveReplay | `-` | メソッド | [src/shell/screens/cliPlatform.ts:38](../src/shell/screens/cliPlatform.ts#L38) |
 
 ### `load` (7)
 
@@ -815,14 +814,6 @@
 | `hasInventorySpace` | 純粋 |  | `boolean` | ファイル内 | [src/bot/goals.ts:20](../src/bot/goals.ts#L20) |
 | `hasItemIdentity` | 純粋 |  | `kind is EquipmentItemKind \| WandKind` | 公開 | [src/game/events.ts:221](../src/game/events.ts#L221) |
 
-### `create` (3)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `createInitialBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:22](../src/bot/memory.ts#L22) |
-| `createNewSession` | 副作用 | 外部: Date.now | `Session` | 公開 | [src/shell/session.ts:26](../src/shell/session.ts#L26) |
-| `createRng` | 副作用 | 引数を省いたとき: Date.now | `Rng` | 公開 | [src/rng.ts:74](../src/rng.ts#L74) |
-
 ### `render` (3)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -859,6 +850,13 @@
 |---|---|---|---|---|---|
 | `checkFloorItem` | 純粋 |  | `-` | 公開 | [src/game/format/itemChecks.ts:176](../src/game/format/itemChecks.ts#L176) |
 | `checkHeldItem` | 純粋 |  | `-` | 公開 | [src/game/format/itemChecks.ts:88](../src/game/format/itemChecks.ts#L88) |
+
+### `create` (2)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `createNewSession` | 副作用 | 外部: Date.now | `Session` | 公開 | [src/shell/session.ts:26](../src/shell/session.ts#L26) |
+| `createRng` | 副作用 | 引数を省いたとき: Date.now | `Rng` | 公開 | [src/rng.ts:74](../src/rng.ts#L74) |
 
 ### `delete` (2)
 
@@ -930,13 +928,6 @@
 | `readTerminalSize` | 純粋 |  | `TerminalSize \| undefined` | ファイル内 | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 | `readLicenseText` | 副作用 | 外部: readFileSync | `-` | メソッド | [src/shell/screens/cliPlatform.ts:40](../src/shell/screens/cliPlatform.ts#L40) |
 
-### `record` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `recordAction` | 純粋 |  | `Session` | 公開 | [src/shell/session.ts:52](../src/shell/session.ts#L52) |
-| `recordRun` | 副作用 | 外部: Date.now, Reactの状態(setRanking), Reactの状態(setLastEntry), Reactの状態(setLastRank) | `void` | 内側(useRanking) | [src/shell/ranking/useRanking.ts:34](../src/shell/ranking/useRanking.ts#L34) |
-
 ### `rolls` (2)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -971,13 +962,6 @@
 |---|---|---|---|---|---|
 | `sumRingBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:57](../src/game/items/equipment/equipmentStats.ts#L57) |
 | `sumWeights` | 純粋 |  | `number` | ファイル内 | [src/game/floor/spawnTable.ts:110](../src/game/floor/spawnTable.ts#L110) |
-
-### `update` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `updateMemoryForTurn` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:63](../src/bot/memory.ts#L63) |
-| `update` | 副作用 | 外部: Reactの状態(setSize) | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
 
 ### `validate` (2)
 
@@ -1066,12 +1050,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `blanks` | 純粋 |  | `string` | 内側(buildTombstoneRows) | [src/shell/screens/gameEnd/tombstone.ts:72](../src/shell/screens/gameEnd/tombstone.ts#L72) |
-
-### `carry` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `carryOut` | 副作用 | 外部: Reactの状態(setLastPlayerName), Reactの状態(setSession), Reactの状態(setSavedState) | `void` | 内側(App) | [src/shell/screens/app.tsx:74](../src/shell/screens/app.tsx#L74) |
 
 ### `carve` (1)
 
@@ -1367,6 +1345,12 @@
 |---|---|---|---|---|---|
 | `passable` | 純粋 |  | `boolean` | 内側(findNearestReachableTarget) | [src/bot/pathfinding.ts:35](../src/bot/pathfinding.ts#L35) |
 
+### `perform` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `performScreenEffect` | 副作用 | 外部: Reactの状態(setLastPlayerName), Reactの状態(setSession), Reactの状態(setSavedState) | `void` | 内側(App) | [src/shell/screens/app.tsx:74](../src/shell/screens/app.tsx#L74) |
+
 ### `picked` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1378,6 +1362,12 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `putPassage` | 純粋 |  | `void` | 内側(carveMaze) | [src/game/floor/terrain/levelMaze.ts:37](../src/game/floor/terrain/levelMaze.ts#L37) |
+
+### `record` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `recordAction` | 純粋 |  | `Session` | 公開 | [src/shell/session.ts:52](../src/shell/session.ts#L52) |
 
 ### `refine` (1)
 
@@ -1480,6 +1470,12 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `trapdoor` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:75](../src/game/traps/trapEffects.ts#L75) |
+
+### `update` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `update` | 副作用 | 外部: Reactの状態(setSize) | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
 
 ### `vampire` (1)
 

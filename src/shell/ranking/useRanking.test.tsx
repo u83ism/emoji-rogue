@@ -61,7 +61,7 @@ describe("useRanking", () => {
 	it("records a finished run, saves it and remembers where it placed", async () => {
 		const backing = buildStore();
 		const hook = mountHook(backing.store);
-		hook.current().recordRun(finishedRun);
+		hook.current().saveRunToRanking(finishedRun);
 		await settle();
 		expect(backing.saveCount()).toBe(1);
 		expect(backing.saved()).toHaveLength(1);
@@ -74,7 +74,7 @@ describe("useRanking", () => {
 	it("ignores a run that is still going", async () => {
 		const backing = buildStore();
 		const hook = mountHook(backing.store);
-		hook.current().recordRun({ ...finishedRun, status: "playing" });
+		hook.current().saveRunToRanking({ ...finishedRun, status: "playing" });
 		await settle();
 		expect(backing.saveCount()).toBe(0);
 		expect(hook.current().lastEntry).toBeUndefined();

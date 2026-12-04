@@ -71,7 +71,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		setScreen(TITLE_SCREEN);
 	};
 
-	const carryOut = (effect: ScreenEffect): void => {
+	const performScreenEffect = (effect: ScreenEffect): void => {
 		switch (effect.type) {
 			case "start-run":
 				platform.savePlayerName(effect.playerName);
@@ -132,7 +132,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			setShowFullWidthWarning(false);
 			setScreen(step.screen);
 			if (step.effect !== undefined) {
-				carryOut(step.effect);
+				performScreenEffect(step.effect);
 			}
 			return;
 		}
@@ -162,7 +162,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		if (session.replay !== undefined) {
 			platform.saveReplay(session.replay);
 		}
-		rankingHold.recordRun(session.state);
+		rankingHold.saveRunToRanking(session.state);
 		/* a quit has already moved on to the ranking (screen.ts) */
 		if (status !== "exited") {
 			setScreen({ kind: "run-ended" });

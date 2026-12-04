@@ -19,7 +19,7 @@ export interface BotMemory {
 	readonly stagnantTurns: number;
 }
 
-export const createInitialBotMemory = (): BotMemory => ({
+export const buildInitialBotMemory = (): BotMemory => ({
 	floor: 1,
 	goal: undefined,
 	blacklistedGoals: new Set(),
@@ -60,7 +60,7 @@ const buildProgressSignature = (state: GameState): string =>
  * (goal, blacklist, position history) when the floor changed since last
  * turn, and updates the stagnation counter.
  */
-export const updateMemoryForTurn = (
+export const deriveNextBotMemory = (
 	state: GameState,
 	previousMemory: BotMemory,
 ): BotMemory => {

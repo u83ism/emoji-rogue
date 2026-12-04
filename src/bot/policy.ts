@@ -10,8 +10,8 @@ import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.ts";
 import { decideItemToUse } from "./itemUsePolicy.ts";
 import {
 	type BotMemory,
+	deriveNextBotMemory,
 	isCyclingInPlace,
-	updateMemoryForTurn,
 } from "./memory.ts";
 import { findNearestReachableTarget } from "./pathfinding.ts";
 
@@ -71,7 +71,7 @@ export const decideAction = (
 	previousMemory: BotMemory,
 	disabledItemKinds: ReadonlySet<ItemKind> = new Set(),
 ): BotDecision => {
-	const memory = updateMemoryForTurn(state, previousMemory);
+	const memory = deriveNextBotMemory(state, previousMemory);
 
 	if (memory.stagnantTurns >= STAGNATION_QUIT_TURNS) {
 		return { action: { type: "quit" }, memory };

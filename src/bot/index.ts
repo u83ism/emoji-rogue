@@ -7,6 +7,6 @@ export type { BotGoal, BotGoalKind } from "./goals.ts";
 export type { TurnLogEntry } from "./log.ts";
 export { buildTurnLogEntry } from "./log.ts";
 export type { BotMemory } from "./memory.ts";
-export { createInitialBotMemory } from "./memory.ts";
+export { buildInitialBotMemory } from "./memory.ts";
 export type { BotDecision } from "./policy.ts";
 export { decideAction, STAGNATION_QUIT_TURNS } from "./policy.ts";

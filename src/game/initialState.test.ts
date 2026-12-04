@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../rng.ts";
+import { toRngState } from "../rng.ts";
 import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
 
 describe("buildArenaGameState", () => {
@@ -114,7 +114,7 @@ describe("buildDungeonGameState", () => {
 	});
 
 	it("stores the post-generation rng state, not the seed's initial state", () => {
-		expect(state.rng).not.toEqual(seedToState(12345));
+		expect(state.rng).not.toEqual(toRngState(12345));
 	});
 
 	it("seeds the explored grid from the starting field of view", () => {

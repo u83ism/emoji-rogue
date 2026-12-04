@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
+import { type RngState, stepUniform, toRngState } from "../../../rng.ts";
 import {
 	calculateMagicSaveChancePercent,
 	MAGIC_MISSILE_DAMAGE_BONUS,
@@ -38,7 +38,7 @@ const zombie = (x: number, y: number, hp = 2, awake = true): Enemy => ({
 /** 60 consecutive rng states — enough spread to see both outcomes of a percent roll. */
 const buildSpreadRngStates = (): readonly RngState[] => {
 	const states: RngState[] = [];
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let i = 0; i < 60; i++) {
 		states.push(current);
 		current = stepUniform(current).state;

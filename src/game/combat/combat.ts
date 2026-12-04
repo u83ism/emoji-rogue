@@ -17,7 +17,7 @@ import {
 	sumRingBonus,
 } from "../items/equipment/equipmentStats.ts";
 import type { Enemy, GameState, Position } from "../state.ts";
-import { nameEnemy } from "../vision.ts";
+import { toEnemyName } from "../vision.ts";
 import { type DamageRoll, rollDamageDice, rollToHit } from "./damage.ts";
 import { deriveExperienceGainState } from "./experience.ts";
 import { calculatePlayerHitChancePercent } from "./hitChance.ts";
@@ -87,12 +87,12 @@ export const deriveEnemyHitState = (
 	if (remainingHp <= 0) {
 		events.push({
 			type: "enemy-defeated",
-			payload: { target: nameEnemy(state, target) },
+			payload: { target: toEnemyName(state, target) },
 		});
 	} else if (confuses && state.blindTurnsRemaining === 0) {
 		events.push({
 			type: "enemy-confused",
-			payload: { target: nameEnemy(state, target) },
+			payload: { target: toEnemyName(state, target) },
 		});
 	}
 
@@ -180,7 +180,7 @@ export const derivePlayerAttackState = (
 			events: buildEventLog(state.events, [
 				{
 					type: "player-attack-missed",
-					payload: { target: nameEnemy(state, target) },
+					payload: { target: toEnemyName(state, target) },
 				},
 			]),
 		};
@@ -192,7 +192,7 @@ export const derivePlayerAttackState = (
 		diceRoll.damage,
 		{
 			type: "enemy-hit",
-			payload: { target: nameEnemy(state, target), damage: diceRoll.damage },
+			payload: { target: toEnemyName(state, target), damage: diceRoll.damage },
 		},
 	);
 };

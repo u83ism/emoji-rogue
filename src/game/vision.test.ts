@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { encodePointKey } from "../pointkey.ts";
-import { createRng as createAppearanceRng, seedToState } from "../rng.ts";
+import { createRng as createAppearanceRng, toRngState } from "../rng.ts";
 import { PLAYER_MAX_HP, PLAYER_START_STRENGTH } from "./balance.ts";
 import { buildArenaGameState } from "./initialState.ts";
 import { rollItemAppearances } from "./items/appearances.ts";
@@ -9,7 +9,7 @@ import {
 	computePlayerVisiblePoints,
 	deriveExploredState,
 	findVisibleEnemies,
-	nameEnemy,
+	toEnemyName,
 } from "./vision.ts";
 
 /**
@@ -145,7 +145,7 @@ describe("deriveExploredState", () => {
 			amulet: undefined,
 			hasAmulet: false,
 			events: [],
-			rng: seedToState(1),
+			rng: toRngState(1),
 			status: "playing",
 		};
 		const next = deriveExploredState(state);
@@ -212,7 +212,7 @@ describe("deriveExploredState", () => {
 			amulet: undefined,
 			hasAmulet: false,
 			events: [],
-			rng: seedToState(1),
+			rng: toRngState(1),
 			status: "playing",
 		};
 		const next = deriveExploredState(state);
@@ -288,8 +288,8 @@ describe("a maze room (original Rogue's ISMAZE)", () => {
 		const outside = zombieAt(13, 4);
 		const state = { ...inMaze(), enemies: [across, outside] };
 		expect(findVisibleEnemies(state)).toEqual([across]);
-		expect(nameEnemy(state, across)).toBe("zombie");
-		expect(nameEnemy(state, outside)).toBe("something");
+		expect(toEnemyName(state, across)).toBe("zombie");
+		expect(toEnemyName(state, outside)).toBe("something");
 		/* but nothing while blind */
 		expect(findVisibleEnemies({ ...state, blindTurnsRemaining: 5 })).toEqual(
 			[],
@@ -303,7 +303,7 @@ describe("a maze room (original Rogue's ISMAZE)", () => {
 	});
 });
 
-describe("nameEnemy", () => {
+describe("toEnemyName", () => {
 	const monster = (kind: Enemy["kind"], x: number, y: number): Enemy => ({
 		x,
 		y,
@@ -324,16 +324,16 @@ describe("nameEnemy", () => {
 	it("names a monster in sight by its kind, and one out of sight, a phantom or anything while blind as something", () => {
 		/* a 9x5 arena — one lit room — the player at (4,2) */
 		const lit = buildArenaGameState(9, 5, 1);
-		expect(nameEnemy(lit, monster("zombie", 7, 3))).toBe("zombie");
-		expect(nameEnemy(lit, monster("phantom", 5, 2))).toBe("something");
+		expect(toEnemyName(lit, monster("zombie", 7, 3))).toBe("zombie");
+		expect(toEnemyName(lit, monster("phantom", 5, 2))).toBe("something");
 		expect(
-			nameEnemy(
+			toEnemyName(
 				{ ...lit, seeInvisibleTurnsRemaining: 5 },
 				monster("phantom", 5, 2),
 			),
 		).toBe("phantom");
 		expect(
-			nameEnemy({ ...lit, blindTurnsRemaining: 5 }, monster("zombie", 5, 2)),
+			toEnemyName({ ...lit, blindTurnsRemaining: 5 }, monster("zombie", 5, 2)),
 		).toBe("something");
 		const dark = {
 			...lit,
@@ -349,11 +349,11 @@ describe("nameEnemy", () => {
 				},
 			],
 		};
-		expect(nameEnemy(dark, monster("zombie", 7, 3))).toBe("something");
-		expect(nameEnemy(dark, monster("zombie", 5, 3))).toBe("zombie");
+		expect(toEnemyName(dark, monster("zombie", 7, 3))).toBe("something");
+		expect(toEnemyName(dark, monster("zombie", 5, 3))).toBe("zombie");
 		/* detecting monsters names them all */
 		expect(
-			nameEnemy(
+			toEnemyName(
 				{ ...dark, detectMonstersTurnsRemaining: 5 },
 				monster("zombie", 7, 3),
 			),

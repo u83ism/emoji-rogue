@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.ts";
+import { stepUniform, toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { Enemy, Item } from "../../state.ts";
 import { deriveUsePolymorphWandState } from "./polymorphWand.ts";
@@ -25,7 +25,7 @@ const zombie: Enemy = {
 describe("deriveUsePolymorphWandState", () => {
 	it("rebirths the monster its bolt meets as some kind, asleep, keeping its place and pack", () => {
 		const kinds = new Set<string>();
-		let rng = seedToState(1);
+		let rng = toRngState(1);
 		for (let i = 0; i < 60; i++) {
 			const state = { ...buildArenaGameState(9, 3, 1), rng, enemies: [zombie] };
 			const next = deriveUsePolymorphWandState(state, "east");

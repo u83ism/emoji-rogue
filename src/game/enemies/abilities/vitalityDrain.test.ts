@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
+import { type RngState, stepUniform, toRngState } from "../../../rng.ts";
 import {
 	deriveVitalityDrainResult,
 	type VitalityDrainerKind,
@@ -13,7 +13,7 @@ const target = (
 	playerMaxHp: 30,
 	playerLevel: 4,
 	playerExperience: 50,
-	rng: seedToState(1),
+	rng: toRngState(1),
 	...overrides,
 });
 
@@ -22,7 +22,7 @@ const findChanceRng = (
 	kind: VitalityDrainerKind,
 	wanted: boolean,
 ): RngState => {
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let attempt = 0; attempt < 5000; attempt++) {
 		const drained =
 			deriveVitalityDrainResult(kind, target({ rng: current })).events.length >

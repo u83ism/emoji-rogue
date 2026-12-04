@@ -2,7 +2,7 @@ import { calculateEnemyLevelBonus } from "../../balance.ts";
 import { calculateEnemyHitChancePercent } from "../../combat/hitChance.ts";
 import type { EnemyKind, GameEvent } from "../../events.ts";
 import type { Enemy, GameState } from "../../state.ts";
-import { nameEnemy } from "../../vision.ts";
+import { toEnemyName } from "../../vision.ts";
 import { deriveFleeingTheftResult } from "../abilities/enemyFlee.ts";
 import { deriveFlytrapAttackResult } from "../abilities/flytrapHold.ts";
 import { deriveIceMonsterAttackResult } from "../abilities/iceMonsterFreeze.ts";
@@ -141,7 +141,7 @@ const attackWithDice = (
 		rng: progress.rng,
 		levelBonus: calculateEnemyLevelBonus(state.floor),
 		playerRunFlag: progress.playerRunFlag,
-		attackerName: nameEnemy(state, { ...enemy, ...actor.position }),
+		attackerName: toEnemyName(state, { ...enemy, ...actor.position }),
 	});
 	return {
 		actor: { ...actor, hp: hit.enemyHp },

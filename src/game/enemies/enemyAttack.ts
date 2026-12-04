@@ -24,7 +24,7 @@ export interface AttackTarget {
 	readonly levelBonus?: number;
 	/** GameState.playerRunFlag — off, every attack gets NOT_RUNNING_HIT_BONUS. Absent counts as on. */
 	readonly playerRunFlag?: boolean;
-	/** How the log names the attacker (vision.ts's nameEnemy). Absent, by its kind. */
+	/** How the log names the attacker (vision.ts's toEnemyName). Absent, by its kind. */
 	readonly attackerName?: EnemyName;
 }
 

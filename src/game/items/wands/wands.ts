@@ -9,7 +9,7 @@ import { rollDamageDice, rollToHit } from "../../combat/damage.ts";
 import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
 import { buildEventLog } from "../../events.ts";
 import type { Direction, Enemy, GameState } from "../../state.ts";
-import { nameEnemy } from "../../vision.ts";
+import { toEnemyName } from "../../vision.ts";
 import { calculatePlayerDamageBonus } from "../equipment/equipmentStats.ts";
 import { traceFlight } from "../throw.ts";
 
@@ -86,7 +86,7 @@ export const deriveMagicMissileWandStrikeState = (
 			events: buildEventLog(state.events, [
 				{
 					type: "magic-missile-vanished",
-					payload: { target: nameEnemy(state, target) },
+					payload: { target: toEnemyName(state, target) },
 				},
 			]),
 		};
@@ -103,7 +103,7 @@ export const deriveMagicMissileWandStrikeState = (
 		diceRoll.damage,
 		{
 			type: "wand-struck",
-			payload: { target: nameEnemy(state, target), damage: diceRoll.damage },
+			payload: { target: toEnemyName(state, target), damage: diceRoll.damage },
 		},
 	);
 };

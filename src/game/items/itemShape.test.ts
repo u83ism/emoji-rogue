@@ -4,20 +4,20 @@ import { buildDungeonGameState } from "../initialState.ts";
 import {
 	isConsumableKind,
 	isPlainRingKind,
-	shapeOfKind,
+	toItemShape,
 	viewFloorItem,
 	viewHeldItem,
 } from "./itemShape.ts";
 
-describe("shapeOfKind", () => {
+describe("toItemShape", () => {
 	it("sorts each category into its shape", () => {
-		expect(shapeOfKind("weapon")).toBe("weapon");
-		expect(shapeOfKind("armor")).toBe("armor");
-		expect(shapeOfKind("scare-monster-scroll")).toBe("scare-monster-scroll");
-		expect(shapeOfKind("slow-wand")).toBe("wand");
-		expect(shapeOfKind("protection-ring")).toBe("valued-ring");
-		expect(shapeOfKind("regeneration-ring")).toBe("plain-ring");
-		expect(shapeOfKind("heal-potion")).toBe("consumable");
+		expect(toItemShape("weapon")).toBe("weapon");
+		expect(toItemShape("armor")).toBe("armor");
+		expect(toItemShape("scare-monster-scroll")).toBe("scare-monster-scroll");
+		expect(toItemShape("slow-wand")).toBe("wand");
+		expect(toItemShape("protection-ring")).toBe("valued-ring");
+		expect(toItemShape("regeneration-ring")).toBe("plain-ring");
+		expect(toItemShape("heal-potion")).toBe("consumable");
 	});
 });
 
@@ -37,7 +37,7 @@ describe("isConsumableKind / isPlainRingKind", () => {
 
 	it("leaves every kind in exactly one of consumable, ring, wand or equipment", () => {
 		for (const kind of ITEM_KIND_VALUES) {
-			const shape = shapeOfKind(kind);
+			const shape = toItemShape(kind);
 			expect(isConsumableKind(kind)).toBe(
 				shape === "consumable" || shape === "scare-monster-scroll",
 			);
@@ -54,7 +54,7 @@ describe("viewHeldItem / viewFloorItem", () => {
 			for (const held of state.inventory) {
 				const view = viewHeldItem(held);
 				expect(view.item).toBe(held);
-				const expected = shapeOfKind(held.kind);
+				const expected = toItemShape(held.kind);
 				expect(view.shape).toBe(
 					expected === "scare-monster-scroll" ? "consumable" : expected,
 				);
@@ -62,7 +62,7 @@ describe("viewHeldItem / viewFloorItem", () => {
 			for (const item of state.items) {
 				const view = viewFloorItem(item);
 				expect(view.item).toBe(item);
-				expect(view.shape).toBe(shapeOfKind(item.kind));
+				expect(view.shape).toBe(toItemShape(item.kind));
 			}
 		}
 	});

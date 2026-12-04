@@ -15,7 +15,7 @@ import {
 	isConsumableKind,
 	isPlainRingKind,
 	type PlainRingKind,
-	shapeOfKind,
+	toItemShape,
 } from "../items/itemShape.ts";
 import type { HeldItem, Item } from "../state.ts";
 import { isBooleanValue, isItemKind, isOneOf, isRecord } from "./primitives.ts";
@@ -89,7 +89,7 @@ export const checkHeldItem: Check<HeldItem> = (value) => {
 	if (!isRecord(value) || !isItemKind(value.kind)) {
 		return err("");
 	}
-	const shape = shapeOfKind(value.kind);
+	const shape = toItemShape(value.kind);
 	return HELD_ITEM_CHECKS[
 		shape === "scare-monster-scroll" ? "consumable" : shape
 	](value);
@@ -175,5 +175,5 @@ const FLOOR_ITEM_CHECKS: Readonly<Record<FloorItemView["shape"], Check<Item>>> =
 /** A floor (or carried) item, by its kind's shape. */
 export const checkFloorItem: Check<Item> = (value) =>
 	isRecord(value) && isItemKind(value.kind)
-		? FLOOR_ITEM_CHECKS[shapeOfKind(value.kind)](value)
+		? FLOOR_ITEM_CHECKS[toItemShape(value.kind)](value)
 		: err("");

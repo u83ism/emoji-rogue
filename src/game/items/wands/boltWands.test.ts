@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.ts";
+import { stepUniform, toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import { deriveBoltState } from "./boltWands.ts";
@@ -24,7 +24,7 @@ const monster = (kind: Enemy["kind"], x: number, y: number): Enemy => ({
 /** Every event type of 300 bolts east, each off its own rng state. */
 const collect = (state: GameState): Record<string, number> => {
 	const counts: Record<string, number> = {};
-	let rng = seedToState(1);
+	let rng = toRngState(1);
 	for (let i = 0; i < 300; i++) {
 		for (const event of deriveBoltState({ ...state, rng }, "east", "flame")
 			.events) {
@@ -45,7 +45,7 @@ describe("deriveBoltState", () => {
 		const counts = collect(state);
 		expect(counts["bolt-hit"]).toBeGreaterThan(150);
 		expect(counts["bolt-missed"]).toBeGreaterThan(20);
-		let rng = seedToState(1);
+		let rng = toRngState(1);
 		for (let i = 0; i < 20; i++) {
 			const next = deriveBoltState({ ...state, rng }, "east", "flame");
 			const hit = next.events.find((event) => event.type === "bolt-hit");

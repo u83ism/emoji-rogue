@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../rng.ts";
+import { type RngState, stepUniform, toRngState } from "../../rng.ts";
 import {
 	BEAR_TRAP_STUCK_TURNS,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
@@ -180,7 +180,7 @@ describe("deriveTrapTriggerState", () => {
 describe("deriveSearchState", () => {
 	/** How many of `tries` searches (each from a different rng state) find the trap next to the player. */
 	const countFinds = (state: GameState, tries: number): number => {
-		let rng: RngState = seedToState(9);
+		let rng: RngState = toRngState(9);
 		let finds = 0;
 		for (let attempt = 0; attempt < tries; attempt++) {
 			if (deriveSearchState({ ...state, rng }).traps[0]?.seen) {

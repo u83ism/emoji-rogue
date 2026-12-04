@@ -9,7 +9,7 @@ import type { GameEvent } from "../../events.ts";
 import { buildPassageMap, findArea, isSameArea } from "../../floor/passages.ts";
 import { sumRingBonus } from "../../items/equipment/equipmentStats.ts";
 import type { GameState, Position } from "../../state.ts";
-import { nameEnemy } from "../../vision.ts";
+import { toEnemyName } from "../../vision.ts";
 import { ENEMY_STATS } from "../enemyStats.ts";
 import type { EnemyTurnProgress } from "../turn/action.ts";
 
@@ -22,7 +22,7 @@ const isFloor = (state: GameState, position: Position): boolean =>
 	state.terrain[position.x]?.[position.y] === 0;
 
 /** rnd(sides) == 0 off the rng. */
-const rollsZero = (
+const rollIsZero = (
 	rng: RngState,
 	sides: number,
 ): { readonly zero: boolean; readonly rng: RngState } => {
@@ -105,7 +105,7 @@ const flyFlame = (
 					...progress.flameStrikes,
 					{
 						target: monster,
-						name: nameEnemy(state, monster),
+						name: toEnemyName(state, monster),
 						damage:
 							roll.damage +
 							calculateStrengthDamageBonus(progress.playerStrength),
@@ -183,7 +183,7 @@ export const deriveDragonFlameResult = (
 	) {
 		return { breathed: false, progress };
 	}
-	const shot = rollsZero(progress.rng, DRAGON_SHOT_DENOMINATOR);
+	const shot = rollIsZero(progress.rng, DRAGON_SHOT_DENOMINATOR);
 	if (!shot.zero) {
 		return { breathed: false, progress: { ...progress, rng: shot.rng } };
 	}

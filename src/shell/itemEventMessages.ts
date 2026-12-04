@@ -96,13 +96,13 @@ export const formatItemUseEvent = (
 	appearances?: ItemAppearances,
 ): string => {
 	/* what was used, named as the player knows it — real name only once identified */
-	const nameOf = (kind: ItemKind): string =>
+	const formatKnownItemName = (kind: ItemKind): string =>
 		formatItemDisplayName(kind, identifiedItemKinds, undefined, appearances);
 	switch (event.type) {
 		case "player-healed":
 			return event.payload.amount > 0
-				? `${nameOf(event.payload.by)}を飲んだ。HPが${event.payload.amount}回復した`
-				: `${nameOf(event.payload.by)}を飲んだが、HPは満タンだった`;
+				? `${formatKnownItemName(event.payload.by)}を飲んだ。HPが${event.payload.amount}回復した`
+				: `${formatKnownItemName(event.payload.by)}を飲んだが、HPは満タンだった`;
 		case "item-picked-up":
 			return `${formatItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を拾った`;
 		case "inventory-full":
@@ -114,29 +114,29 @@ export const formatItemUseEvent = (
 		case "armor-equipped":
 			return `${EQUIPMENT_NAMES[event.payload.armorKind]}を装備した。防御力${UNARMORED_ARMOR_CLASS - event.payload.armorClass}`;
 		case "item-unequipped":
-			return `${nameOf(event.payload.kind)}を外した`;
+			return `${formatKnownItemName(event.payload.kind)}を外した`;
 		case "equip-blocked-cursed":
-			return `${nameOf(event.payload.kind)}は呪われていて外せない!`;
+			return `${formatKnownItemName(event.payload.kind)}は呪われていて外せない!`;
 		case "curse-revealed":
-			return `${nameOf(event.payload.kind)}は呪われていた……外せなくなってしまった!`;
+			return `${formatKnownItemName(event.payload.kind)}は呪われていた……外せなくなってしまった!`;
 		case "strength-restored":
-			return `${nameOf("restore-strength-potion")}を飲んだ。体じゅうが温かい(力${event.payload.strength})`;
+			return `${formatKnownItemName("restore-strength-potion")}を飲んだ。体じゅうが温かい(力${event.payload.strength})`;
 		case "player-hasted":
-			return `${nameOf("haste-self-potion")}を飲んだ。体が軽い!${event.payload.turns}ターン素早く動ける`;
+			return `${formatKnownItemName("haste-self-potion")}を飲んだ。体が軽い!${event.payload.turns}ターン素早く動ける`;
 		case "player-sees-invisible":
-			return `${nameOf("see-invisible-potion")}を飲んだ。透明なものが見えるようになった`;
+			return `${formatKnownItemName("see-invisible-potion")}を飲んだ。透明なものが見えるようになった`;
 		case "player-fell-asleep":
-			return `${nameOf("sleep-scroll")}を読んだ。眠り込んでしまった!`;
+			return `${formatKnownItemName("sleep-scroll")}を読んだ。眠り込んでしまった!`;
 		case "monster-created":
 			return event.payload.target === undefined
-				? `${nameOf("create-monster-scroll")}を読んだ。遠くでかすかな悲鳴が聞こえた`
-				: `${nameOf("create-monster-scroll")}を読んだ。${ENEMY_NAMES[event.payload.target]}が現れた!`;
+				? `${formatKnownItemName("create-monster-scroll")}を読んだ。遠くでかすかな悲鳴が聞こえた`
+				: `${formatKnownItemName("create-monster-scroll")}を読んだ。${ENEMY_NAMES[event.payload.target]}が現れた!`;
 		case "hands-glowing":
-			return `${nameOf("confuse-monster-scroll")}を読んだ。両手が赤く光りはじめた`;
+			return `${formatKnownItemName("confuse-monster-scroll")}を読んだ。両手が赤く光りはじめた`;
 		case "monsters-aggravated":
-			return `${nameOf("aggravate-monsters-scroll")}を読んだ。かん高い音が鳴り響いた`;
+			return `${formatKnownItemName("aggravate-monsters-scroll")}を読んだ。かん高い音が鳴り響いた`;
 		case "player-exhausted":
-			return `${nameOf("haste-self-potion")}を重ねて飲み、疲れ果てて気を失った!`;
+			return `${formatKnownItemName("haste-self-potion")}を重ねて飲み、疲れ果てて気を失った!`;
 		case "ring-hands-full":
 			return "もう両手に指輪をはめている";
 		case "armor-already-worn":
@@ -144,12 +144,12 @@ export const formatItemUseEvent = (
 		case "wand-empty":
 			return `${formatItemDisplayName(event.payload.kind, identifiedItemKinds, undefined, appearances)}を振ったが、何も起きなかった`;
 		case "scroll-wasted":
-			return `${nameOf(event.payload.kind)}を読んだが、何も起きなかった`;
+			return `${formatKnownItemName(event.payload.kind)}を読んだが、何も起きなかった`;
 		case "items-decursed":
-			return `${nameOf("remove-curse-scroll")}を読んだ。呪いが解け、${event.payload.count}個のアイテムを外せるようになった!`;
+			return `${formatKnownItemName("remove-curse-scroll")}を読んだ。呪いが解け、${event.payload.count}個のアイテムを外せるようになった!`;
 		case "player-ate":
 			/* original Rogue's eat(): how it tasted, never how much it filled */
-			return `${nameOf(event.payload.kind)}を食べた。${formatTasteText(event.payload.kind, event.payload.awful)}`;
+			return `${formatKnownItemName(event.payload.kind)}を食べた。${formatTasteText(event.payload.kind, event.payload.awful)}`;
 		case "player-poisoned":
 			return event.payload.strengthLost > 0
 				? `毒薬を飲んでしまった。力が${event.payload.strengthLost}下がった`
@@ -161,9 +161,9 @@ export const formatItemUseEvent = (
 			 * wording must not imply an item in the inventory transformed
 			 * (2026-07-18 playtest: "見破った!" read as if a held potion changed,
 			 * and kinds not held looked like vanished items). */
-			return `${nameOf(event.payload.kind)}がどれか判明した。以後この種類は実名で表示される`;
+			return `${formatKnownItemName(event.payload.kind)}がどれか判明した。以後この種類は実名で表示される`;
 		case "player-strengthened":
-			return `${nameOf("gain-strength-potion")}を飲んだ。力が${event.payload.strength}になった!`;
+			return `${formatKnownItemName("gain-strength-potion")}を飲んだ。力が${event.payload.strength}になった!`;
 		case "ring-equipped": {
 			const effect = RING_EQUIPPED_EFFECT[event.payload.kind];
 			if (effect === undefined) {
@@ -173,24 +173,24 @@ export const formatItemUseEvent = (
 			}
 			/* original Rogue only says "you are now wearing" it — the effect line would give away an unknown ring */
 			return identifiedItemKinds.includes(event.payload.kind)
-				? `${nameOf(event.payload.kind)}を身につけた。${effect}`
-				: `${nameOf(event.payload.kind)}を身につけた`;
+				? `${formatKnownItemName(event.payload.kind)}を身につけた。${effect}`
+				: `${formatKnownItemName(event.payload.kind)}を身につけた`;
 		}
 		case "weapon-enchanted":
-			return `${nameOf("enchant-weapon-scroll")}を読んだ。装備中の武器の${event.payload.stat === "hit" ? "命中" : "ダメージ"}が${event.payload.bonus}上がった!`;
+			return `${formatKnownItemName("enchant-weapon-scroll")}を読んだ。装備中の武器の${event.payload.stat === "hit" ? "命中" : "ダメージ"}が${event.payload.bonus}上がった!`;
 		case "armor-enchanted":
-			return `${nameOf("enchant-armor-scroll")}を読んだ。装備中の防具の防御力が${event.payload.bonus}上がった!`;
+			return `${formatKnownItemName("enchant-armor-scroll")}を読んだ。装備中の防具の防御力が${event.payload.bonus}上がった!`;
 		case "armor-protected":
-			return `${nameOf("protect-armor-scroll")}を読んだ。装備中の防具が錆びなくなった!`;
+			return `${formatKnownItemName("protect-armor-scroll")}を読んだ。装備中の防具が錆びなくなった!`;
 		case "player-confused":
-			return `${nameOf("confusion-potion")}を飲んだ。頭がくらくらする!`;
+			return `${formatKnownItemName("confusion-potion")}を飲んだ。頭がくらくらする!`;
 		case "player-levitated":
-			return `${nameOf("levitation-potion")}を飲んだ。体がふわりと浮いた!`;
+			return `${formatKnownItemName("levitation-potion")}を飲んだ。体がふわりと浮いた!`;
 		case "player-blinded":
-			return `${nameOf("blindness-potion")}を飲んだ。目の前が真っ暗になった!`;
+			return `${formatKnownItemName("blindness-potion")}を飲んだ。目の前が真っ暗になった!`;
 		case "player-detected-monsters":
-			return `${nameOf("detect-monster-potion")}を飲んだ。敵の気配を感じ取れるようになった!`;
+			return `${formatKnownItemName("detect-monster-potion")}を飲んだ。敵の気配を感じ取れるようになった!`;
 		case "player-hallucinated":
-			return `${nameOf("hallucination-potion")}を飲んだ。景色が歪んで見える!`;
+			return `${formatKnownItemName("hallucination-potion")}を飲んだ。景色が歪んで見える!`;
 	}
 };

@@ -27,7 +27,7 @@ export const isScareTile = (state: GameState, x: number, y: number): boolean =>
 			item.kind === "scare-monster-scroll" && item.x === x && item.y === y,
 	);
 
-const distanceSquared = (left: Position, right: Position): number =>
+const calculateDistanceSquared = (left: Position, right: Position): number =>
 	(left.x - right.x) ** 2 + (left.y - right.y) ** 2;
 
 /**
@@ -67,7 +67,8 @@ const findChaseTarget = (
 	for (const exit of candidates) {
 		if (
 			best === undefined ||
-			distanceSquared(exit, destination) < distanceSquared(best, destination)
+			calculateDistanceSquared(exit, destination) <
+				calculateDistanceSquared(best, destination)
 		) {
 			best = exit;
 		}
@@ -91,7 +92,7 @@ export const stepChase = (
 ): EnemyMovementResult => {
 	const target = findChaseTarget(state, from, destination);
 	let best = from;
-	let bestDistance = distanceSquared(from, target);
+	let bestDistance = calculateDistanceSquared(from, target);
 	let ties = 1;
 	let current = rng;
 	for (let deltaX = -1; deltaX <= 1; deltaX++) {
@@ -107,7 +108,7 @@ export const stepChase = (
 			if (blocked) {
 				continue;
 			}
-			const distance = distanceSquared(tile, target);
+			const distance = calculateDistanceSquared(tile, target);
 			if (distance < bestDistance) {
 				best = tile;
 				bestDistance = distance;

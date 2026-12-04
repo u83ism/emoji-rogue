@@ -28,7 +28,7 @@ export const isPlainRingKind = (kind: ItemKind): kind is PlainRingKind =>
 	isRingKind(kind) && !isValuedRingKind(kind);
 
 /** Which shape a kind takes as a floor Item (held, the scare monster scroll is a plain consumable). */
-export const shapeOfKind = (kind: ItemKind): FloorItemView["shape"] => {
+export const toItemShape = (kind: ItemKind): FloorItemView["shape"] => {
 	if (kind === "weapon" || kind === "armor") return kind;
 	if (kind === "scare-monster-scroll") return kind;
 	if (isWandKind(kind)) return "wand";
@@ -37,9 +37,9 @@ export const shapeOfKind = (kind: ItemKind): FloorItemView["shape"] => {
 	return "consumable";
 };
 
-/** Whether `kind` is one of the consumables — everything shapeOfKind leaves over (the scare monster scroll included). */
+/** Whether `kind` is one of the consumables — everything toItemShape leaves over (the scare monster scroll included). */
 export const isConsumableKind = (kind: ItemKind): kind is ConsumableKind => {
-	const shape = shapeOfKind(kind);
+	const shape = toItemShape(kind);
 	return shape === "consumable" || shape === "scare-monster-scroll";
 };
 

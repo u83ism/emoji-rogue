@@ -155,7 +155,7 @@ export const canSeeInvisible = (state: GameState): boolean =>
  * invisible) or monsters are being detected — "something" otherwise, as
  * when blind.
  */
-export const nameEnemy = (state: GameState, enemy: Enemy): EnemyName =>
+export const toEnemyName = (state: GameState, enemy: Enemy): EnemyName =>
 	state.detectMonstersTurnsRemaining > 0 || canSeeEnemy(state, enemy)
 		? enemy.kind
 		: "something";

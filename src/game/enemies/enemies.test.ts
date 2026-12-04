@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
 	createRng as createAppearanceRng,
 	type RngState,
-	seedToState,
 	stepUniform,
+	toRngState,
 } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
@@ -99,7 +99,7 @@ const collectHitDamages = (events: readonly GameEvent[]): number[] =>
  * outcome states the outcome instead of a magic seed number.
  */
 const findRngState = (isWanted: (rng: RngState) => boolean): RngState => {
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let attempt = 0; attempt < 5000; attempt++) {
 		if (isWanted(current)) {
 			return current;
@@ -116,7 +116,7 @@ const findRngState = (isWanted: (rng: RngState) => boolean): RngState => {
  */
 const buildSpreadRngStates = (): readonly RngState[] => {
 	const states: RngState[] = [];
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let i = 0; i < 60; i++) {
 		states.push(current);
 		current = stepUniform(current).state;
@@ -264,7 +264,7 @@ describe("deriveEnemyTurnState", () => {
 			amulet: undefined,
 			hasAmulet: false,
 			events: [],
-			rng: seedToState(1),
+			rng: toRngState(1),
 			status: "playing",
 		};
 		const next = deriveEnemyTurnState(state);
@@ -788,7 +788,7 @@ describe("deriveEnemyTurnState", () => {
 			amulet: undefined,
 			hasAmulet: false,
 			events: [],
-			rng: seedToState(1),
+			rng: toRngState(1),
 			status: "playing",
 		};
 		const next = deriveEnemyTurnState(state);

@@ -41,7 +41,7 @@ export type EnemyKind = (typeof ENEMY_KIND_VALUES)[number];
 
 /**
  * How a log line names a monster — its kind, or "something" when the player
- * cannot see it (original Rogue's set_mname(); vision.ts's nameEnemy).
+ * cannot see it (original Rogue's set_mname(); vision.ts's toEnemyName).
  */
 export type EnemyName = EnemyKind | "something";
 

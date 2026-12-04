@@ -140,7 +140,7 @@ export const drawLevelPassages = (
 ): readonly Position[] => {
 	const tiles: Position[] = [];
 	const joined = new Set<string>();
-	const pairKey = (cellA: number, cellB: number): string =>
+	const encodePairKey = (cellA: number, cellB: number): string =>
 		`${Math.min(cellA, cellB)}-${Math.max(cellA, cellB)}`;
 	/* the rnd(++j) == 0 pick: each eligible neighbour equally likely */
 	const pickNeighbour = (
@@ -158,7 +158,7 @@ export const drawLevelPassages = (
 	};
 	const join = (cellA: number, cellB: number): void => {
 		tiles.push(...drawPassage(rng, rooms, cellA, cellB));
-		joined.add(pairKey(cellA, cellB));
+		joined.add(encodePairKey(cellA, cellB));
 	};
 
 	let from = rollRogue(rng, LEVEL_CELLS);
@@ -178,7 +178,7 @@ export const drawLevelPassages = (
 		const cell = rollRogue(rng, LEVEL_CELLS);
 		const next = pickNeighbour(
 			cell,
-			(neighbour) => !joined.has(pairKey(cell, neighbour)),
+			(neighbour) => !joined.has(encodePairKey(cell, neighbour)),
 		);
 		if (next !== undefined) {
 			join(cell, next);

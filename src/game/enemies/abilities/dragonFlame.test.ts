@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.ts";
+import { stepUniform, toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import { deriveEnemyTurnState } from "../enemies.ts";
@@ -32,7 +32,7 @@ const arena = (enemy: Enemy): GameState => ({
 
 /** The flame events over 300 successive rng states. */
 const countFlames = (enemy: Enemy) => {
-	let rng = seedToState(1);
+	let rng = toRngState(1);
 	let flamed = 0;
 	let dodged = 0;
 	for (let i = 0; i < 300; i++) {
@@ -103,7 +103,7 @@ describe("a bounced flame", () => {
 			maxHp: 200,
 			mean: false,
 		};
-		let rng = seedToState(1);
+		let rng = toRngState(1);
 		let struck = 0;
 		for (let i = 0; i < 300; i++) {
 			const next = deriveEnemyTurnState({

@@ -68,11 +68,11 @@ export const buildTombstoneRows = (
 	profile: TerminalProfile,
 ): readonly string[] => {
 	const stone = formatGlyphForTerminal(STONE, profile);
-	const tiles = (count: number): string => stone.repeat(count);
-	const blanks = (count: number): string => BLANK_CELL.repeat(count);
+	const formatStones = (count: number): string => stone.repeat(count);
+	const formatBlanks = (count: number): string => BLANK_CELL.repeat(count);
 	return [
-		`${blanks(2)}${tiles(STONE_CELLS - 4)}${blanks(2)}`,
-		`${blanks(1)}${stone}${blanks(STONE_CELLS - 4)}${stone}${blanks(1)}`,
+		`${formatBlanks(2)}${formatStones(STONE_CELLS - 4)}${formatBlanks(2)}`,
+		`${formatBlanks(1)}${stone}${formatBlanks(STONE_CELLS - 4)}${stone}${formatBlanks(1)}`,
 		...listInscription(text).map(
 			(line) => `${stone}${centerInside(line)}${stone}`,
 		),

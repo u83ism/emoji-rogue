@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../../rng.ts";
+import { toRngState } from "../../../rng.ts";
 import { buildDungeonGameState } from "../../initialState.ts";
 import type { HeldItem } from "../../state.ts";
 import { deriveFleeingTheftResult } from "./enemyFlee.ts";
 
-const RNG = seedToState(1);
+const RNG = toRngState(1);
 const food: HeldItem = { itemId: 90, kind: "food-ration" };
 const potion: HeldItem = { itemId: 91, kind: "heal-potion" };
 

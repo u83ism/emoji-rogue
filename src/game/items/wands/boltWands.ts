@@ -10,7 +10,7 @@ import { DIRECTION_VECTORS } from "../../directions.ts";
 import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
 import { type BoltKind, deriveStateWithEvents } from "../../events.ts";
 import type { Direction, GameState, Position } from "../../state.ts";
-import { nameEnemy } from "../../vision.ts";
+import { toEnemyName } from "../../vision.ts";
 import { sumRingBonus } from "../equipment/equipmentStats.ts";
 
 /** Original Rogue's BOLT_LENGTH: how many tiles a bolt flies. */
@@ -77,7 +77,7 @@ export const deriveBoltState = (
 			state = { ...state, rng: save.state };
 			const level =
 				ENEMY_STATS[monster.kind].level + calculateEnemyLevelBonus(state.floor);
-			const name = nameEnemy(state, monster);
+			const name = toEnemyName(state, monster);
 			if (save.value * 100 < calculateMagicSaveChancePercent(level)) {
 				state = deriveStateWithEvents(
 					{

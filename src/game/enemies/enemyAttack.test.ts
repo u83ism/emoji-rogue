@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../indexing.ts";
-import { seedToState } from "../../rng.ts";
+import { toRngState } from "../../rng.ts";
 import { buildDungeonGameState } from "../initialState.ts";
 import type { Enemy } from "../state.ts";
 import { type AttackTarget, deriveEnemyAttackResult } from "./enemyAttack.ts";
@@ -23,7 +23,7 @@ const targetWith = (seed: number, playerHp = 50): AttackTarget => ({
 	playerLevel: state.playerLevel,
 	playerExperience: state.playerExperience,
 	inventory: state.inventory,
-	rng: seedToState(seed),
+	rng: toRngState(seed),
 });
 
 describe("deriveEnemyAttackResult", () => {

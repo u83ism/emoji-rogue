@@ -1,7 +1,7 @@
 import { createRng } from "../../rng.ts";
 import { buildEventLog } from "../events.ts";
 import type { Enemy, GameState, Item, Position } from "../state.ts";
-import { nameEnemy } from "../vision.ts";
+import { toEnemyName } from "../vision.ts";
 import type { WeaponItem } from "./equipment/equipmentStats.ts";
 
 // Where a thrown weapon that hit nothing comes to rest — split out of
@@ -87,7 +87,7 @@ export const deriveMissileLandingState = (
 				: {
 						type: "missile-missed",
 						payload: {
-							target: nameEnemy(thrown, target),
+							target: toEnemyName(thrown, target),
 							variant: item.weaponKind,
 						},
 					},

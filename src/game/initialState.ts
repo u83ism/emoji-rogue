@@ -1,4 +1,4 @@
-import { createRng, seedToState } from "../rng.ts";
+import { createRng, toRngState } from "../rng.ts";
 import {
 	PLAYER_MAX_HP,
 	PLAYER_START_FOOD,
@@ -134,7 +134,7 @@ export const buildArenaGameState = (
 		amulet: undefined,
 		/* a separate stream, so the fixture's own rng stays exactly the seed's */
 		appearances: rollItemAppearances(createRng(seed)),
-		rng: seedToState(seed),
+		rng: toRngState(seed),
 		seed,
 	});
 };

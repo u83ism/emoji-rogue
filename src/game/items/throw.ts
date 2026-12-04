@@ -4,7 +4,7 @@ import { calculateThrowHitChancePercent } from "../combat/hitChance.ts";
 import { DIRECTION_VECTORS } from "../directions.ts";
 import { deriveXerocUnmaskingResult } from "../enemies/abilities/xerocDisguise.ts";
 import type { Direction, Enemy, GameState, Position } from "../state.ts";
-import { nameEnemy } from "../vision.ts";
+import { toEnemyName } from "../vision.ts";
 import { WEAPON_STATS } from "./equipment/equipmentKinds.ts";
 import {
 	calculatePlayerStrengthBonus,
@@ -126,7 +126,7 @@ export const deriveThrowItemState = (
 			{
 				type: "missile-hit",
 				payload: {
-					target: nameEnemy(state, target),
+					target: toEnemyName(state, target),
 					variant: item.weaponKind,
 					damage: damageRoll.damage,
 				},

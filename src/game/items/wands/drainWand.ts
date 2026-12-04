@@ -9,7 +9,7 @@ import {
 	isSameArea,
 } from "../../floor/passages.ts";
 import type { Direction, Enemy, GameState } from "../../state.ts";
-import { nameEnemy } from "../../vision.ts";
+import { toEnemyName } from "../../vision.ts";
 
 /**
  * The monsters a drain life zap reaches, as original Rogue's drain(): those
@@ -90,7 +90,7 @@ export const deriveUseDrainLifeWandState = (
 			share,
 			{
 				type: "enemy-drained",
-				payload: { target: nameEnemy(current, target), damage: share },
+				payload: { target: toEnemyName(current, target), damage: share },
 			},
 		);
 		current = { ...killed, nextHitConfuses: current.nextHitConfuses };

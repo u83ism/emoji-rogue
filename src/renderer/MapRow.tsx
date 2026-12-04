@@ -10,7 +10,7 @@ export interface MapRowProps {
  * when unset (not present-with-value-undefined), which a plain
  * `color={run.fg}` JSX prop can't express under exactOptionalPropertyTypes.
  */
-const colorProps = (
+const toColorProps = (
 	run: CellRun,
 ): { color?: string; backgroundColor?: string } => {
 	const props: { color?: string; backgroundColor?: string } = {};
@@ -30,7 +30,7 @@ export const MapRow = ({ runs }: MapRowProps) => {
 		<Box flexDirection="row">
 			{runs.map((run, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: runs is a fixed-size row rendered once per frame, never reordered
-				<Text key={index} {...colorProps(run)}>
+				<Text key={index} {...toColorProps(run)}>
 					{run.text}
 				</Text>
 			))}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../../indexing.ts";
-import { seedToState } from "../../../rng.ts";
+import { toRngState } from "../../../rng.ts";
 import { buildDungeonGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import type { EnemyActor, EnemyTurnProgress } from "./action.ts";
@@ -14,7 +14,7 @@ const state: GameState = {
 const SEEDS = Array.from({ length: 40 }, (_, index) => (index + 1) * 70000);
 
 const progressWith = (seed: number): EnemyTurnProgress => ({
-	rng: seedToState(seed),
+	rng: toRngState(seed),
 	playerHp: 50,
 	playerMaxHp: 50,
 	playerStrength: state.playerStrength,

@@ -22,13 +22,13 @@ import { calculateItemDrawSharePercent } from "../../game/floor/spawnTable.ts";
 export type SpawnInfo =
 	| { readonly type: "guaranteed"; readonly countPerFloor: number }
 	| { readonly type: "chance"; readonly percent: number }
-	/** An item's share of one item draw (floor/spawnTable.ts) — see itemDrawShare. */
+	/** An item's share of one item draw (floor/spawnTable.ts) — see toItemDrawShare. */
 	| { readonly type: "share"; readonly percent: number }
 	/** Anything a count or a single percentage cannot say — the text is printed as is. */
 	| { readonly type: "described"; readonly description: string };
 
 /** How often a found item is `kind`, original Rogue's way (floor/spawnTable.ts). */
-export const itemDrawShare = (kind: ItemKind): SpawnInfo => ({
+export const toItemDrawShare = (kind: ItemKind): SpawnInfo => ({
 	type: "share",
 	percent: calculateItemDrawSharePercent(kind),
 });

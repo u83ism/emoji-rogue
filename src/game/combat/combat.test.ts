@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../rng.ts";
+import { type RngState, stepUniform, toRngState } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
@@ -83,7 +83,7 @@ const weaponWith = (attackBonus: number): HeldItem => ({
  */
 const buildSpreadRngStates = (): readonly RngState[] => {
 	const states: RngState[] = [];
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let i = 0; i < 60; i++) {
 		states.push(current);
 		current = stepUniform(current).state;

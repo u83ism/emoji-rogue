@@ -22,7 +22,7 @@ export interface UniformStep {
  * Derive the initial RNG state from a seed. Pure: same seed always produces
  * the same state.
  */
-export const seedToState = (seed: number): RngState => {
+export const toRngState = (seed: number): RngState => {
 	const normalizedSeed = seed < 1 ? 1 / seed : seed;
 	const s0 = (normalizedSeed >>> 0) * FRAC;
 	const step1 = (normalizedSeed * 69069 + 1) >>> 0;
@@ -73,7 +73,7 @@ export interface Rng {
  */
 export const createRng = (seed: number = Date.now()): Rng => {
 	let seedValue = seed < 1 ? 1 / seed : seed;
-	let state = seedToState(seed);
+	let state = toRngState(seed);
 
 	const getUniform = (): number => {
 		const step = stepUniform(state);
@@ -162,7 +162,7 @@ export const createRng = (seed: number = Date.now()): Rng => {
 		getSeed: () => seedValue,
 		setSeed: (newSeed: number) => {
 			seedValue = newSeed < 1 ? 1 / newSeed : newSeed;
-			state = seedToState(newSeed);
+			state = toRngState(newSeed);
 			return rng;
 		},
 		getUniform,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
+import { type RngState, stepUniform, toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import { deriveMedusaGazeResult } from "./medusaGaze.ts";
@@ -29,7 +29,7 @@ const arena = (overrides: Partial<GameState> = {}): GameState => ({
 
 /** The first of successive rng states from seed 1 for which `isWanted` holds. */
 const findRng = (isWanted: (rng: RngState) => boolean): RngState => {
-	let rng = seedToState(1);
+	let rng = toRngState(1);
 	for (let i = 0; i < 500; i++) {
 		if (isWanted(rng)) {
 			return rng;

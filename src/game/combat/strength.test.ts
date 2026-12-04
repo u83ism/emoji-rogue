@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../rng.ts";
+import { toRngState } from "../../rng.ts";
 import { PLAYER_START_STRENGTH } from "../balance.ts";
 import { buildArenaGameState } from "../initialState.ts";
 import {
@@ -66,7 +66,7 @@ describe("deriveStrengthChangeState", () => {
 });
 
 describe("derivePoisonDrain", () => {
-	const rng = seedToState(1);
+	const rng = toRngState(1);
 
 	it("a passed save (level high enough to always pass) takes nothing", () => {
 		const drain = derivePoisonDrain(16, 30, rng, false);

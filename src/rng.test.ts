@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createRng, seedToState, stepUniform } from "./rng.ts";
+import { createRng, stepUniform, toRngState } from "./rng.ts";
 
 describe("stepUniform (pure)", () => {
 	it("does not mutate its input state", () => {
-		const state = seedToState(12345);
+		const state = toRngState(12345);
 		const before = { ...state };
 		stepUniform(state);
 		expect(state).toEqual(before);
 	});
 
 	it("returns the same value and next state for the same input state", () => {
-		const state = seedToState(12345);
+		const state = toRngState(12345);
 		const stepA = stepUniform(state);
 		const stepB = stepUniform(state);
 		expect(stepA).toEqual(stepB);

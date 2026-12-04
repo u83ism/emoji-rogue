@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../../rng.ts";
+import { toRngState } from "../../../rng.ts";
 import type { Enemy } from "../../state.ts";
 import { deriveFlytrapAttackResult, isHeldByFlytrap } from "./flytrapHold.ts";
 
-const RNG = seedToState(1);
+const RNG = toRngState(1);
 const SURE_HIT = 100;
 const SURE_MISS = 0;
 

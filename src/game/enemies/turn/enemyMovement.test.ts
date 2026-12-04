@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedToState } from "../../../rng.ts";
+import { toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { GameState, Position } from "../../state.ts";
 import { stepChase } from "./enemyMovement.ts";
@@ -27,7 +27,7 @@ const buildTwoRoomState = (player: Position): GameState => {
 };
 
 const step = (state: GameState, from: Position): Position =>
-	stepChase(state, from, new Set(), seedToState(1)).position;
+	stepChase(state, from, new Set(), toRngState(1)).position;
 
 describe("stepChase", () => {
 	it("heads for its room's doorway when the player is in another room", () => {
@@ -50,7 +50,7 @@ describe("stepChase", () => {
 			state,
 			{ x: 2, y: 2 },
 			new Set(["3,2", "3,1", "3,3"]),
-			seedToState(1),
+			toRngState(1),
 		).position;
 		expect(blocked).not.toEqual({ x: 3, y: 2 });
 		/* next to the player: nowhere closer — it may sidestep to a tile just as near (a tie), never onto the player */

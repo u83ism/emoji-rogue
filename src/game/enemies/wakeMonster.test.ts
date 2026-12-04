@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../rng.ts";
+import { type RngState, stepUniform, toRngState } from "../../rng.ts";
 import type { EnemyKind } from "../events.ts";
 import { buildArenaGameState } from "../initialState.ts";
 import type { Enemy, GameState, HeldItem } from "../state.ts";
@@ -45,7 +45,7 @@ const countWoken = (
 	overrides: Partial<GameState> = {},
 ): number => {
 	let woken = 0;
-	let rng = seedToState(1);
+	let rng = toRngState(1);
 	for (let i = 0; i < 300; i++) {
 		if (wake(withEnemies([enemy], rng, overrides)).enemies[0]?.awake) {
 			woken++;
@@ -75,7 +75,7 @@ describe("deriveLookWakeState", () => {
 
 	it("never wakes a monster that is not mean, nor one two tiles away", () => {
 		expect(countWoken(sleeper("bat", 5, 2), deriveLookWakeState)).toBe(0);
-		const far = withEnemies([sleeper("zombie", 6, 2)], seedToState(1));
+		const far = withEnemies([sleeper("zombie", 6, 2)], toRngState(1));
 		expect(deriveLookWakeState(far)).toBe(far);
 	});
 
@@ -89,7 +89,7 @@ describe("deriveLookWakeState", () => {
 	});
 
 	it("sends a woken orc to guard the gold of the player's room", () => {
-		const state = withEnemies([sleeper("orc", 5, 2)], seedToState(1), {
+		const state = withEnemies([sleeper("orc", 5, 2)], toRngState(1), {
 			goldPiles: [{ x: 7, y: 3, amount: 20 }],
 		});
 		expect(deriveLookWakeState(state).enemies[0]?.goal).toEqual({ x: 7, y: 3 });
@@ -107,7 +107,7 @@ describe("deriveLookWakeState", () => {
 	});
 
 	it("skips a diagonal neighbor across a corner of rock", () => {
-		const base = withEnemies([sleeper("orc", 5, 3)], seedToState(1));
+		const base = withEnemies([sleeper("orc", 5, 3)], toRngState(1));
 		const terrain = base.terrain.map((column) => [...column]);
 		/* rock on both tiles between the player (4,2) and the orc (5,3) */
 		const columnFive = terrain[5];
@@ -130,7 +130,7 @@ describe("deriveRoomEntryWakeState", () => {
 	});
 
 	it("does nothing while the player is out of every room", () => {
-		const outside = withEnemies([sleeper("orc", 7, 3)], seedToState(1), {
+		const outside = withEnemies([sleeper("orc", 7, 3)], toRngState(1), {
 			rooms: [],
 		});
 		expect(deriveRoomEntryWakeState(outside)).toBe(outside);

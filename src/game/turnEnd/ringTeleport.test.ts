@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../rng.ts";
+import { type RngState, stepUniform, toRngState } from "../../rng.ts";
 import { buildArenaGameState } from "../initialState.ts";
 import type { GameState } from "../state.ts";
 import { deriveTeleportationRingTickState } from "./ringTeleport.ts";
@@ -19,7 +19,7 @@ describe("deriveTeleportationRingTickState", () => {
 	});
 
 	it("jumps the player now and then — about 1 turn in 50", () => {
-		let rng = seedToState(1);
+		let rng = toRngState(1);
 		let jumps = 0;
 		for (let turn = 0; turn < 2000; turn++) {
 			const next = deriveTeleportationRingTickState(withRing(rng));

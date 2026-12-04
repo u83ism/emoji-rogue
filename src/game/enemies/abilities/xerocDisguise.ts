@@ -86,6 +86,12 @@ export const deriveXerocUnmaskingResult = (
 	};
 };
 
+/** The turn's progress, and whether the xeroc showed itself by fighting. */
+export interface XerocRevealResult {
+	readonly progress: EnemyTurnProgress;
+	readonly unmasked: boolean;
+}
+
 /**
  * One enemy's turn folded into the running progress (enemies.ts), as
  * original Rogue's attack(): `after` is the turn run from `before` with
@@ -94,12 +100,12 @@ export const deriveXerocUnmaskingResult = (
  * in ahead of what it did, and `unmasked` tells the caller to drop the
  * disguise.
  */
-export const mergeXerocUnmasking = (
+export const deriveXerocRevealResult = (
 	state: GameState,
 	enemy: Enemy,
 	before: EnemyTurnProgress,
 	after: EnemyTurnProgress,
-): { readonly progress: EnemyTurnProgress; readonly unmasked: boolean } => {
+): XerocRevealResult => {
 	const unmasked = after.playerAttacked && isXerocUnmasked(state, enemy);
 	return {
 		progress: {

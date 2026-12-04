@@ -3,7 +3,7 @@ import { toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { GameState } from "../../state.ts";
 import type { EnemyTurnProgress } from "../turn/enemyTurnTypes.ts";
-import { BOLT_LENGTH, flyFlame } from "./dragonFlameFlight.ts";
+import { BOLT_LENGTH, deriveFlameFlightProgress } from "./dragonFlameFlight.ts";
 
 /* a 20x5 arena — one lit room, no monsters — the player at (4,2) */
 const state: GameState = {
@@ -33,12 +33,12 @@ const progressWith = (seed: number): EnemyTurnProgress => ({
 
 const SEEDS = Array.from({ length: 100 }, (_, index) => (index + 1) * 70000);
 
-describe("flyFlame", () => {
+describe("deriveFlameFlightProgress", () => {
 	it("burns the player for 6d6 or is dodged, from a breath aimed at them", () => {
 		let flamed = 0;
 		let dodged = 0;
 		for (const seed of SEEDS) {
-			const flown = flyFlame(
+			const flown = deriveFlameFlightProgress(
 				state,
 				{ x: 9, y: 2 },
 				[-1, 0],
@@ -68,12 +68,14 @@ describe("flyFlame", () => {
 	it("stops after BOLT_LENGTH tiles, short of a player farther away", () => {
 		const progress = progressWith(1);
 		const from = { x: state.player.x + BOLT_LENGTH + 2, y: 2 };
-		expect(flyFlame(state, from, [-1, 0], progress)).toEqual(progress);
+		expect(deriveFlameFlightProgress(state, from, [-1, 0], progress)).toEqual(
+			progress,
+		);
 	});
 
 	it("kills a player it burns down to 0 HP", () => {
 		const burned = SEEDS.map((seed) =>
-			flyFlame(state, { x: 9, y: 2 }, [-1, 0], {
+			deriveFlameFlightProgress(state, { x: 9, y: 2 }, [-1, 0], {
 				...progressWith(seed),
 				playerHp: 1,
 			}),

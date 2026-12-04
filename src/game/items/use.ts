@@ -11,7 +11,7 @@ import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.ts";
 import { deriveItemEffectState } from "./itemEffect.ts";
 
 /** `identifiedItemKinds` with `kind` added, if it is a kind with a hidden name (IDENTIFIABLE_ITEM_KINDS) not already there. */
-const identifyItemKind = (
+const withIdentifiedKind = (
 	identifiedItemKinds: readonly ItemKind[],
 	kind: ItemKind,
 ): readonly ItemKind[] =>
@@ -64,7 +64,7 @@ export const deriveUseItemState = (
 	const identified = isKindRevealedByUse(item.kind, state, afterEffect)
 		? {
 				...afterEffect,
-				identifiedItemKinds: identifyItemKind(
+				identifiedItemKinds: withIdentifiedKind(
 					afterEffect.identifiedItemKinds,
 					item.kind,
 				),

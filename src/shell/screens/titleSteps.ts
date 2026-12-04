@@ -25,7 +25,7 @@ export const listTitleMenu = (hasSave: boolean): readonly TitleMenuItem[] =>
 		? ["new", "continue", "manual", "catalog", "ranking", "license", "exit"]
 		: ["new", "manual", "catalog", "ranking", "license", "exit"];
 
-export const advanceTitle = (
+export const toTitleStep = (
 	cursor: number,
 	input: string,
 	key: ScreenKey,

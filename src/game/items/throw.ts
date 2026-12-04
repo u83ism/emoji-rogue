@@ -16,17 +16,22 @@ import { deriveMissileLandingState } from "./missileLanding.ts";
 
 const FLIGHT_STEPS = DIRECTION_VECTORS;
 
+/** Where a missile or a wand's bolt stops, and the monster it stops at, if any. */
+export interface FlightStop {
+	readonly stop: Position;
+	readonly target: Enemy | undefined;
+}
+
 /**
- * Where a missile thrown `direction` stops, as original Rogue's do_motion():
+ * Where a missile or a wand's bolt flying `direction` stops, as original Rogue's do_motion():
  * it flies tile by tile from the player until the next tile holds a monster
  * (seen or not — an invisible one stops it too) or is not floor. It stops
  * on the monster's tile, or on the wall it ran into.
  */
-/** Where a missile or a wand's bolt flying `direction` from the player stops, and the monster it stops at — see traceFlight's doc below. */
-export const traceFlight = (
+export const traceFlightStop = (
 	state: GameState,
 	direction: Direction,
-): { readonly stop: Position; readonly target: Enemy | undefined } => {
+): FlightStop => {
 	const [deltaX, deltaY] = FLIGHT_STEPS[direction];
 	let x = state.player.x;
 	let y = state.player.y;
@@ -44,7 +49,7 @@ export const traceFlight = (
 
 /**
  * Throws one of the held weapon `itemId` `direction`, as original Rogue's
- * missile(): it flies until it meets a monster or a wall (traceFlight). A
+ * missile(): it flies until it meets a monster or a wall (traceFlightStop). A
  * no-op (same reference, no turn spent) when the item is not a held
  * weapon or is the weapon currently wielded (the original refuses that
  * too). Thrown at no monster, it falls near where it stopped
@@ -70,7 +75,7 @@ export const deriveThrowItemState = (
 	if (item === undefined || item.equipped) {
 		return state;
 	}
-	const { stop, target: sighted } = traceFlight(state, direction);
+	const { stop, target: sighted } = traceFlightStop(state, direction);
 
 	const stats = WEAPON_STATS[item.weaponKind];
 	const wielded = findEquippedWeapon(state.inventory);

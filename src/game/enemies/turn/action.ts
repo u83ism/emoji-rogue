@@ -5,10 +5,10 @@ import { deriveDragonFlameResult } from "../abilities/dragonFlame.ts";
 import { deriveAdjacentActionResult } from "./adjacentAction.ts";
 import { ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.ts";
 import {
+	deriveChaseMovementResult,
 	deriveEnemyMovementResult,
+	deriveWanderStep,
 	isScareTile,
-	stepChase,
-	stepWandering,
 } from "./enemyMovement.ts";
 import type {
 	EnemyActionResult,
@@ -41,7 +41,7 @@ export const deriveEnemyActionResult = (
 	if (actor.confused) {
 		const stagger = stepUniform(progress.rng);
 		if (Math.floor(stagger.value * 5) !== 0) {
-			const stumbled = stepWandering(
+			const stumbled = deriveWanderStep(
 				state,
 				actor.position,
 				occupied,
@@ -73,7 +73,7 @@ export const deriveEnemyActionResult = (
 			occupied,
 		);
 	}
-	const fluttered = stepWandering(
+	const fluttered = deriveWanderStep(
 		state,
 		actor.position,
 		occupied,
@@ -100,7 +100,13 @@ const deriveIntendedActionResult = (
 		if (atGoal) {
 			return { actor, progress };
 		}
-		const step = stepChase(state, actor.position, occupied, progress.rng, goal);
+		const step = deriveChaseMovementResult(
+			state,
+			actor.position,
+			occupied,
+			progress.rng,
+			goal,
+		);
 		return {
 			actor: { ...actor, position: step.position },
 			progress: { ...progress, rng: step.rng },

@@ -11,7 +11,7 @@ import { buildEventLog } from "../../events.ts";
 import type { Direction, Enemy, GameState } from "../../state.ts";
 import { toEnemyName } from "../../vision.ts";
 import { calculatePlayerDamageBonus } from "../equipment/equipmentStats.ts";
-import { traceFlight } from "../throw.ts";
+import { traceFlightStop } from "../throw.ts";
 
 /**
  * A wand of slow monster on the nearest visible enemy, as original Rogue's
@@ -19,7 +19,7 @@ import { traceFlight } from "../throw.ts";
  * — acting every other move, starting with the next (enemies/turn/enemySpeed.ts).
  * Either way the zap wakes it and breaks a hold (runto()). The bolt flies
  * `direction` (original Rogue's do_zap()) to the first monster or wall
- * (throw.ts's traceFlight); meeting no monster, the charge is spent for
+ * (throw.ts's traceFlightStop); meeting no monster, the charge is spent for
  * nothing. Without a direction it is a no-op — same reference, no turn
  * spent (every wand here does the same). Consumption from inventory happens in the dispatcher
  * (items/use.ts).
@@ -31,7 +31,7 @@ export const deriveUseSlowWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
@@ -119,7 +119,7 @@ export const deriveUseMagicMissileWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
@@ -140,7 +140,7 @@ export const deriveUseHasteMonsterWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };

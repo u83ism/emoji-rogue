@@ -45,7 +45,7 @@ const rollFlameDamage = (
  * applied after the monsters' turn, enemies.ts). The player saves against
  * magic to dodge, or takes 6d6. A strike ends the flight.
  */
-export const flyFlame = (
+export const deriveFlameFlightProgress = (
 	state: GameState,
 	from: Position,
 	direction: readonly [number, number],

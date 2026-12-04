@@ -2,7 +2,7 @@ import { type RngState, stepUniform } from "../../../rng.ts";
 import { buildPassageMap, findArea, isSameArea } from "../../floor/passages.ts";
 import type { GameState, Position } from "../../state.ts";
 import type { EnemyTurnProgress } from "../turn/enemyTurnTypes.ts";
-import { BOLT_LENGTH, flyFlame } from "./dragonFlameFlight.ts";
+import { BOLT_LENGTH, deriveFlameFlightProgress } from "./dragonFlameFlight.ts";
 
 /** Original Rogue's DRAGONSHOT: a dragon in reach breathes one time in this many. */
 const DRAGON_SHOT_DENOMINATOR = 5;
@@ -26,7 +26,7 @@ export interface DragonFlameResult {
  * A dragon's turn spent breathing fire, as original Rogue's do_chase(): in
  * the player's own room or corridor, on a straight line to them (row,
  * column or diagonal) within BOLT_LENGTH, one time in DRAGON_SHOT_DENOMINATOR
- * it breathes instead of moving or biting (flyFlame). \`breathed\` false
+ * it breathes instead of moving or biting (deriveFlameFlightProgress). \`breathed\` false
  * leaves the turn to its usual action, with whatever rng the roll used.
  */
 export const deriveDragonFlameResult = (
@@ -55,10 +55,15 @@ export const deriveDragonFlameResult = (
 	}
 	return {
 		breathed: true,
-		progress: flyFlame(state, dragon, [Math.sign(deltaX), Math.sign(deltaY)], {
-			...progress,
-			rng: shot.rng,
-			playerAttacked: true,
-		}),
+		progress: deriveFlameFlightProgress(
+			state,
+			dragon,
+			[Math.sign(deltaX), Math.sign(deltaY)],
+			{
+				...progress,
+				rng: shot.rng,
+				playerAttacked: true,
+			},
+		),
 	};
 };

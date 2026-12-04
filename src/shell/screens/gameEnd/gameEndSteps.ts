@@ -20,7 +20,7 @@ export const listGameEndPages = (
 ): readonly GameEndPage[] =>
 	outcome === undefined ? [] : GAME_END_PAGES[outcome];
 
-export const advanceGameEnd = (page: number, pageCount: number): ScreenStep =>
+export const toGameEndStep = (page: number, pageCount: number): ScreenStep =>
 	page + 1 < pageCount
 		? { screen: { kind: "game-end", page: page + 1 } }
 		: { screen: { kind: "ranking", afterRun: true } };

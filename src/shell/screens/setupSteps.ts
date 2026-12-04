@@ -98,7 +98,7 @@ const editSeed = (seedText: string, input: string, key: ScreenKey): string => {
 		: seedText;
 };
 
-export const advanceSetup = (
+export const toSetupStep = (
 	setup: SetupScreen,
 	input: string,
 	key: ScreenKey,

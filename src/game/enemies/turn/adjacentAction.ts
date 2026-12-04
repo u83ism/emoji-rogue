@@ -21,7 +21,7 @@ type AdjacentAction = (
 ) => EnemyActionResult;
 
 /**
- * Thief/nymph: an ordinary attack first (attackWithDice — a thief's 1d1, a
+ * Thief/nymph: an ordinary attack first (deriveDiceAttackResult — a thief's 1d1, a
  * nymph's 0d0); only a landed hit lets it steal (enemyFlee.ts), as in
  * original Rogue's attack(). A thief then always vanishes; a nymph only
  * once it has taken something.
@@ -30,7 +30,7 @@ const stealAndFlee: AdjacentAction = (state, enemy, actor, progress) => {
 	if (enemy.kind !== "thief" && enemy.kind !== "nymph") {
 		throw new Error("unreachable: stealAndFlee is only listed for thieves");
 	}
-	const attacked = attackWithDice(state, enemy, actor, progress);
+	const attacked = deriveDiceAttackResult(state, enemy, actor, progress);
 	if (!attacked.landed || attacked.progress.died) {
 		return attacked;
 	}
@@ -53,7 +53,7 @@ const stealAndFlee: AdjacentAction = (state, enemy, actor, progress) => {
 
 /**
  * The kinds whose turn next to the player is not a plain melee attack. A
- * kind absent here attacks with its dice (attackWithDice). A lookup table
+ * kind absent here attacks with its dice (deriveDiceAttackResult). A lookup table
  * rather than an if-chain (functional-style.md's limit) — converted at the
  * 4th special kind, the ice monster.
  */
@@ -117,12 +117,15 @@ const SPECIAL_ADJACENT_ACTIONS: Readonly<
 };
 
 /** Every other kind: one to-hit and damage roll per attack die, plus its own on-hit effect (enemyAttack.ts). */
-const attackWithDice = (
+/** An enemy's dice attack, and whether any of its attacks landed. */
+type DiceAttackResult = EnemyActionResult & { readonly landed: boolean };
+
+const deriveDiceAttackResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
 	progress: EnemyTurnProgress,
-): EnemyActionResult & { readonly landed: boolean } => {
+): DiceAttackResult => {
 	const hit = deriveEnemyAttackResult(enemy, actor.hp, {
 		playerHp: progress.playerHp,
 		playerMaxHp: progress.playerMaxHp,
@@ -158,7 +161,7 @@ export const deriveAdjacentActionResult = (
 ): EnemyActionResult => {
 	const action =
 		(enemy.cancelled ? undefined : SPECIAL_ADJACENT_ACTIONS[enemy.kind]) ??
-		attackWithDice;
+		deriveDiceAttackResult;
 	const result = action(state, enemy, actor, {
 		...progress,
 		playerAttacked: true,

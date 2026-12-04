@@ -49,7 +49,10 @@ export const toResumedSession = (state: GameState): Session => ({
 });
 
 /** Advances the reducer and, if this session is recording one, appends to the replay. */
-export const recordAction = (session: Session, action: Action): Session => ({
+export const deriveNextSession = (
+	session: Session,
+	action: Action,
+): Session => ({
 	...session,
 	state: deriveNextTurnState(session.state, action),
 	replay:

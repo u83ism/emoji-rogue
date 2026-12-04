@@ -6,7 +6,7 @@ import type { Enemy, GameState } from "../state.ts";
 import { findRoomAt } from "../vision.ts";
 import { isHeldByFlytrap } from "./abilities/flytrapHold.ts";
 import {
-	mergeXerocUnmasking,
+	deriveXerocRevealResult,
 	removeDisguise,
 } from "./abilities/xerocDisguise.ts";
 import { deriveEnemyPickupsState, findItemGoal } from "./enemyPack.ts";
@@ -90,7 +90,7 @@ export const deriveEnemyTurnState = (state: GameState): GameState => {
 			occupied,
 		);
 		const actor = result.actor;
-		const unmasked = mergeXerocUnmasking(
+		const unmasked = deriveXerocRevealResult(
 			state,
 			enemy,
 			progress,

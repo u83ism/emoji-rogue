@@ -6,14 +6,14 @@ import { useInventoryInteraction } from "../inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import {
 	createNewSession,
-	recordAction,
+	deriveNextSession,
 	type Session,
 	toResumedSession,
 } from "../session.ts";
 import { SAVE_DISCARDED_NOTICE } from "../systemMessages.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import type { Platform } from "./platform.ts";
-import { advanceScreen } from "./screen.ts";
+import { toScreenStep } from "./screen.ts";
 import {
 	PLAYING_SCREEN,
 	type Screen,
@@ -87,7 +87,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				return;
 			case "quit-run":
 				setSession(
-					(current) => current && recordAction(current, { type: "quit" }),
+					(current) => current && deriveNextSession(current, { type: "quit" }),
 				);
 				return;
 			case "exit-app":
@@ -111,7 +111,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				toDirection(input, key),
 			);
 			if (action !== undefined) {
-				setSession((current) => current && recordAction(current, action));
+				setSession((current) => current && deriveNextSession(current, action));
 			}
 			return;
 		}
@@ -119,7 +119,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			inventory.open();
 			return;
 		}
-		const step = advanceScreen(screen, input, key, {
+		const step = toScreenStep(screen, input, key, {
 			hasSave: savedState !== undefined,
 			lastPlayerName,
 			manualPageCount: pages.manual.length,
@@ -142,7 +142,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			return;
 		}
 		setShowFullWidthWarning(false);
-		setSession((current) => current && recordAction(current, action));
+		setSession((current) => current && deriveNextSession(current, action));
 	});
 
 	const status = session?.state.status;

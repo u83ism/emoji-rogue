@@ -72,7 +72,7 @@ const rollWake = (enemy: Enemy, rng: RngState, quiet: boolean): WakeRoll => {
 };
 
 /** Original Rogue's wake_monster(), ISGREED: an orc just woken heads for the gold in the player's room, if any. */
-const guardGold = (state: GameState, woken: Enemy, before: Enemy): Enemy => {
+const withGoldGoal = (state: GameState, woken: Enemy, before: Enemy): Enemy => {
 	if (!isGreedy(woken.kind) || before.awake || !woken.awake) {
 		return woken;
 	}
@@ -104,7 +104,7 @@ const deriveWakeRollsState = (
 			const woken = rollWake(current, running.rng, quiet);
 			const gazed = deriveMedusaGazeResult(
 				woken.rng === running.rng ? running : { ...running, rng: woken.rng },
-				guardGold(running, woken.enemy, current),
+				withGoldGoal(running, woken.enemy, current),
 			);
 			current = gazed.enemy;
 			running = gazed.state;

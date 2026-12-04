@@ -4,7 +4,7 @@ import { buildSpawnedEnemy } from "../../floor/enemies.ts";
 import type { Direction, GameState } from "../../state.ts";
 import { canSeeEnemy } from "../../vision.ts";
 import { hasEquippedRing } from "../rings/rings.ts";
-import { traceFlight } from "../throw.ts";
+import { traceFlightStop } from "../throw.ts";
 
 /**
  * A wand of polymorph, as original Rogue's do_zap() (WS_POLYMORPH): the
@@ -20,7 +20,7 @@ export const deriveUsePolymorphWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		return { ...state };
 	}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
 import type { GameState, Position } from "../../state.ts";
-import { stepChase } from "./enemyMovement.ts";
+import { deriveChaseMovementResult } from "./enemyMovement.ts";
 
 /**
  * Two rooms joined by a corridor: room A's floor x 1..5, room B's 14..18
@@ -27,9 +27,9 @@ const buildTwoRoomState = (player: Position): GameState => {
 };
 
 const step = (state: GameState, from: Position): Position =>
-	stepChase(state, from, new Set(), toRngState(1)).position;
+	deriveChaseMovementResult(state, from, new Set(), toRngState(1)).position;
 
-describe("stepChase", () => {
+describe("deriveChaseMovementResult", () => {
 	it("heads for its room's doorway when the player is in another room", () => {
 		const state = buildTwoRoomState({ x: 16, y: 2 });
 		/* toward the door (6,2), not straight at the player */
@@ -46,7 +46,7 @@ describe("stepChase", () => {
 	it("goes straight for the player in the same room, never onto them or another monster", () => {
 		const state = buildTwoRoomState({ x: 5, y: 2 });
 		expect(step(state, { x: 2, y: 2 })).toEqual({ x: 3, y: 2 });
-		const blocked = stepChase(
+		const blocked = deriveChaseMovementResult(
 			state,
 			{ x: 2, y: 2 },
 			new Set(["3,2", "3,1", "3,3"]),

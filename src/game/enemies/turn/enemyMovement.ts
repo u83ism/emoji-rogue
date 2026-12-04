@@ -83,7 +83,7 @@ const findChaseTarget = (
  * no farther than where it stands, ties going at random (one rng step per
  * tie). `destination` is the player unless the monster heads for an item.
  */
-export const stepChase = (
+export const deriveChaseMovementResult = (
 	state: GameState,
 	from: Position,
 	occupied: ReadonlySet<string>,
@@ -136,7 +136,7 @@ export interface WanderStep {
  * wandering, and a bat's or phantom's erratic flutter (action.ts). It never steps
  * onto the player's tile — off-screen enemies do not kill.
  */
-export const stepWandering = (
+export const deriveWanderStep = (
 	state: GameState,
 	enemy: Position,
 	occupied: ReadonlySet<string>,
@@ -176,7 +176,7 @@ export interface EnemyMovementResult {
 /**
  * What a non-adjacent, awake enemy does this action: venus-flytrap is
  * stationary and never moves; any other kind chases the player
- * (stepChase), seen or not — an awake monster in original Rogue always knows
+ * (deriveChaseMovementResult), seen or not — an awake monster in original Rogue always knows
  * where the player is. A confused one's stumbles are action.ts's, and a
  * medusa's gaze is not a move of its own (medusaGaze.ts).
  */
@@ -189,4 +189,4 @@ export const deriveEnemyMovementResult = (
 ): EnemyMovementResult =>
 	enemy.kind === "venus-flytrap"
 		? { position: next, rng }
-		: stepChase(state, next, occupied, rng);
+		: deriveChaseMovementResult(state, next, occupied, rng);

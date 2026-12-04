@@ -3,7 +3,7 @@ import { removeDisguise } from "../../enemies/abilities/xerocDisguise.ts";
 import { buildEventLog } from "../../events.ts";
 import type { Direction, GameState } from "../../state.ts";
 import { deriveEnemyTeleportState } from "../../teleport.ts";
-import { traceFlight } from "../throw.ts";
+import { traceFlightStop } from "../throw.ts";
 
 /**
  * The wands that move a monster, hide it or strip its powers.
@@ -18,7 +18,7 @@ export const deriveUseTeleportWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
@@ -38,7 +38,7 @@ export const deriveUseTeleportToWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
@@ -73,7 +73,7 @@ export const deriveUseInvisibilityWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	return {
 		...state,
 		enemies: state.enemies.map((enemy) =>
@@ -94,7 +94,7 @@ export const deriveUseCancellationWandState = (
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	return {
 		...state,
 		enemies: state.enemies.map((enemy) =>

@@ -118,7 +118,7 @@ const isInPlayerMaze = (state: GameState, position: Position): boolean => {
  * The closest (Manhattan distance) enemy currently in the player's field of
  * view, or undefined if none are visible — what the bot aims its missiles at
  * (bot/combatPolicy.ts). The player's own wands and missiles are aimed by
- * direction (throw.ts's traceFlight).
+ * direction (throw.ts's traceFlightStop).
  */
 export const findNearestVisibleEnemy = (
 	state: GameState,

@@ -14,15 +14,3 @@ export const at = <T>(values: readonly T[], index: number): T => {
 	}
 	return value;
 };
-
-/** Narrows a direction-vector pair from DIRS to a typed [dx, dy] tuple. */
-export const toXy = (pair: readonly number[] | undefined): [number, number] => {
-	if (pair === undefined) {
-		throw new Error("expected a two-element direction vector");
-	}
-	const [dx, dy] = pair;
-	if (dx === undefined || dy === undefined) {
-		throw new Error("expected a two-element direction vector");
-	}
-	return [dx, dy];
-};

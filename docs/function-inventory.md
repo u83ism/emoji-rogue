@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 3531899 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 087c24c 時点。
 
 ## 判定の仕方
 

@@ -24,6 +24,8 @@ const EFFECT_VERBS = [
 	"send",
 	"emit",
 ];
+/** Verbs retired on 2026-12-04 (functional-style.md): they say nothing about what comes back. */
+const RETIRED_VERBS = ["apply", "resolve"];
 const EFFECT_VERDICTS = new Set(["副作用", "副作用(間接)"]);
 
 const verbOf = (name: string): string =>
@@ -33,7 +35,10 @@ const verbOf = (name: string): string =>
 
 /** Why a name disagrees with .claude/rules/functional-style.md, or "" when it agrees. */
 const findMismatch = (entry: FunctionEntry): string => {
-	const effectVerb = EFFECT_VERBS.includes(verbOf(entry.name));
+	const verb = verbOf(entry.name);
+	if (RETIRED_VERBS.includes(verb))
+		return `${verb}は使わない(戻り値が分からない)`;
+	const effectVerb = EFFECT_VERBS.includes(verb);
 	if (effectVerb && entry.verdict === "純粋") return "副作用の動詞なのに純粋";
 	if (!effectVerb && EFFECT_VERDICTS.has(entry.verdict))
 		return "副作用なのに副作用の動詞でない";

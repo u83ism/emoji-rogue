@@ -3,7 +3,14 @@
 // skill. Heuristic, not a proof: see the limits written into the generated document.
 
 import { join } from "node:path";
-import { type AstNode, bindingNames, child, nameOf, walk } from "./ast.ts";
+import {
+	type AstNode,
+	bindingNames,
+	child,
+	isNode,
+	nameOf,
+	walk,
+} from "./ast.ts";
 import {
 	collectSourceFiles,
 	type Found,
@@ -70,6 +77,21 @@ const scanBody = (found: Found, nested: ReadonlySet<AstNode>): BodyFacts => {
 	const calls = new Set<string>();
 	const outerWrites = new Set<string>();
 	const locals = new Set(bindingNames(found.functionNode.params));
+	/* parameters typed as a Node.js resource (`stdout: NodeJS.WriteStream`): reading them reads the live outside world */
+	const resourceParameters = new Set<string>();
+	if (Array.isArray(found.functionNode.params)) {
+		for (const parameter of found.functionNode.params) {
+			const name = isNode(parameter) ? nameOf(parameter) : undefined;
+			let typed = false;
+			walk(
+				isNode(parameter) ? child(parameter, "typeAnnotation") : undefined,
+				(current) => {
+					if (nameOf(current) === "NodeJS") typed = true;
+				},
+			);
+			if (name !== undefined && typed) resourceParameters.add(name);
+		}
+	}
 	let jsx = false;
 	const scanInto = (root: unknown, sink: Set<string>): void =>
 		walk(
@@ -82,6 +104,8 @@ const scanBody = (found: Found, nested: ReadonlySet<AstNode>): BodyFacts => {
 				if (node.type === "MemberExpression") {
 					const objectName = nameOf(child(node, "object"));
 					const property = nameOf(child(node, "property"));
+					if (objectName !== undefined && resourceParameters.has(objectName))
+						sink.add(`${objectName}(外の資源)`);
 					if (objectName === "Math" && property === "random")
 						sink.add("Math.random");
 					if (objectName === "Date" && property === "now") sink.add("Date.now");

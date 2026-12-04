@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット b983fad 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 8da160f 時点。
 
 ## 判定の仕方
 
@@ -17,17 +17,16 @@
 - 動詞は名前の先頭の小文字の並び(`deriveLevelUpState`→`derive`)。大文字で始まるものはコンポーネント名
 - 戻り値の型は、書かれているときだけ(`-`は推論任せ)
 
-**限界**: 引数で渡された物のメソッド越しの副作用(`platform.saveGame(…)`・`stdout.write(…)`)は追えない(名前で呼ぶ関数だけをたどる)。引数の中身の書き換えは代入の形でしか見ない(`push`などは見ない)。同じ名前の関数が複数あるときは、どれか1つが副作用なら「間接」にする
+**限界**: 引数で渡された物のメソッド越しの副作用(`platform.saveGame(…)`)は追えない(名前で呼ぶ関数だけをたどる)。ただし型が`NodeJS.`の引数(`stdout: NodeJS.WriteStream`)は外の資源として、中身を読むだけで副作用と見る。引数の中身の書き換えは代入の形でしか見ない(`push`などは見ない)。同じ名前の関数が複数あるときは、どれか1つが副作用なら「間接」にする
 
 ## 全体
 
-全652個。純粋614・外側を書き換え4・副作用15・フック6・画面の状態4・副作用(間接)9。
+全652個。純粋613・外側を書き換え4・副作用16・フック6・画面の状態3・副作用(間接)10。
 
-## 規約との食い違い(1)
+## 規約との食い違い(0)
 
 | 名前 | 食い違い | 判定 | 戻り値 | 場所 |
 |---|---|---|---|---|
-| `readTerminalSize` | 副作用の動詞なのに純粋 | 純粋 | `TerminalSize \| undefined` | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 
 ## 動詞ごとの数
 
@@ -72,7 +71,7 @@
 | `move` | 2 | 純粋2 |
 | `name` | 2 | 純粋2 |
 | `pad` | 2 | 純粋2 |
-| `read` | 2 | 副作用1・純粋1 |
+| `read` | 2 | 副作用2 |
 | `rolls` | 2 | 純粋2 |
 | `score` | 2 | 純粋2 |
 | `set` | 2 | 外側を書き換え2 |
@@ -163,7 +162,7 @@
 | `toggle` | 1 | 純粋1 |
 | `trace` | 1 | 純粋1 |
 | `trapdoor` | 1 | 純粋1 |
-| `update` | 1 | 画面の状態1 |
+| `update` | 1 | 副作用(間接)1 |
 | `vampire` | 1 | 純粋1 |
 | `wraith` | 1 | 純粋1 |
 
@@ -916,8 +915,8 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `readTerminalSize` | 純粋 |  | `TerminalSize \| undefined` | ファイル内 | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 | `readLicenseText` | 副作用 | 外部: readFileSync | `-` | メソッド | [src/shell/screens/cliPlatform.ts:40](../src/shell/screens/cliPlatform.ts#L40) |
+| `readTerminalSize` | 副作用 | 外部: stdout(外の資源) | `TerminalSize \| undefined` | ファイル内 | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 
 ### `rolls` (2)
 
@@ -1472,7 +1471,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `update` | 画面の状態 | setSize | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
+| `update` | 副作用(間接) | 呼ぶ: readTerminalSize | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
 
 ### `vampire` (1)
 

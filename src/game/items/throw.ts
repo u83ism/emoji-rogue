@@ -1,32 +1,37 @@
-import { applyEnemyHit } from "../combat/combat.js";
-import { rollDamageDice, rollToHit } from "../combat/damage.js";
-import { calculateThrowHitChancePercent } from "../combat/hitChance.js";
-import { DIRECTION_VECTORS } from "../directions.js";
-import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.js";
-import type { Direction, Enemy, GameState, Position } from "../state.js";
-import { nameEnemy } from "../vision.js";
-import { WEAPON_STATS } from "./equipment/equipmentKinds.js";
+import { deriveEnemyHitState } from "../combat/combat.ts";
+import { rollDamageDice, rollToHit } from "../combat/damage.ts";
+import { calculateThrowHitChancePercent } from "../combat/hitChance.ts";
+import { DIRECTION_VECTORS } from "../directions.ts";
+import { deriveXerocUnmaskingResult } from "../enemies/abilities/xerocDisguise.ts";
+import type { Direction, Enemy, GameState, Position } from "../state.ts";
+import { toEnemyName } from "../vision.ts";
+import { WEAPON_STATS } from "./equipment/equipmentKinds.ts";
 import {
 	calculatePlayerStrengthBonus,
 	findEquippedWeapon,
 	type WeaponItem,
-} from "./equipment/equipmentStats.js";
-import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.js";
-import { applyMissileLanding } from "./missileLanding.js";
+} from "./equipment/equipmentStats.ts";
+import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.ts";
+import { deriveMissileLandingState } from "./missileLanding.ts";
 
 const FLIGHT_STEPS = DIRECTION_VECTORS;
 
+/** Where a missile or a wand's bolt stops, and the monster it stops at, if any. */
+export interface FlightStop {
+	readonly stop: Position;
+	readonly target: Enemy | undefined;
+}
+
 /**
- * Where a missile thrown `direction` stops, as original Rogue's do_motion():
+ * Where a missile or a wand's bolt flying `direction` stops, as original Rogue's do_motion():
  * it flies tile by tile from the player until the next tile holds a monster
  * (seen or not — an invisible one stops it too) or is not floor. It stops
  * on the monster's tile, or on the wall it ran into.
  */
-/** Where a missile or a wand's bolt flying `direction` from the player stops, and the monster it stops at — see traceFlight's doc below. */
-export const traceFlight = (
+export const traceFlightStop = (
 	state: GameState,
 	direction: Direction,
-): { readonly stop: Position; readonly target: Enemy | undefined } => {
+): FlightStop => {
 	const [deltaX, deltaY] = FLIGHT_STEPS[direction];
 	let x = state.player.x;
 	let y = state.player.y;
@@ -44,7 +49,7 @@ export const traceFlight = (
 
 /**
  * Throws one of the held weapon `itemId` `direction`, as original Rogue's
- * missile(): it flies until it meets a monster or a wall (traceFlight). A
+ * missile(): it flies until it meets a monster or a wall (traceFlightStop). A
  * no-op (same reference, no turn spent) when the item is not a held
  * weapon or is the weapon currently wielded (the original refuses that
  * too). Thrown at no monster, it falls near where it stopped
@@ -58,7 +63,7 @@ export const traceFlight = (
  * the missile; a miss drops it near the target (drawLandingTile), where it
  * can be picked up again. Either way the target wakes.
  */
-export const applyThrowItem = (
+export const deriveThrowItemState = (
 	state: GameState,
 	itemId: number,
 	direction: Direction,
@@ -70,7 +75,7 @@ export const applyThrowItem = (
 	if (item === undefined || item.equipped) {
 		return state;
 	}
-	const { stop, target: sighted } = traceFlight(state, direction);
+	const { stop, target: sighted } = traceFlightStop(state, direction);
 
 	const stats = WEAPON_STATS[item.weaponKind];
 	const wielded = findEquippedWeapon(state.inventory);
@@ -100,24 +105,33 @@ export const applyThrowItem = (
 	};
 
 	if (sighted === undefined) {
-		return applyMissileLanding(launched, item, stop, state.rng, undefined);
+		return deriveMissileLandingState(
+			launched,
+			item,
+			stop,
+			state.rng,
+			undefined,
+		);
 	}
 	/* fight() unmasks a xeroc, then rolls as usual for a thrown weapon */
-	const { state: thrown, target } = applyXerocUnmasking(launched, sighted);
+	const { state: thrown, target } = deriveXerocUnmaskingResult(
+		launched,
+		sighted,
+	);
 	const hitRoll = rollToHit(
 		state.rng,
 		calculateThrowHitChancePercent(state, target.kind, hitBonus),
 	);
 	if (hitRoll.hit) {
 		const damageRoll = rollDamageDice(hitRoll.rng, damageDice, damageBonus, 0);
-		return applyEnemyHit(
+		return deriveEnemyHitState(
 			{ ...thrown, rng: damageRoll.rng },
 			target,
 			damageRoll.damage,
 			{
 				type: "missile-hit",
 				payload: {
-					target: nameEnemy(state, target),
+					target: toEnemyName(state, target),
 					variant: item.weaponKind,
 					damage: damageRoll.damage,
 				},
@@ -125,5 +139,5 @@ export const applyThrowItem = (
 		);
 	}
 
-	return applyMissileLanding(thrown, item, target, hitRoll.rng, target);
+	return deriveMissileLandingState(thrown, item, target, hitRoll.rng, target);
 };

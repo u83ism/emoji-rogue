@@ -1,26 +1,26 @@
-import type { RngState } from "../../rng.js";
-import { createRng } from "../../rng.js";
+import type { RngState } from "../../rng.ts";
+import { createRng } from "../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculatePlayerMagicSaveChancePercent,
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
-} from "../balance.js";
-import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.js";
-import { applyCarriedItemsDrop } from "../enemies/enemyPack.js";
-import { calculateEnemyExperienceReward } from "../enemies/enemyStats.js";
-import { buildEventLog, type GameEvent } from "../events.js";
-import { drawGoldAmount } from "../floor/rooms.js";
+} from "../balance.ts";
+import { deriveXerocUnmaskingResult } from "../enemies/abilities/xerocDisguise.ts";
+import { deriveCarriedItemsDropState } from "../enemies/enemyPack.ts";
+import { calculateEnemyExperienceReward } from "../enemies/enemyStats.ts";
+import { buildEventLog, type GameEvent } from "../events.ts";
+import { drawGoldAmount } from "../floor/rooms.ts";
 import {
 	calculatePlayerDamageBonus,
 	calculatePlayerDamageDice,
 	calculateRingMeleeDamageBonus,
 	sumRingBonus,
-} from "../items/equipment/equipmentStats.js";
-import type { Enemy, GameState, Position } from "../state.js";
-import { nameEnemy } from "../vision.js";
-import { type DamageRoll, rollDamageDice, rollToHit } from "./damage.js";
-import { applyExperienceGain } from "./experience.js";
-import { calculatePlayerHitChancePercent } from "./hitChance.js";
+} from "../items/equipment/equipmentStats.ts";
+import type { Enemy, GameState, Position } from "../state.ts";
+import { toEnemyName } from "../vision.ts";
+import { type DamageRoll, rollDamageDice, rollToHit } from "./damage.ts";
+import { deriveExperienceGainState } from "./experience.ts";
+import { calculatePlayerHitChancePercent } from "./hitChance.ts";
 
 /**
  * The gold an orc or thief leaves behind, dropped straight into
@@ -31,9 +31,9 @@ import { calculatePlayerHitChancePercent } from "./hitChance.js";
  * save — but only on the deepest floor reached so far, never while
  * climbing back up (the original's guard against farming them on the way
  * out). Consumes state.rng via the same "temporarily wake a stateful Rng"
- * pattern as teleport.ts's applyRandomTeleport.
+ * pattern as teleport.ts's deriveRandomTeleportState.
  */
-const applyThiefGoldDrop = (state: GameState): GameState => {
+const deriveThiefGoldDropState = (state: GameState): GameState => {
 	if (state.floor < state.deepestFloor) {
 		return state;
 	}
@@ -72,7 +72,7 @@ export const isAdjacent = (left: Position, right: Position): boolean =>
  * target, confusing it if it lives — said only while the player can see. Only how the damage and the event are produced differs between
  * melee, wand (the callers below) and a thrown weapon (items/throw.ts).
  */
-export const applyEnemyHit = (
+export const deriveEnemyHitState = (
 	state: GameState,
 	target: Enemy,
 	damage: number,
@@ -87,12 +87,12 @@ export const applyEnemyHit = (
 	if (remainingHp <= 0) {
 		events.push({
 			type: "enemy-defeated",
-			payload: { target: nameEnemy(state, target) },
+			payload: { target: toEnemyName(state, target) },
 		});
 	} else if (confuses && state.blindTurnsRemaining === 0) {
 		events.push({
 			type: "enemy-confused",
-			payload: { target: nameEnemy(state, target) },
+			payload: { target: toEnemyName(state, target) },
 		});
 	}
 
@@ -120,7 +120,7 @@ export const applyEnemyHit = (
 	if (remainingHp > 0) {
 		return next;
 	}
-	const withExperience = applyExperienceGain(
+	const withExperience = deriveExperienceGainState(
 		next,
 		calculateEnemyExperienceReward(
 			target.kind,
@@ -128,8 +128,8 @@ export const applyEnemyHit = (
 			calculateEnemyLevelBonus(state.floor),
 		),
 	);
-	const dropped = applyCarriedItemsDrop(withExperience, target);
-	return target.kind === "thief" ? applyThiefGoldDrop(dropped) : dropped;
+	const dropped = deriveCarriedItemsDropState(withExperience, target);
+	return target.kind === "thief" ? deriveThiefGoldDropState(dropped) : dropped;
 };
 
 /**
@@ -156,11 +156,11 @@ const rollPlayerDamage = (rng: RngState, state: GameState): DamageRoll =>
  * player does not move — attacking is what the movement turn was spent on.
  * Bumping a disguised xeroc only unmasks it: fight() returns before rolling.
  */
-export const applyPlayerAttack = (
+export const derivePlayerAttackState = (
 	state: GameState,
 	target: Enemy,
 ): GameState => {
-	const unmasked = applyXerocUnmasking(state, target);
+	const unmasked = deriveXerocUnmaskingResult(state, target);
 	if (unmasked.state !== state) {
 		return unmasked.state;
 	}
@@ -180,19 +180,19 @@ export const applyPlayerAttack = (
 			events: buildEventLog(state.events, [
 				{
 					type: "player-attack-missed",
-					payload: { target: nameEnemy(state, target) },
+					payload: { target: toEnemyName(state, target) },
 				},
 			]),
 		};
 	}
 	const diceRoll = rollPlayerDamage(hitRoll.rng, state);
-	return applyEnemyHit(
+	return deriveEnemyHitState(
 		{ ...state, rng: diceRoll.rng },
 		target,
 		diceRoll.damage,
 		{
 			type: "enemy-hit",
-			payload: { target: nameEnemy(state, target), damage: diceRoll.damage },
+			payload: { target: toEnemyName(state, target), damage: diceRoll.damage },
 		},
 	);
 };

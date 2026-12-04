@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy } from "../../state.js";
+import { buildArenaGameState } from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
+import type { Enemy } from "../../state.ts";
 
 const zombie = (x: number, y: number): Enemy => ({
 	x,
@@ -28,7 +28,7 @@ describe("the teleport to wand", () => {
 			enemies: [zombie(7, 1)],
 			inventory: [{ itemId: 1, kind: "teleport-to-wand" as const, charges: 5 }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
@@ -51,7 +51,7 @@ describe("the wand of invisibility", () => {
 				{ itemId: 1, kind: "invisibility-wand" as const, charges: 5 },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
@@ -77,7 +77,7 @@ describe("the wand of cancellation", () => {
 				{ itemId: 1, kind: "cancellation-wand" as const, charges: 5 },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});

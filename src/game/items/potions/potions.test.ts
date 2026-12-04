@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.js";
 import {
 	BLIND_POTION_DURATION,
 	CONFUSION_POTION_DURATION,
@@ -7,9 +6,10 @@ import {
 	HALLUCINATION_POTION_DURATION,
 	LEVITATION_POTION_DURATION,
 	PLAYER_MAX_HP,
-} from "../../balance.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { GameState } from "../../state.js";
+} from "../../balance.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
+import type { GameState } from "../../state.ts";
 
 /** original Rogue's spread(base): base - base/20 + rnd(base/10). */
 const isInSpread = (turns: number, base: number): boolean => {
@@ -32,7 +32,7 @@ describe("items/potions", () => {
 				{ itemId: 2, kind: "heal-potion" as const },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -54,7 +54,7 @@ describe("items/potions", () => {
 			playerHp: PLAYER_MAX_HP - 3,
 			inventory: [{ itemId: 1, kind: "heal-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -70,7 +70,7 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "heal-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -91,7 +91,7 @@ describe("items/potions", () => {
 				{ itemId: 2, kind: "poison-potion" as const },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -113,7 +113,7 @@ describe("items/potions", () => {
 			hallucinatingTurnsRemaining: 20,
 			inventory: [{ itemId: 1, kind: "poison-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -130,7 +130,7 @@ describe("items/potions", () => {
 			playerHp: 1,
 			inventory: [{ itemId: 1, kind: "poison-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -146,7 +146,7 @@ describe("items/potions", () => {
 				{ itemId: 2, kind: "gain-strength-potion" as const },
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -168,11 +168,11 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "confusion-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
-		/* applyStatusCountdownTicks runs as part of the same turn-consuming action, so
+		/* deriveStatusCountdownTicksState runs as part of the same turn-consuming action, so
 		 * the drinking turn itself already counts as the first tick */
 		expectSpread(next.confusedTurnsRemaining + 1, CONFUSION_POTION_DURATION);
 		expect(next.inventory).toEqual([]);
@@ -190,11 +190,11 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "levitation-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
-		/* applyStatusCountdownTicks runs as part of the same turn-consuming action */
+		/* deriveStatusCountdownTicksState runs as part of the same turn-consuming action */
 		expectSpread(next.levitationTurnsRemaining + 1, LEVITATION_POTION_DURATION);
 		expect(next.inventory).toEqual([]);
 		expect(
@@ -211,11 +211,11 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "blindness-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
-		/* applyStatusCountdownTicks runs as part of the same turn-consuming action */
+		/* deriveStatusCountdownTicksState runs as part of the same turn-consuming action */
 		expectSpread(next.blindTurnsRemaining + 1, BLIND_POTION_DURATION);
 		expect(next.inventory).toEqual([]);
 		expect(
@@ -232,7 +232,7 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "raise-level-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -252,11 +252,11 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "detect-monster-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
-		/* applyStatusCountdownTicks runs as part of the same turn-consuming action */
+		/* deriveStatusCountdownTicksState runs as part of the same turn-consuming action */
 		expect(next.detectMonstersTurnsRemaining).toBe(
 			DETECT_MONSTER_POTION_DURATION - 1,
 		);
@@ -275,11 +275,11 @@ describe("items/potions", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [{ itemId: 1, kind: "hallucination-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
-		/* applyStatusCountdownTicks runs as part of the same turn-consuming action */
+		/* deriveStatusCountdownTicksState runs as part of the same turn-consuming action */
 		expectSpread(
 			next.hallucinatingTurnsRemaining + 1,
 			HALLUCINATION_POTION_DURATION,
@@ -296,7 +296,7 @@ describe("items/potions", () => {
 
 	it("restore strength brings a drained strength back to the maximum, keeping an add strength ring's value on top", () => {
 		const drink = (state: GameState) =>
-			advanceTurn(
+			deriveNextTurnState(
 				{
 					...state,
 					inventory: [
@@ -340,7 +340,7 @@ describe("items/potions", () => {
 			hallucinatingTurnsRemaining: 5,
 			inventory: [{ itemId: 1, kind: "extra-healing-potion" as const }],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -358,18 +358,18 @@ describe("items/potions", () => {
 				{ itemId: 2, kind: "haste-self-potion" as const },
 			],
 		};
-		const hasted = advanceTurn(start, {
+		const hasted = deriveNextTurnState(start, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
 		expect(hasted.hasteTurnsRemaining).toBeGreaterThanOrEqual(3);
-		const firstMove = advanceTurn(hasted, { type: "wait" });
+		const firstMove = deriveNextTurnState(hasted, { type: "wait" });
 		expect(firstMove.playerFood).toBe(hasted.playerFood); /* no turn end yet */
 		expect(firstMove.hasteMoveSpent).toBe(true);
-		const secondMove = advanceTurn(firstMove, { type: "wait" });
+		const secondMove = deriveNextTurnState(firstMove, { type: "wait" });
 		expect(secondMove.playerFood).toBe(hasted.playerFood - 1);
 		expect(secondMove.hasteMoveSpent).toBe(false);
-		const exhausted = advanceTurn(secondMove, {
+		const exhausted = deriveNextTurnState(secondMove, {
 			type: "use-item",
 			payload: { itemId: 2 },
 		});

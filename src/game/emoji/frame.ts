@@ -1,13 +1,13 @@
-import { encodePointKey } from "../../pointkey.js";
-import type { Cell } from "../../renderer/index.js";
-import { findRoomDoors } from "../floor/passages.js";
-import type { GameState, GameStatus } from "../state.js";
+import { encodePointKey } from "../../pointkey.ts";
+import type { Cell } from "../../renderer/index.ts";
+import { findRoomDoors } from "../floor/passages.ts";
+import type { GameState, GameStatus } from "../state.ts";
 import {
 	canSeeInvisible,
 	computePlayerVisiblePoints,
 	findRoomAt,
-} from "../vision.js";
-import { resolveEnemyCell } from "./enemyCells.js";
+} from "../vision.ts";
+import { toEnemyCell } from "./enemyCells.ts";
 import {
 	AMULET_CELL,
 	DEAD_PLAYER_CELL,
@@ -28,7 +28,7 @@ import {
 	TRAP_CELL,
 	UNEXPLORED_CELL,
 	WON_PLAYER_CELL,
-} from "./glyphs.js";
+} from "./glyphs.ts";
 
 const toCell = (
 	state: GameState,
@@ -75,7 +75,7 @@ const collectDoors = (state: GameState): ReadonlySet<string> =>
 	);
 
 /** Which glyph stands on the player's own tile, by run outcome. */
-const resolvePlayerCell = (status: GameStatus): Cell => {
+const toPlayerCell = (status: GameStatus): Cell => {
 	if (status === "dead") {
 		return DEAD_PLAYER_CELL;
 	}
@@ -179,7 +179,7 @@ export const buildFrameGrid = (state: GameState): Cell[][] => {
 		}
 		const enemyRow = grid[enemy.y];
 		if (enemyRow !== undefined) {
-			enemyRow[enemy.x] = resolveEnemyCell(enemy, {
+			enemyRow[enemy.x] = toEnemyCell(enemy, {
 				inSight,
 				hallucinating,
 				turnsOnCurrentFloor: state.turnsOnCurrentFloor,
@@ -192,6 +192,6 @@ export const buildFrameGrid = (state: GameState): Cell[][] => {
 	if (playerRow === undefined) {
 		throw new Error("unreachable: player is always inside the terrain grid");
 	}
-	playerRow[state.player.x] = resolvePlayerCell(state.status);
+	playerRow[state.player.x] = toPlayerCell(state.status);
 	return grid;
 };

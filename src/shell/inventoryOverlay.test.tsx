@@ -1,9 +1,9 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { INVENTORY_CAPACITY } from "../game/balance.js";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { HeldItem } from "../game/state.js";
-import { InventoryOverlay } from "./inventoryOverlay.js";
+import { INVENTORY_CAPACITY } from "../game/balance.ts";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { HeldItem } from "../game/state.ts";
+import { InventoryOverlay } from "./inventoryOverlay.tsx";
 
 describe("InventoryOverlay", () => {
 	it("shows the empty message and title with a 0 fill when nothing is held", () => {

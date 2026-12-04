@@ -3,11 +3,11 @@ import {
 	ENEMY_KIND_VALUES,
 	ITEM_KIND_VALUES,
 	TRAP_KIND_VALUES,
-} from "../../game/events.js";
+} from "../../game/events.ts";
 import {
 	buildCatalogSections,
 	parseCatalogSections,
-} from "./catalogEntries.js";
+} from "./catalogEntries.ts";
 
 describe("parseCatalogSections", () => {
 	it("splits a section into its paragraphs and one entry per table row", () => {

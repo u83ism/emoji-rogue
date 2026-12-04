@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { decodePointKey } from "../../../pointkey.js";
-import { createRng } from "../../../rng.js";
-import { drawLevelTerrain } from "./levelTerrain.js";
-import type { Room } from "./roomShape.js";
+import { decodePointKey } from "../../../pointkey.ts";
+import { createRng } from "../../../rng.ts";
+import { drawLevelTerrain } from "./levelTerrain.ts";
+import type { Room } from "./roomShape.ts";
 
 const WIDTH = 40;
 const HEIGHT = 20;

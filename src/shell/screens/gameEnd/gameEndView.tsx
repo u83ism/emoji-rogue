@@ -1,17 +1,17 @@
 import { Box, Text } from "ink";
 import type { ReactNode } from "react";
-import type { GameState } from "../../../game/state.js";
-import type { TerminalProfile } from "../../../renderer/index.js";
-import type { RankingEntry } from "../../ranking/ranking.js";
-import { formatRunEnd } from "../../ranking/rankingText.js";
-import { formatSeedNotice } from "../../systemMessages.js";
-import type { GameEndPage } from "./gameEndSteps.js";
+import type { GameState } from "../../../game/state.ts";
+import type { TerminalProfile } from "../../../renderer/index.ts";
+import type { RankingEntry } from "../../ranking/ranking.ts";
+import { formatRunEnd } from "../../ranking/rankingText.ts";
+import { formatSeedNotice } from "../../systemMessages.ts";
+import type { GameEndPage } from "./gameEndSteps.ts";
 import {
 	buildGroundRow,
 	buildTombstoneRows,
 	TOMBSTONE_COLUMNS,
-} from "./tombstone.js";
-import { SalesPage, VictoryPage } from "./victoryPages.js";
+} from "./tombstone.ts";
+import { SalesPage, VictoryPage } from "./victoryPages.tsx";
 
 // Draws one page of a finished run's ending (gameEndSteps.ts lists them)
 // in the map's footprint, the key hint at the bottom like every other

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Cell } from "./cell.js";
-import { groupIntoRuns } from "./runs.js";
+import type { Cell } from "./cell.ts";
+import { groupIntoRuns } from "./runs.ts";
 
 describe("groupIntoRuns", () => {
 	it("returns an empty array for an empty row", () => {

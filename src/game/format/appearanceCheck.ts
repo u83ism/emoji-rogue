@@ -3,7 +3,7 @@ import {
 	RING_KIND_VALUES,
 	SCROLL_KIND_VALUES,
 	WAND_KIND_VALUES,
-} from "../events.js";
+} from "../events.ts";
 import {
 	type ItemAppearances,
 	POTION_COLOR_COUNT,
@@ -11,8 +11,8 @@ import {
 	SCROLL_SYLLABLE_COUNT,
 	WAND_METAL_COUNT,
 	WAND_WOOD_COUNT,
-} from "../items/appearances.js";
-import { isNonNegativeInteger, isRecord } from "./primitives.js";
+} from "../items/appearances.ts";
+import { isNonNegativeInteger, isRecord } from "./primitives.ts";
 
 // The save-file check for a run's rolled item appearances (appearances.ts).
 

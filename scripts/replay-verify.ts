@@ -6,8 +6,8 @@
 //
 // Reconstructs the run from (width, height, seed) + the recorded actions and
 // prints a summary — compare it against what you actually remember seeing.
-import { buildReplayGameState } from "../src/game/index.js";
-import { loadReplay } from "../src/shell/replayFile.js";
+import { buildReplayGameState } from "../src/game/index.ts";
+import { loadReplay } from "../src/shell/replayFile.ts";
 
 const replay = loadReplay();
 if (replay === undefined) {

@@ -1,33 +1,33 @@
 import { useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
-import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.js";
-import type { GameState } from "../../game/state.js";
-import { useInventoryInteraction } from "../inventoryInteraction.js";
-import { useRanking } from "../ranking/useRanking.js";
+import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
+import type { GameState } from "../../game/state.ts";
+import { useInventoryInteraction } from "../inventoryInteraction.ts";
+import { useRanking } from "../ranking/useRanking.ts";
 import {
 	createNewSession,
-	recordAction,
+	deriveNextSession,
 	type Session,
 	toResumedSession,
-} from "../session.js";
-import { SAVE_DISCARDED_NOTICE } from "../systemMessages.js";
-import { listGameEndPages } from "./gameEnd/gameEndSteps.js";
-import type { Platform } from "./platform.js";
-import { advanceScreen } from "./screen.js";
+} from "../session.ts";
+import { SAVE_DISCARDED_NOTICE } from "../systemMessages.ts";
+import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
+import type { Platform } from "./platform.ts";
+import { toScreenStep } from "./screen.ts";
 import {
 	PLAYING_SCREEN,
 	type Screen,
 	type ScreenEffect,
 	TITLE_SCREEN,
-} from "./screenTypes.js";
-import { ScreenView } from "./screenView.js";
-import { resolvePlayerName } from "./setupSteps.js";
+} from "./screenTypes.ts";
+import { ScreenView } from "./screenView.tsx";
+import { normalizePlayerName } from "./setupSteps.ts";
 import {
-	calculateFits,
+	isTerminalLargeEnough,
 	TerminalTooSmall,
 	useTerminalSize,
-} from "./terminalFit.js";
-import { buildTextPages } from "./textPages/textPages.js";
+} from "./terminalFit.tsx";
+import { buildTextPages } from "./textPages/textPages.ts";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,
 // 図鑑, license), dispatches actions into the pure reducer while a run is on screen,
@@ -43,7 +43,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			? undefined
 			: createNewSession(
 					platform.seed,
-					resolvePlayerName(lastPlayerName ?? ""),
+					normalizePlayerName(lastPlayerName ?? ""),
 				),
 	);
 	const [screen, setScreen] = useState<Screen>(() =>
@@ -60,7 +60,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	const inventory = useInventoryInteraction();
 	const rankingHold = useRanking(platform);
 	const terminalSize = useTerminalSize();
-	const fits = calculateFits(terminalSize);
+	const fits = isTerminalLargeEnough(terminalSize);
 
 	const leave = (): void => {
 		if (platform.leaveTo === "exit") {
@@ -71,7 +71,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		setScreen(TITLE_SCREEN);
 	};
 
-	const carryOut = (effect: ScreenEffect): void => {
+	const performScreenEffect = (effect: ScreenEffect): void => {
 		switch (effect.type) {
 			case "start-run":
 				platform.savePlayerName(effect.playerName);
@@ -87,7 +87,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				return;
 			case "quit-run":
 				setSession(
-					(current) => current && recordAction(current, { type: "quit" }),
+					(current) => current && deriveNextSession(current, { type: "quit" }),
 				);
 				return;
 			case "exit-app":
@@ -111,7 +111,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				toDirection(input, key),
 			);
 			if (action !== undefined) {
-				setSession((current) => current && recordAction(current, action));
+				setSession((current) => current && deriveNextSession(current, action));
 			}
 			return;
 		}
@@ -119,7 +119,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			inventory.open();
 			return;
 		}
-		const step = advanceScreen(screen, input, key, {
+		const step = toScreenStep(screen, input, key, {
 			hasSave: savedState !== undefined,
 			lastPlayerName,
 			manualPageCount: pages.manual.length,
@@ -132,7 +132,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			setShowFullWidthWarning(false);
 			setScreen(step.screen);
 			if (step.effect !== undefined) {
-				carryOut(step.effect);
+				performScreenEffect(step.effect);
 			}
 			return;
 		}
@@ -142,7 +142,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			return;
 		}
 		setShowFullWidthWarning(false);
-		setSession((current) => current && recordAction(current, action));
+		setSession((current) => current && deriveNextSession(current, action));
 	});
 
 	const status = session?.state.status;
@@ -162,7 +162,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		if (session.replay !== undefined) {
 			platform.saveReplay(session.replay);
 		}
-		rankingHold.recordRun(session.state);
+		rankingHold.saveRunToRanking(session.state);
 		/* a quit has already moved on to the ranking (screen.ts) */
 		if (status !== "exited") {
 			setScreen({ kind: "run-ended" });

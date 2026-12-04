@@ -4,14 +4,14 @@ import {
 	IDENTIFIABLE_ITEM_KINDS,
 	type ItemKind,
 	isWandKind,
-} from "../events.js";
-import type { Direction, GameState } from "../state.js";
-import { revealsItemKind } from "./identification.js";
-import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.js";
-import { applyItemEffect } from "./itemEffect.js";
+} from "../events.ts";
+import type { Direction, GameState } from "../state.ts";
+import { isKindRevealedByUse } from "./identification.ts";
+import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.ts";
+import { deriveItemEffectState } from "./itemEffect.ts";
 
 /** `identifiedItemKinds` with `kind` added, if it is a kind with a hidden name (IDENTIFIABLE_ITEM_KINDS) not already there. */
-const identifyItemKind = (
+const withIdentifiedKind = (
 	identifiedItemKinds: readonly ItemKind[],
 	kind: ItemKind,
 ): readonly ItemKind[] =>
@@ -20,7 +20,7 @@ const identifyItemKind = (
 		: identifiedItemKinds;
 
 /**
- * Uses the held item matching `itemId`: the effect from applyItemEffect,
+ * Uses the held item matching `itemId`: the effect from deriveItemEffectState,
  * then — for consumable kinds only — one item removed from inventory, in
  * this one place so a handler can never forget to consume. A wand instead
  * spends one charge, and with none left only logs wand-empty (the turn
@@ -31,9 +31,9 @@ const identifyItemKind = (
  * (same reference, no turn spent, nothing consumed). A use that takes
  * effect identifies the item's kind for the rest of the run (see
  * GameState.identifiedItemKinds) — unless it is a potion or scroll whose
- * effect did not show (identification.ts's revealsItemKind).
+ * effect did not show (identification.ts's isKindRevealedByUse).
  */
-export const applyUseItem = (
+export const deriveUseItemState = (
 	state: GameState,
 	itemId: number,
 	targetItemId: number | undefined,
@@ -52,14 +52,19 @@ export const applyUseItem = (
 			]),
 		};
 	}
-	const afterEffect = applyItemEffect(state, item, targetItemId, direction);
+	const afterEffect = deriveItemEffectState(
+		state,
+		item,
+		targetItemId,
+		direction,
+	);
 	if (afterEffect === state) {
 		return state;
 	}
-	const identified = revealsItemKind(item.kind, state, afterEffect)
+	const identified = isKindRevealedByUse(item.kind, state, afterEffect)
 		? {
 				...afterEffect,
-				identifiedItemKinds: identifyItemKind(
+				identifiedItemKinds: withIdentifiedKind(
 					afterEffect.identifiedItemKinds,
 					item.kind,
 				),

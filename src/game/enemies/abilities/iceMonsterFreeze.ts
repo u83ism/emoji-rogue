@@ -1,13 +1,13 @@
-import { createRng, type RngState } from "../../../rng.js";
+import { createRng, type RngState } from "../../../rng.ts";
 import {
 	ICE_MONSTER_FREEZE_TURNS_MAX,
 	ICE_MONSTER_FREEZE_TURNS_MIN,
 	PARALYSIS_DEATH_TURNS,
-} from "../../balance.js";
-import { rollToHit } from "../../combat/damage.js";
-import type { GameEvent } from "../../events.js";
+} from "../../balance.ts";
+import { rollToHit } from "../../combat/damage.ts";
+import type { GameEvent } from "../../events.ts";
 
-/** What one ice monster attack changes — see resolveIceMonsterAttack. */
+/** What one ice monster attack changes — see deriveIceMonsterAttackResult. */
 export interface IceMonsterAttackResult {
 	readonly paralyzedTurnsRemaining: number;
 	readonly rng: RngState;
@@ -24,7 +24,7 @@ export interface IceMonsterAttackResult {
  * starts a freeze is logged (player-frozen); a hit on an already frozen
  * player and a miss are silent, as in the original.
  */
-export const resolveIceMonsterAttack = (
+export const deriveIceMonsterAttackResult = (
 	paralyzedTurnsRemaining: number,
 	hitChancePercent: number,
 	rng: RngState,

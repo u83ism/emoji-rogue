@@ -1,6 +1,6 @@
 import type { Key } from "ink";
 import { describe, expect, it } from "vitest";
-import { isFullWidthInput, toAction } from "./keymap.js";
+import { isFullWidthInput, toAction } from "./keymap.ts";
 
 const buildKey = (overrides: Partial<Key> = {}): Key => ({
 	upArrow: false,

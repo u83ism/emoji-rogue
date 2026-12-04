@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStartingInventory } from "./startingInventory.js";
+import { buildStartingInventory } from "./startingInventory.ts";
 
 describe("buildStartingInventory", () => {
 	const inventory = buildStartingInventory(30);

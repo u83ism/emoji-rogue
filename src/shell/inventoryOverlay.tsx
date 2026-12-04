@@ -1,21 +1,21 @@
 import { Box, Text } from "ink";
 import {
-	asksZapDirection,
 	filterScrollTargets,
+	hasDirectionPrompt,
 	toInventoryLetter,
-} from "../game/inventoryKeymap.js";
-import type { GameState, HeldItem } from "../game/state.js";
+} from "../game/inventoryKeymap.ts";
+import type { GameState, HeldItem } from "../game/state.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,
-	resolveItemVerbPrompt,
-} from "./inventoryLabels.js";
+	formatItemVerbPrompt,
+} from "./inventoryLabels.ts";
 import {
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
-} from "./systemMessages.js";
+} from "./systemMessages.ts";
 
 /** One lettered row — shared by the main list and the target-selection list. */
 const HeldItemRow = ({
@@ -107,7 +107,7 @@ export const InventoryOverlay = ({
 					)}
 				</Text>
 				<Text>
-					{asksZapDirection(pendingDirectionFor)
+					{hasDirectionPrompt(pendingDirectionFor)
 						? ZAP_DIRECTION_PROMPT
 						: THROW_DIRECTION_PROMPT}
 				</Text>
@@ -143,7 +143,7 @@ export const InventoryOverlay = ({
 							state.knownItemIds,
 						)}
 					</Text>
-					<Text>{resolveItemVerbPrompt(selectedItem)}</Text>
+					<Text>{formatItemVerbPrompt(selectedItem)}</Text>
 				</>
 			) : state.inventory.length === 0 ? (
 				<Text>{INVENTORY_EMPTY_MESSAGE}</Text>

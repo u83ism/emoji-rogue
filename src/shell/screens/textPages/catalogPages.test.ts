@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalogSections } from "../../catalog/catalogEntries.js";
-import { buildCatalogPages, findCatalogSectionStarts } from "./catalogPages.js";
+import { buildCatalogSections } from "../../catalog/catalogEntries.ts";
+import { buildCatalogPages, findCatalogSectionStarts } from "./catalogPages.ts";
 import {
 	calculateTextWidth,
 	PAGE_BODY_LINES,
 	PAGE_WRAP_WIDTH,
-} from "./pagination.js";
+} from "./pagination.ts";
 
 const pages = buildCatalogPages(buildCatalogSections());
 

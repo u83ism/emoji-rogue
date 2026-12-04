@@ -5,7 +5,7 @@ import {
 	calculateMagicSaveChancePercent,
 	calculatePlayerMagicSaveChancePercent,
 	LEVEL_EXPERIENCE_THRESHOLDS,
-} from "./balance.js";
+} from "./balance.ts";
 
 describe("calculateEnemyLevelBonus", () => {
 	it("is original Rogue's lev_add: nothing down to AMULET_FLOOR, then one per floor", () => {

@@ -1,4 +1,4 @@
-import type { GameState } from "../game/state.js";
+import type { GameState } from "../game/state.ts";
 // System notices (app/session concerns, never part of GameState). They speak
 // in polite style to contrast with the plain style of in-world log lines —
 // see the log/notice distinction in docs/tasks/game.md.
@@ -48,7 +48,7 @@ export const ITEM_TARGET_PROMPT = "対象を選んでください(Escで閉じ�
  * `<` (up, with the amulet) takes — original Rogue's keys; stepping on it
  * does nothing by itself. Undefined anywhere else.
  */
-export const resolveStairsHint = (state: GameState): string | undefined => {
+export const formatStairsHint = (state: GameState): string | undefined => {
 	if (
 		state.status !== "playing" ||
 		state.player.x !== state.stairs.x ||

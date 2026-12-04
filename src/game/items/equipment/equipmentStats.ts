@@ -1,8 +1,8 @@
-import { UNARMED_DAMAGE_DICE, UNARMORED_ARMOR_CLASS } from "../../balance.js";
-import type { DamageDice } from "../../combat/damage.js";
-import { calculateStrengthDamageBonus } from "../../combat/strength.js";
-import type { GameState, HeldItem } from "../../state.js";
-import { ARMOR_STATS, WEAPON_STATS } from "./equipmentKinds.js";
+import { UNARMED_DAMAGE_DICE, UNARMORED_ARMOR_CLASS } from "../../balance.ts";
+import type { DamageDice } from "../../combat/damage.ts";
+import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
+import type { GameState, HeldItem } from "../../state.ts";
+import { ARMOR_STATS, WEAPON_STATS } from "./equipmentKinds.ts";
 
 // What the player's worn items add up to in combat — pure derivations from
 // the inventory, split out of equipment.ts (which keeps the equip/unequip

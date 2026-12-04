@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceGameEnd, listGameEndPages } from "./gameEndSteps.js";
+import { listGameEndPages, toGameEndStep } from "./gameEndSteps.ts";
 
 describe("listGameEndPages", () => {
 	it("gives a death its tombstone, a quit its notice and a win two pages", () => {
@@ -11,12 +11,12 @@ describe("listGameEndPages", () => {
 	});
 });
 
-describe("advanceGameEnd", () => {
+describe("toGameEndStep", () => {
 	it("turns the page, and after the last goes to the ranking", () => {
-		expect(advanceGameEnd(0, 2)).toEqual({
+		expect(toGameEndStep(0, 2)).toEqual({
 			screen: { kind: "game-end", page: 1 },
 		});
-		expect(advanceGameEnd(1, 2)).toEqual({
+		expect(toGameEndStep(1, 2)).toEqual({
 			screen: { kind: "ranking", afterRun: true },
 		});
 	});

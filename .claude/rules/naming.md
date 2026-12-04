@@ -1,7 +1,12 @@
 # Naming
 
-- No abbreviations, except loop counters `i`/`j`/`k`.
-- No 1-2 character variable names (loop counters excepted).
+- No abbreviations, except loop counters `i`/`j`/`k`. The test is whether a reader has to decode the
+  name, not its length: whole short words (`id`, `at`, `to`) are fine, and so are map coordinates
+  `x`/`y` and their offsets `dx`/`dy`, which every reader of a grid game knows. Single letters and
+  letter+digit names beyond those (`s0`, `d0`–`d7` in the rot.js-derived RNG/neighbour math) are
+  abbreviations; rename them when they get in the way of reading. (Rewritten 2026-12-04: the old
+  "no 1-2 character names" rule was broken by 116 of its 152 hits being `x`/`y` —
+  docs/review-2026-12-04-architecture.md.)
 - Common forbidden abbreviations and their replacements:
   - `res` → `response`
   - `dir` → `directory`

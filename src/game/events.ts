@@ -5,6 +5,8 @@
 // adding a kind is one entry — never a union member plus a hand-kept
 // validator list drifting apart.
 
+import type { GameState } from "./state.ts";
+
 export const ENEMY_KIND_VALUES = [
 	"zombie",
 	"bat",
@@ -39,7 +41,7 @@ export type EnemyKind = (typeof ENEMY_KIND_VALUES)[number];
 
 /**
  * How a log line names a monster — its kind, or "something" when the player
- * cannot see it (original Rogue's set_mname(); vision.ts's nameEnemy).
+ * cannot see it (original Rogue's set_mname(); vision.ts's toEnemyName).
  */
 export type EnemyName = EnemyKind | "something";
 
@@ -336,7 +338,7 @@ export const TRAP_KIND_VALUES = [
 	"mysterious",
 ] as const;
 
-/** Hidden until stepped on or searched out, then shown for good — see trapTrigger.ts and search.ts. */
+/** Hidden until stepped on or searched out, then shown for good — see traps/trapTrigger.ts and search.ts. */
 export type TrapKind = (typeof TRAP_KIND_VALUES)[number];
 
 /** What killed the player — an enemy kind, starvation, a trap, or being frozen too long (an ice monster's freeze piled up). */
@@ -382,7 +384,7 @@ export type GameEvent =
 			readonly payload: { readonly floor: number };
 	  }
 	| {
-			/** Climbing back toward the surface — see ascendStairs. */
+			/** Climbing back toward the surface — see deriveAscentState. */
 			readonly type: "floor-ascended";
 			readonly payload: { readonly floor: number };
 	  }
@@ -406,7 +408,7 @@ export type GameEvent =
 			readonly payload: ItemEventPayload;
 	  }
 	| {
-			/** `>`/`<` that could not be taken — see floor/transitions.ts's resolveStairsRefusal. No turn passes. */
+			/** `>`/`<` that could not be taken — see floor/transitions.ts's findStairsRefusal. No turn passes. */
 			readonly type: "stairs-refused";
 			readonly payload: {
 				readonly direction: "down" | "up";
@@ -419,7 +421,7 @@ export type GameEvent =
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** Auto-pickup on a floor from AMULET_FLOOR down, same shape as floor-mapped — see applyAmuletPickup. */
+			/** Auto-pickup on a floor from AMULET_FLOOR down, same shape as floor-mapped — see deriveAmuletPickupState. */
 			readonly type: "amulet-obtained";
 			readonly payload: Record<string, never>;
 	  }
@@ -599,7 +601,7 @@ export type GameEvent =
 			readonly payload: { readonly kind: ItemKind };
 	  }
 	| {
-			/** A scroll read with nothing to work on (no weapon/armor worn, nothing cursed, no potion picked) — still used up. See items/equipment/equipmentScrolls.ts's applyScrollWasted. */
+			/** A scroll read with nothing to work on (no weapon/armor worn, nothing cursed, no potion picked) — still used up. See items/equipment/equipmentScrolls.ts's deriveScrollWastedState. */
 			readonly type: "scroll-wasted";
 			readonly payload: { readonly kind: ItemKind };
 	  }
@@ -644,7 +646,7 @@ export type GameEvent =
 			readonly payload: { readonly amount: number };
 	  }
 	| {
-			/** A rust attempt the worn armor's protection (the protect-armor scroll) blocked — armorRust.ts's resolveArmorRust. */
+			/** A rust attempt the worn armor's protection (the protect-armor scroll) blocked — armorRust.ts's deriveArmorRust. */
 			readonly type: "armor-rust-blocked";
 			readonly payload: Record<string, never>;
 	  }
@@ -666,22 +668,22 @@ export type GameEvent =
 			};
 	  }
 	| {
-			/** A magic missile that landed — same shape as enemy-hit, kept separate for its own flavor text. See items/wands/wands.ts's applyMagicMissileWandStrike. */
+			/** A magic missile that landed — same shape as enemy-hit, kept separate for its own flavor text. See items/wands/wands.ts's deriveMagicMissileWandStrikeState. */
 			readonly type: "wand-struck";
 			readonly payload: { readonly target: EnemyName; readonly damage: number };
 	  }
 	| {
-			/** A magic missile the target saved against — it vanishes, no damage. See items/wands/wands.ts's applyMagicMissileWandStrike. */
+			/** A magic missile the target saved against — it vanishes, no damage. See items/wands/wands.ts's deriveMagicMissileWandStrikeState. */
 			readonly type: "magic-missile-vanished";
 			readonly payload: { readonly target: EnemyName };
 	  }
 	| {
-			/** Drinking a confusion potion — see applyStatusCountdownTicks and applyMove. */
+			/** Drinking a confusion potion — see deriveStatusCountdownTicksState and deriveMoveOutcome. */
 			readonly type: "player-confused";
 			readonly payload: { readonly turns: number };
 	  }
 	| {
-			/** Fired the turn confusedTurnsRemaining reaches 0 — see applyStatusCountdownTicks. */
+			/** Fired the turn confusedTurnsRemaining reaches 0 — see deriveStatusCountdownTicksState. */
 			readonly type: "confusion-faded";
 			readonly payload: Record<string, never>;
 	  }
@@ -770,47 +772,47 @@ export type GameEvent =
 			readonly payload: { readonly target: EnemyKind };
 	  }
 	| {
-			/** Drinking a levitation potion — see applyStatusCountdownTicks. */
+			/** Drinking a levitation potion — see deriveStatusCountdownTicksState. */
 			readonly type: "player-levitated";
 			readonly payload: { readonly turns: number };
 	  }
 	| {
-			/** Fired the turn levitationTurnsRemaining reaches 0 — see applyStatusCountdownTicks. */
+			/** Fired the turn levitationTurnsRemaining reaches 0 — see deriveStatusCountdownTicksState. */
 			readonly type: "levitation-faded";
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** Sets armorProtected — see advanceEnemies' aquator rust check. */
+			/** Sets armorProtected — see deriveEnemyTurnState' aquator rust check. */
 			readonly type: "armor-protected";
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** Drinking a blindness potion — see applyStatusCountdownTicks and resolveViewRadius. */
+			/** Drinking a blindness potion — see deriveStatusCountdownTicksState and resolveViewRadius. */
 			readonly type: "player-blinded";
 			readonly payload: { readonly turns: number };
 	  }
 	| {
-			/** Fired the turn blindTurnsRemaining reaches 0 — see applyStatusCountdownTicks. */
+			/** Fired the turn blindTurnsRemaining reaches 0 — see deriveStatusCountdownTicksState. */
 			readonly type: "blindness-faded";
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** Fired each level gained — see applyExperienceGain. */
+			/** Fired each level gained — see deriveExperienceGainState. */
 			readonly type: "player-leveled-up";
 			readonly payload: { readonly level: number };
 	  }
 	| {
-			/** Fired the turn paralyzedTurnsRemaining reaches 0 — see applyStatusCountdownTicks. */
+			/** Fired the turn paralyzedTurnsRemaining reaches 0 — see deriveStatusCountdownTicksState. */
 			readonly type: "paralysis-faded";
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** Drinking a detect monster potion — see applyStatusCountdownTicks. */
+			/** Drinking a detect monster potion — see deriveStatusCountdownTicksState. */
 			readonly type: "player-detected-monsters";
 			readonly payload: { readonly turns: number };
 	  }
 	| {
-			/** Fired the turn detectMonstersTurnsRemaining reaches 0 — see applyStatusCountdownTicks. */
+			/** Fired the turn detectMonstersTurnsRemaining reaches 0 — see deriveStatusCountdownTicksState. */
 			readonly type: "detect-monsters-faded";
 			readonly payload: Record<string, never>;
 	  }
@@ -835,17 +837,17 @@ export type GameEvent =
 			readonly payload: { readonly count: number };
 	  }
 	| {
-			/** An orc or thief defeated by any means (melee or wand) drops gold on the spot — see combat.ts's applyEnemyHit. */
+			/** An orc or thief defeated by any means (melee or wand) drops gold on the spot — see combat.ts's deriveEnemyHitState. */
 			readonly type: "enemy-gold-drop";
 			readonly payload: { readonly by: EnemyKind; readonly amount: number };
 	  }
 	| {
-			/** A teleport wand forcibly relocating its target — see teleport.ts's applyEnemyTeleport. */
+			/** A teleport wand forcibly relocating its target — see teleport.ts's deriveEnemyTeleportState. */
 			readonly type: "enemy-teleported";
 			readonly payload: { readonly target: EnemyKind };
 	  }
 	| {
-			/** A monster hit while the player's hands glowed is confused (Enemy.confused) — see combat/combat.ts's applyEnemyHit. */
+			/** A monster hit while the player's hands glowed is confused (Enemy.confused) — see combat/combat.ts's deriveEnemyHitState. */
 			readonly type: "enemy-confused";
 			readonly payload: { readonly target: EnemyName };
 	  }
@@ -908,12 +910,12 @@ export type GameEvent =
 			readonly payload: { readonly level: number };
 	  }
 	| {
-			/** A medusa's ranged gaze landing — sets confusedTurnsRemaining, same field as player-confused (the confusion potion) but its own event/flavor text, same "same field, different source" idiom as the sleeping gas trap reusing paralyzedTurnsRemaining. See advanceEnemies. */
+			/** A medusa's ranged gaze landing — sets confusedTurnsRemaining, same field as player-confused (the confusion potion) but its own event/flavor text, same "same field, different source" idiom as the sleeping gas trap reusing paralyzedTurnsRemaining. See deriveEnemyTurnState. */
 			readonly type: "player-gazed";
 			readonly payload: { readonly turns: number };
 	  }
 	| {
-			/** A poisoned wound (a dart trap's dart, a scorpion's sting) costing strength — see strength.ts's resolvePoisonDrain. */
+			/** A poisoned wound (a dart trap's dart, a scorpion's sting) costing strength — see strength.ts's derivePoisonDrain. */
 			readonly type: "player-strength-drained";
 			readonly payload: { readonly strengthLost: number };
 	  }
@@ -928,12 +930,12 @@ export type GameEvent =
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** An attempt to move away from an adjacent, awake venus-flytrap — the turn is still spent struggling. See advanceTurn.ts's applyMove. */
+			/** An attempt to move away from an adjacent, awake venus-flytrap — the turn is still spent struggling. See nextTurnState.ts's deriveMoveOutcome. */
 			readonly type: "player-held";
 			readonly payload: { readonly by: EnemyKind };
 	  }
 	| {
-			/** A player melee attack that failed its to-hit roll — no damage, no side effects. See combat.ts's applyPlayerAttack. */
+			/** A player melee attack that failed its to-hit roll — no damage, no side effects. See combat.ts's derivePlayerAttackState. */
 			readonly type: "player-attack-missed";
 			readonly payload: { readonly target: EnemyName };
 	  }
@@ -959,3 +961,26 @@ export const buildEventLog = (
 	}
 	return [...log, ...appended].slice(-EVENT_LOG_LIMIT);
 };
+
+/** The state with `appended` added to its event log (see buildEventLog). */
+export const deriveStateWithEvents = (
+	state: GameState,
+	appended: readonly GameEvent[],
+): GameState => ({
+	...state,
+	events: buildEventLog(state.events, appended),
+});
+
+/**
+ * A copy of `holder` — any value that gathers events while a turn is worked
+ * out (an on-hit effect, an enemy's turn progress) — with `appended` after its
+ * events. Unlike deriveStateWithEvents it keeps every event: the window is
+ * applied once they reach the state.
+ */
+export const withEvents = <T extends { readonly events: readonly GameEvent[] }>(
+	holder: T,
+	appended: readonly GameEvent[],
+): T =>
+	appended.length === 0
+		? holder
+		: { ...holder, events: [...holder.events, ...appended] };

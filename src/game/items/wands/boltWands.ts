@@ -1,17 +1,17 @@
-import { stepUniform } from "../../../rng.js";
+import { stepUniform } from "../../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculateMagicSaveChancePercent,
 	calculatePlayerMagicSaveChancePercent,
-} from "../../balance.js";
-import { applyEnemyHit } from "../../combat/combat.js";
-import { calculateStrengthDamageBonus } from "../../combat/strength.js";
-import { DIRECTION_VECTORS } from "../../directions.js";
-import { ENEMY_STATS } from "../../enemies/enemyStats.js";
-import { type BoltKind, buildEventLog, type GameEvent } from "../../events.js";
-import type { Direction, GameState, Position } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
-import { sumRingBonus } from "../equipment/equipmentStats.js";
+} from "../../balance.ts";
+import { deriveEnemyHitState } from "../../combat/combat.ts";
+import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
+import { DIRECTION_VECTORS } from "../../directions.ts";
+import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
+import { type BoltKind, deriveStateWithEvents } from "../../events.ts";
+import type { Direction, GameState, Position } from "../../state.ts";
+import { toEnemyName } from "../../vision.ts";
+import { sumRingBonus } from "../equipment/equipmentStats.ts";
 
 /** Original Rogue's BOLT_LENGTH: how many tiles a bolt flies. */
 const BOLT_LENGTH = 6;
@@ -33,11 +33,6 @@ const rollBoltDamage = (
 	return { damage, state: { ...state, rng } };
 };
 
-const withEvent = (state: GameState, event: GameEvent): GameState => ({
-	...state,
-	events: buildEventLog(state.events, [event]),
-});
-
 /**
  * A bolt zapped by the player, as original Rogue's fire_bolt() from the
  * hero: BOLT_LENGTH tiles \`direction\`, bouncing back off walls (a bounce
@@ -49,7 +44,7 @@ const withEvent = (state: GameState, event: GameEvent): GameState => ({
  * (hit_monster()). Coming back at the player, it is dodged with a save
  * against magic or deals 6d6. A strike ends the flight.
  */
-export const applyBolt = (
+export const deriveBoltState = (
 	start: GameState,
 	direction: Direction,
 	kind: BoltKind,
@@ -82,9 +77,9 @@ export const applyBolt = (
 			state = { ...state, rng: save.state };
 			const level =
 				ENEMY_STATS[monster.kind].level + calculateEnemyLevelBonus(state.floor);
-			const name = nameEnemy(state, monster);
+			const name = toEnemyName(state, monster);
 			if (save.value * 100 < calculateMagicSaveChancePercent(level)) {
-				state = withEvent(
+				state = deriveStateWithEvents(
 					{
 						...state,
 						enemies: state.enemies.map((enemy) =>
@@ -93,17 +88,19 @@ export const applyBolt = (
 								: enemy,
 						),
 					},
-					{ type: "bolt-missed", payload: { kind, target: name } },
+					[{ type: "bolt-missed", payload: { kind, target: name } }],
 				);
 				continue;
 			}
 			if (monster.kind === "dragon" && kind === "flame") {
-				return withEvent(state, { type: "bolt-deflected", payload: {} });
+				return deriveStateWithEvents(state, [
+					{ type: "bolt-deflected", payload: {} },
+				]);
 			}
 			const roll = rollBoltDamage(state);
 			const damage =
 				roll.damage + calculateStrengthDamageBonus(state.playerStrength);
-			return applyEnemyHit(roll.state, monster, damage, {
+			return deriveEnemyHitState(roll.state, monster, damage, {
 				type: "bolt-hit",
 				payload: { kind, target: name, damage },
 			});
@@ -124,43 +121,50 @@ export const applyBolt = (
 					sumRingBonus(state.inventory, "protection-ring"),
 				);
 			if (dodges) {
-				state = withEvent(state, { type: "bolt-dodged", payload: { kind } });
+				state = deriveStateWithEvents(state, [
+					{ type: "bolt-dodged", payload: { kind } },
+				]);
 				continue;
 			}
 			const roll = rollBoltDamage(state);
 			const playerHp = roll.state.playerHp - roll.damage;
-			const struck = withEvent(
+			const struck = deriveStateWithEvents(
 				{ ...roll.state, playerHp: Math.max(0, playerHp) },
-				{ type: "player-bolted", payload: { kind, damage: roll.damage } },
+				[{ type: "player-bolted", payload: { kind, damage: roll.damage } }],
 			);
 			return playerHp > 0
 				? struck
-				: withEvent(
-						{ ...struck, status: "dead" },
+				: deriveStateWithEvents({ ...struck, status: "dead" }, [
 						{ type: "player-died", payload: { by: "bolt" } },
-					);
+					]);
 		}
 	}
 	return state;
 };
 
-/** A wand of fire (original Rogue's WS_FIRE): a flame bolt \`direction\` (applyBolt). Zapping it names it. */
-export const applyUseFireWand = (
+/** A wand of fire (original Rogue's WS_FIRE): a flame bolt \`direction\` (deriveBoltState). Zapping it names it. */
+export const deriveUseFireWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState =>
-	direction === undefined ? state : { ...applyBolt(state, direction, "flame") };
+	direction === undefined
+		? state
+		: { ...deriveBoltState(state, direction, "flame") };
 
-/** A wand of cold: a ice bolt `direction` (applyBolt). Zapping it names it. */
-export const applyUseColdWand = (
+/** A wand of cold: a ice bolt `direction` (deriveBoltState). Zapping it names it. */
+export const deriveUseColdWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState =>
-	direction === undefined ? state : { ...applyBolt(state, direction, "ice") };
+	direction === undefined
+		? state
+		: { ...deriveBoltState(state, direction, "ice") };
 
-/** A wand of lightning: a bolt bolt `direction` (applyBolt). Zapping it names it. */
-export const applyUseLightningWand = (
+/** A wand of lightning: a bolt bolt `direction` (deriveBoltState). Zapping it names it. */
+export const deriveUseLightningWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState =>
-	direction === undefined ? state : { ...applyBolt(state, direction, "bolt") };
+	direction === undefined
+		? state
+		: { ...deriveBoltState(state, direction, "bolt") };

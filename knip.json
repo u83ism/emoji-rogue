@@ -2,9 +2,11 @@
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
 		"scripts/check-structure.ts!",
+		"scripts/check-tests.ts!",
 		"scripts/demo-game-end.ts!",
 		"scripts/demo-renderer.ts!",
 		"scripts/generate-catalog.ts!",
+		"scripts/inventory-functions.ts!",
 		"scripts/replay-verify.ts!",
 		"scripts/run-bot.ts!",
 		"scripts/run-with-deadline.ts!",

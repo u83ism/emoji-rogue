@@ -3,15 +3,15 @@ import {
 	calculateMagicSaveChancePercent,
 	MAGIC_MISSILE_DAMAGE_BONUS,
 	MAGIC_MISSILE_DAMAGE_DICE,
-} from "../../balance.js";
-import { applyEnemyHit } from "../../combat/combat.js";
-import { rollDamageDice, rollToHit } from "../../combat/damage.js";
-import { ENEMY_STATS } from "../../enemies/enemyStats.js";
-import { buildEventLog } from "../../events.js";
-import type { Direction, Enemy, GameState } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
-import { calculatePlayerDamageBonus } from "../equipment/equipmentStats.js";
-import { traceFlight } from "../throw.js";
+} from "../../balance.ts";
+import { deriveEnemyHitState } from "../../combat/combat.ts";
+import { rollDamageDice, rollToHit } from "../../combat/damage.ts";
+import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
+import { buildEventLog } from "../../events.ts";
+import type { Direction, Enemy, GameState } from "../../state.ts";
+import { toEnemyName } from "../../vision.ts";
+import { calculatePlayerDamageBonus } from "../equipment/equipmentStats.ts";
+import { traceFlightStop } from "../throw.ts";
 
 /**
  * A wand of slow monster on the nearest visible enemy, as original Rogue's
@@ -19,19 +19,19 @@ import { traceFlight } from "../throw.js";
  * — acting every other move, starting with the next (enemies/turn/enemySpeed.ts).
  * Either way the zap wakes it and breaks a hold (runto()). The bolt flies
  * `direction` (original Rogue's do_zap()) to the first monster or wall
- * (throw.ts's traceFlight); meeting no monster, the charge is spent for
+ * (throw.ts's traceFlightStop); meeting no monster, the charge is spent for
  * nothing. Without a direction it is a no-op — same reference, no turn
  * spent (every wand here does the same). Consumption from inventory happens in the dispatcher
  * (items/use.ts).
  */
-export const applyUseSlowWand = (
+export const deriveUseSlowWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
@@ -69,7 +69,7 @@ export const applyUseSlowWand = (
  * bolt as launched from whatever is wielded). The player does not move; only
  * the caller decides whether the target was even reachable (visible).
  */
-export const applyMagicMissileWandStrike = (
+export const deriveMagicMissileWandStrikeState = (
 	state: GameState,
 	target: Enemy,
 ): GameState => {
@@ -86,7 +86,7 @@ export const applyMagicMissileWandStrike = (
 			events: buildEventLog(state.events, [
 				{
 					type: "magic-missile-vanished",
-					payload: { target: nameEnemy(state, target) },
+					payload: { target: toEnemyName(state, target) },
 				},
 			]),
 		};
@@ -97,34 +97,34 @@ export const applyMagicMissileWandStrike = (
 		MAGIC_MISSILE_DAMAGE_BONUS + calculatePlayerDamageBonus(state),
 		0,
 	);
-	return applyEnemyHit(
+	return deriveEnemyHitState(
 		{ ...state, rng: diceRoll.rng },
 		target,
 		diceRoll.damage,
 		{
 			type: "wand-struck",
-			payload: { target: nameEnemy(state, target), damage: diceRoll.damage },
+			payload: { target: toEnemyName(state, target), damage: diceRoll.damage },
 		},
 	);
 };
 
 /**
  * A magic missile wand fires `direction` at the first monster in the way
- * (applyMagicMissileWandStrike) — aimed like the slow wand.
+ * (deriveMagicMissileWandStrikeState) — aimed like the slow wand.
  */
-export const applyUseMagicMissileWand = (
+export const deriveUseMagicMissileWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
 	}
-	return applyMagicMissileWandStrike(state, target);
+	return deriveMagicMissileWandStrikeState(state, target);
 };
 
 /**
@@ -133,14 +133,14 @@ export const applyUseMagicMissileWand = (
  * hasted — two moves to every one of the player's. Either way it wakes and
  * any hold breaks (runto()).
  */
-export const applyUseHasteMonsterWand = (
+export const deriveUseHasteMonsterWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		/* the bolt met only a wall: the charge is spent all the same */
 		return { ...state };
@@ -169,7 +169,7 @@ export const applyUseHasteMonsterWand = (
 };
 
 /** A wand of nothing (original Rogue's WS_NOP): zapped any way, it only spends a charge — and stays unknown. */
-export const applyUseNothingWand = (
+export const deriveUseNothingWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => (direction === undefined ? state : { ...state });

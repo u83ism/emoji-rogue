@@ -1,14 +1,14 @@
 import { useState } from "react";
 import {
-	asksZapDirection,
 	canThrowItem,
 	filterScrollTargets,
+	hasDirectionPrompt,
 	toDirectedAction,
 	toItemVerbAction,
 	toSelectedHeldItem,
 	toTargetedUseAction,
-} from "../game/inventoryKeymap.js";
-import type { Action, Direction, HeldItem } from "../game/state.js";
+} from "../game/inventoryKeymap.ts";
+import type { Action, Direction, HeldItem } from "../game/state.ts";
 
 /**
  * The inventory overlay's key-handling state machine, extracted out of
@@ -107,7 +107,7 @@ export const useInventoryInteraction = (): InventoryInteraction => {
 			}
 			if (
 				(input === "t" && canThrowItem(selectedItem)) ||
-				(input === "u" && asksZapDirection(selectedItem))
+				(input === "u" && hasDirectionPrompt(selectedItem))
 			) {
 				setPendingDirectionFor(selectedItem);
 				return undefined;

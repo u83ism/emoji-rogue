@@ -20,9 +20,14 @@ description: Spec check → implement → test (if logic involved) → update pr
 4. **Structure check**: run `npm run lint` (which includes `scripts/check-structure.ts`) and act on
    what it reports per `.claude/rules/file-structure.md`: errors must be resolved within this task — by
    splitting, or by a **human-approved** justification (never self-authorized); a folder-limit error means
-   proposing a domain split for the human to ratify. Hints are worth mentioning in the completion report.
-   (This step exists because 50 milestones of "append one branch per feature" quietly grew
-   `advanceTurn.ts` to 805 lines before anyone checked.)
+   proposing a domain split for the human to ratify. A full folder that keeps a new file out of the
+   folder it belongs in counts as the same error: stop and propose, never place the file elsewhere
+   (rule in `file-structure.md`). Every hint shown for the files being changed must be
+   listed in the completion report, each with a one-line verdict: split now (by responsibility, not to
+   get under a number), or keep as is and why. (This step exists because 50 milestones of "append one
+   branch per feature" quietly grew `advanceTurn.ts` to 805 lines before anyone checked. The hint verdicts
+   were added 2026-12-04: a hint that only "deserved a mention" was silently passed over, while errors
+   were always reported — docs/review-2026-12-04-architecture.md. Unverified whether this works.)
 5. **Update progress docs**: update `docs/tasks/game.md` to check off the completed item(s) and note any
    new follow-up tasks discovered along the way. Once a milestone is complete, move its whole section
    verbatim to the end of `docs/tasks/game-history.md`, leaving `game.md` with only the design policy,

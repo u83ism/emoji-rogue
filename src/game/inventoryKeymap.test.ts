@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { INVENTORY_CAPACITY } from "./balance.js";
+import { INVENTORY_CAPACITY } from "./balance.ts";
 import {
-	asksZapDirection,
 	canThrowItem,
 	filterScrollTargets,
+	hasDirectionPrompt,
 	toDirectedAction,
 	toInventoryLetter,
 	toItemVerbAction,
 	toSelectedHeldItem,
 	toTargetedUseAction,
-} from "./inventoryKeymap.js";
-import type { HeldItem } from "./state.js";
+} from "./inventoryKeymap.ts";
+import type { HeldItem } from "./state.ts";
 
 const potion = (itemId: number): HeldItem => ({ itemId, kind: "heal-potion" });
 const weapon = (itemId: number): HeldItem => ({
@@ -167,11 +167,11 @@ describe("throwing from the verb prompt", () => {
 	});
 });
 
-describe("asksZapDirection", () => {
+describe("hasDirectionPrompt", () => {
 	it("asks a wand which way to zap, building a use-item with that direction", () => {
 		const wand: HeldItem = { itemId: 4, kind: "slow-wand", charges: 3 };
-		expect(asksZapDirection(wand)).toBe(true);
-		expect(asksZapDirection(potion(1))).toBe(false);
+		expect(hasDirectionPrompt(wand)).toBe(true);
+		expect(hasDirectionPrompt(potion(1))).toBe(false);
 		expect(toDirectedAction(wand, "northeast")).toEqual({
 			type: "use-item",
 			payload: { itemId: 4, direction: "northeast" },

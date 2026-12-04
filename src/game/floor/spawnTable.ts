@@ -1,4 +1,4 @@
-import type { ItemKind } from "../events.js";
+import type { ItemKind } from "../events.ts";
 
 /**
  * Original Rogue's item tables (extern.c), as new_thing() draws from them:

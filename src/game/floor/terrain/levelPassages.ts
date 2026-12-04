@@ -1,6 +1,6 @@
-import type { Rng } from "../../../rng.js";
-import type { Position } from "../../state.js";
-import { LEVEL_CELLS, type PlannedRoom, rollRogue } from "./levelRooms.js";
+import type { Rng } from "../../../rng.ts";
+import type { Position } from "../../state.ts";
+import { LEVEL_CELLS, type PlannedRoom, rollRogue } from "./levelRooms.ts";
 
 // Original Rogue 5.4's passages.c: do_passages() joins the nine cells
 // (levelRooms.ts) with a spanning tree plus 0 to 4 extra passages; conn()
@@ -140,7 +140,7 @@ export const drawLevelPassages = (
 ): readonly Position[] => {
 	const tiles: Position[] = [];
 	const joined = new Set<string>();
-	const pairKey = (cellA: number, cellB: number): string =>
+	const encodePairKey = (cellA: number, cellB: number): string =>
 		`${Math.min(cellA, cellB)}-${Math.max(cellA, cellB)}`;
 	/* the rnd(++j) == 0 pick: each eligible neighbour equally likely */
 	const pickNeighbour = (
@@ -158,7 +158,7 @@ export const drawLevelPassages = (
 	};
 	const join = (cellA: number, cellB: number): void => {
 		tiles.push(...drawPassage(rng, rooms, cellA, cellB));
-		joined.add(pairKey(cellA, cellB));
+		joined.add(encodePairKey(cellA, cellB));
 	};
 
 	let from = rollRogue(rng, LEVEL_CELLS);
@@ -178,7 +178,7 @@ export const drawLevelPassages = (
 		const cell = rollRogue(rng, LEVEL_CELLS);
 		const next = pickNeighbour(
 			cell,
-			(neighbour) => !joined.has(pairKey(cell, neighbour)),
+			(neighbour) => !joined.has(encodePairKey(cell, neighbour)),
 		);
 		if (next !== undefined) {
 			join(cell, next);

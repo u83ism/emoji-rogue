@@ -1,15 +1,20 @@
-import type { RngState } from "../../rng.js";
-import { rollDamageDice, rollToHit } from "../combat/damage.js";
-import { calculateEnemyHitChancePercent } from "../combat/hitChance.js";
-import { isStrengthSustained, resolvePoisonDrain } from "../combat/strength.js";
-import type { EnemyKind, EnemyName, GameEvent } from "../events.js";
-import { resolveArmorRust } from "../items/equipment/armorRust.js";
-import type { Enemy, HeldItem } from "../state.js";
+import type { RngState } from "../../rng.ts";
+import { rollDamageDice, rollToHit } from "../combat/damage.ts";
+import { calculateEnemyHitChancePercent } from "../combat/hitChance.ts";
+import { derivePoisonDrain, isStrengthSustained } from "../combat/strength.ts";
 import {
-	resolveVitalityDrain,
+	type EnemyKind,
+	type EnemyName,
+	type GameEvent,
+	withEvents,
+} from "../events.ts";
+import { deriveArmorRust } from "../items/equipment/armorRust.ts";
+import type { Enemy, HeldItem } from "../state.ts";
+import {
+	deriveVitalityDrainResult,
 	type VitalityDrainerKind,
-} from "./abilities/vitalityDrain.js";
-import { ENEMY_STATS } from "./enemyStats.js";
+} from "./abilities/vitalityDrain.ts";
+import { ENEMY_STATS } from "./enemyStats.ts";
 
 /** The player's side of an enemy attack: everything a hit or a kind's on-hit effect can change. */
 export interface AttackTarget {
@@ -24,7 +29,7 @@ export interface AttackTarget {
 	readonly levelBonus?: number;
 	/** GameState.playerRunFlag — off, every attack gets NOT_RUNNING_HIT_BONUS. Absent counts as on. */
 	readonly playerRunFlag?: boolean;
-	/** How the log names the attacker (vision.ts's nameEnemy). Absent, by its kind. */
+	/** How the log names the attacker (vision.ts's toEnemyName). Absent, by its kind. */
 	readonly attackerName?: EnemyName;
 }
 
@@ -48,11 +53,8 @@ interface OnHit {
 }
 type OnHitEffect = (enemy: Enemy, hit: OnHit) => OnHit;
 
-const withEvent = (hit: OnHit, event: GameEvent | undefined): OnHit =>
-	event === undefined ? hit : { ...hit, events: [...hit.events, event] };
-
 const drainVitality = (kind: VitalityDrainerKind, hit: OnHit): OnHit => {
-	const drain = resolveVitalityDrain(kind, hit.target);
+	const drain = deriveVitalityDrainResult(kind, hit.target);
 	return {
 		...hit,
 		target: { ...hit.target, ...drain.target },
@@ -69,25 +71,25 @@ const drainVitality = (kind: VitalityDrainerKind, hit: OnHit): OnHit => {
 const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
 	/* rusts the worn armor — or logs that its protection blocked the rust */
 	aquator: (_enemy, hit) => {
-		const rust = resolveArmorRust(hit.target.inventory);
-		return withEvent(
+		const rust = deriveArmorRust(hit.target.inventory);
+		return withEvents(
 			{ ...hit, target: { ...hit.target, inventory: rust.inventory } },
-			rust.event,
+			rust.event === undefined ? [] : [rust.event],
 		);
 	},
 	/* sometimes takes max HP for good — vitalityDrain.ts */
 	vampire: (_enemy, hit) => drainVitality("vampire", hit),
 	/* sometimes takes a level and max HP for good — vitalityDrain.ts */
 	wraith: (_enemy, hit) => drainVitality("wraith", hit),
-	/* original Rogue's rattlesnake: a poisoned sting — strength.ts's resolvePoisonDrain */
+	/* original Rogue's rattlesnake: a poisoned sting — strength.ts's derivePoisonDrain */
 	scorpion: (_enemy, hit) => {
-		const drain = resolvePoisonDrain(
+		const drain = derivePoisonDrain(
 			hit.target.playerStrength,
 			hit.target.playerLevel,
 			hit.target.rng,
 			isStrengthSustained(hit.target.inventory),
 		);
-		return withEvent(
+		return withEvents(
 			{
 				...hit,
 				target: {
@@ -97,11 +99,13 @@ const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
 				},
 			},
 			drain.strengthLost > 0
-				? {
-						type: "player-strength-drained",
-						payload: { strengthLost: drain.strengthLost },
-					}
-				: undefined,
+				? [
+						{
+							type: "player-strength-drained",
+							payload: { strengthLost: drain.strengthLost },
+						},
+					]
+				: [],
 		);
 	},
 };
@@ -118,7 +122,7 @@ const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
  * `landed` (adjacentAction.ts); the venus-flytrap and the ice monster
  * never come here — their turn next to the player is their own.
  */
-export const resolveEnemyAttack = (
+export const deriveEnemyAttackResult = (
 	enemy: Enemy,
 	enemyHp: number,
 	target: AttackTarget,

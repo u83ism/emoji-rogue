@@ -1,8 +1,8 @@
-import { err, ok, type Result } from "../../result.js";
-import type { RngState } from "../../rng.js";
-import { PLAYER_MAX_FOOD, STARVATION_TURNS } from "../balance.js";
-import { STRENGTH_MAX, STRENGTH_MIN } from "../combat/strength.js";
-import { XEROC_DISGUISES } from "../enemies/abilities/xerocDisguise.js";
+import { err, ok, type Result } from "../../result.ts";
+import type { RngState } from "../../rng.ts";
+import { PLAYER_MAX_FOOD, STARVATION_TURNS } from "../balance.ts";
+import { STRENGTH_MAX, STRENGTH_MIN } from "../combat/strength.ts";
+import { XEROC_DISGUISES } from "../enemies/abilities/xerocDisguise.ts";
 import type {
 	DungeonRoom,
 	Enemy,
@@ -13,12 +13,12 @@ import type {
 	Position,
 	SensedItem,
 	Trap,
-} from "../state.js";
-import { HUNGER_STAGES } from "../turnEnd/hunger.js";
-import { isAppearances } from "./appearanceCheck.js";
-import { findMisplacedField } from "./crossFieldChecks.js";
-import { isGameEvent } from "./eventPayloads.js";
-import { checkFloorItem, checkHeldItem } from "./itemChecks.js";
+} from "../state.ts";
+import { HUNGER_STAGES } from "../turnEnd/hunger.ts";
+import { isAppearances } from "./appearanceCheck.ts";
+import { findMisplacedField } from "./crossFieldChecks.ts";
+import { isGameEvent } from "./eventPayloads.ts";
+import { checkFloorItem, checkHeldItem } from "./itemChecks.ts";
 import {
 	isBooleanValue,
 	isEnemyKind,
@@ -26,7 +26,7 @@ import {
 	isItemKind,
 	isOneOf,
 	isTrapKind,
-} from "./primitives.js";
+} from "./primitives.ts";
 import {
 	arrayOf,
 	type Check,
@@ -38,7 +38,7 @@ import {
 	optional,
 	orUndefined,
 	refine,
-} from "./schema.js";
+} from "./schema.ts";
 
 const flag = guarded(isBooleanValue);
 const count = integer({ min: 0 });

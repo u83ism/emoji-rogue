@@ -1,7 +1,7 @@
-import { type ItemKind, isRingKind, type RingKind } from "../game/events.js";
-import { WEAPON_STATS } from "../game/items/equipment/equipmentKinds.js";
-import { calculateArmorClass } from "../game/items/equipment/equipmentStats.js";
-import type { GameState, HeldItem } from "../game/state.js";
+import { type ItemKind, isRingKind, type RingKind } from "../game/events.ts";
+import { WEAPON_STATS } from "../game/items/equipment/equipmentKinds.ts";
+import { calculateArmorClass } from "../game/items/equipment/equipmentStats.ts";
+import type { GameState, HeldItem } from "../game/state.ts";
 
 type WeaponItem = Extract<HeldItem, { kind: "weapon" }>;
 type ArmorItem = Extract<HeldItem, { kind: "armor" }>;
@@ -34,7 +34,7 @@ const RING_PREFERENCE_ORDER: readonly ItemKind[] = [
 ];
 
 /** A weapon's average damage per hit (dice mean + its own damageBonus) plus its hitBonus — a rough single score, good enough to rank a long sword over a dagger. */
-const scoreWeapon = (weapon: WeaponItem): number => {
+const calculateWeaponScore = (weapon: WeaponItem): number => {
 	const dice = WEAPON_STATS[weapon.weaponKind].damageDice;
 	return (
 		(dice.count * (dice.sides + 1)) / 2 + weapon.damageBonus + weapon.hitBonus
@@ -42,7 +42,8 @@ const scoreWeapon = (weapon: WeaponItem): number => {
 };
 
 /** Higher is better: the negated armor class the armor gives. */
-const scoreArmor = (armor: ArmorItem): number => -calculateArmorClass(armor);
+const calculateArmorScore = (armor: ArmorItem): number =>
+	-calculateArmorClass(armor);
 
 /**
  * The itemId of a weapon worth equipping this turn, if any: the best-scoring
@@ -51,7 +52,7 @@ const scoreArmor = (armor: ArmorItem): number => -calculateArmorClass(armor);
  * than being consumed (see items/equipment/equipment.ts), so blindly re-using an
  * already-equipped one would unequip it instead of helping.
  */
-export const decideWeaponToEquip = (
+export const pickWeaponToEquip = (
 	state: GameState,
 	disabledKinds: ReadonlySet<ItemKind>,
 ): number | undefined => {
@@ -66,14 +67,16 @@ export const decideWeaponToEquip = (
 	}
 	const bestUnequipped = weapons
 		.filter((weapon) => !weapon.equipped)
-		.sort((left, right) => scoreWeapon(right) - scoreWeapon(left))
+		.sort(
+			(left, right) => calculateWeaponScore(right) - calculateWeaponScore(left),
+		)
 		.at(0);
 	if (bestUnequipped === undefined) {
 		return undefined;
 	}
 	if (
 		equipped !== undefined &&
-		scoreWeapon(equipped) >= scoreWeapon(bestUnequipped)
+		calculateWeaponScore(equipped) >= calculateWeaponScore(bestUnequipped)
 	) {
 		return undefined;
 	}
@@ -81,12 +84,12 @@ export const decideWeaponToEquip = (
 };
 
 /**
- * Same idea as decideWeaponToEquip, ranking by the armor class each armor
+ * Same idea as pickWeaponToEquip, ranking by the armor class each armor
  * gives — except that armor cannot be put on over armor (original Rogue's
  * wear()), so a better one first takes the worn one off: this returns the
  * worn armor's itemId, and the next turn's call the better one's.
  */
-export const decideArmorToEquip = (
+export const pickArmorToEquip = (
 	state: GameState,
 	disabledKinds: ReadonlySet<ItemKind>,
 ): number | undefined => {
@@ -100,14 +103,16 @@ export const decideArmorToEquip = (
 	}
 	const bestUnequipped = armors
 		.filter((armor) => !armor.equipped)
-		.sort((left, right) => scoreArmor(right) - scoreArmor(left))
+		.sort(
+			(left, right) => calculateArmorScore(right) - calculateArmorScore(left),
+		)
 		.at(0);
 	if (bestUnequipped === undefined) {
 		return undefined;
 	}
 	if (
 		equipped !== undefined &&
-		scoreArmor(equipped) >= scoreArmor(bestUnequipped)
+		calculateArmorScore(equipped) >= calculateArmorScore(bestUnequipped)
 	) {
 		return undefined;
 	}
@@ -121,7 +126,7 @@ export const decideArmorToEquip = (
  * kind already worn. The bot reads the real kind and curse off the state,
  * so it never risks an unknown ring.
  */
-export const decideRingToEquip = (
+export const pickRingToEquip = (
 	state: GameState,
 	disabledKinds: ReadonlySet<ItemKind>,
 ): number | undefined => {

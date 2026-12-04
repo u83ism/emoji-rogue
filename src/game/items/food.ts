@@ -1,13 +1,13 @@
-import { stepUniform } from "../../rng.js";
+import { stepUniform } from "../../rng.ts";
 import {
 	FOOD_AWFUL_CHANCE_PERCENT,
 	FOOD_RATION_RESTORE_MAX,
 	FOOD_RATION_RESTORE_MIN,
 	PLAYER_MAX_FOOD,
-} from "../balance.js";
-import { applyExperienceGain } from "../combat/experience.js";
-import { buildEventLog, type FoodKind } from "../events.js";
-import type { GameState } from "../state.js";
+} from "../balance.ts";
+import { deriveExperienceGainState } from "../combat/experience.ts";
+import { buildEventLog, type FoodKind } from "../events.ts";
+import type { GameState } from "../state.ts";
 
 /**
  * Eating a food ration or the fruit, as in original Rogue's eat(): a starving stomach
@@ -19,7 +19,10 @@ import type { GameState } from "../state.js";
  * check_level()). Consumption from inventory happens in the dispatcher
  * (items/use.ts).
  */
-export const applyUseFood = (state: GameState, kind: FoodKind): GameState => {
+export const deriveUseFoodState = (
+	state: GameState,
+	kind: FoodKind,
+): GameState => {
 	const roll = stepUniform(state.rng);
 	const restoreAmount =
 		FOOD_RATION_RESTORE_MIN +
@@ -48,5 +51,5 @@ export const applyUseFood = (state: GameState, kind: FoodKind): GameState => {
 			},
 		]),
 	};
-	return awful ? applyExperienceGain(eaten, 1) : eaten;
+	return awful ? deriveExperienceGainState(eaten, 1) : eaten;
 };

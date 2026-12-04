@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { parseTerminalProfile } from "../../renderer/index.ts";
+import { parseSeedArgument } from "../cliArgs.ts";
+import {
+	loadPlayerName,
+	loadRanking,
+	savePlayerName,
+	saveRanking,
+} from "../ranking/rankingFile.ts";
+import { saveReplay } from "../replayFile.ts";
+import {
+	deleteSavedGame,
+	loadSavedGameState,
+	saveGameState,
+} from "../saveFile.ts";
+import type { Platform } from "./platform.ts";
+
+// The CLI's Platform: the terminal app's effects land in files under
+// ~/.emoji-rogue/, and leaving ends the process. Split out of main.tsx
+// (2026-12-04) so it can be tested without starting the app; building it
+// touches nothing — only calling its functions does.
+
+/**
+ * The CLI's Platform for this command line (`argv` without node and the
+ * script) and `TERM_PROGRAM`. `licenseUrl` comes from main.tsx: src/main.tsx
+ * and dist/main.mjs both sit one folder below license.txt, which this file does not.
+ */
+export const buildCliPlatform = (
+	argv: readonly string[],
+	termProgram: string | undefined,
+	licenseUrl: URL,
+): Platform => ({
+	terminalProfile: parseTerminalProfile(termProgram),
+	seed: parseSeedArgument(argv),
+	loadSave: () => loadSavedGameState(),
+	saveGame: (state) => saveGameState(state),
+	deleteSave: () => deleteSavedGame(),
+	saveReplay: (replay) => saveReplay(replay),
+	leaveTo: "exit",
+	readLicenseText: () => readFileSync(licenseUrl, "utf8"),
+	loadPlayerName: () => loadPlayerName(),
+	savePlayerName: (name) => savePlayerName(name),
+	loadRanking: () => loadRanking(),
+	saveRanking: (ranking) => saveRanking(ranking),
+});

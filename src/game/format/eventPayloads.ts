@@ -1,10 +1,10 @@
-import { type GameEvent, WEAPON_KIND_VALUES } from "../events.js";
+import { type GameEvent, WEAPON_KIND_VALUES } from "../events.ts";
 import {
 	emptyPayload,
 	ITEM_EVENT_PAYLOAD_VALIDATORS,
 	isItemEventPayload,
 	type PayloadValidator,
-} from "./itemEventPayloads.js";
+} from "./itemEventPayloads.ts";
 import {
 	isDeathCause,
 	isEnemyKind,
@@ -14,7 +14,7 @@ import {
 	isPositiveInteger,
 	isRecord,
 	isTrapKind,
-} from "./primitives.js";
+} from "./primitives.ts";
 
 const isBoltKind = (value: unknown): boolean =>
 	value === "bolt" || value === "flame" || value === "ice";

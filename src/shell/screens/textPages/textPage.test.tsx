@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { TextPage } from "./textPage.js";
+import { TextPage } from "./textPage.tsx";
 
 describe("TextPage", () => {
 	it("draws the title with its page label, the lines with their glyphs, and the footer", () => {

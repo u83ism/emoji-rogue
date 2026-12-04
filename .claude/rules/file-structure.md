@@ -5,7 +5,11 @@
 - Split a file once it holds more than one responsibility, regardless of line count.
 - If a file exports 3 or more things, consider whether it should be split.
 - One test file per source file, colocated: `foo.ts` → `foo.test.ts` in the same directory (not a separate
-  `tests/` tree).
+  `tests/` tree). Enforced by `scripts/check-tests.ts` (in `npm run lint`, 2026-12-04): a source file that
+  contains any function needs its own test — including one split out of a larger file, which used to go
+  without (docs/review-2026-12-04-architecture.md). Files with no function (types, re-export barrels, data
+  tables) are exempt by construction. Anything else is allowed only with a human-approved
+  `test-exception: <reason>` comment in its first lines — never written by AI on its own.
 
 ## Enforcement: justification-based lint
 
@@ -18,6 +22,14 @@
 - **AI must never write a justification on its own.** A justification records a human decision; getting one
   means proposing the alternatives (split vs. keep) and letting the human choose. Keeping things as they
   are is a legitimate outcome — folder splits cost import churn and are not automatically better.
+- **A full folder is an error even before it overflows.** When a new file belongs in a folder that is
+  already at the limit, do not put it somewhere else to stay under 15 — stop and treat it exactly like
+  the folder-limit error: propose the split (or keeping flat with a recorded exception) per the next
+  section. Placing it elsewhere is the cheapest way around the limit and no lint can see it: on
+  2026-11-16 `throw.ts` went to `src/game/` because `items/` held 15 files; the AI noted this in the
+  commit body and moved on, and it stayed misplaced until the 2026-11-21 audit. An import-affinity check
+  was tried as a detector and failed (docs/review-2026-12-04-architecture.md), so this rests on the AI
+  stopping, not on the lint.
 
 ## Folder splits are domain modeling — propose, never do unilaterally
 

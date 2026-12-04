@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type GameEvent, IDENTIFIABLE_ITEM_KINDS } from "../game/events.js";
-import { formatEvent } from "./eventMessages.js";
+import { type GameEvent, IDENTIFIABLE_ITEM_KINDS } from "../game/events.ts";
+import { formatEvent } from "./eventMessages.ts";
 
 describe("formatEvent", () => {
 	it("turns every event kind into a Japanese log line", () => {

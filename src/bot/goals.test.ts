@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
 	INVENTORY_CAPACITY,
 	PLAYER_HUNGER_WARNING_THRESHOLD,
-} from "../game/balance.js";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { GameState, Item } from "../game/state.js";
-import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.js";
+} from "../game/balance.ts";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { GameState, Item } from "../game/state.ts";
+import { chooseGoal, findSecretSearchStep, isGoalStillValid } from "./goals.ts";
 
 const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 
@@ -165,7 +165,7 @@ describe("isGoalStillValid", () => {
 	});
 });
 
-describe("decideSecretSearch", () => {
+describe("findSecretSearchStep", () => {
 	/* a 9x5 arena, the player at (4,2) */
 	it("searches next to a secret tile, walks toward a farther one, and gives up with none", () => {
 		const arena = buildArenaGameState(9, 5, 1);
@@ -174,10 +174,10 @@ describe("decideSecretSearch", () => {
 			hiddenTiles: [{ x: 4, y: 0, kind: "door" as const }],
 		};
 		/* (4,0) is two rows up: step north first */
-		expect(decideSecretSearch(near)).toEqual({ x: 4, y: 1 });
-		expect(decideSecretSearch({ ...near, player: { x: 4, y: 1 } })).toBe(
+		expect(findSecretSearchStep(near)).toEqual({ x: 4, y: 1 });
+		expect(findSecretSearchStep({ ...near, player: { x: 4, y: 1 } })).toBe(
 			"search",
 		);
-		expect(decideSecretSearch(arena)).toBeUndefined();
+		expect(findSecretSearchStep(arena)).toBeUndefined();
 	});
 });

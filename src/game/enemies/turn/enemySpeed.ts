@@ -1,11 +1,11 @@
-import type { Enemy, EnemySpeed, GameState } from "../../state.js";
-import {
-	type EnemyActionResult,
-	type EnemyActor,
-	type EnemyTurnProgress,
-	resolveEnemyAction,
-} from "./action.js";
-import { canFlyAgain } from "./enemyFlight.js";
+import type { Enemy, EnemySpeed, GameState } from "../../state.ts";
+import { deriveEnemyActionResult } from "./action.ts";
+import { canFlyAgain } from "./enemyFlight.ts";
+import type {
+	EnemyActionResult,
+	EnemyActor,
+	EnemyTurnProgress,
+} from "./enemyTurnTypes.ts";
 
 /** Whether the enemy's turn is over early — it fled the floor, or the player is dead. */
 const isTurnOver = (result: EnemyActionResult): boolean =>
@@ -37,16 +37,16 @@ export interface EnemyTurnResult extends EnemyActionResult {
  * — which for a slowed flier flips its turn back, so it ends up acting
  * every turn while far away, as in the original. The turn stops early
  * once the enemy flees or the player dies. See action.ts's
- * resolveEnemyAction for what one action is.
+ * deriveEnemyActionResult for what one action is.
  */
-export const resolveEnemyTurnActions = (
+export const deriveEnemyTurnResult = (
 	state: GameState,
 	enemy: Enemy,
 	progress: EnemyTurnProgress,
 	occupied: ReadonlySet<string>,
 ): EnemyTurnResult => {
 	const act = (from: EnemyActionResult): EnemyActionResult =>
-		resolveEnemyAction(state, enemy, from.actor, from.progress, occupied);
+		deriveEnemyActionResult(state, enemy, from.actor, from.progress, occupied);
 	const move = (from: EnemyTurnResult): EnemyTurnResult => {
 		const first = from.speed === "slowed-resting" ? from : act(from);
 		const second =

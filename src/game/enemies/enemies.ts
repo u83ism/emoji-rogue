@@ -1,34 +1,34 @@
-import { encodePointKey } from "../../pointkey.js";
-import { createRng } from "../../rng.js";
-import { applyEnemyHit } from "../combat/combat.js";
-import { buildEventLog } from "../events.js";
-import type { Enemy, GameState } from "../state.js";
-import { findRoomAt } from "../vision.js";
-import { isHeldByFlytrap } from "./abilities/flytrapHold.js";
+import { encodePointKey } from "../../pointkey.ts";
+import { createRng } from "../../rng.ts";
+import { deriveEnemyHitState } from "../combat/combat.ts";
+import { buildEventLog } from "../events.ts";
+import type { Enemy, GameState } from "../state.ts";
+import { findRoomAt } from "../vision.ts";
+import { isHeldByFlytrap } from "./abilities/flytrapHold.ts";
 import {
-	mergeXerocUnmasking,
+	deriveXerocRevealResult,
 	removeDisguise,
-} from "./abilities/xerocDisguise.js";
-import { applyEnemyPickups, findItemGoal } from "./enemyPack.js";
-import type { EnemyTurnProgress, FlameStrike } from "./turn/action.js";
-import { resolveEnemyTurnActions } from "./turn/enemySpeed.js";
+} from "./abilities/xerocDisguise.ts";
+import { deriveEnemyPickupsState, findItemGoal } from "./enemyPack.ts";
+import { deriveEnemyTurnResult } from "./turn/enemySpeed.ts";
+import type { EnemyTurnProgress, FlameStrike } from "./turn/enemyTurnTypes.ts";
 
 /**
  * One turn for every enemy, in array order. A sleeping enemy does nothing —
  * what wakes one is wakeMonster.ts (and attacks, wands, scrolls). An awake
  * one takes one action per turn —
  * what that action is (attack, steal and flee, chase, wander, a kind's own
- * special case) lives in action.ts's resolveEnemyAction. The flying kinds
+ * special case) lives in action.ts's deriveEnemyActionResult. The flying kinds
  * (bat, kestrel, griffin) take a second action while they are still away
  * from the player after the first, and from HASTED_ENEMY_FLOOR down every
  * monster acts twice per move, a slowed one every other move (enemySpeed.ts).
  * A held enemy (hold monster scroll) does nothing at all. No kind heals itself between hits: original Rogue's
  * ISREGEN flag (griffin, troll, vampire) only feeds the player-side status
  * display, never an enemy heal. The player's HP reaching zero ends the run; the enemies
- * after that one still take their turn, but resolveEnemyAction's attack
+ * after that one still take their turn, but deriveEnemyActionResult's attack
  * path stops rolling against a dead player.
  */
-export const advanceEnemies = (state: GameState): GameState => {
+export const deriveEnemyTurnState = (state: GameState): GameState => {
 	if (state.enemies.length === 0) {
 		return state.flytrapHoldDamage === 0
 			? state
@@ -83,14 +83,14 @@ export const advanceEnemies = (state: GameState): GameState => {
 			keep(enemy, enemy);
 			continue;
 		}
-		const result = resolveEnemyTurnActions(
+		const result = deriveEnemyTurnResult(
 			state,
 			enemy,
 			{ ...progress, playerAttacked: false },
 			occupied,
 		);
 		const actor = result.actor;
-		const unmasked = mergeXerocUnmasking(
+		const unmasked = deriveXerocRevealResult(
 			state,
 			enemy,
 			progress,
@@ -131,8 +131,8 @@ export const advanceEnemies = (state: GameState): GameState => {
 		);
 	}
 
-	return applyEnemyPickups(
-		applyFlameStrikes(
+	return deriveEnemyPickupsState(
+		deriveFlameStrikesState(
 			{
 				...state,
 				playerHp: Math.max(0, progress.playerHp),
@@ -168,10 +168,10 @@ export const advanceEnemies = (state: GameState): GameState => {
 /**
  * The monsters a dragon's flame struck this turn take their 6d6 as a hit
  * of the player's (original Rogue's hit_monster() — experience, drops, the
- * glowing hands and all; combat.ts's applyEnemyHit). `sources` lines up
+ * glowing hands and all; combat.ts's deriveEnemyHitState). `sources` lines up
  * with the enemies after the loop; a struck one that fled is spared.
  */
-const applyFlameStrikes = (
+const deriveFlameStrikesState = (
 	state: GameState,
 	strikes: readonly FlameStrike[],
 	sources: readonly Enemy[],
@@ -185,7 +185,7 @@ const applyFlameStrikes = (
 			continue;
 		}
 		const before = current.enemies.length;
-		current = applyEnemyHit(current, target, strike.damage, {
+		current = deriveEnemyHitState(current, target, strike.damage, {
 			type: "enemy-flamed",
 			payload: { target: strike.name, damage: strike.damage },
 		});

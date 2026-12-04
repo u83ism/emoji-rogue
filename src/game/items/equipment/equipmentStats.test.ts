@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { UNARMED_DAMAGE_DICE, UNARMORED_ARMOR_CLASS } from "../../balance.js";
-import { calculateStrengthDamageBonus } from "../../combat/strength.js";
-import type { ArmorKind, WeaponKind } from "../../events.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { HeldItem } from "../../state.js";
+import { UNARMED_DAMAGE_DICE, UNARMORED_ARMOR_CLASS } from "../../balance.ts";
+import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
+import type { ArmorKind, WeaponKind } from "../../events.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { HeldItem } from "../../state.ts";
 import {
 	calculatePlayerArmorClass,
 	calculatePlayerDamageBonus,
 	calculatePlayerDamageDice,
 	calculatePlayerDefense,
 	calculatePlayerHitBonus,
-} from "./equipmentStats.js";
+} from "./equipmentStats.ts";
 
 const weaponOf = (
 	weaponKind: WeaponKind,

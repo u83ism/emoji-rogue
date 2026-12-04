@@ -1,10 +1,10 @@
-import { at } from "../indexing.js";
-import { type ItemKind, isWandKind } from "./events.js";
+import { at } from "../indexing.ts";
+import { type ItemKind, isWandKind } from "./events.ts";
 import {
 	IDENTIFY_SCROLL_TARGETS,
 	isIdentifyScrollKind,
-} from "./items/scrolls/identifyScrolls.js";
-import type { Action, Direction, HeldItem } from "./state.js";
+} from "./items/scrolls/identifyScrolls.ts";
+import type { Action, Direction, HeldItem } from "./state.ts";
 
 /**
  * Selection letters for inventory rows, in assignment order: all of a-z, one
@@ -80,7 +80,7 @@ export const toItemVerbAction = (
 };
 
 /** Whether using `item` (`u`) first asks which way — a wand, as original Rogue's do_zap(). */
-export const asksZapDirection = (item: HeldItem): boolean =>
+export const hasDirectionPrompt = (item: HeldItem): boolean =>
 	isWandKind(item.kind);
 
 /** The action for `item` toward `direction` — the direction-prompt follow-up: a wand's zap (`u`), any other item's throw (`t`). */
@@ -88,7 +88,7 @@ export const toDirectedAction = (
 	item: HeldItem,
 	direction: Direction,
 ): Action =>
-	asksZapDirection(item)
+	hasDirectionPrompt(item)
 		? { type: "use-item", payload: { itemId: item.itemId, direction } }
 		: { type: "throw-item", payload: { itemId: item.itemId, direction } };
 

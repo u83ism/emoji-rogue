@@ -4,33 +4,32 @@
 // embedder has a single import source instead of reaching into src/game/'s
 // internals or past it into the shell-facing i18n module.
 
-export type { Cell } from "../renderer/index.js";
-export { buildCatalogMarkdown } from "../shell/catalog/catalog.js";
-export { buildCatalogHtml } from "../shell/catalog/catalogHtml.js";
-export { formatEvent } from "../shell/eventMessages.js";
-export { resolveItemDisplayName } from "../shell/gameNames.js";
+export type { Cell } from "../renderer/index.ts";
+export { buildCatalogMarkdown } from "../shell/catalog/catalog.ts";
+export { buildCatalogHtml } from "../shell/catalog/catalogHtml.ts";
+export { formatEvent } from "../shell/eventMessages.ts";
+export { formatItemDisplayName } from "../shell/gameNames.ts";
 export {
 	formatHeldItemLabel,
 	formatInventoryTitle,
+	formatItemVerbPrompt,
 	formatPlayerStrength,
-	resolveItemVerbPrompt,
-} from "../shell/inventoryLabels.js";
+} from "../shell/inventoryLabels.ts";
 export {
+	formatStairsHint,
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
-	resolveStairsHint,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
-} from "../shell/systemMessages.js";
-export { advanceTurn } from "./advanceTurn.js";
+} from "../shell/systemMessages.ts";
 export {
 	AMULET_FLOOR,
 	PLAYER_HUNGER_WARNING_THRESHOLD,
 	PLAYER_MAX_FOOD,
 	PLAYER_MAX_HP,
 	PLAYER_WEAK_THRESHOLD,
-} from "./balance.js";
-export { buildFrameGrid } from "./emoji/frame.js";
+} from "./balance.ts";
+export { buildFrameGrid } from "./emoji/frame.ts";
 export {
 	BLINDNESS_GLYPH,
 	CONFUSION_GLYPH,
@@ -38,35 +37,36 @@ export {
 	HALLUCINATION_GLYPH,
 	LEVITATION_GLYPH,
 	PARALYSIS_GLYPH,
-} from "./emoji/glyphs.js";
-export type { EnemyKind, GameEvent, ItemKind } from "./events.js";
-export type { Replay } from "./format/replay.js";
-export { buildReplayGameState } from "./format/replay.js";
-export type { ReplayFileError } from "./format/replayFormat.js";
-export { parseReplayFileContent } from "./format/replayFormat.js";
-export type { SaveFileError } from "./format/saveFormat.js";
+} from "./emoji/glyphs.ts";
+export type { EnemyKind, GameEvent, ItemKind } from "./events.ts";
+export type { Replay } from "./format/replay.ts";
+export { buildReplayGameState } from "./format/replay.ts";
+export type { ReplayFileError } from "./format/replayFormat.ts";
+export { parseReplayFileContent } from "./format/replayFormat.ts";
+export type { SaveFileError } from "./format/saveFormat.ts";
 export {
 	buildSaveFileContent,
 	parseSaveFileContent,
-} from "./format/saveFormat.js";
+} from "./format/saveFormat.ts";
 export {
 	buildArenaGameState,
 	buildDungeonGameState,
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
-} from "./initialState.js";
+} from "./initialState.ts";
 export {
-	asksZapDirection,
 	canThrowItem,
 	filterScrollTargets,
+	hasDirectionPrompt,
 	toDirectedAction,
 	toInventoryLetter,
 	toItemVerbAction,
 	toSelectedHeldItem,
 	toTargetedUseAction,
-} from "./inventoryKeymap.js";
-export { calculatePlayerDefense } from "./items/equipment/equipmentStats.js";
-export { calculateScore } from "./score.js";
+} from "./inventoryKeymap.ts";
+export { calculatePlayerDefense } from "./items/equipment/equipmentStats.ts";
+export { deriveNextTurnState } from "./nextTurnState.ts";
+export { calculateScore } from "./score.ts";
 export type {
 	Action,
 	Direction,
@@ -76,4 +76,4 @@ export type {
 	HeldItem,
 	Item,
 	Position,
-} from "./state.js";
+} from "./state.ts";

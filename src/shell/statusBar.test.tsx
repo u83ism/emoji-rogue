@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import { StatusBar } from "./statusBar.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import { StatusBar } from "./statusBar.tsx";
 
 describe("StatusBar", () => {
 	it('shows the hunger stage by name, "普通" while fed — never the food number', () => {

@@ -4,8 +4,8 @@ import {
 	type ScreenKey,
 	type ScreenStep,
 	TITLE_SCREEN,
-} from "./screenTypes.js";
-import { calculateTextWidth } from "./textPages/pagination.js";
+} from "./screenTypes.ts";
+import { calculateTextWidth } from "./textPages/pagination.ts";
 
 // Keypresses on 冒険の準備 (はじめから → the name and the seed): ↑↓ or Tab
 // move between the two fields, Enter sets off, Esc goes back to the title.
@@ -64,7 +64,7 @@ export const parseSeedText = (seedText: string): number | undefined | null => {
 };
 
 /** The typed name, or DEFAULT_PLAYER_NAME when it is blank. */
-export const resolvePlayerName = (nameText: string): string =>
+export const normalizePlayerName = (nameText: string): string =>
 	nameText.trim() === "" ? DEFAULT_PLAYER_NAME : nameText.trim();
 
 /** `text` with `input` added, character by character, while it fits in PLAYER_NAME_MAX_COLUMNS. */
@@ -98,7 +98,7 @@ const editSeed = (seedText: string, input: string, key: ScreenKey): string => {
 		: seedText;
 };
 
-export const advanceSetup = (
+export const toSetupStep = (
 	setup: SetupScreen,
 	input: string,
 	key: ScreenKey,
@@ -115,7 +115,7 @@ export const advanceSetup = (
 					effect: {
 						type: "start-run",
 						seed,
-						playerName: resolvePlayerName(setup.nameText),
+						playerName: normalizePlayerName(setup.nameText),
 					},
 				};
 	}

@@ -7,9 +7,9 @@ import {
 	SCROLL_KIND_VALUES,
 	type ScrollKind,
 	type WandKind,
-} from "../events.js";
-import type { GameState } from "../state.js";
-import { findPlayerRoom } from "../vision.js";
+} from "../events.ts";
+import type { GameState } from "../state.ts";
+import { findPlayerRoom } from "../vision.ts";
 
 /** Whether drinking or reading one shows what it was, judged from the state before and after. */
 type Reveal = (before: GameState, after: GameState) => boolean;
@@ -100,7 +100,7 @@ const isPotionOrScrollKind = (
  * it for the rest of the run. A ring never does — original Rogue's
  * ring_on() leaves it unknown; kinds without a hidden name always do.
  */
-export const revealsItemKind = (
+export const isKindRevealedByUse = (
 	kind: ItemKind,
 	before: GameState,
 	after: GameState,

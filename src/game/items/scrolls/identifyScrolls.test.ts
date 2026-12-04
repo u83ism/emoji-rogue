@@ -1,26 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../initialState.js";
-import type { HeldItem } from "../../state.js";
-import { applyUseIdentifyScroll } from "./identifyScrolls.js";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { HeldItem } from "../../state.ts";
+import { deriveUseIdentifyScrollState } from "./identifyScrolls.ts";
 
 const held: readonly HeldItem[] = [
 	{ itemId: 1, kind: "poison-potion" },
 	{ itemId: 2, kind: "mapping-scroll" },
 ];
 
-describe("applyUseIdentifyScroll", () => {
+describe("deriveUseIdentifyScrollState", () => {
 	it("names the kind of the item it is pointed at, of its own sort only", () => {
 		const state = { ...buildArenaGameState(9, 3, 1), inventory: held };
 		expect(
-			applyUseIdentifyScroll(state, "identify-scroll-scroll", 2)
+			deriveUseIdentifyScrollState(state, "identify-scroll-scroll", 2)
 				.identifiedItemKinds,
 		).toEqual(["mapping-scroll"]);
 		expect(
-			applyUseIdentifyScroll(state, "identify-potion-scroll", 1)
+			deriveUseIdentifyScrollState(state, "identify-potion-scroll", 1)
 				.identifiedItemKinds,
 		).toEqual(["poison-potion"]);
 		/* a scroll scroll pointed at a potion is wasted */
-		const wasted = applyUseIdentifyScroll(state, "identify-scroll-scroll", 1);
+		const wasted = deriveUseIdentifyScrollState(
+			state,
+			"identify-scroll-scroll",
+			1,
+		);
 		expect(wasted.identifiedItemKinds).toEqual([]);
 		expect(wasted.events.at(-1)).toEqual({
 			type: "scroll-wasted",
@@ -36,12 +40,16 @@ describe("the identify ring, wand or staff scroll", () => {
 			...buildArenaGameState(9, 3, 1),
 			inventory: [...held, wand],
 		};
-		const read = applyUseIdentifyScroll(state, "identify-ring-wand-scroll", 5);
+		const read = deriveUseIdentifyScrollState(
+			state,
+			"identify-ring-wand-scroll",
+			5,
+		);
 		expect(read.identifiedItemKinds).toEqual(["slow-wand"]);
 		expect(read.knownItemIds).toEqual([5]);
 		/* a potion is not its business */
 		expect(
-			applyUseIdentifyScroll(state, "identify-ring-wand-scroll", 1)
+			deriveUseIdentifyScrollState(state, "identify-ring-wand-scroll", 1)
 				.knownItemIds,
 		).toEqual([]);
 	});
@@ -60,7 +68,11 @@ describe("the identify weapon scroll", () => {
 			quantity: 1,
 		};
 		const state = { ...buildArenaGameState(9, 3, 1), inventory: [sword] };
-		const read = applyUseIdentifyScroll(state, "identify-weapon-scroll", 7);
+		const read = deriveUseIdentifyScrollState(
+			state,
+			"identify-weapon-scroll",
+			7,
+		);
 		expect(read.knownItemIds).toEqual([7]);
 		expect(read.identifiedItemKinds).toEqual([]);
 		expect(read.events.at(-1)).toEqual({

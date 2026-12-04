@@ -1,5 +1,5 @@
-import { applyEnemyHit } from "../../combat/combat.js";
-import { buildEventLog } from "../../events.js";
+import { deriveEnemyHitState } from "../../combat/combat.ts";
+import { buildEventLog } from "../../events.ts";
 import {
 	type Area,
 	buildPassageMap,
@@ -7,9 +7,9 @@ import {
 	findAreaExits,
 	findDoorCorridor,
 	isSameArea,
-} from "../../floor/passages.js";
-import type { Direction, Enemy, GameState } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
+} from "../../floor/passages.ts";
+import type { Direction, Enemy, GameState } from "../../state.ts";
+import { toEnemyName } from "../../vision.ts";
 
 /**
  * The monsters a drain life zap reaches, as original Rogue's drain(): those
@@ -42,7 +42,7 @@ const findDrainees = (state: GameState): readonly Enemy[] => {
  * player's kill. With none in reach only a tingle (the charge spent all the
  * same). Zapping it does not name it.
  */
-export const applyUseDrainLifeWand = (
+export const deriveUseDrainLifeWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
@@ -84,13 +84,13 @@ export const applyUseDrainLifeWand = (
 			continue;
 		}
 		/* killed outright (killed()) — not a blow, so the glowing hands keep their glow */
-		const killed = applyEnemyHit(
+		const killed = deriveEnemyHitState(
 			{ ...current, nextHitConfuses: false },
 			target,
 			share,
 			{
 				type: "enemy-drained",
-				payload: { target: nameEnemy(current, target), damage: share },
+				payload: { target: toEnemyName(current, target), damage: share },
 			},
 		);
 		current = { ...killed, nextHitConfuses: current.nextHitConfuses };

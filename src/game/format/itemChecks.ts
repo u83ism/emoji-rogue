@@ -1,4 +1,4 @@
-import { err } from "../../result.js";
+import { err } from "../../result.ts";
 import {
 	ARMOR_KIND_VALUES,
 	type ItemKind,
@@ -7,7 +7,7 @@ import {
 	type ValuedRingKind,
 	type WandKind,
 	WEAPON_KIND_VALUES,
-} from "../events.js";
+} from "../events.ts";
 import {
 	type ConsumableKind,
 	type FloorItemView,
@@ -15,11 +15,11 @@ import {
 	isConsumableKind,
 	isPlainRingKind,
 	type PlainRingKind,
-	shapeOfKind,
-} from "../items/itemShape.js";
-import type { HeldItem, Item } from "../state.js";
-import { isBooleanValue, isItemKind, isOneOf, isRecord } from "./primitives.js";
-import { type Check, guarded, integer, literal, objectOf } from "./schema.js";
+	toItemShape,
+} from "../items/itemShape.ts";
+import type { HeldItem, Item } from "../state.ts";
+import { isBooleanValue, isItemKind, isOneOf, isRecord } from "./primitives.ts";
+import { type Check, guarded, integer, literal, objectOf } from "./schema.ts";
 
 // Save-file checks for floor Items and HeldItems: one object check per item
 // shape (items/itemShape.ts), picked by the kind's shape. Where an item lies
@@ -89,7 +89,7 @@ export const checkHeldItem: Check<HeldItem> = (value) => {
 	if (!isRecord(value) || !isItemKind(value.kind)) {
 		return err("");
 	}
-	const shape = shapeOfKind(value.kind);
+	const shape = toItemShape(value.kind);
 	return HELD_ITEM_CHECKS[
 		shape === "scare-monster-scroll" ? "consumable" : shape
 	](value);
@@ -175,5 +175,5 @@ const FLOOR_ITEM_CHECKS: Readonly<Record<FloorItemView["shape"], Check<Item>>> =
 /** A floor (or carried) item, by its kind's shape. */
 export const checkFloorItem: Check<Item> = (value) =>
 	isRecord(value) && isItemKind(value.kind)
-		? FLOOR_ITEM_CHECKS[shapeOfKind(value.kind)](value)
+		? FLOOR_ITEM_CHECKS[toItemShape(value.kind)](value)
 		: err("");

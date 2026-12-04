@@ -1,5 +1,5 @@
-import { calculateItemWorth } from "./items/itemWorth.js";
-import type { GameState, HeldItem } from "./state.js";
+import { calculateItemWorth } from "./items/itemWorth.ts";
+import type { GameState, HeldItem } from "./state.ts";
 
 // Original Rogue's score is the purse alone (rip.c): a death costs a tenth
 // of it (death()'s "death tax"), a quit keeps it as is (common.c's quit()),

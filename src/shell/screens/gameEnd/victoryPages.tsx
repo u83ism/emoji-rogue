@@ -1,13 +1,13 @@
 import { Box, Text } from "ink";
-import { IDENTIFIABLE_ITEM_KINDS } from "../../../game/events.js";
-import { toInventoryLetter } from "../../../game/inventoryKeymap.js";
-import { AMULET_WORTH, listItemSales } from "../../../game/score.js";
-import type { GameState } from "../../../game/state.js";
+import { IDENTIFIABLE_ITEM_KINDS } from "../../../game/events.ts";
+import { toInventoryLetter } from "../../../game/inventoryKeymap.ts";
+import { AMULET_WORTH, listItemSales } from "../../../game/score.ts";
+import type { GameState } from "../../../game/state.ts";
 import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
-} from "../../../renderer/index.js";
-import { formatHeldItemLabel } from "../../inventoryLabels.js";
+} from "../../../renderer/index.ts";
+import { formatHeldItemLabel } from "../../inventoryLabels.ts";
 
 // A win's two pages (original Rogue's total_winner()): the congratulations,
 // then what the pack sold for — every item shown for what it really is,

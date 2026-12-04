@@ -1,9 +1,9 @@
-import { encodePointKey } from "../pointkey.js";
-import { createRng } from "../rng.js";
-import { applyRoomEntryWake } from "./enemies/wakeMonster.js";
-import { buildEventLog, type TeleportSource } from "./events.js";
-import type { Enemy, GameState, Position } from "./state.js";
-import { deriveExploredState } from "./vision.js";
+import { encodePointKey } from "../pointkey.ts";
+import { createRng } from "../rng.ts";
+import { deriveRoomEntryWakeState } from "./enemies/wakeMonster.ts";
+import { buildEventLog, type TeleportSource } from "./events.ts";
+import type { Enemy, GameState, Position } from "./state.ts";
+import { deriveExploredState } from "./vision.ts";
 
 /**
  * Every floor tile a teleport scroll (or teleport trap) may land on: not the
@@ -38,9 +38,9 @@ const collectTeleportTargets = (state: GameState): readonly Position[] => {
 /**
  * Relocates the player to a random floor tile (consuming state.rng) and
  * refreshes the explored grid from the new position. Shared by the teleport
- * scroll (items/scrolls/scrolls.ts) and the teleport trap (trapTrigger.ts).
+ * scroll (items/scrolls/scrolls.ts) and the teleport trap (traps/trapEffects.ts).
  */
-export const applyRandomTeleport = (
+export const deriveRandomTeleportState = (
 	state: GameState,
 	source: TeleportSource,
 ): GameState => {
@@ -52,7 +52,7 @@ export const applyRandomTeleport = (
 			"unreachable: collectTeleportTargets always returns at least one tile",
 		);
 	}
-	return applyRoomEntryWake(
+	return deriveRoomEntryWakeState(
 		deriveExploredState({
 			...state,
 			player: target,
@@ -69,11 +69,11 @@ export const applyRandomTeleport = (
 
 /**
  * Forcibly relocates `target` to a random floor tile (same eligible-tile
- * rules as applyRandomTeleport — not the player's tile, not another enemy's)
+ * rules as deriveRandomTeleportState — not the player's tile, not another enemy's)
  * and wakes it: landing somewhere unfamiliar and staying asleep would be an
  * odd combination. Used by the teleport wand (items/wands/wands.ts).
  */
-export const applyEnemyTeleport = (
+export const deriveEnemyTeleportState = (
 	state: GameState,
 	target: Enemy,
 ): GameState => {

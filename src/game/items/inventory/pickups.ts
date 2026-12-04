@@ -1,13 +1,13 @@
-import { INVENTORY_CAPACITY } from "../../balance.js";
-import { buildEventLog, hasItemIdentity } from "../../events.js";
-import type { GameState } from "../../state.js";
-import { toItemEventPayload } from "../equipment/equipmentKinds.js";
-import { toHeldItem } from "./heldItemFactory.js";
+import { INVENTORY_CAPACITY } from "../../balance.ts";
+import { buildEventLog, hasItemIdentity } from "../../events.ts";
+import type { GameState } from "../../state.ts";
+import { toItemEventPayload } from "../equipment/equipmentKinds.ts";
+import { toHeldItem } from "./heldItemFactory.ts";
 import {
 	addToInventory,
 	findStackTarget,
 	replaceHeldItem,
-} from "./inventory.js";
+} from "./inventory.ts";
 
 /**
  * Picks up the item under the player's feet into inventory, if any — no
@@ -20,7 +20,7 @@ import {
  * consuming no rng and no itemId. Only a consumable, which has no identity
  * concept, consumes a fresh itemId here.
  */
-export const applyItemPickup = (state: GameState): GameState => {
+export const deriveItemPickupState = (state: GameState): GameState => {
 	const item = state.items.find(
 		(candidate) =>
 			candidate.x === state.player.x && candidate.y === state.player.y,
@@ -80,7 +80,7 @@ export const applyItemPickup = (state: GameState): GameState => {
  * immediate, like gold — there is no "use" step, and hasAmulet never turns
  * back off once set.
  */
-export const applyAmuletPickup = (state: GameState): GameState => {
+export const deriveAmuletPickupState = (state: GameState): GameState => {
 	if (
 		state.amulet === undefined ||
 		state.amulet.x !== state.player.x ||
@@ -103,7 +103,7 @@ export const applyAmuletPickup = (state: GameState): GameState => {
  * inventory slot, no use-item step, unlike Item. Picking up gold is
  * unconditional and immediate.
  */
-export const applyGoldPickup = (state: GameState): GameState => {
+export const deriveGoldPickupState = (state: GameState): GameState => {
 	const pile = state.goldPiles.find(
 		(candidate) =>
 			candidate.x === state.player.x && candidate.y === state.player.y,

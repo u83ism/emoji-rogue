@@ -1,65 +1,20 @@
-import { type RngState, stepUniform } from "../../../rng.js";
-import { isWithinReach } from "../../directions.js";
-import type { EnemyName, GameEvent } from "../../events.js";
-import type { Enemy, GameState, HeldItem, Position } from "../../state.js";
-import { resolveDragonFlame } from "../abilities/dragonFlame.js";
-import { resolveAdjacentAction } from "./adjacentAction.js";
-import { ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.js";
+import { stepUniform } from "../../../rng.ts";
+import { isWithinReach } from "../../directions.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { deriveDragonFlameResult } from "../abilities/dragonFlame.ts";
+import { deriveAdjacentActionResult } from "./adjacentAction.ts";
+import { ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.ts";
 import {
+	deriveChaseMovementResult,
+	deriveEnemyMovementResult,
+	deriveWanderStep,
 	isScareTile,
-	resolveEnemyMovement,
-	stepChase,
-	stepWandering,
-} from "./enemyMovement.js";
-
-/**
- * Everything the enemies' turn has changed on the player's side so far,
- * threaded through every enemy's every action (advanceEnemies folds it back
- * into GameState at the end). `died` cuts short all remaining actions.
- */
-export interface EnemyTurnProgress {
-	readonly rng: RngState;
-	readonly playerHp: number;
-	readonly playerMaxHp: number;
-	readonly playerStrength: number;
-	/** A wraith's drain can take a level — vitalityDrain.ts. */
-	readonly playerLevel: number;
-	readonly playerExperience: number;
-	readonly playerConfusedTurnsRemaining: number;
-	/** GameState.playerRunFlag — an ice monster's freeze clears it mid-turn, so later attackers get the bonus. */
-	readonly playerRunFlag: boolean;
-	readonly playerParalyzedTurnsRemaining: number;
-	readonly flytrapHoldDamage: number;
-	/** Some enemy acted against the player this turn (attacked, missed or stole) — ends the quiet natural healing waits for. */
-	readonly playerAttacked: boolean;
-	readonly goldCollected: number;
-	readonly inventory: readonly HeldItem[];
-	readonly events: readonly GameEvent[];
-	readonly died: boolean;
-	/** Monsters a dragon's bounced flame struck (dragonFlame.ts), dealt to after every monster has moved — the hit counts as the player's (enemies.ts). */
-	readonly flameStrikes: readonly FlameStrike[];
-}
-
-/** One monster a flame struck, as it stood when the turn began. */
-export interface FlameStrike {
-	readonly target: Enemy;
-	readonly name: EnemyName;
-	readonly damage: number;
-}
-
-/** The acting enemy's own running state. `fled` removes it from the floor for good (thief/nymph). */
-export interface EnemyActor {
-	readonly position: Position;
-	readonly hp: number;
-	readonly fled: boolean;
-	/** Enemy.confused as it stands now — a stumble may clear it mid-turn. */
-	readonly confused: boolean;
-}
-
-export interface EnemyActionResult {
-	readonly actor: EnemyActor;
-	readonly progress: EnemyTurnProgress;
-}
+} from "./enemyMovement.ts";
+import type {
+	EnemyActionResult,
+	EnemyActor,
+	EnemyTurnProgress,
+} from "./enemyTurnTypes.ts";
 
 /**
  * One action of one awake, unfrozen enemy. A confused one (original
@@ -71,11 +26,11 @@ export interface EnemyActionResult {
  * Adjacent to the player it acts in place (adjacentAction.ts: an attack,
  * or a kind's own special — stealing, the flytrap's hold, the ice monster's
  * freeze). Otherwise it moves or does its kind's ranged thing
- * (enemyMovement.ts's resolveEnemyMovement). `enemy` is the enemy as it
+ * (enemyMovement.ts's deriveEnemyMovementResult). `enemy` is the enemy as it
  * started the turn; `actor` is where it stands and what HP it has now.
  * `occupied` is the other enemies' tiles.
  */
-export const resolveEnemyAction = (
+export const deriveEnemyActionResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
@@ -86,7 +41,7 @@ export const resolveEnemyAction = (
 	if (actor.confused) {
 		const stagger = stepUniform(progress.rng);
 		if (Math.floor(stagger.value * 5) !== 0) {
-			const stumbled = stepWandering(
+			const stumbled = deriveWanderStep(
 				state,
 				actor.position,
 				occupied,
@@ -106,11 +61,11 @@ export const resolveEnemyAction = (
 	}
 	const erraticChancePercent = ERRATIC_MOVE_CHANCE_PERCENT[enemy.kind];
 	if (erraticChancePercent === undefined) {
-		return resolveIntendedAction(state, enemy, actor, progress, occupied);
+		return deriveIntendedActionResult(state, enemy, actor, progress, occupied);
 	}
 	const erraticRoll = stepUniform(progress.rng);
 	if (erraticRoll.value >= erraticChancePercent / 100) {
-		return resolveIntendedAction(
+		return deriveIntendedActionResult(
 			state,
 			enemy,
 			actor,
@@ -118,7 +73,7 @@ export const resolveEnemyAction = (
 			occupied,
 		);
 	}
-	const fluttered = stepWandering(
+	const fluttered = deriveWanderStep(
 		state,
 		actor.position,
 		occupied,
@@ -130,8 +85,8 @@ export const resolveEnemyAction = (
 	};
 };
 
-/** What the enemy does when it is not lurching about at random — see resolveEnemyAction. */
-const resolveIntendedAction = (
+/** What the enemy does when it is not lurching about at random — see deriveEnemyActionResult. */
+const deriveIntendedActionResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
@@ -145,24 +100,36 @@ const resolveIntendedAction = (
 		if (atGoal) {
 			return { actor, progress };
 		}
-		const step = stepChase(state, actor.position, occupied, progress.rng, goal);
+		const step = deriveChaseMovementResult(
+			state,
+			actor.position,
+			occupied,
+			progress.rng,
+			goal,
+		);
 		return {
 			actor: { ...actor, position: step.position },
 			progress: { ...progress, rng: step.rng },
 		};
 	}
 	if (enemy.kind === "dragon" && !enemy.cancelled) {
-		const flame = resolveDragonFlame(state, actor.position, progress);
+		const flame = deriveDragonFlameResult(state, actor.position, progress);
 		if (flame.breathed) {
 			return { actor, progress: flame.progress };
 		}
-		return resolveChaseOrBite(state, enemy, actor, flame.progress, occupied);
+		return deriveChaseOrBiteResult(
+			state,
+			enemy,
+			actor,
+			flame.progress,
+			occupied,
+		);
 	}
-	return resolveChaseOrBite(state, enemy, actor, progress, occupied);
+	return deriveChaseOrBiteResult(state, enemy, actor, progress, occupied);
 };
 
 /** Chase the player while out of reach, else act next to them. */
-const resolveChaseOrBite = (
+const deriveChaseOrBiteResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
@@ -172,7 +139,7 @@ const resolveChaseOrBite = (
 	/* standing on a scare monster scroll, the player cannot be attacked */
 	const scared = isScareTile(state, state.player.x, state.player.y);
 	if (scared || !isWithinReach(state.terrain, actor.position, state.player)) {
-		const movement = resolveEnemyMovement(
+		const movement = deriveEnemyMovementResult(
 			state,
 			enemy,
 			actor.position,
@@ -184,5 +151,5 @@ const resolveChaseOrBite = (
 			progress: { ...progress, rng: movement.rng },
 		};
 	}
-	return resolveAdjacentAction(state, enemy, actor, progress);
+	return deriveAdjacentActionResult(state, enemy, actor, progress);
 };

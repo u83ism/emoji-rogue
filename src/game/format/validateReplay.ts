@@ -1,8 +1,8 @@
-import { err, ok, type Result } from "../../result.js";
-import { DIRECTION_VALUES } from "../directions.js";
-import type { Action, Direction } from "../state.js";
-import { isFiniteNumber, isPositiveInteger, isRecord } from "./primitives.js";
-import type { Replay } from "./replay.js";
+import { err, ok, type Result } from "../../result.ts";
+import { DIRECTION_VALUES } from "../directions.ts";
+import type { Action, Direction } from "../state.ts";
+import { isFiniteNumber, isPositiveInteger, isRecord } from "./primitives.ts";
+import type { Replay } from "./replay.ts";
 
 const isDirection = (value: unknown): value is Direction =>
 	DIRECTION_VALUES.some((direction) => direction === value);

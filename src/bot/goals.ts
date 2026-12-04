@@ -1,11 +1,11 @@
 import {
 	INVENTORY_CAPACITY,
 	PLAYER_HUNGER_WARNING_THRESHOLD,
-} from "../game/balance.js";
-import { isFoodKind } from "../game/events.js";
-import type { GameState, Position } from "../game/state.js";
-import { encodePointKey } from "../pointkey.js";
-import { findNearestReachableTarget } from "./pathfinding.js";
+} from "../game/balance.ts";
+import { isFoodKind } from "../game/events.ts";
+import type { GameState, Position } from "../game/state.ts";
+import { encodePointKey } from "../pointkey.ts";
+import { findNearestReachableTarget } from "./pathfinding.ts";
 
 export type BotGoalKind = "loot" | "stairs";
 
@@ -115,7 +115,7 @@ export const isGoalStillValid = (state: GameState, goal: BotGoal): boolean => {
  * directly — it is a measuring tool, and already knows where the stairs
  * are (chooseGoal).
  */
-export const decideSecretSearch = (
+export const findSecretSearchStep = (
 	state: GameState,
 ): "search" | Position | undefined => {
 	const isNextToSecret = (x: number, y: number): boolean =>

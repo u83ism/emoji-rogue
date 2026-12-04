@@ -1,14 +1,14 @@
 import { Box, Text } from "ink";
 import type { ReactNode } from "react";
-import { buildFrameGrid } from "../../game/emoji/frame.js";
-import type { GameEvent } from "../../game/events.js";
-import { calculateScore } from "../../game/score.js";
-import type { GameState, HeldItem } from "../../game/state.js";
-import { GameScreen, type TerminalProfile } from "../../renderer/index.js";
-import { formatEvent } from "../eventMessages.js";
-import { InventoryOverlay } from "../inventoryOverlay.js";
-import { formatScoreSummary } from "../messages.js";
-import { StatusBar } from "../statusBar.js";
+import { buildFrameGrid } from "../../game/emoji/frame.ts";
+import type { GameEvent } from "../../game/events.ts";
+import { calculateScore } from "../../game/score.ts";
+import type { GameState, HeldItem } from "../../game/state.ts";
+import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
+import { formatEvent } from "../eventMessages.ts";
+import { InventoryOverlay } from "../inventoryOverlay.tsx";
+import { formatScoreSummary } from "../messages.ts";
+import { StatusBar } from "../statusBar.tsx";
 
 // The in-run screen: status bar, map (or the inventory overlay in its
 // place), log lines, score, and system notices. Moved out of main.tsx once
@@ -18,7 +18,7 @@ import { StatusBar } from "../statusBar.js";
 const LOG_LINE_COUNT = 3;
 
 /** Death and victory get their own color to stand out from ordinary log lines. */
-const resolveLogLineStyle = (
+const toLogLineStyle = (
 	event: GameEvent,
 ): { readonly color?: string; readonly bold?: boolean } => {
 	if (event.type === "player-died") {
@@ -96,7 +96,7 @@ export const GameView = ({
 				/>
 			)}
 			{logLines.map(({ eventIndex, event }) => (
-				<Text key={eventIndex} {...resolveLogLineStyle(event)}>
+				<Text key={eventIndex} {...toLogLineStyle(event)}>
 					{formatEvent(event, state.identifiedItemKinds, state.appearances)}
 				</Text>
 			))}

@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { buildDungeonGameState } from "../../../game/initialState.js";
-import type { RankingEntry } from "../../ranking/ranking.js";
-import { GameEndView } from "./gameEndView.js";
+import { buildDungeonGameState } from "../../../game/initialState.ts";
+import type { RankingEntry } from "../../ranking/ranking.ts";
+import { GameEndView } from "./gameEndView.tsx";
 
 const killedEntry: RankingEntry = {
 	score: 0,

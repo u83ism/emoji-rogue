@@ -1,7 +1,11 @@
-import { applyStrengthChange } from "../../combat/strength.js";
-import { buildEventLog, type GameEvent, type RingKind } from "../../events.js";
-import type { GameState, HeldItem } from "../../state.js";
-import { replaceHeldItem } from "../inventory/inventory.js";
+import { deriveStrengthChangeState } from "../../combat/strength.ts";
+import {
+	deriveStateWithEvents,
+	type GameEvent,
+	type RingKind,
+} from "../../events.ts";
+import type { GameState, HeldItem } from "../../state.ts";
+import { replaceHeldItem } from "../inventory/inventory.ts";
 
 type RingItem = Extract<HeldItem, { kind: RingKind }>;
 
@@ -25,19 +29,17 @@ export const hasEquippedRing = (
 	kind: RingKind,
 ): boolean => findWornRings(inventory).some((ring) => ring.kind === kind);
 
-const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
-	...state,
-	events: buildEventLog(state.events, events),
-});
-
 /**
  * Taking off a worn ring — refused while it is cursed (same lock as
  * weapons/armor). An add strength ring takes its value back off strength
  * once it is off the hand (original Rogue's chg_str(-o_arm)).
  */
-const applyRingRemoval = (state: GameState, item: RingItem): GameState => {
+const deriveRingRemovalState = (
+	state: GameState,
+	item: RingItem,
+): GameState => {
 	if (item.cursed) {
-		return withEvents(state, [
+		return deriveStateWithEvents(state, [
 			{ type: "equip-blocked-cursed", payload: { kind: item.kind } },
 		]);
 	}
@@ -50,9 +52,9 @@ const applyRingRemoval = (state: GameState, item: RingItem): GameState => {
 	};
 	const restored =
 		item.kind === "add-strength-ring" && "bonus" in item
-			? applyStrengthChange(removed, -item.bonus)
+			? deriveStrengthChangeState(removed, -item.bonus)
 			: removed;
-	return withEvents(restored, [
+	return deriveStateWithEvents(restored, [
 		{ type: "item-unequipped", payload: { kind: item.kind } },
 	]);
 };
@@ -66,15 +68,17 @@ const applyRingRemoval = (state: GameState, item: RingItem): GameState => {
  * every enemy on the floor at once. Every other ring's effect is a
  * continuous passive read elsewhere (hasEquippedRing, equipmentStats.ts).
  */
-export const applyToggleRingEquip = (
+export const deriveToggleRingEquipState = (
 	state: GameState,
 	item: RingItem,
 ): GameState => {
 	if (item.equipped) {
-		return applyRingRemoval(state, item);
+		return deriveRingRemovalState(state, item);
 	}
 	if (findWornRings(state.inventory).length >= MAX_WORN_RINGS) {
-		return withEvents(state, [{ type: "ring-hands-full", payload: {} }]);
+		return deriveStateWithEvents(state, [
+			{ type: "ring-hands-full", payload: {} },
+		]);
 	}
 	const worn = {
 		...state,
@@ -85,7 +89,7 @@ export const applyToggleRingEquip = (
 	};
 	const strengthened =
 		item.kind === "add-strength-ring" && "bonus" in item
-			? applyStrengthChange(worn, item.bonus)
+			? deriveStrengthChangeState(worn, item.bonus)
 			: worn;
 	const events: GameEvent[] = [
 		{ type: "ring-equipped", payload: { kind: item.kind } },
@@ -93,7 +97,7 @@ export const applyToggleRingEquip = (
 	if (item.cursed) {
 		events.push({ type: "curse-revealed", payload: { kind: item.kind } });
 	}
-	const next = withEvents(strengthened, events);
+	const next = deriveStateWithEvents(strengthened, events);
 	return item.kind === "aggravate-monster-ring"
 		? {
 				...next,

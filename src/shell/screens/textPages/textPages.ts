@@ -1,12 +1,12 @@
-import { buildCatalogSections } from "../../catalog/catalogEntries.js";
+import { buildCatalogSections } from "../../catalog/catalogEntries.ts";
 import {
 	buildCatalogPages,
 	type CatalogPage,
 	findCatalogSectionStarts,
-} from "./catalogPages.js";
-import { buildLicensePages } from "./licensePages.js";
-import { buildManualPages } from "./manualPages.js";
-import type { PageLine } from "./pagination.js";
+} from "./catalogPages.ts";
+import { buildLicensePages } from "./licensePages.ts";
+import { buildManualPages } from "./manualPages.ts";
+import type { PageLine } from "./pagination.ts";
 
 // Every text screen's pages, built once when the app starts: they don't
 // change while it runs. The license text is the platform's to read (a

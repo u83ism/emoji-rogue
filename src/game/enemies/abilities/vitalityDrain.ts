@@ -1,11 +1,11 @@
-import type { RngState } from "../../../rng.js";
+import type { RngState } from "../../../rng.ts";
 import {
 	LEVEL_EXPERIENCE_THRESHOLDS,
 	VITALITY_DRAIN_CHANCE_PERCENT,
 	VITALITY_DRAIN_DICE,
-} from "../../balance.js";
-import { rollDamageDice, rollToHit } from "../../combat/damage.js";
-import type { GameEvent } from "../../events.js";
+} from "../../balance.ts";
+import { rollDamageDice, rollToHit } from "../../combat/damage.ts";
+import type { GameEvent } from "../../events.ts";
 
 /** The two kinds whose landed hit can drain the player's vitality (original Rogue's 'V' and 'W'). */
 export type VitalityDrainerKind = "vampire" | "wraith";
@@ -34,7 +34,7 @@ export interface VitalityDrainResult {
  * level just lost, so the next experience gain gives the level (and its HP
  * die) back at once — the original's own quirk, kept as it is.
  */
-const drainLevel = (
+const findLevelAfterDrain = (
 	playerLevel: number,
 	playerExperience: number,
 ): { readonly level: number; readonly experience: number } | undefined => {
@@ -54,11 +54,11 @@ const drainLevel = (
 /**
  * A vampire's or wraith's landed hit (original Rogue's attack(), the 'V'/'W'
  * case): VITALITY_DRAIN_CHANCE_PERCENT of the time it drains — a wraith
- * first takes a level (drainLevel) — then max HP and HP both drop by a roll
+ * first takes a level (findLevelAfterDrain) — then max HP and HP both drop by a roll
  * of VITALITY_DRAIN_DICE. HP never drops below 1 from this; max HP reaching
  * 0 kills. A failed chance roll changes nothing but the rng.
  */
-export const resolveVitalityDrain = (
+export const deriveVitalityDrainResult = (
 	kind: VitalityDrainerKind,
 	target: VitalityDrainTarget,
 ): VitalityDrainResult => {
@@ -69,7 +69,7 @@ export const resolveVitalityDrain = (
 	const events: GameEvent[] = [];
 	let { playerLevel, playerExperience } = target;
 	if (kind === "wraith") {
-		const drained = drainLevel(playerLevel, playerExperience);
+		const drained = findLevelAfterDrain(playerLevel, playerExperience);
 		if (drained === undefined) {
 			return {
 				target: { ...target, playerHp: 0, rng: chance.rng },

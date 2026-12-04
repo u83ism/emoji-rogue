@@ -1,6 +1,6 @@
-import { advanceTurn } from "../advanceTurn.js";
-import { buildDungeonGameState } from "../initialState.js";
-import type { Action, GameState } from "../state.js";
+import { buildDungeonGameState } from "../initialState.ts";
+import { deriveNextTurnState } from "../nextTurnState.ts";
+import type { Action, GameState } from "../state.ts";
 
 /**
  * A fresh run's starting parameters plus every action dispatched during it.
@@ -17,7 +17,7 @@ export interface Replay {
 
 /**
  * Reconstructs the state a replay ends in: rebuild the initial dungeon from
- * (width, height, seed), then fold advanceTurn over every recorded action in
+ * (width, height, seed), then fold deriveNextTurnState over every recorded action in
  * order. Pure and deterministic — the same replay always reproduces the
  * same run, which is the entire payoff of keeping RngState inside GameState
  * (docs/tasks/game.md's design decisions).
@@ -25,7 +25,7 @@ export interface Replay {
 export const buildReplayGameState = (replay: Replay): GameState => {
 	let state = buildDungeonGameState(replay.width, replay.height, replay.seed);
 	for (const action of replay.actions) {
-		state = advanceTurn(state, action);
+		state = deriveNextTurnState(state, action);
 	}
 	return state;
 };

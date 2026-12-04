@@ -1,7 +1,7 @@
 import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
-} from "../../renderer/index.js";
+} from "../../renderer/index.ts";
 
 // The title's "EMOJI / ROGUE" logo, drawn in the game's own tiles (chosen
 // on screen 2026-12-01 out of four mock-ups): EMOJI in treasure, one kind
@@ -48,7 +48,7 @@ interface LogoCell {
 	readonly glyph: string;
 }
 
-const getShape = (letter: string): LetterShape => {
+const toLetterShape = (letter: string): LetterShape => {
 	const shape = LETTER_SHAPES[letter];
 	if (shape === undefined) {
 		throw new Error(`titleLogo: no shape for letter "${letter}"`);
@@ -62,7 +62,7 @@ const LOGO_CELLS: readonly LogoCell[] = LOGO_WORDS.flatMap(
 		const top = wordIndex * (LETTER_HEIGHT + 1);
 		let left = 0;
 		return [...word.letters].flatMap((letter, letterIndex) => {
-			const shape = getShape(letter);
+			const shape = toLetterShape(letter);
 			const glyph = word.glyphs[letterIndex] ?? "";
 			const cells = shape.flatMap((line, row) =>
 				[...line].flatMap((mark, column) =>

@@ -1,8 +1,8 @@
-import type { Rng } from "../../../rng.js";
-import { AMULET_FLOOR } from "../../balance.js";
-import { buildEventLog } from "../../events.js";
-import type { Enemy, GameState } from "../../state.js";
-import type { EnemyTurnProgress } from "../turn/action.js";
+import type { Rng } from "../../../rng.ts";
+import { AMULET_FLOOR } from "../../balance.ts";
+import { buildEventLog } from "../../events.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import type { EnemyTurnProgress } from "../turn/enemyTurnTypes.ts";
 
 /**
  * What a xeroc passes itself off as — original Rogue's rnd_thing(): one of
@@ -47,16 +47,22 @@ export const removeDisguise = (enemy: Enemy): Enemy => {
 	return revealed;
 };
 
+/** The state after a xeroc is unmasked, and the target as it stands in it (deriveXerocUnmaskingResult). */
+export interface XerocUnmaskingResult {
+	readonly state: GameState;
+	readonly target: Enemy;
+}
+
 /**
  * The player swinging at or throwing at a disguised xeroc, as original
  * Rogue's fight(): before any roll, the xeroc wakes (runto()) and, unless
  * the player is blind, its disguise drops with xeroc-revealed ("wait!
  * That's a xeroc!"). Returns the state and the target as it stands in it.
  */
-export const applyXerocUnmasking = (
+export const deriveXerocUnmaskingResult = (
 	state: GameState,
 	target: Enemy,
-): { readonly state: GameState; readonly target: Enemy } => {
+): XerocUnmaskingResult => {
 	if (!isXerocUnmasked(state, target)) {
 		return { state, target };
 	}
@@ -80,6 +86,12 @@ export const applyXerocUnmasking = (
 	};
 };
 
+/** The turn's progress, and whether the xeroc showed itself by fighting. */
+export interface XerocRevealResult {
+	readonly progress: EnemyTurnProgress;
+	readonly unmasked: boolean;
+}
+
 /**
  * One enemy's turn folded into the running progress (enemies.ts), as
  * original Rogue's attack(): `after` is the turn run from `before` with
@@ -88,12 +100,12 @@ export const applyXerocUnmasking = (
  * in ahead of what it did, and `unmasked` tells the caller to drop the
  * disguise.
  */
-export const mergeXerocUnmasking = (
+export const deriveXerocRevealResult = (
 	state: GameState,
 	enemy: Enemy,
 	before: EnemyTurnProgress,
 	after: EnemyTurnProgress,
-): { readonly progress: EnemyTurnProgress; readonly unmasked: boolean } => {
+): XerocRevealResult => {
 	const unmasked = after.playerAttacked && isXerocUnmasked(state, enemy);
 	return {
 		progress: {

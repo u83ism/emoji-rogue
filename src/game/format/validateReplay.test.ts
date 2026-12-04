@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateReplay } from "./validateReplay.js";
+import { validateReplay } from "./validateReplay.ts";
 
 const VALID_REPLAY = {
 	width: 40,

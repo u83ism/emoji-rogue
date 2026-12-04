@@ -1,11 +1,11 @@
-import { createRng } from "../../rng.js";
-import { AMULET_FLOOR } from "../balance.js";
-import { buildUnexploredColumns } from "../columns.js";
-import { applyRoomEntryWake } from "../enemies/wakeMonster.js";
-import { buildEventLog, type GameEvent } from "../events.js";
-import type { GameState } from "../state.js";
-import { deriveExploredState } from "../vision.js";
-import { buildFloorLayout } from "./layout.js";
+import { createRng } from "../../rng.ts";
+import { AMULET_FLOOR } from "../balance.ts";
+import { buildUnexploredColumns } from "../columns.ts";
+import { deriveRoomEntryWakeState } from "../enemies/wakeMonster.ts";
+import { buildEventLog, type GameEvent } from "../events.ts";
+import type { GameState } from "../state.ts";
+import { deriveExploredState } from "../vision.ts";
+import { buildFloorLayout } from "./layout.ts";
 
 /**
  * Replaces the current floor with a freshly generated one at `nextFloor`
@@ -13,11 +13,11 @@ import { buildFloorLayout } from "./layout.js";
  * down while it is not carried, as original Rogue's put_things()), carrying over HP,
  * inventory, goldCollected, hasAmulet and the event log; terrain, enemies,
  * items, the staircase, gold piles, traps and the explored grid all start
- * fresh — no floor is ever kept around to revisit. Shared by descendStairs
- * and ascendStairs, which differ only in which direction they move the floor
+ * fresh — no floor is ever kept around to revisit. Shared by deriveDescentState
+ * and deriveAscentState, which differ only in which direction they move the floor
  * counter and which event they log.
  */
-const buildFloorTransition = (
+const deriveFloorTransitionState = (
 	state: GameState,
 	nextFloor: number,
 	event: GameEvent,
@@ -36,7 +36,7 @@ const buildFloorTransition = (
 		!state.hasAmulet || nextFloor >= deepestFloor,
 	);
 	/* original Rogue's new_level() ends in enter_room() */
-	return applyRoomEntryWake(
+	return deriveRoomEntryWakeState(
 		deriveExploredState({
 			...state,
 			terrain: layout.terrain,
@@ -62,7 +62,7 @@ const buildFloorTransition = (
 	);
 };
 
-/** Why the player cannot take the stairs `direction` right now — see advanceTurn's applyStairs. */
+/** Why the player cannot take the stairs `direction` right now — see deriveNextTurnState's deriveStairsState. */
 export type StairsRefusal = "no-stairs" | "levitating" | "magically-blocked";
 
 /**
@@ -70,7 +70,7 @@ export type StairsRefusal = "no-stairs" | "levitating" | "magically-blocked";
  * blocks both ways, then the player must stand on the staircase, and going
  * up also needs the amulet. Undefined when the stairs can be taken.
  */
-export const resolveStairsRefusal = (
+export const findStairsRefusal = (
 	state: GameState,
 	direction: "down" | "up",
 ): StairsRefusal | undefined => {
@@ -92,15 +92,15 @@ export const resolveStairsRefusal = (
  * deterministic in its argument. The dungeon has no bottom (original
  * Rogue's d_level()): there is always one more floor below, amulet or not.
  */
-export const descendStairs = (state: GameState): GameState =>
-	buildFloorTransition(state, state.floor + 1, {
+export const deriveDescentState = (state: GameState): GameState =>
+	deriveFloorTransitionState(state, state.floor + 1, {
 		type: "floor-descended",
 		payload: { floor: state.floor + 1 },
 	});
 
 /**
- * The next floor up — only reachable with the amulet (advanceTurn's
- * applyStairs refuses otherwise). The run only ends when ascending from
+ * The next floor up — only reachable with the amulet (deriveNextTurnState's
+ * deriveStairsState refuses otherwise). The run only ends when ascending from
  * floor 1: the retraced floor 1 is a real floor that must be walked and
  * climbed out of, not a finish
  * line crossed the moment floor 2 is left (2026-07-18 playtest: winning on
@@ -109,7 +109,7 @@ export const descendStairs = (state: GameState): GameState =>
  * same "exited" status a manual quit produces (no special event; leaving
  * empty-handed is not a loss, just an early end, as in the original).
  */
-export const ascendStairs = (state: GameState): GameState => {
+export const deriveAscentState = (state: GameState): GameState => {
 	const nextFloor = state.floor - 1;
 	if (nextFloor <= 0) {
 		if (!state.hasAmulet) {
@@ -123,7 +123,7 @@ export const ascendStairs = (state: GameState): GameState => {
 			status: "won",
 		};
 	}
-	return buildFloorTransition(state, nextFloor, {
+	return deriveFloorTransitionState(state, nextFloor, {
 		type: "floor-ascended",
 		payload: { floor: nextFloor },
 	});

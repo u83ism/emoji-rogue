@@ -1,10 +1,10 @@
-import { createRng } from "../../../rng.js";
-import { buildEventLog, ENEMY_KIND_VALUES } from "../../events.js";
-import { buildSpawnedEnemy } from "../../floor/enemies.js";
-import type { Direction, GameState } from "../../state.js";
-import { canSeeEnemy } from "../../vision.js";
-import { hasEquippedRing } from "../rings/rings.js";
-import { traceFlight } from "../throw.js";
+import { createRng } from "../../../rng.ts";
+import { buildEventLog, ENEMY_KIND_VALUES } from "../../events.ts";
+import { buildSpawnedEnemy } from "../../floor/enemies.ts";
+import type { Direction, GameState } from "../../state.ts";
+import { canSeeEnemy } from "../../vision.ts";
+import { hasEquippedRing } from "../rings/rings.ts";
+import { traceFlightStop } from "../throw.ts";
 
 /**
  * A wand of polymorph, as original Rogue's do_zap() (WS_POLYMORPH): the
@@ -13,14 +13,14 @@ import { traceFlight } from "../throw.js";
  * ring of aggravate monster), keeping only its place and its pack. Seeing
  * the change (enemy-polymorphed) names the wand.
  */
-export const applyUsePolymorphWand = (
+export const deriveUsePolymorphWandState = (
 	state: GameState,
 	direction: Direction | undefined,
 ): GameState => {
 	if (direction === undefined) {
 		return state;
 	}
-	const { target } = traceFlight(state, direction);
+	const { target } = traceFlightStop(state, direction);
 	if (target === undefined) {
 		return { ...state };
 	}

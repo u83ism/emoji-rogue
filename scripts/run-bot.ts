@@ -20,20 +20,20 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
+	buildInitialBotMemory,
 	buildTurnLogEntry,
-	createInitialBotMemory,
 	decideAction,
 	STAGNATION_QUIT_TURNS,
 	type TurnLogEntry,
-} from "../src/bot/index.js";
+} from "../src/bot/index.ts";
 import {
-	advanceTurn,
 	buildDungeonGameState,
 	calculateScore,
 	DUNGEON_HEIGHT,
 	DUNGEON_WIDTH,
+	deriveNextTurnState,
 	type ItemKind,
-} from "../src/game/index.js";
+} from "../src/game/index.ts";
 
 const parseNumberArgument = (
 	argv: readonly string[],
@@ -87,7 +87,7 @@ const printStatusLine = (entry: TurnLogEntry): void => {
 };
 
 let state = buildDungeonGameState(width, height, seed);
-let memory = createInitialBotMemory();
+let memory = buildInitialBotMemory();
 let turn = 0;
 let previousFloor = state.floor;
 let deathCause: string | undefined;
@@ -101,7 +101,7 @@ while (state.status === "playing" && turn < maxTurns) {
 	turn++;
 	const decision = decideAction(state, memory, disabledItemKinds);
 	memory = decision.memory;
-	state = advanceTurn(state, decision.action);
+	state = deriveNextTurnState(state, decision.action);
 
 	if (state.status === "dead" && deathCause === undefined) {
 		const lastEvent = state.events.at(-1);

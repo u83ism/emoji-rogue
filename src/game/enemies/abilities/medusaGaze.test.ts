@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../../../rng.js";
-import { buildArenaGameState } from "../../initialState.js";
-import type { Enemy, GameState } from "../../state.js";
-import { applyMedusaGaze } from "./medusaGaze.js";
+import { type RngState, stepUniform, toRngState } from "../../../rng.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { deriveMedusaGazeResult } from "./medusaGaze.ts";
 
 const medusa = (x: number, y: number): Enemy => ({
 	x,
@@ -29,7 +29,7 @@ const arena = (overrides: Partial<GameState> = {}): GameState => ({
 
 /** The first of successive rng states from seed 1 for which `isWanted` holds. */
 const findRng = (isWanted: (rng: RngState) => boolean): RngState => {
-	let rng = seedToState(1);
+	let rng = toRngState(1);
 	for (let i = 0; i < 500; i++) {
 		if (isWanted(rng)) {
 			return rng;
@@ -40,28 +40,30 @@ const findRng = (isWanted: (rng: RngState) => boolean): RngState => {
 };
 
 const confuses = (state: GameState, enemy: Enemy) => (rng: RngState) =>
-	applyMedusaGaze({ ...state, rng }, enemy).state.confusedTurnsRemaining >
-	state.confusedTurnsRemaining;
+	deriveMedusaGazeResult({ ...state, rng }, enemy).state
+		.confusedTurnsRemaining > state.confusedTurnsRemaining;
 
-describe("applyMedusaGaze", () => {
+describe("deriveMedusaGazeResult", () => {
 	it("confuses the player in a lit room for spread(20) turns, once", () => {
 		const far = medusa(7, 3);
 		const base = arena();
 		const rng = findRng(confuses(base, far));
-		const gazed = applyMedusaGaze({ ...base, rng }, far);
+		const gazed = deriveMedusaGazeResult({ ...base, rng }, far);
 		expect(gazed.enemy.gazeUsed).toBe(true);
 		expect(gazed.state.confusedTurnsRemaining).toBeGreaterThanOrEqual(19);
 		expect(gazed.state.confusedTurnsRemaining).toBeLessThanOrEqual(20);
 		expect(gazed.state.events.at(-1)?.type).toBe("player-gazed");
 		/* spent: the next look does nothing */
-		expect(applyMedusaGaze(gazed.state, gazed.enemy).state).toBe(gazed.state);
+		expect(deriveMedusaGazeResult(gazed.state, gazed.enemy).state).toBe(
+			gazed.state,
+		);
 	});
 
 	it("can be resisted with a save against magic, the gaze still spent", () => {
 		const far = medusa(7, 3);
 		const base = arena();
 		const rng = findRng((candidate) => !confuses(base, far)(candidate));
-		const gazed = applyMedusaGaze({ ...base, rng }, far);
+		const gazed = deriveMedusaGazeResult({ ...base, rng }, far);
 		expect(gazed.enemy.gazeUsed).toBe(true);
 		expect(gazed.state.confusedTurnsRemaining).toBe(0);
 	});
@@ -70,7 +72,7 @@ describe("applyMedusaGaze", () => {
 		const far = medusa(7, 3);
 		const base = arena({ confusedTurnsRemaining: 5 });
 		const rng = findRng(confuses(base, far));
-		const gazed = applyMedusaGaze({ ...base, rng }, far);
+		const gazed = deriveMedusaGazeResult({ ...base, rng }, far);
 		expect(gazed.state.confusedTurnsRemaining).toBeGreaterThanOrEqual(24);
 	});
 
@@ -78,16 +80,18 @@ describe("applyMedusaGaze", () => {
 		const far = medusa(7, 3);
 		const asleep = { ...far, awake: false };
 		const base = arena();
-		expect(applyMedusaGaze(base, asleep).state).toBe(base);
+		expect(deriveMedusaGazeResult(base, asleep).state).toBe(base);
 		const blind = arena({ blindTurnsRemaining: 3 });
-		expect(applyMedusaGaze(blind, far).state).toBe(blind);
+		expect(deriveMedusaGazeResult(blind, far).state).toBe(blind);
 		const seeing = arena({ hallucinatingTurnsRemaining: 3 });
-		expect(applyMedusaGaze(seeing, far).state).toBe(seeing);
+		expect(deriveMedusaGazeResult(seeing, far).state).toBe(seeing);
 		const dark = arena({
 			rooms: [{ x1: 1, y1: 1, x2: 7, y2: 3, dark: true, maze: false }],
 		});
-		expect(applyMedusaGaze(dark, far).state).toBe(dark);
+		expect(deriveMedusaGazeResult(dark, far).state).toBe(dark);
 		/* right next to the player it gazes even in the dark */
-		expect(applyMedusaGaze(dark, medusa(5, 3)).enemy.gazeUsed).toBe(true);
+		expect(deriveMedusaGazeResult(dark, medusa(5, 3)).enemy.gazeUsed).toBe(
+			true,
+		);
 	});
 });

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../game/initialState.js";
-import type { GameState } from "../../game/state.js";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { GameState } from "../../game/state.ts";
 import {
 	buildRankingEntry,
 	insertRankingEntry,
 	RANKING_SIZE,
 	type RankingEntry,
-} from "./ranking.js";
+} from "./ranking.ts";
 
 const buildState = (overrides: Partial<GameState>): GameState => ({
 	...buildArenaGameState(9, 3, 1),

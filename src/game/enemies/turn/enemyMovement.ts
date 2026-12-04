@@ -1,14 +1,14 @@
-import { encodePointKey } from "../../../pointkey.js";
-import type { RngState } from "../../../rng.js";
-import { stepUniform } from "../../../rng.js";
-import { canStepBetween, DIRECTION_VECTORS } from "../../directions.js";
+import { encodePointKey } from "../../../pointkey.ts";
+import type { RngState } from "../../../rng.ts";
+import { stepUniform } from "../../../rng.ts";
+import { canStepBetween, DIRECTION_VECTORS } from "../../directions.ts";
 import {
 	buildPassageMap,
 	findArea,
 	findAreaExits,
 	isSameArea,
-} from "../../floor/passages.js";
-import type { Enemy, GameState, Position } from "../../state.js";
+} from "../../floor/passages.ts";
+import type { Enemy, GameState, Position } from "../../state.ts";
 
 /** Enemies move like the player: eight directions, floor only, no corner cutting. */
 const ENEMY_DIRECTIONS: readonly (readonly [number, number])[] =
@@ -27,7 +27,7 @@ export const isScareTile = (state: GameState, x: number, y: number): boolean =>
 			item.kind === "scare-monster-scroll" && item.x === x && item.y === y,
 	);
 
-const distanceSquared = (left: Position, right: Position): number =>
+const calculateDistanceSquared = (left: Position, right: Position): number =>
 	(left.x - right.x) ** 2 + (left.y - right.y) ** 2;
 
 /**
@@ -37,7 +37,7 @@ const distanceSquared = (left: Position, right: Position): number =>
  * in a doorway weighs the corridor beyond too (heading straight on when the
  * destination is in that corridor).
  */
-const resolveChaseTarget = (
+const findChaseTarget = (
 	state: GameState,
 	from: Position,
 	destination: Position,
@@ -67,7 +67,8 @@ const resolveChaseTarget = (
 	for (const exit of candidates) {
 		if (
 			best === undefined ||
-			distanceSquared(exit, destination) < distanceSquared(best, destination)
+			calculateDistanceSquared(exit, destination) <
+				calculateDistanceSquared(best, destination)
 		) {
 			best = exit;
 		}
@@ -78,20 +79,20 @@ const resolveChaseTarget = (
 /**
  * One chasing step, as original Rogue's chase(): of the tiles around (no
  * corner cutting, no wall, no other monster, never the player's own), the
- * one nearest the target (resolveChaseTarget) — staying put unless one is
+ * one nearest the target (findChaseTarget) — staying put unless one is
  * no farther than where it stands, ties going at random (one rng step per
  * tie). `destination` is the player unless the monster heads for an item.
  */
-export const stepChase = (
+export const deriveChaseMovementResult = (
 	state: GameState,
 	from: Position,
 	occupied: ReadonlySet<string>,
 	rng: RngState,
 	destination: Position = state.player,
 ): EnemyMovementResult => {
-	const target = resolveChaseTarget(state, from, destination);
+	const target = findChaseTarget(state, from, destination);
 	let best = from;
-	let bestDistance = distanceSquared(from, target);
+	let bestDistance = calculateDistanceSquared(from, target);
 	let ties = 1;
 	let current = rng;
 	for (let deltaX = -1; deltaX <= 1; deltaX++) {
@@ -107,7 +108,7 @@ export const stepChase = (
 			if (blocked) {
 				continue;
 			}
-			const distance = distanceSquared(tile, target);
+			const distance = calculateDistanceSquared(tile, target);
 			if (distance < bestDistance) {
 				best = tile;
 				bestDistance = distance;
@@ -135,7 +136,7 @@ export interface WanderStep {
  * wandering, and a bat's or phantom's erratic flutter (action.ts). It never steps
  * onto the player's tile — off-screen enemies do not kill.
  */
-export const stepWandering = (
+export const deriveWanderStep = (
 	state: GameState,
 	enemy: Position,
 	occupied: ReadonlySet<string>,
@@ -166,7 +167,7 @@ export const stepWandering = (
 	return { position: picked ?? enemy, rng: step.state };
 };
 
-/** Where a non-adjacent enemy's move takes it, and the rng after — see enemies.ts's advanceEnemies. */
+/** Where a non-adjacent enemy's move takes it, and the rng after — see enemies.ts's deriveEnemyTurnState. */
 export interface EnemyMovementResult {
 	readonly position: Position;
 	readonly rng: RngState;
@@ -175,11 +176,11 @@ export interface EnemyMovementResult {
 /**
  * What a non-adjacent, awake enemy does this action: venus-flytrap is
  * stationary and never moves; any other kind chases the player
- * (stepChase), seen or not — an awake monster in original Rogue always knows
+ * (deriveChaseMovementResult), seen or not — an awake monster in original Rogue always knows
  * where the player is. A confused one's stumbles are action.ts's, and a
  * medusa's gaze is not a move of its own (medusaGaze.ts).
  */
-export const resolveEnemyMovement = (
+export const deriveEnemyMovementResult = (
 	state: GameState,
 	enemy: Enemy,
 	next: Position,
@@ -188,4 +189,4 @@ export const resolveEnemyMovement = (
 ): EnemyMovementResult =>
 	enemy.kind === "venus-flytrap"
 		? { position: next, rng }
-		: stepChase(state, next, occupied, rng);
+		: deriveChaseMovementResult(state, next, occupied, rng);

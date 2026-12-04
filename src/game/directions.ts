@@ -1,4 +1,4 @@
-import type { Direction, GameState, Position } from "./state.js";
+import type { Direction, GameState, Position } from "./state.ts";
 
 /** Every direction a step can take — original Rogue's eight (hjkl and yubn). */
 export const DIRECTION_VALUES = [

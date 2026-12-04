@@ -1,63 +1,63 @@
-import type { Direction, GameState, HeldItem } from "../state.js";
+import type { Direction, GameState, HeldItem } from "../state.ts";
 import {
-	applyToggleArmorEquip,
-	applyToggleWeaponEquip,
-} from "./equipment/equipment.js";
+	deriveToggleArmorEquipState,
+	deriveToggleWeaponEquipState,
+} from "./equipment/equipment.ts";
 import {
-	applyUseEnchantArmorScroll,
-	applyUseEnchantWeaponScroll,
-	applyUseProtectArmorScroll,
-	applyUseRemoveCurseScroll,
-} from "./equipment/equipmentScrolls.js";
-import { applyUseFood } from "./food.js";
-import { applyUsePotion } from "./potions/potions.js";
-import { applyToggleRingEquip } from "./rings/rings.js";
-import { applyUseIdentifyScroll } from "./scrolls/identifyScrolls.js";
+	deriveUseEnchantArmorScrollState,
+	deriveUseEnchantWeaponScrollState,
+	deriveUseProtectArmorScrollState,
+	deriveUseRemoveCurseScrollState,
+} from "./equipment/equipmentScrolls.ts";
+import { deriveUseFoodState } from "./food.ts";
+import { deriveUsePotionState } from "./potions/potions.ts";
+import { deriveToggleRingEquipState } from "./rings/rings.ts";
+import { deriveUseIdentifyScrollState } from "./scrolls/identifyScrolls.ts";
 import {
-	applyUseAggravateMonstersScroll,
-	applyUseConfuseMonsterScroll,
-	applyUseCreateMonsterScroll,
-	applyUseFoodDetectionScroll,
-	applyUseHoldMonsterScroll,
-	applyUseMappingScroll,
-	applyUseScareMonsterScroll,
-	applyUseSleepScroll,
-	applyUseTeleportScroll,
-} from "./scrolls/scrolls.js";
+	deriveUseAggravateMonstersScrollState,
+	deriveUseConfuseMonsterScrollState,
+	deriveUseCreateMonsterScrollState,
+	deriveUseFoodDetectionScrollState,
+	deriveUseHoldMonsterScrollState,
+	deriveUseMappingScrollState,
+	deriveUseScareMonsterScrollState,
+	deriveUseSleepScrollState,
+	deriveUseTeleportScrollState,
+} from "./scrolls/scrolls.ts";
 import {
-	applyUseColdWand,
-	applyUseFireWand,
-	applyUseLightningWand,
-} from "./wands/boltWands.js";
-import { applyUseDrainLifeWand } from "./wands/drainWand.js";
-import { applyUseLightWand } from "./wands/lightWand.js";
-import { applyUsePolymorphWand } from "./wands/polymorphWand.js";
+	deriveUseColdWandState,
+	deriveUseFireWandState,
+	deriveUseLightningWandState,
+} from "./wands/boltWands.ts";
+import { deriveUseDrainLifeWandState } from "./wands/drainWand.ts";
+import { deriveUseLightWandState } from "./wands/lightWand.ts";
+import { deriveUsePolymorphWandState } from "./wands/polymorphWand.ts";
 import {
-	applyUseCancellationWand,
-	applyUseInvisibilityWand,
-	applyUseTeleportToWand,
-	applyUseTeleportWand,
-} from "./wands/teleportWands.js";
+	deriveUseCancellationWandState,
+	deriveUseInvisibilityWandState,
+	deriveUseTeleportToWandState,
+	deriveUseTeleportWandState,
+} from "./wands/teleportWands.ts";
 import {
-	applyUseHasteMonsterWand,
-	applyUseMagicMissileWand,
-	applyUseNothingWand,
-	applyUseSlowWand,
-} from "./wands/wands.js";
+	deriveUseHasteMonsterWandState,
+	deriveUseMagicMissileWandState,
+	deriveUseNothingWandState,
+	deriveUseSlowWandState,
+} from "./wands/wands.ts";
 
 /**
  * The per-item effect. Deliberately exhaustive with no default: adding an
  * ItemKind without wiring a handler here must be a compile error, never a
  * silent fallthrough into some other item's effect. Weapon/armor/ring toggle
- * equip state instead of being consumed — see applyUseItem, which reads
+ * equip state instead of being consumed — see deriveUseItemState, which reads
  * item.kind (not a same-reference check) to decide whether to remove the
  * item from inventory afterward. Every other handler may return the input
  * state unchanged (same reference) to signal "nothing happened", which
- * applyUseItem reads as "don't consume" — a wand with no visible target.
+ * deriveUseItemState reads as "don't consume" — a wand with no visible target.
  * A scroll is always used up once read, even when it finds nothing to work
- * on (original Rogue's read_scroll()) — see applyScrollWasted.
+ * on (original Rogue's read_scroll()) — see deriveScrollWastedState.
  */
-export const applyItemEffect = (
+export const deriveItemEffectState = (
 	state: GameState,
 	item: HeldItem,
 	targetItemId: number | undefined,
@@ -65,9 +65,9 @@ export const applyItemEffect = (
 ): GameState => {
 	switch (item.kind) {
 		case "weapon":
-			return applyToggleWeaponEquip(state, item);
+			return deriveToggleWeaponEquipState(state, item);
 		case "armor":
-			return applyToggleArmorEquip(state, item);
+			return deriveToggleArmorEquipState(state, item);
 		case "regeneration-ring":
 		case "sustenance-ring":
 		case "stealth-ring":
@@ -82,94 +82,94 @@ export const applyItemEffect = (
 		case "maintain-armor-ring":
 		case "see-invisible-ring":
 		case "searching-ring":
-			return applyToggleRingEquip(state, item);
+			return deriveToggleRingEquipState(state, item);
 		case "enchant-weapon-scroll":
-			return applyUseEnchantWeaponScroll(state);
+			return deriveUseEnchantWeaponScrollState(state);
 		case "enchant-armor-scroll":
-			return applyUseEnchantArmorScroll(state);
+			return deriveUseEnchantArmorScrollState(state);
 		case "protect-armor-scroll":
-			return applyUseProtectArmorScroll(state);
+			return deriveUseProtectArmorScrollState(state);
 		case "remove-curse-scroll":
-			return applyUseRemoveCurseScroll(state);
+			return deriveUseRemoveCurseScrollState(state);
 		case "teleport-scroll":
-			return applyUseTeleportScroll(state);
+			return deriveUseTeleportScrollState(state);
 		case "mapping-scroll":
-			return applyUseMappingScroll(state);
+			return deriveUseMappingScrollState(state);
 		case "identify-potion-scroll":
-			return applyUseIdentifyScroll(
+			return deriveUseIdentifyScrollState(
 				state,
 				"identify-potion-scroll",
 				targetItemId,
 			);
 		case "confuse-monster-scroll":
-			return applyUseConfuseMonsterScroll(state);
+			return deriveUseConfuseMonsterScrollState(state);
 		case "hold-monster-scroll":
-			return applyUseHoldMonsterScroll(state);
+			return deriveUseHoldMonsterScrollState(state);
 		case "sleep-scroll":
-			return applyUseSleepScroll(state);
+			return deriveUseSleepScrollState(state);
 		case "create-monster-scroll":
-			return applyUseCreateMonsterScroll(state);
+			return deriveUseCreateMonsterScrollState(state);
 		case "identify-scroll-scroll":
-			return applyUseIdentifyScroll(
+			return deriveUseIdentifyScrollState(
 				state,
 				"identify-scroll-scroll",
 				targetItemId,
 			);
 		case "identify-ring-wand-scroll":
-			return applyUseIdentifyScroll(
+			return deriveUseIdentifyScrollState(
 				state,
 				"identify-ring-wand-scroll",
 				targetItemId,
 			);
 		case "identify-weapon-scroll":
-			return applyUseIdentifyScroll(
+			return deriveUseIdentifyScrollState(
 				state,
 				"identify-weapon-scroll",
 				targetItemId,
 			);
 		case "identify-armor-scroll":
-			return applyUseIdentifyScroll(
+			return deriveUseIdentifyScrollState(
 				state,
 				"identify-armor-scroll",
 				targetItemId,
 			);
 		case "food-detection-scroll":
-			return applyUseFoodDetectionScroll(state);
+			return deriveUseFoodDetectionScrollState(state);
 		case "scare-monster-scroll":
-			return applyUseScareMonsterScroll(state);
+			return deriveUseScareMonsterScrollState(state);
 		case "aggravate-monsters-scroll":
-			return applyUseAggravateMonstersScroll(state);
+			return deriveUseAggravateMonstersScrollState(state);
 		case "food-ration":
 		case "fruit":
-			return applyUseFood(state, item.kind);
+			return deriveUseFoodState(state, item.kind);
 		case "slow-wand":
-			return applyUseSlowWand(state, direction);
+			return deriveUseSlowWandState(state, direction);
 		case "teleport-wand":
-			return applyUseTeleportWand(state, direction);
+			return deriveUseTeleportWandState(state, direction);
 		case "magic-missile-wand":
-			return applyUseMagicMissileWand(state, direction);
+			return deriveUseMagicMissileWandState(state, direction);
 		case "polymorph-wand":
-			return applyUsePolymorphWand(state, direction);
+			return deriveUsePolymorphWandState(state, direction);
 		case "cancellation-wand":
-			return applyUseCancellationWand(state, direction);
+			return deriveUseCancellationWandState(state, direction);
 		case "invisibility-wand":
-			return applyUseInvisibilityWand(state, direction);
+			return deriveUseInvisibilityWandState(state, direction);
 		case "drain-life-wand":
-			return applyUseDrainLifeWand(state, direction);
+			return deriveUseDrainLifeWandState(state, direction);
 		case "lightning-wand":
-			return applyUseLightningWand(state, direction);
+			return deriveUseLightningWandState(state, direction);
 		case "cold-wand":
-			return applyUseColdWand(state, direction);
+			return deriveUseColdWandState(state, direction);
 		case "fire-wand":
-			return applyUseFireWand(state, direction);
+			return deriveUseFireWandState(state, direction);
 		case "light-wand":
-			return applyUseLightWand(state, direction);
+			return deriveUseLightWandState(state, direction);
 		case "nothing-wand":
-			return applyUseNothingWand(state, direction);
+			return deriveUseNothingWandState(state, direction);
 		case "teleport-to-wand":
-			return applyUseTeleportToWand(state, direction);
+			return deriveUseTeleportToWandState(state, direction);
 		case "haste-monster-wand":
-			return applyUseHasteMonsterWand(state, direction);
+			return deriveUseHasteMonsterWandState(state, direction);
 		case "heal-potion":
 		case "poison-potion":
 		case "gain-strength-potion":
@@ -184,6 +184,6 @@ export const applyItemEffect = (
 		case "haste-self-potion":
 		case "see-invisible-potion":
 		case "magic-detection-potion":
-			return applyUsePotion(state, item.kind);
+			return deriveUsePotionState(state, item.kind);
 	}
 };

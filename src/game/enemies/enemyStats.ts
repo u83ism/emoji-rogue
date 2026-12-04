@@ -1,5 +1,5 @@
-import type { DamageDice } from "../combat/damage.js";
-import type { EnemyKind } from "../events.js";
+import type { DamageDice } from "../combat/damage.ts";
+import type { EnemyKind } from "../events.ts";
 
 // Original Rogue 5.4's monsters[] table (extern.c), one row per kind:
 // level (the table's "class"), armor class (lower = harder to hit), one

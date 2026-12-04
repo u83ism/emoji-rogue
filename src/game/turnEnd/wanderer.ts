@@ -1,14 +1,14 @@
-import { encodePointKey } from "../../pointkey.js";
-import { createRng, type Rng } from "../../rng.js";
+import { encodePointKey } from "../../pointkey.ts";
+import { createRng, type Rng } from "../../rng.ts";
 import {
 	WANDERER_DELAY_TURNS,
 	WANDERER_ROLL_DIE_SIDES,
 	WANDERER_ROLL_INTERVAL_TURNS,
-} from "../balance.js";
-import { findItemGoal } from "../enemies/enemyPack.js";
-import { buildSpawnedEnemy, drawEnemyKindForFloor } from "../floor/enemies.js";
-import type { GameState, Position } from "../state.js";
-import { findPlayerRoom } from "../vision.js";
+} from "../balance.ts";
+import { findItemGoal } from "../enemies/enemyPack.ts";
+import { buildSpawnedEnemy, drawEnemyKindForFloor } from "../floor/enemies.ts";
+import type { GameState, Position } from "../state.ts";
+import { findPlayerRoom } from "../vision.ts";
 
 /**
  * How long until the wandering-monster rolls start (again): `WANDERER_DELAY_TURNS`
@@ -70,7 +70,7 @@ const pickWandererTile = (state: GameState, rng: Rng): Position | undefined => {
  * gamble rather than a free refill. Silent: no event. A no-op once the run
  * is no longer playing.
  */
-export const applyWandererTick = (state: GameState): GameState => {
+export const deriveWandererTickState = (state: GameState): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}

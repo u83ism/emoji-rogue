@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { Enemy, GameState, Item } from "../state.js";
-import { applyEnemyPickups, findItemGoal } from "./enemyPack.js";
+import { createRng } from "../../rng.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { Enemy, GameState, Item } from "../state.ts";
+import { deriveEnemyPickupsState, findItemGoal } from "./enemyPack.ts";
 
 const monster = (kind: Enemy["kind"], x: number, y: number): Enemy => ({
 	x,
@@ -78,11 +78,11 @@ describe("findItemGoal", () => {
 	});
 });
 
-describe("applyEnemyPickups", () => {
+describe("deriveEnemyPickupsState", () => {
 	it("picks the item up into the pack and stops; gives up a goal with nothing left on it", () => {
 		const there = { ...monster("nymph", 17, 3), goal: { x: 17, y: 3 } };
 		const state = twoRooms({ items: [potion(17, 3)], enemies: [there] });
-		const next = applyEnemyPickups(state);
+		const next = deriveEnemyPickupsState(state);
 		expect(next.items).toEqual([]);
 		expect(next.enemies[0]).toEqual({
 			...monster("nymph", 17, 3),
@@ -90,9 +90,9 @@ describe("applyEnemyPickups", () => {
 			carried: [potion(17, 3)],
 		});
 		const gone = { ...monster("nymph", 15, 2), goal: { x: 17, y: 3 } };
-		expect(applyEnemyPickups(twoRooms({ enemies: [gone] })).enemies[0]).toEqual(
-			monster("nymph", 15, 2),
-		);
+		expect(
+			deriveEnemyPickupsState(twoRooms({ enemies: [gone] })).enemies[0],
+		).toEqual(monster("nymph", 15, 2));
 	});
 
 	it("leaves an orc standing guard on its gold", () => {
@@ -101,7 +101,7 @@ describe("applyEnemyPickups", () => {
 			goldPiles: [{ x: 17, y: 3, amount: 30 }],
 			enemies: [orc],
 		});
-		const next = applyEnemyPickups(state);
+		const next = deriveEnemyPickupsState(state);
 		expect(next.goldPiles).toEqual(state.goldPiles);
 		expect(next.enemies[0]?.awake).toBe(false);
 	});

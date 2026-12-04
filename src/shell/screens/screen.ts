@@ -1,4 +1,4 @@
-import { advanceGameEnd } from "./gameEnd/gameEndSteps.js";
+import { toGameEndStep } from "./gameEnd/gameEndSteps.ts";
 import {
 	clampIndex,
 	PLAYING_SCREEN,
@@ -8,9 +8,9 @@ import {
 	type ScreenKey,
 	type ScreenStep,
 	TITLE_SCREEN,
-} from "./screenTypes.js";
-import { advanceSetup } from "./setupSteps.js";
-import { advanceTitle } from "./titleSteps.js";
+} from "./screenTypes.ts";
+import { toSetupStep } from "./setupSteps.ts";
+import { toTitleStep } from "./titleSteps.ts";
 
 // How a keypress moves between the CLI's screens (screenTypes.ts has the
 // vocabulary, titleSteps.ts the title and seed entry). Pure: main.tsx
@@ -22,7 +22,7 @@ export const CATALOG_KEY = "/";
 export const QUIT_KEY = "Q";
 
 /** ← / h back a page, → / l / space forward; 0 for any other key. */
-const resolvePageStep = (input: string, key: ScreenKey): number => {
+const toPageStep = (input: string, key: ScreenKey): number => {
 	if (key.leftArrow || input === "h") {
 		return -1;
 	}
@@ -46,7 +46,7 @@ const jumpCatalogSection = (
 	return undefined;
 };
 
-const leavePage = (returnTo: ReturnTarget): ScreenStep => ({
+const toReturnStep = (returnTo: ReturnTarget): ScreenStep => ({
 	screen: returnTo === "title" ? TITLE_SCREEN : PLAYING_SCREEN,
 });
 
@@ -55,7 +55,7 @@ const findSectionIndex = (page: number, starts: readonly number[]): number =>
 	Math.max(starts.filter((start) => start <= page).length - 1, 0);
 
 /** The cover: ↑↓ / j k pick a section, Enter opens its first page. */
-const advanceCatalogCover = (
+const toCatalogCoverStep = (
 	cursor: number,
 	returnTo: ReturnTarget,
 	input: string,
@@ -63,7 +63,7 @@ const advanceCatalogCover = (
 	starts: readonly number[],
 ): ScreenStep => {
 	if (key.escape || input === CATALOG_KEY) {
-		return leavePage(returnTo);
+		return toReturnStep(returnTo);
 	}
 	if (key.return) {
 		return {
@@ -83,7 +83,7 @@ const advanceCatalogCover = (
  * one of the screen keys (`?`, `/`, `Q`) — the shell then hands it to the
  * game as usual.
  */
-export const advanceScreen = (
+export const toScreenStep = (
 	screen: Screen,
 	input: string,
 	key: ScreenKey,
@@ -91,7 +91,7 @@ export const advanceScreen = (
 ): ScreenStep | undefined => {
 	switch (screen.kind) {
 		case "title":
-			return advanceTitle(
+			return toTitleStep(
 				screen.cursor,
 				input,
 				key,
@@ -99,19 +99,19 @@ export const advanceScreen = (
 				context.lastPlayerName,
 			);
 		case "setup":
-			return advanceSetup(screen, input, key);
+			return toSetupStep(screen, input, key);
 		case "manual": {
 			if (key.escape || input === MANUAL_KEY) {
-				return leavePage(screen.returnTo);
+				return toReturnStep(screen.returnTo);
 			}
 			const page = clampIndex(
-				screen.page + resolvePageStep(input, key),
+				screen.page + toPageStep(input, key),
 				context.manualPageCount,
 			);
 			return { screen: { ...screen, page } };
 		}
 		case "catalog-cover":
-			return advanceCatalogCover(
+			return toCatalogCoverStep(
 				screen.cursor,
 				screen.returnTo,
 				input,
@@ -120,7 +120,7 @@ export const advanceScreen = (
 			);
 		case "catalog": {
 			if (input === CATALOG_KEY) {
-				return leavePage(screen.returnTo);
+				return toReturnStep(screen.returnTo);
 			}
 			if (key.escape) {
 				return {
@@ -138,7 +138,7 @@ export const advanceScreen = (
 				context.catalogSectionStarts,
 			);
 			const page = clampIndex(
-				jumped ?? screen.page + resolvePageStep(input, key),
+				jumped ?? screen.page + toPageStep(input, key),
 				context.catalogPageCount,
 			);
 			return { screen: { ...screen, page } };
@@ -148,7 +148,7 @@ export const advanceScreen = (
 				return { screen: TITLE_SCREEN };
 			}
 			const page = clampIndex(
-				screen.page + resolvePageStep(input, key),
+				screen.page + toPageStep(input, key),
 				context.licensePageCount,
 			);
 			return { screen: { kind: "license", page } };
@@ -175,7 +175,7 @@ export const advanceScreen = (
 		case "run-ended":
 			return { screen: { kind: "game-end", page: 0 } };
 		case "game-end":
-			return advanceGameEnd(screen.page, context.gameEndPageCount);
+			return toGameEndStep(screen.page, context.gameEndPageCount);
 		case "ranking":
 			return { screen: TITLE_SCREEN };
 	}

@@ -94,12 +94,14 @@ npx vite preview --config web/vite.config.ts
 - [docs/architecture.md](docs/architecture.md) — コードベースの読み方
 - [docs/design.md](docs/design.md) — 製品コンセプトと絵文字方針
 - [docs/catalog.md](docs/catalog.md) — 敵・アイテム・罠の全一覧(ゲームのデータから生成。`npm run docs:catalog`でWeb版の`web/catalog.html`と一緒に更新)
+- [docs/function-inventory.md](docs/function-inventory.md) — 関数を中身で純粋/副作用に分けた全一覧と、名前の規約との食い違い(`npm run docs:functions`で生成。`review-function-names`スキルで使う)
 - [docs/emoji-policy.md](docs/emoji-policy.md) — 絵文字選定の技術基準(ADR含む)
 - [docs/emoji-registry.md](docs/emoji-registry.md) — 現在の絵文字割り当て・却下候補の台帳(手動更新)
 - [docs/tasks/game.md](docs/tasks/game.md) — ゲーム開発タスクトラッカー(やること・判断待ち)
 - [docs/tasks/game-notes.md](docs/tasks/game-notes.md) — 開発メモ(経緯・判断の記録と条件付きの保留)
 - [docs/tasks/game-history.md](docs/tasks/game-history.md) — 完了済みマイルストーンの全記録
 - [docs/review-2026-12-02.md](docs/review-2026-12-02.md) — プロジェクト全体レビュー(コード・履歴・rules/skills・ライセンス、2026-12-02時点の記録)
+- [docs/review-2026-12-04-architecture.md](docs/review-2026-12-04-architecture.md) — アーキテクチャレビュー(規約・構造lint・設計判断の効き目と、slime・Kaachanへのフィードバック、2026-12-04時点の記録)
 - [docs/tasks/modernization.md](docs/tasks/modernization.md) — rot.js近代化改修の全記録(完了済み)
 
 ## 近代化rot.jsコアだけ欲しい場合
@@ -108,4 +110,4 @@ npx vite preview --config web/vite.config.ts
 
 ## ライセンス
 
-[BSD-3-Clause](license.txt)(© 2026 ゆうやみ)。[license.txt](license.txt)には、元になったものの表示も載せている: フォーク元の[rot.js](https://github.com/ondras/rot.js)(© Ondřej Žára、BSD-3-Clause)、ルールと一部のゲームロジックの移植元の[Rogue 5.4](https://github.com/lcn2/rogue5.4)(© Michael Toy, Ken Arnold and Glenn Wichman、BSD-3-Clause)、乱数のAlea(© Johannes Baagøe、MIT)。ゲーム内ではタイトルの「ライセンス」で読める。ブラウザ版は同梱しているnpmパッケージのライセンス一覧(`third-party-licenses.md`、ビルド時にViteが書き出し、ページと同じ場所に置かれる)も案内する。
+[BSD-3-Clause](license.txt)(© 2026 ゆうやみ)。[license.txt](license.txt)には、元になったものの表示も載せている: ルールと一部のゲームロジックの移植元の[Rogue 5.4](https://github.com/lcn2/rogue5.4)(© Michael Toy, Ken Arnold and Glenn Wichman、BSD-3-Clause)、乱数のAlea(© Johannes Baagøe、MIT)。フォーク元の[rot.js](https://github.com/ondras/rot.js)(© Ondřej Žára)のコードはもう残っていないので、謝辞として載せている。ゲーム内ではタイトルの「ライセンス」で読める。ブラウザ版は同梱しているnpmパッケージのライセンス一覧(`third-party-licenses.md`、ビルド時にViteが書き出し、ページと同じ場所に置かれる)も案内する。

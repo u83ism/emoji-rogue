@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../advanceTurn.js";
-import { buildArenaGameState } from "../initialState.js";
-import { deriveExploredState } from "../vision.js";
-import { ENEMY_GLYPHS } from "./enemyGlyphs.js";
-import { buildFrameGrid } from "./frame.js";
+import { buildArenaGameState } from "../initialState.ts";
+import { deriveNextTurnState } from "../nextTurnState.ts";
+import { deriveExploredState } from "../vision.ts";
+import { ENEMY_GLYPHS } from "./enemyGlyphs.ts";
+import { buildFrameGrid } from "./frame.ts";
 
 describe("buildFrameGrid", () => {
 	const state = buildArenaGameState(5, 4, 1);
@@ -23,7 +23,7 @@ describe("buildFrameGrid", () => {
 	});
 
 	it("follows the player as the state advances", () => {
-		const moved = advanceTurn(state, {
+		const moved = deriveNextTurnState(state, {
 			type: "move",
 			payload: { direction: "west" },
 		});
@@ -157,7 +157,10 @@ describe("buildFrameGrid", () => {
 			explored: start.explored.map((column) => column.map(() => false)),
 		});
 		const west = { type: "move", payload: { direction: "west" } } as const;
-		const moved = advanceTurn(advanceTurn(corridor, west), west); /* (13,1) */
+		const moved = deriveNextTurnState(
+			deriveNextTurnState(corridor, west),
+			west,
+		); /* (13,1) */
 		const layered = buildFrameGrid(moved);
 
 		/* visible layer: emoji (outside every room, the floor is a passage) */
@@ -355,7 +358,10 @@ describe("buildFrameGrid", () => {
 			stairs: { x: 16, y: 2 },
 		});
 		const west = { type: "move", payload: { direction: "west" } } as const;
-		const moved = advanceTurn(advanceTurn(withStairs, west), west);
+		const moved = deriveNextTurnState(
+			deriveNextTurnState(withStairs, west),
+			west,
+		);
 		const layered = buildFrameGrid(moved);
 		expect(layered[2]?.[16]).toEqual({ glyph: "　", bg: "#26454a" });
 		/* an unexplored staircase gives nothing away */
@@ -732,8 +738,11 @@ describe("doors", () => {
 		/* the room's wall ring is the room's, not a passage */
 		expect(inRoom[2]?.[11]?.glyph).not.toBe("⬛");
 		const east = { type: "move", payload: { direction: "east" } } as const;
-		const moved = advanceTurn(
-			advanceTurn(advanceTurn(advanceTurn(withRoom, east), east), east),
+		const moved = deriveNextTurnState(
+			deriveNextTurnState(
+				deriveNextTurnState(deriveNextTurnState(withRoom, east), east),
+				east,
+			),
 			east,
 		); /* (13,2), out in the passage */
 		const outside = buildFrameGrid(moved);

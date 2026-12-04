@@ -1,12 +1,12 @@
-import type { Cell } from "../../renderer/index.js";
-import { AMULET_FLOOR } from "../balance.js";
+import type { Cell } from "../../renderer/index.ts";
+import { AMULET_FLOOR } from "../balance.ts";
 import {
 	XEROC_DISGUISES,
 	type XerocDisguise,
-} from "../enemies/abilities/xerocDisguise.js";
-import type { Enemy } from "../state.js";
-import { ENEMY_GLYPHS } from "./enemyGlyphs.js";
-import { AMULET_CELL, GOLD_CELL, ITEM_GLYPHS, STAIRS_CELL } from "./glyphs.js";
+} from "../enemies/abilities/xerocDisguise.ts";
+import type { Enemy } from "../state.ts";
+import { ENEMY_GLYPHS } from "./enemyGlyphs.ts";
+import { AMULET_CELL, GOLD_CELL, ITEM_GLYPHS, STAIRS_CELL } from "./glyphs.ts";
 
 // How one enemy looks on the map — its glyph, a xeroc's disguise, a
 // hallucination's decoy — split out of frame.ts once the traps of
@@ -73,7 +73,7 @@ export type EnemyView = {
  * sight) draws its real form, as turn_see() and chase.c draw t_type, not
  * t_disguise.
  */
-export const resolveEnemyCell = (enemy: Enemy, view: EnemyView): Cell => {
+export const toEnemyCell = (enemy: Enemy, view: EnemyView): Cell => {
 	if (enemy.disguise !== undefined && view.inSight) {
 		const disguise = view.hallucinating
 			? pickHallucinated(

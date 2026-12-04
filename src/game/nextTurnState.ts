@@ -1,33 +1,39 @@
-/* file-size-exception: リデューサ本体(applyMove/applyTurnEndTicks/applyItemAction/advanceTurn)の一体性を優先(2026-07-19裁可) */
-import { stepUniform } from "../rng.js";
-import { applyPlayerAttack, isAdjacent } from "./combat/combat.js";
-import { canStepBetween, DIRECTION_VECTORS } from "./directions.js";
-import { advanceEnemies } from "./enemies/enemies.js";
-import { applyLookWake, applyRoomEntryWake } from "./enemies/wakeMonster.js";
-import { buildEventLog } from "./events.js";
+/* file-size-exception: リデューサ本体(deriveMoveOutcome/deriveTurnEndTicksState/deriveItemActionState/deriveNextTurnState)の一体性を優先(2026-07-19裁可) */
+import { stepUniform } from "../rng.ts";
+import { derivePlayerAttackState, isAdjacent } from "./combat/combat.ts";
+import { canStepBetween, DIRECTION_VECTORS } from "./directions.ts";
+import { deriveEnemyTurnState } from "./enemies/enemies.ts";
 import {
-	ascendStairs,
-	descendStairs,
-	resolveStairsRefusal,
-} from "./floor/transitions.js";
-import { resolveArmorWear } from "./items/equipment/equipment.js";
-import { applyItemDrop } from "./items/inventory/drop.js";
+	deriveLookWakeState,
+	deriveRoomEntryWakeState,
+} from "./enemies/wakeMonster.ts";
+import { buildEventLog } from "./events.ts";
 import {
-	applyAmuletPickup,
-	applyGoldPickup,
-	applyItemPickup,
-} from "./items/inventory/pickups.js";
-import { applyThrowItem } from "./items/throw.js";
-import { applyUseItem } from "./items/use.js";
-import { applySearch, applySearchingRingTick } from "./search.js";
-import type { Action, Direction, Enemy, GameState, Position } from "./state.js";
-import { applyTrapTrigger } from "./trapTrigger.js";
-import { applyHungerTick } from "./turnEnd/hunger.js";
-import { applyRegenerationTick } from "./turnEnd/regeneration.js";
-import { applyTeleportationRingTick } from "./turnEnd/ringTeleport.js";
-import { applyStatusCountdownTicks } from "./turnEnd/statusCountdowns.js";
-import { applyWandererTick } from "./turnEnd/wanderer.js";
-import { deriveExploredState, findPlayerRoom } from "./vision.js";
+	deriveAscentState,
+	deriveDescentState,
+	findStairsRefusal,
+} from "./floor/transitions.ts";
+import {
+	type ArmorWearOutcome,
+	findArmorWearOutcome,
+} from "./items/equipment/equipment.ts";
+import { deriveItemDropState } from "./items/inventory/drop.ts";
+import {
+	deriveAmuletPickupState,
+	deriveGoldPickupState,
+	deriveItemPickupState,
+} from "./items/inventory/pickups.ts";
+import { deriveThrowItemState } from "./items/throw.ts";
+import { deriveUseItemState } from "./items/use.ts";
+import { deriveSearchingRingTickState, deriveSearchState } from "./search.ts";
+import type { Action, Direction, Enemy, GameState, Position } from "./state.ts";
+import { deriveTrapTriggerState } from "./traps/trapTrigger.ts";
+import { deriveHungerTickState } from "./turnEnd/hunger.ts";
+import { deriveRegenerationTickState } from "./turnEnd/regeneration.ts";
+import { deriveTeleportationRingTickState } from "./turnEnd/ringTeleport.ts";
+import { deriveStatusCountdownTicksState } from "./turnEnd/statusCountdowns.ts";
+import { deriveWandererTickState } from "./turnEnd/wanderer.ts";
+import { deriveExploredState, findPlayerRoom } from "./vision.ts";
 
 const findEnemyAt = (
 	state: GameState,
@@ -101,7 +107,10 @@ const pickConfusedStep = (
  * random tile — and when that is no good the player stays put, the turn not
  * spent but the rolls are (the returned state carries the new rng).
  */
-const applyMove = (state: GameState, direction: Direction): MoveOutcome => {
+const deriveMoveOutcome = (
+	state: GameState,
+	direction: Direction,
+): MoveOutcome => {
 	let stateWithRng = state;
 	let confusedTarget: Position | undefined;
 	if (state.confusedTurnsRemaining > 0) {
@@ -128,7 +137,10 @@ const applyMove = (state: GameState, direction: Direction): MoveOutcome => {
 
 	const target = findEnemyAt(stateWithRng, x, y);
 	if (target !== undefined) {
-		return { state: applyPlayerAttack(stateWithRng, target), spent: true };
+		return {
+			state: derivePlayerAttackState(stateWithRng, target),
+			spent: true,
+		};
 	}
 	if (!isFloor(stateWithRng, x, y)) {
 		return { state: stateWithRng, spent: false };
@@ -153,18 +165,20 @@ const applyMove = (state: GameState, direction: Direction): MoveOutcome => {
 		room !== undefined &&
 		!room.maze &&
 		findPlayerRoom(stateWithRng) === undefined
-			? applyRoomEntryWake(walked)
+			? deriveRoomEntryWakeState(walked)
 			: walked;
 	return {
-		state: applyTrapTrigger(
-			applyGoldPickup(applyAmuletPickup(applyItemPickup(entered))),
+		state: deriveTrapTriggerState(
+			deriveGoldPickupState(
+				deriveAmuletPickupState(deriveItemPickupState(entered)),
+			),
 		),
 		spent: true,
 	};
 };
 
 /** Counts turnsOnCurrentFloor up by one — see its field doc in state.ts for what consumes it. */
-const applyFloorTurnCounterTick = (state: GameState): GameState =>
+const deriveFloorTurnCounterTickState = (state: GameState): GameState =>
 	state.status === "playing"
 		? { ...state, turnsOnCurrentFloor: state.turnsOnCurrentFloor + 1 }
 		: state;
@@ -177,13 +191,13 @@ const applyFloorTurnCounterTick = (state: GameState): GameState =>
  * (turnEnd/wanderer.ts), then the floor turn counter. Each is independently
  * a no-op unless its own field/condition is active.
  */
-const applyTurnEndTicks = (state: GameState): GameState =>
-	applySearchingRingTick(
-		applyTeleportationRingTick(
-			applyFloorTurnCounterTick(
-				applyWandererTick(
-					applyStatusCountdownTicks(
-						applyRegenerationTick(applyHungerTick(state)),
+const deriveTurnEndTicksState = (state: GameState): GameState =>
+	deriveSearchingRingTickState(
+		deriveTeleportationRingTickState(
+			deriveFloorTurnCounterTickState(
+				deriveWandererTickState(
+					deriveStatusCountdownTicksState(
+						deriveRegenerationTickState(deriveHungerTickState(state)),
 					),
 				),
 			),
@@ -196,11 +210,13 @@ const applyTurnEndTicks = (state: GameState): GameState =>
  * moves (original Rogue's command() loops twice under ISHASTE before the
  * monsters and daemons run once).
  */
-const endPlayerTurn = (state: GameState): GameState => {
+const derivePlayerTurnEndState = (state: GameState): GameState => {
 	if (state.hasteTurnsRemaining > 0 && !state.hasteMoveSpent) {
 		return { ...state, hasteMoveSpent: true };
 	}
-	return applyTurnEndTicks(advanceEnemies({ ...state, hasteMoveSpent: false }));
+	return deriveTurnEndTicksState(
+		deriveEnemyTurnState({ ...state, hasteMoveSpent: false }),
+	);
 };
 
 /**
@@ -208,7 +224,7 @@ const endPlayerTurn = (state: GameState): GameState => {
  * blocked while not playing, paralyzed acts like a wait, a no-op `apply`
  * spends no turn, and an `apply` ending the run (poison) skips enemies.
  */
-const applyItemAction = (
+const deriveItemActionState = (
 	state: GameState,
 	apply: (state: GameState) => GameState,
 ): GameState => {
@@ -216,7 +232,7 @@ const applyItemAction = (
 		return state;
 	}
 	if (state.paralyzedTurnsRemaining > 0) {
-		return endPlayerTurn(state);
+		return derivePlayerTurnEndState(state);
 	}
 	const after = apply(state);
 	if (after === state) {
@@ -225,7 +241,7 @@ const applyItemAction = (
 	if (after.status !== "playing") {
 		return after;
 	}
-	return endPlayerTurn(after);
+	return derivePlayerTurnEndState(after);
 };
 
 /**
@@ -234,36 +250,41 @@ const applyItemAction = (
  * otherwise waste_time() lets one turn of monsters and daemons pass before
  * the armor goes on, and that turn is spent as usual.
  */
-const applyWearArmor = (
+const deriveWearArmorState = (
 	state: GameState,
 	itemId: number,
-	wear: "put-on" | "refused",
+	wear: ArmorWearOutcome,
 ): GameState => {
 	if (wear === "refused") {
-		return applyUseItem(state, itemId, undefined, undefined);
+		return deriveUseItemState(state, itemId, undefined, undefined);
 	}
-	const wasted = applyTurnEndTicks(advanceEnemies(state));
+	const wasted = deriveTurnEndTicksState(deriveEnemyTurnState(state));
 	if (wasted.status !== "playing") {
 		return wasted;
 	}
-	return endPlayerTurn(applyUseItem(wasted, itemId, undefined, undefined));
+	return derivePlayerTurnEndState(
+		deriveUseItemState(wasted, itemId, undefined, undefined),
+	);
 };
 
 /**
  * Taking the staircase under the player (original Rogue's `>`/`<`): down
- * always, up only with the amulet. A refusal (resolveStairsRefusal) only
+ * always, up only with the amulet. A refusal (findStairsRefusal) only
  * logs why, spending no turn — as the original's "I see no way down". The
  * whole floor is replaced, so the old floor's enemies never act; ascending
  * out of floor 1 ends the run.
  */
-const applyStairs = (state: GameState, direction: "down" | "up"): GameState => {
+const deriveStairsState = (
+	state: GameState,
+	direction: "down" | "up",
+): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}
 	if (state.paralyzedTurnsRemaining > 0) {
-		return endPlayerTurn(state);
+		return derivePlayerTurnEndState(state);
 	}
-	const reason = resolveStairsRefusal(state, direction);
+	const reason = findStairsRefusal(state, direction);
 	if (reason !== undefined) {
 		return {
 			...state,
@@ -273,11 +294,11 @@ const applyStairs = (state: GameState, direction: "down" | "up"): GameState => {
 		};
 	}
 	const after =
-		direction === "down" ? descendStairs(state) : ascendStairs(state);
-	return after.status === "playing" ? applyTurnEndTicks(after) : after;
+		direction === "down" ? deriveDescentState(state) : deriveAscentState(state);
+	return after.status === "playing" ? deriveTurnEndTicksState(after) : after;
 };
 
-const reduceAction = (state: GameState, action: Action): GameState => {
+const deriveActionState = (state: GameState, action: Action): GameState => {
 	switch (action.type) {
 		case "move": {
 			if (state.status !== "playing") {
@@ -286,11 +307,11 @@ const reduceAction = (state: GameState, action: Action): GameState => {
 			if (state.paralyzedTurnsRemaining > 0) {
 				/* Paralyzed: the intended move never happens, but the turn still
 				 * passes and enemies still act — same as a wait. */
-				return endPlayerTurn(state);
+				return derivePlayerTurnEndState(state);
 			}
 			if (state.stuckTurnsRemaining > 0) {
 				/* held by a bear trap (original Rogue's no_move): the move fails, the turn passes */
-				return endPlayerTurn({
+				return derivePlayerTurnEndState({
 					...state,
 					stuckTurnsRemaining: state.stuckTurnsRemaining - 1,
 					events: buildEventLog(state.events, [
@@ -298,7 +319,7 @@ const reduceAction = (state: GameState, action: Action): GameState => {
 					]),
 				});
 			}
-			const moved = applyMove(state, action.payload.direction);
+			const moved = deriveMoveOutcome(state, action.payload.direction);
 			if (!moved.spent) {
 				return moved.state; /* a bump into rock spends no turn */
 			}
@@ -307,37 +328,41 @@ const reduceAction = (state: GameState, action: Action): GameState => {
 				return afterPlayer; /* a trap ended the run before enemies could act */
 			}
 			if (afterPlayer.floor !== state.floor) {
-				return applyTurnEndTicks(
+				return deriveTurnEndTicksState(
 					afterPlayer,
 				); /* fell through a trapdoor — the new floor's enemies wait */
 			}
-			return endPlayerTurn(afterPlayer);
+			return derivePlayerTurnEndState(afterPlayer);
 		}
 		case "descend":
-			return applyStairs(state, "down");
+			return deriveStairsState(state, "down");
 		case "ascend":
-			return applyStairs(state, "up");
+			return deriveStairsState(state, "up");
 		case "search":
 			return state.status === "playing"
-				? endPlayerTurn(
-						state.paralyzedTurnsRemaining > 0 ? state : applySearch(state),
+				? derivePlayerTurnEndState(
+						state.paralyzedTurnsRemaining > 0
+							? state
+							: deriveSearchState(state),
 					)
 				: state;
 		case "wait":
 			/* Stand still for one turn; enemies still act. Without this a
 			 * cornered player would soft-lock: bumps consume no turn, so the
 			 * enemy turn that would end the run could never arrive. */
-			return state.status === "playing" ? endPlayerTurn(state) : state;
+			return state.status === "playing"
+				? derivePlayerTurnEndState(state)
+				: state;
 		case "use-item": {
 			const wear =
 				state.status === "playing" && state.paralyzedTurnsRemaining === 0
-					? resolveArmorWear(state, action.payload.itemId)
+					? findArmorWearOutcome(state, action.payload.itemId)
 					: undefined;
 			if (wear !== undefined) {
-				return applyWearArmor(state, action.payload.itemId, wear);
+				return deriveWearArmorState(state, action.payload.itemId, wear);
 			}
-			return applyItemAction(state, (current) =>
-				applyUseItem(
+			return deriveItemActionState(state, (current) =>
+				deriveUseItemState(
 					current,
 					action.payload.itemId,
 					action.payload.targetItemId,
@@ -346,12 +371,12 @@ const reduceAction = (state: GameState, action: Action): GameState => {
 			);
 		}
 		case "drop-item":
-			return applyItemAction(state, (current) =>
-				applyItemDrop(current, action.payload.itemId),
+			return deriveItemActionState(state, (current) =>
+				deriveItemDropState(current, action.payload.itemId),
 			);
 		case "throw-item":
-			return applyItemAction(state, (current) =>
-				applyThrowItem(
+			return deriveItemActionState(state, (current) =>
+				deriveThrowItemState(
 					current,
 					action.payload.itemId,
 					action.payload.direction,
@@ -376,13 +401,16 @@ const reduceAction = (state: GameState, action: Action): GameState => {
  * next to the player may wake (original Rogue's look(true), which runs
  * before the next command).
  */
-export const advanceTurn = (state: GameState, action: Action): GameState => {
+export const deriveNextTurnState = (
+	state: GameState,
+	action: Action,
+): GameState => {
 	/* a detection's flash lasts until the next command that does something */
 	const cleared =
 		state.sensedItems.length === 0 ? state : { ...state, sensedItems: [] };
-	const next = reduceAction(cleared, action);
+	const next = deriveActionState(cleared, action);
 	if (next === cleared) {
 		return state;
 	}
-	return next.status !== "playing" ? next : applyLookWake(next);
+	return next.status !== "playing" ? next : deriveLookWakeState(next);
 };

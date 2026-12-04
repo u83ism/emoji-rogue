@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { seedToState, stepUniform } from "../../../rng.js";
+import { stepUniform, toRngState } from "../../../rng.ts";
 import {
 	ICE_MONSTER_FREEZE_TURNS_MAX,
 	ICE_MONSTER_FREEZE_TURNS_MIN,
 	PARALYSIS_DEATH_TURNS,
-} from "../../balance.js";
-import { resolveIceMonsterAttack } from "./iceMonsterFreeze.js";
+} from "../../balance.ts";
+import { deriveIceMonsterAttackResult } from "./iceMonsterFreeze.ts";
 
 const SURE_HIT = 100;
 const SURE_MISS = 0;
@@ -13,7 +13,7 @@ const SURE_MISS = 0;
 /** 40 different rng states off one seed's stream. */
 const buildRngStates = () => {
 	const states = [];
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let i = 0; i < 40; i++) {
 		states.push(current);
 		current = stepUniform(current).state;
@@ -21,11 +21,11 @@ const buildRngStates = () => {
 	return states;
 };
 
-describe("resolveIceMonsterAttack", () => {
+describe("deriveIceMonsterAttackResult", () => {
 	it("a hit freezes an unfrozen player for 2-3 turns and says so", () => {
 		const seen = new Set<number>();
 		for (const rng of buildRngStates()) {
-			const result = resolveIceMonsterAttack(0, SURE_HIT, rng);
+			const result = deriveIceMonsterAttackResult(0, SURE_HIT, rng);
 			const turns = result.paralyzedTurnsRemaining;
 			expect(turns).toBeGreaterThanOrEqual(ICE_MONSTER_FREEZE_TURNS_MIN);
 			expect(turns).toBeLessThanOrEqual(ICE_MONSTER_FREEZE_TURNS_MAX);
@@ -39,24 +39,24 @@ describe("resolveIceMonsterAttack", () => {
 	});
 
 	it("a hit on a player already frozen adds to the freeze, silently", () => {
-		const result = resolveIceMonsterAttack(5, SURE_HIT, seedToState(1));
+		const result = deriveIceMonsterAttackResult(5, SURE_HIT, toRngState(1));
 		expect(result.paralyzedTurnsRemaining).toBeGreaterThanOrEqual(7);
 		expect(result.paralyzedTurnsRemaining).toBeLessThanOrEqual(8);
 		expect(result.events).toEqual([]);
 	});
 
 	it("a miss does nothing and logs nothing", () => {
-		const result = resolveIceMonsterAttack(0, SURE_MISS, seedToState(1));
+		const result = deriveIceMonsterAttackResult(0, SURE_MISS, toRngState(1));
 		expect(result.paralyzedTurnsRemaining).toBe(0);
 		expect(result.events).toEqual([]);
 		expect(result.died).toBe(false);
 	});
 
 	it("piling the freeze past the limit freezes the player to death", () => {
-		const result = resolveIceMonsterAttack(
+		const result = deriveIceMonsterAttackResult(
 			PARALYSIS_DEATH_TURNS - 1,
 			SURE_HIT,
-			seedToState(1),
+			toRngState(1),
 		);
 		expect(result.died).toBe(true);
 		expect(result.events).toEqual([
@@ -65,10 +65,10 @@ describe("resolveIceMonsterAttack", () => {
 	});
 
 	it("reaching exactly the limit is still survivable", () => {
-		const result = resolveIceMonsterAttack(
+		const result = deriveIceMonsterAttackResult(
 			PARALYSIS_DEATH_TURNS - ICE_MONSTER_FREEZE_TURNS_MAX,
 			SURE_HIT,
-			seedToState(1),
+			toRngState(1),
 		);
 		expect(result.paralyzedTurnsRemaining).toBeLessThanOrEqual(
 			PARALYSIS_DEATH_TURNS,

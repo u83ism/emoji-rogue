@@ -1,4 +1,4 @@
-import type { Rng } from "../../../rng.js";
+import type { Rng } from "../../../rng.ts";
 import {
 	ARMOR_CURSE_CHANCE_PERCENT,
 	ARMOR_FOUND_ENCHANTED_CHANCE_PERCENT,
@@ -8,7 +8,7 @@ import {
 	WAND_CHARGES_MIN,
 	WEAPON_CURSE_CHANCE_PERCENT,
 	WEAPON_FOUND_ENCHANTED_CHANCE_PERCENT,
-} from "../../balance.js";
+} from "../../balance.ts";
 import {
 	ARMOR_KIND_VALUES,
 	hasItemIdentity,
@@ -16,15 +16,15 @@ import {
 	isRingKind,
 	isWandKind,
 	WEAPON_KIND_VALUES,
-} from "../../events.js";
-import type { HeldItem, Item, Position } from "../../state.js";
-import { ARMOR_STATS, WEAPON_STATS } from "../equipment/equipmentKinds.js";
+} from "../../events.ts";
+import type { HeldItem, Item, Position } from "../../state.ts";
+import { ARMOR_STATS, WEAPON_STATS } from "../equipment/equipmentKinds.ts";
 import {
 	buildFloorRing,
 	drawWeightedKind,
 	rollFoundBonus,
-} from "../identityRolls.js";
-import { viewFloorItem } from "../itemShape.js";
+} from "../identityRolls.ts";
+import { viewFloorItem } from "../itemShape.ts";
 
 /**
  * How a weapon/armor/ring's identity is rolled and how a floor Item becomes

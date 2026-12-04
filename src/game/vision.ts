@@ -1,6 +1,6 @@
-import { encodePointKey } from "../pointkey.js";
-import type { EnemyName } from "./events.js";
-import type { DungeonRoom, Enemy, GameState, Position } from "./state.js";
+import { encodePointKey } from "../pointkey.ts";
+import type { EnemyName } from "./events.ts";
+import type { DungeonRoom, Enemy, GameState, Position } from "./state.ts";
 
 /** The room whose floor or walls `position` lies in (doors included), if any — original Rogue's roomin(). */
 export const findRoomAt = (
@@ -61,7 +61,7 @@ export const computePlayerVisiblePoints = (
 export const deriveExploredState = (state: GameState): GameState => {
 	const visiblePoints = computePlayerVisiblePoints(state);
 	const here = findPlayerRoom(state);
-	const forgets = (x: number, y: number): boolean =>
+	const isForgotten = (x: number, y: number): boolean =>
 		!(x === state.stairs.x && y === state.stairs.y) &&
 		state.rooms.some(
 			(room) =>
@@ -79,7 +79,7 @@ export const deriveExploredState = (state: GameState): GameState => {
 				if (visiblePoints.has(encodePointKey(x, y))) {
 					return true;
 				}
-				return wasExplored && !forgets(x, y);
+				return wasExplored && !isForgotten(x, y);
 			}),
 		),
 	};
@@ -118,7 +118,7 @@ const isInPlayerMaze = (state: GameState, position: Position): boolean => {
  * The closest (Manhattan distance) enemy currently in the player's field of
  * view, or undefined if none are visible — what the bot aims its missiles at
  * (bot/combatPolicy.ts). The player's own wands and missiles are aimed by
- * direction (throw.ts's traceFlight).
+ * direction (throw.ts's traceFlightStop).
  */
 export const findNearestVisibleEnemy = (
 	state: GameState,
@@ -155,7 +155,7 @@ export const canSeeInvisible = (state: GameState): boolean =>
  * invisible) or monsters are being detected — "something" otherwise, as
  * when blind.
  */
-export const nameEnemy = (state: GameState, enemy: Enemy): EnemyName =>
+export const toEnemyName = (state: GameState, enemy: Enemy): EnemyName =>
 	state.detectMonstersTurnsRemaining > 0 || canSeeEnemy(state, enemy)
 		? enemy.kind
 		: "something";

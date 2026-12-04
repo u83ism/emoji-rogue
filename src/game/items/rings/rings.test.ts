@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../../advanceTurn.js";
-import { PLAYER_MAX_HP } from "../../balance.js";
-import { buildArenaGameState } from "../../initialState.js";
-import { calculatePlayerArmorClass } from "../equipment/equipmentStats.js";
-import { applyToggleRingEquip, hasEquippedRing } from "./rings.js";
+import { PLAYER_MAX_HP } from "../../balance.ts";
+import { buildArenaGameState } from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
+import { calculatePlayerArmorClass } from "../equipment/equipmentStats.ts";
+import { deriveToggleRingEquipState, hasEquippedRing } from "./rings.ts";
 
 describe("items/rings", () => {
 	it("equipping a held regeneration ring flips its equipped flag and logs ring-equipped", () => {
@@ -18,7 +18,7 @@ describe("items/rings", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -48,7 +48,7 @@ describe("items/rings", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -78,7 +78,7 @@ describe("items/rings", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -114,7 +114,7 @@ describe("items/rings", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 2 },
 		});
@@ -148,7 +148,7 @@ describe("items/rings", () => {
 				ringOf(3, "stealth-ring", false),
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 3 },
 		});
@@ -170,10 +170,16 @@ describe("items/rings", () => {
 			playerMaxStrength: 16,
 			inventory: [ring],
 		};
-		const on = advanceTurn(state, { type: "use-item", payload: { itemId: 1 } });
+		const on = deriveNextTurnState(state, {
+			type: "use-item",
+			payload: { itemId: 1 },
+		});
 		expect(on.playerStrength).toBe(16);
 		expect(on.playerMaxStrength).toBe(16);
-		const off = advanceTurn(on, { type: "use-item", payload: { itemId: 1 } });
+		const off = deriveNextTurnState(on, {
+			type: "use-item",
+			payload: { itemId: 1 },
+		});
 		expect(off.playerStrength).toBe(14);
 	});
 
@@ -203,7 +209,7 @@ describe("items/rings", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -258,7 +264,7 @@ describe("items/rings", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
@@ -269,8 +275,8 @@ describe("items/rings", () => {
 	});
 
 	it("unequipping a ring of aggravate monster does not re-wake anything (one-time effect on equip only)", () => {
-		/* Calls applyToggleRingEquip directly — advanceTurn's use-item action
-		 * also runs a full enemy turn (advanceEnemies), which independently
+		/* Calls deriveToggleRingEquipState directly — deriveNextTurnState's use-item action
+		 * also runs a full enemy turn (deriveEnemyTurnState), which independently
 		 * rolls wake chances and would make this assertion flaky. */
 		const asleep = {
 			x: 6,
@@ -299,7 +305,7 @@ describe("items/rings", () => {
 			enemies: [asleep],
 			inventory: [item],
 		};
-		const next = applyToggleRingEquip(state, item);
+		const next = deriveToggleRingEquipState(state, item);
 		expect(next.enemies).toEqual([asleep]);
 		expect(next.events).toEqual([
 			{ type: "item-unequipped", payload: { kind: "aggravate-monster-ring" } },
@@ -319,10 +325,10 @@ describe("items/rings", () => {
 			],
 			playerHp: PLAYER_MAX_HP - 3,
 		};
-		const next = advanceTurn(state, { type: "wait" });
+		const next = deriveNextTurnState(state, { type: "wait" });
 		expect(next.playerHp).toBe(state.playerHp + 1);
 		/* every turn, not a roll */
-		expect(advanceTurn(next, { type: "wait" }).playerHp).toBe(
+		expect(deriveNextTurnState(next, { type: "wait" }).playerHp).toBe(
 			state.playerHp + 2,
 		);
 	});

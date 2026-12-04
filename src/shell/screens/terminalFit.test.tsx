@@ -1,23 +1,23 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import {
-	calculateFits,
+	isTerminalLargeEnough,
 	REQUIRED_COLUMNS,
 	REQUIRED_ROWS,
 	TerminalTooSmall,
-} from "./terminalFit.js";
+} from "./terminalFit.tsx";
 
-describe("calculateFits", () => {
+describe("isTerminalLargeEnough", () => {
 	it("needs the whole 80x24 map at two columns a tile, plus the rows around it", () => {
 		expect(REQUIRED_COLUMNS).toBe(160);
 		expect(REQUIRED_ROWS).toBe(32);
-		expect(calculateFits({ columns: 160, rows: 32 })).toBe(true);
-		expect(calculateFits({ columns: 159, rows: 32 })).toBe(false);
-		expect(calculateFits({ columns: 200, rows: 29 })).toBe(false);
+		expect(isTerminalLargeEnough({ columns: 160, rows: 32 })).toBe(true);
+		expect(isTerminalLargeEnough({ columns: 159, rows: 32 })).toBe(false);
+		expect(isTerminalLargeEnough({ columns: 200, rows: 29 })).toBe(false);
 	});
 
 	it("lets an unknown size (not a terminal) through", () => {
-		expect(calculateFits(undefined)).toBe(true);
+		expect(isTerminalLargeEnough(undefined)).toBe(true);
 	});
 });
 

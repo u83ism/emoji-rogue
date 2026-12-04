@@ -2,9 +2,9 @@ import { Box, Text } from "ink";
 import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
-} from "../../../renderer/index.js";
-import { calculateTextWidth, type PageLine } from "./pagination.js";
-import type { CatalogSectionSummary } from "./textPages.js";
+} from "../../../renderer/index.ts";
+import { calculateTextWidth, type PageLine } from "./pagination.ts";
+import type { CatalogSectionSummary } from "./textPages.ts";
 
 // The frame shared by the 操作方法, 図鑑 and ライセンス screens: a title
 // row, the page's pre-wrapped lines (pagination.ts), and a key-hint

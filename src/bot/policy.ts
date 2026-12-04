@@ -1,19 +1,19 @@
-import type { ItemKind } from "../game/events.js";
-import type { Action, Direction, GameState, Position } from "../game/state.js";
-import { encodePointKey } from "../pointkey.js";
+import type { ItemKind } from "../game/events.ts";
+import type { Action, Direction, GameState, Position } from "../game/state.ts";
+import { encodePointKey } from "../pointkey.ts";
 import {
 	decideWeaponToThrow,
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
-} from "./combatPolicy.js";
-import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.js";
-import { decideItemToUse } from "./itemUsePolicy.js";
+} from "./combatPolicy.ts";
+import { chooseGoal, findSecretSearchStep, isGoalStillValid } from "./goals.ts";
+import { decideItemToUse } from "./itemUsePolicy.ts";
 import {
 	type BotMemory,
+	deriveNextBotMemory,
 	isCyclingInPlace,
-	updateMemoryForTurn,
-} from "./memory.js";
-import { findNearestReachableTarget } from "./pathfinding.js";
+} from "./memory.ts";
+import { findNearestReachableTarget } from "./pathfinding.ts";
 
 /**
  * Consecutive no-progress turns (see memory.ts's signature) before the bot
@@ -24,10 +24,7 @@ import { findNearestReachableTarget } from "./pathfinding.js";
  */
 export const STAGNATION_QUIT_TURNS = 200;
 
-const resolveDirection = (
-	from: Position,
-	to: Position,
-): Direction | undefined => {
+const findDirection = (from: Position, to: Position): Direction | undefined => {
 	if (to.x === from.x && to.y === from.y - 1) {
 		return "north";
 	}
@@ -74,7 +71,7 @@ export const decideAction = (
 	previousMemory: BotMemory,
 	disabledItemKinds: ReadonlySet<ItemKind> = new Set(),
 ): BotDecision => {
-	const memory = updateMemoryForTurn(state, previousMemory);
+	const memory = deriveNextBotMemory(state, previousMemory);
 
 	if (memory.stagnantTurns >= STAGNATION_QUIT_TURNS) {
 		return { action: { type: "quit" }, memory };
@@ -151,11 +148,11 @@ export const decideAction = (
 
 	if (step === undefined && goal.kind === "stairs") {
 		/* a secret door or passage stands between the bot and the stairs */
-		const secret = decideSecretSearch(state);
+		const secret = findSecretSearchStep(state);
 		const toward =
 			secret === undefined || secret === "search"
 				? undefined
-				: resolveDirection(state.player, secret);
+				: findDirection(state.player, secret);
 		if (secret === "search" || toward !== undefined) {
 			const action: Action =
 				toward === undefined
@@ -180,7 +177,7 @@ export const decideAction = (
 		};
 	}
 
-	const direction = resolveDirection(state.player, step.nextStep);
+	const direction = findDirection(state.player, step.nextStep);
 	if (direction === undefined) {
 		throw new Error(
 			"unreachable: findNearestReachableTarget's next step is always one orthogonal tile away",

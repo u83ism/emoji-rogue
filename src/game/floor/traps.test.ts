@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.js";
-import { MAX_TRAPS_PER_FLOOR } from "../balance.js";
-import { TRAP_KIND_VALUES } from "../events.js";
-import type { Position } from "../state.js";
-import { drawFloorTraps } from "./traps.js";
+import { createRng, type Rng } from "../../rng.ts";
+import { MAX_TRAPS_PER_FLOOR } from "../balance.ts";
+import { TRAP_KIND_VALUES } from "../events.ts";
+import type { Position } from "../state.ts";
+import { drawFloorTraps } from "./traps.ts";
 
 /** Every roll lands: getUniformInt returns its lower bound. */
 const createAlwaysLowRng = (): Rng => ({

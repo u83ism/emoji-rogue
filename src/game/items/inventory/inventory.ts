@@ -1,5 +1,5 @@
-import type { HeldItem } from "../../state.js";
-import { isStackableWeaponKind } from "../equipment/equipmentKinds.js";
+import type { HeldItem } from "../../state.ts";
+import { isStackableWeaponKind } from "../equipment/equipmentKinds.ts";
 
 /**
  * The held stack a picked-up `item` joins instead of taking a slot of its
@@ -28,7 +28,7 @@ export const findStackTarget = (
 	);
 };
 
-/** The inventory with a freshly built HeldItem appended — see applyItemPickup, which builds it. */
+/** The inventory with a freshly built HeldItem appended — see deriveItemPickupState, which builds it. */
 export const addToInventory = (
 	inventory: readonly HeldItem[],
 	item: HeldItem,

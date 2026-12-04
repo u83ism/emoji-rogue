@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { buildDungeonGameState } from "../../../game/initialState.js";
-import { listSaleLines, SalesPage, VictoryPage } from "./victoryPages.js";
+import { buildDungeonGameState } from "../../../game/initialState.ts";
+import { listSaleLines, SalesPage, VictoryPage } from "./victoryPages.tsx";
 
 const wonState = {
 	...buildDungeonGameState(80, 24, 7),

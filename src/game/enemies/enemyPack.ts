@@ -1,7 +1,7 @@
-import type { Rng } from "../../rng.js";
-import type { EnemyKind } from "../events.js";
-import type { Enemy, GameState, Item, Position } from "../state.js";
-import { canSeeEnemy, findPlayerRoom, findRoomAt } from "../vision.js";
+import type { Rng } from "../../rng.ts";
+import type { EnemyKind } from "../events.ts";
+import type { Enemy, GameState, Item, Position } from "../state.ts";
+import { canSeeEnemy, findPlayerRoom, findRoomAt } from "../vision.ts";
 
 /**
  * Percent chance a room's monster is generated carrying an item (original
@@ -27,7 +27,7 @@ export const ENEMY_CARRY_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
  * give_pack(): only on the deepest floor reached (\`restocks\`), then its
  * ENEMY_CARRY_PERCENT. Consumes \`rng\` once when it can carry at all.
  */
-export const rollsCarriedItem = (
+export const rollIsCarryingItem = (
 	rng: Rng,
 	kind: EnemyKind,
 	restocks: boolean,
@@ -77,7 +77,7 @@ const findDropTile = (
 };
 
 /** A killed monster's pack falls around where it died (original Rogue's remove_mon() with fall()). */
-export const applyCarriedItemsDrop = (
+export const deriveCarriedItemsDropState = (
 	state: GameState,
 	enemy: Enemy,
 ): GameState => {
@@ -143,7 +143,7 @@ export const findItemGoal = (
  * again here), one on the gold it guards just stops there. A goal with
  * nothing left on it (the player took it) is given up for the player.
  */
-export const applyEnemyPickups = (state: GameState): GameState => {
+export const deriveEnemyPickupsState = (state: GameState): GameState => {
 	if (!state.enemies.some((enemy) => enemy.goal !== undefined)) {
 		return state;
 	}

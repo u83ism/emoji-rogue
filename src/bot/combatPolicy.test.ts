@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { Enemy, GameState } from "../game/state.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { Enemy, GameState } from "../game/state.ts";
 import {
 	decideWeaponToThrow,
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
-} from "./combatPolicy.js";
+} from "./combatPolicy.ts";
 
 const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 

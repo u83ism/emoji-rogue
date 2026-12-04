@@ -1,5 +1,5 @@
-import { err, ok, type Result } from "../../result.js";
-import { isRecord } from "./primitives.js";
+import { err, ok, type Result } from "../../result.ts";
+import { isRecord } from "./primitives.ts";
 
 // A few combinators the save validator is written in: each check takes an
 // untrusted value and gives back the value rebuilt from known fields only,

@@ -1,19 +1,19 @@
-import type { Rng } from "../../rng.js";
+import type { Rng } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD,
 	ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD,
 	ROOM_GOLD_CHANCE_PERCENT,
-} from "../balance.js";
-import { rollsCarriedItem } from "../enemies/enemyPack.js";
-import { hasItemIdentity, isFoodKind } from "../events.js";
-import { buildFloorItem } from "../items/inventory/heldItemFactory.js";
-import type { Enemy, GoldPile, Position } from "../state.js";
-import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.js";
-import { drawItemKind } from "./items.js";
-import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.js";
-import type { Room } from "./terrain/roomShape.js";
+} from "../balance.ts";
+import { rollIsCarryingItem } from "../enemies/enemyPack.ts";
+import { hasItemIdentity, isFoodKind } from "../events.ts";
+import { buildFloorItem } from "../items/inventory/heldItemFactory.ts";
+import type { Enemy, GoldPile, Position } from "../state.ts";
+import { buildSpawnedEnemy, drawEnemyKindForFloor } from "./enemies.ts";
+import { drawItemKind } from "./items.ts";
+import { drawSpawnTileWhere, isInsideRoom } from "./spawnPool.ts";
+import type { Room } from "./terrain/roomShape.ts";
 
 /** What the rooms of a fresh floor hold — see drawRoomContents. */
 export interface RoomContents {
@@ -38,7 +38,7 @@ export const drawGoldAmount = (rng: Rng, floor: number): number =>
  * ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD otherwise — of a kind
  * drawEnemyKindForFloor picks for this depth.
  *
- * A monster may carry an item (enemies/enemyPack.ts's rollsCarriedItem —
+ * A monster may carry an item (enemies/enemyPack.ts's rollIsCarryingItem —
  * original Rogue's give_pack(), drawn like any found item), taking an
  * itemId from `startItemId` and touching the food drought counter.
  *
@@ -88,7 +88,7 @@ export const drawRoomContents = (
 			rng,
 			floor,
 		);
-		if (!rollsCarriedItem(rng, enemy.kind, placesGold)) {
+		if (!rollIsCarryingItem(rng, enemy.kind, placesGold)) {
 			enemies.push(enemy);
 			continue;
 		}

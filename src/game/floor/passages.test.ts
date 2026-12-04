@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../initialState.js";
-import type { GameState } from "../state.js";
+import { buildArenaGameState } from "../initialState.ts";
+import type { GameState } from "../state.ts";
 import {
 	buildPassageMap,
 	findArea,
 	findRoomExits,
 	isSameArea,
-} from "./passages.js";
+} from "./passages.ts";
 
 /**
  * Two rooms joined by a corridor: room A's floor x 1..5, room B's 14..18

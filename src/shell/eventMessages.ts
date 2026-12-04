@@ -1,15 +1,15 @@
-import type { GameEvent, ItemKind } from "../game/events.js";
-import type { ItemAppearances } from "../game/items/appearances.js";
-import { formatDungeonEvent, isDungeonEvent } from "./dungeonEventMessages.js";
+import type { GameEvent, ItemKind } from "../game/events.ts";
+import type { ItemAppearances } from "../game/items/appearances.ts";
+import { formatDungeonEvent, isDungeonEvent } from "./dungeonEventMessages.ts";
 import {
 	BOLT_NAMES,
 	ENEMY_NAMES,
 	EQUIPMENT_NAMES,
 	formatDeathMessage,
 	formatEnemyName,
-	resolveItemDisplayName,
-} from "./gameNames.js";
-import { formatItemUseEvent } from "./itemEventMessages.js";
+	formatItemDisplayName,
+} from "./gameNames.ts";
+import { formatItemUseEvent } from "./itemEventMessages.ts";
 
 /**
  * The single place where game events become human-readable text (Japanese
@@ -102,7 +102,7 @@ export const formatEvent = (
 				? `${ENEMY_NAMES.thief}に${event.payload.amount}ゴールド盗まれた!`
 				: `${ENEMY_NAMES.thief}に襲われたが、何も盗られなかった`;
 		case "item-stolen":
-			return `${ENEMY_NAMES.nymph}に${resolveItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を盗まれた!`;
+			return `${ENEMY_NAMES.nymph}に${formatItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を盗まれた!`;
 		case "armor-rust-blocked":
 			return "防具に付いた錆はたちまち消えた!";
 		case "armor-rusted":
@@ -172,7 +172,7 @@ export const formatEvent = (
 		case "hallucination-faded":
 			return "幻覚がおさまった";
 		case "enemy-held":
-			return `${resolveItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances)}を読んだ。${formatEnemyName(event.payload.target)}が動きを止めた!`;
+			return `${formatItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances)}を読んだ。${formatEnemyName(event.payload.target)}が動きを止めた!`;
 		case "player-drained":
 			return `${formatEnemyName(event.payload.by)}に生命力を吸われ、急に体が弱った。最大HPが${event.payload.maxHpLost}下がった`;
 		case "player-level-drained":

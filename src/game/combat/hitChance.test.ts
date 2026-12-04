@@ -3,14 +3,14 @@ import {
 	HIT_CHANCE_PERCENT_PER_POINT,
 	NOT_RUNNING_HIT_BONUS,
 	UNARMORED_ARMOR_CLASS,
-} from "../balance.js";
-import { ENEMY_STATS } from "../enemies/enemyStats.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { HeldItem } from "../state.js";
+} from "../balance.ts";
+import { ENEMY_STATS } from "../enemies/enemyStats.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import type { HeldItem } from "../state.ts";
 import {
 	calculateEnemyHitChancePercent,
 	calculatePlayerHitChancePercent,
-} from "./hitChance.js";
+} from "./hitChance.ts";
 
 const weaponWith = (attackBonus: number, equipped = true): HeldItem => ({
 	itemId: 1,

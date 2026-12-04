@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.js";
+import { createRng, type Rng } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD,
 	ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD,
 	ROOM_GOLD_CHANCE_PERCENT,
-} from "../balance.js";
-import type { Position } from "../state.js";
-import { drawGoldAmount, drawRoomContents } from "./rooms.js";
-import type { Room } from "./terrain/roomShape.js";
+} from "../balance.ts";
+import type { Position } from "../state.ts";
+import { drawGoldAmount, drawRoomContents } from "./rooms.ts";
+import type { Room } from "./terrain/roomShape.ts";
 
 // Same scripted-rng idiom as items.test.ts: no seed hunting, every roll
 // returns one end of its range.

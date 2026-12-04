@@ -1,9 +1,9 @@
-import { type RngState, stepUniform } from "../../rng.js";
-import type { EnemyKind } from "../events.js";
-import { hasEquippedRing } from "../items/rings/rings.js";
-import type { Enemy, GameState } from "../state.js";
-import { findPlayerRoom, findRoomAt } from "../vision.js";
-import { applyMedusaGaze } from "./abilities/medusaGaze.js";
+import { type RngState, stepUniform } from "../../rng.ts";
+import type { EnemyKind } from "../events.ts";
+import { hasEquippedRing } from "../items/rings/rings.ts";
+import type { Enemy, GameState } from "../state.ts";
+import { findPlayerRoom, findRoomAt } from "../vision.ts";
+import { deriveMedusaGazeResult } from "./abilities/medusaGaze.ts";
 
 /**
  * Original Rogue's ISMEAN flag per kind: a mean monster may start chasing
@@ -72,7 +72,7 @@ const rollWake = (enemy: Enemy, rng: RngState, quiet: boolean): WakeRoll => {
 };
 
 /** Original Rogue's wake_monster(), ISGREED: an orc just woken heads for the gold in the player's room, if any. */
-const guardGold = (state: GameState, woken: Enemy, before: Enemy): Enemy => {
+const withGoldGoal = (state: GameState, woken: Enemy, before: Enemy): Enemy => {
 	if (!isGreedy(woken.kind) || before.awake || !woken.awake) {
 		return woken;
 	}
@@ -86,7 +86,7 @@ const guardGold = (state: GameState, woken: Enemy, before: Enemy): Enemy => {
 };
 
 /** `calls` wake_monster() calls on every enemy `isNear` picks, in array order — each one also the medusa's chance to gaze (medusaGaze.ts). */
-const applyWakeRolls = (
+const deriveWakeRollsState = (
 	state: GameState,
 	isNear: (enemy: Enemy) => boolean,
 	calls: number,
@@ -102,9 +102,9 @@ const applyWakeRolls = (
 		let current = enemy;
 		for (let i = 0; i < calls; i++) {
 			const woken = rollWake(current, running.rng, quiet);
-			const gazed = applyMedusaGaze(
+			const gazed = deriveMedusaGazeResult(
 				woken.rng === running.rng ? running : { ...running, rng: woken.rng },
-				guardGold(running, woken.enemy, current),
+				withGoldGoal(running, woken.enemy, current),
 			);
 			current = gazed.enemy;
 			running = gazed.state;
@@ -123,12 +123,12 @@ const applyWakeRolls = (
  * gets two wake_monster() calls. Run whenever the player arrives in a room
  * — walking in through a door, teleporting, reaching a new floor.
  */
-export const applyRoomEntryWake = (state: GameState): GameState => {
+export const deriveRoomEntryWakeState = (state: GameState): GameState => {
 	const room = findPlayerRoom(state);
 	if (room === undefined) {
 		return state;
 	}
-	return applyWakeRolls(
+	return deriveWakeRollsState(
 		state,
 		(enemy) =>
 			enemy.x >= room.x1 - 1 &&
@@ -148,8 +148,8 @@ const isFloor = (state: GameState, x: number, y: number): boolean =>
  * one diagonal to the player across a corner, both tiles between them
  * being rock.
  */
-export const applyLookWake = (state: GameState): GameState =>
-	applyWakeRolls(
+export const deriveLookWakeState = (state: GameState): GameState =>
+	deriveWakeRollsState(
 		state,
 		(enemy) => {
 			const deltaX = enemy.x - state.player.x;

@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { RankingScreen } from "./rankingScreen.js";
+import { RankingScreen } from "./rankingScreen.tsx";
 
 describe("RankingScreen", () => {
 	it("says there is no record yet when the ranking is empty", () => {

@@ -1,12 +1,12 @@
-import { PLAYER_WEAK_THRESHOLD } from "../game/balance.js";
+import { PLAYER_WEAK_THRESHOLD } from "../game/balance.ts";
 import {
 	canStepBetween,
 	DIRECTION_VALUES,
 	DIRECTION_VECTORS,
-} from "../game/directions.js";
-import type { WeaponKind } from "../game/events.js";
-import type { Direction, GameState, Position } from "../game/state.js";
-import { findNearestVisibleEnemy } from "../game/vision.js";
+} from "../game/directions.ts";
+import type { WeaponKind } from "../game/events.ts";
+import type { Direction, GameState, Position } from "../game/state.ts";
+import { findNearestVisibleEnemy } from "../game/vision.ts";
 
 /** The weapons worth throwing: the ones that need no launcher and hit harder thrown than a punch — best first. */
 const THROW_PREFERENCE_ORDER: readonly WeaponKind[] = [
@@ -21,7 +21,7 @@ const THROW_PREFERENCE_ORDER: readonly WeaponKind[] = [
  * with nothing in between (no wall, no other enemy) — the only throws that
  * can reach it, now that a missile flies where it is aimed (throw.ts).
  */
-const resolveClearThrowDirection = (
+const findClearThrowDirection = (
 	state: GameState,
 	target: Position,
 ): Direction | undefined => {
@@ -56,15 +56,21 @@ const resolveClearThrowDirection = (
 	return direction;
 };
 
+/** Which held weapon to throw, and in which direction. */
+export interface ThrowDecision {
+	readonly itemId: number;
+	readonly direction: Direction;
+}
+
 /**
  * A missile worth throwing this turn and where: the nearest visible awake
  * enemy two or more tiles away, straight in line with a clear flight
- * (resolveClearThrowDirection), and the first held, unwielded weapon of
+ * (findClearThrowDirection), and the first held, unwielded weapon of
  * THROW_PREFERENCE_ORDER.
  */
 export const decideWeaponToThrow = (
 	state: GameState,
-): { readonly itemId: number; readonly direction: Direction } | undefined => {
+): ThrowDecision | undefined => {
 	const target = findNearestVisibleEnemy(state);
 	if (target === undefined || !target.awake) {
 		return undefined;
@@ -74,7 +80,7 @@ export const decideWeaponToThrow = (
 	if (distance < 2) {
 		return undefined;
 	}
-	const direction = resolveClearThrowDirection(state, target);
+	const direction = findClearThrowDirection(state, target);
 	if (direction === undefined) {
 		return undefined;
 	}

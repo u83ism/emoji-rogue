@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import type { Cell } from "./cell.js";
-import { GameScreen } from "./GameScreen.js";
+import type { Cell } from "./cell.ts";
+import { GameScreen } from "./GameScreen.tsx";
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping ANSI escape codes requires matching the ESC control character
 const ANSI_ESCAPE = /\x1b\[[0-9;]*m/g;

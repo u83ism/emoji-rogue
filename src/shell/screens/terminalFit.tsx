@@ -1,6 +1,6 @@
 import { Text, useStdout } from "ink";
 import { useEffect, useState } from "react";
-import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.js";
+import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
 
 // The whole level is on screen at once, as in original Rogue (no
 // scrolling), so the terminal must hold it: an emoji tile is two columns,
@@ -19,7 +19,9 @@ export interface TerminalSize {
 }
 
 /** Whether the screen fits; an unknown size (not a TTY) is let through. */
-export const calculateFits = (size: TerminalSize | undefined): boolean =>
+export const isTerminalLargeEnough = (
+	size: TerminalSize | undefined,
+): boolean =>
 	size === undefined ||
 	(size.columns >= REQUIRED_COLUMNS && size.rows >= REQUIRED_ROWS);
 

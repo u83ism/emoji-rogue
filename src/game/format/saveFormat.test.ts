@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildDungeonGameState } from "../initialState.js";
-import { buildSaveFileContent, parseSaveFileContent } from "./saveFormat.js";
+import { buildDungeonGameState } from "../initialState.ts";
+import { buildSaveFileContent, parseSaveFileContent } from "./saveFormat.ts";
 
 /**
  * The structural shape of a value: objects keep their keys, arrays collapse

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState, buildDungeonGameState } from "./initialState.js";
-import { AMULET_WORTH, calculateScore, listItemSales } from "./score.js";
-import type { GameState } from "./state.js";
+import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
+import { AMULET_WORTH, calculateScore, listItemSales } from "./score.ts";
+import type { GameState } from "./state.ts";
 
 const buildState = (overrides: Partial<GameState>): GameState => ({
 	...buildArenaGameState(5, 5, 1),

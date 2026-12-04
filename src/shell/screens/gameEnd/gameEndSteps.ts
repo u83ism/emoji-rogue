@@ -1,5 +1,5 @@
-import type { RunOutcome } from "../../ranking/ranking.js";
-import type { ScreenStep } from "../screenTypes.js";
+import type { RunOutcome } from "../../ranking/ranking.ts";
+import type { ScreenStep } from "../screenTypes.ts";
 
 // The pages a finished run shows before the ranking (original Rogue's
 // death(), quit() and total_winner()): a death its tombstone, a quit one
@@ -20,7 +20,7 @@ export const listGameEndPages = (
 ): readonly GameEndPage[] =>
 	outcome === undefined ? [] : GAME_END_PAGES[outcome];
 
-export const advanceGameEnd = (page: number, pageCount: number): ScreenStep =>
+export const toGameEndStep = (page: number, pageCount: number): ScreenStep =>
 	page + 1 < pageCount
 		? { screen: { kind: "game-end", page: page + 1 } }
 		: { screen: { kind: "ranking", afterRun: true } };

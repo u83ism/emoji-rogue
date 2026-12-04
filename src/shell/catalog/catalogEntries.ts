@@ -1,4 +1,4 @@
-import { buildCatalogMarkdown } from "./catalog.js";
+import { buildCatalogMarkdown } from "./catalog.ts";
 
 // The in-game 図鑑 (shell/screens/textPages/catalogPages.ts) reads the same document
 // as docs/catalog.md and demo/catalog.html, split back into sections and
@@ -39,7 +39,7 @@ const toEntry = (
 	header: readonly string[],
 	cells: readonly string[],
 ): CatalogEntry => {
-	const cellOf = (column: string): string | undefined => {
+	const findCell = (column: string): string | undefined => {
 		const index = header.indexOf(column);
 		return index === -1 ? undefined : cells[index];
 	};
@@ -53,11 +53,11 @@ const toEntry = (
 	});
 	const description = header
 		.filter((column) => DESCRIPTION_COLUMNS.has(column))
-		.map((column) => cellOf(column) ?? "")
+		.map((column) => findCell(column) ?? "")
 		.find((value) => value !== "");
 	return {
-		glyph: cellOf(GLYPH_COLUMN),
-		name: cellOf(NAME_COLUMN) ?? "",
+		glyph: findCell(GLYPH_COLUMN),
+		name: findCell(NAME_COLUMN) ?? "",
 		fields,
 		description,
 	};

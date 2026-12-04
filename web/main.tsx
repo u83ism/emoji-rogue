@@ -1,8 +1,8 @@
 import "@xterm/xterm/css/xterm.css";
 import { render } from "ink";
-import { App } from "../src/shell/screens/app.js";
-import { createBrowserPlatform } from "./browserPlatform.js";
-import { createBrowserTerminal } from "./browserTerminal.js";
+import { App } from "../src/shell/screens/app.tsx";
+import { createBrowserPlatform } from "./browserPlatform.ts";
+import { createBrowserTerminal } from "./browserTerminal.ts";
 
 // The browser entry point: the CLI's Ink app, unchanged, in a terminal in
 // the page. Only the Platform (browserPlatform.ts) differs from src/main.tsx.

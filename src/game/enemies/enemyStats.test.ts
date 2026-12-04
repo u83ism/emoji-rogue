@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ENEMY_KIND_VALUES } from "../events.js";
+import { ENEMY_KIND_VALUES } from "../events.ts";
 import {
 	calculateEnemyExperienceReward,
 	ENEMY_DEPTH_ORDER,
 	ENEMY_STATS,
-} from "./enemyStats.js";
+} from "./enemyStats.ts";
 
 describe("ENEMY_STATS", () => {
 	it("gives every kind a positive level and at least one attack", () => {

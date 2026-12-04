@@ -1,4 +1,4 @@
-import type { GameEvent, TrapKind } from "../game/events.js";
+import type { GameEvent, TrapKind } from "../game/events.ts";
 
 /** The eight traps as the log and the catalog name them. */
 export const TRAP_NAMES: Readonly<Record<TrapKind, string>> = {
@@ -12,7 +12,7 @@ export const TRAP_NAMES: Readonly<Record<TrapKind, string>> = {
 	mysterious: "謎の罠",
 };
 
-import { formatEnemyName } from "./gameNames.js";
+import { formatEnemyName } from "./gameNames.ts";
 
 /** Why `>`/`<` did nothing (original Rogue's d_level()/u_level() messages), by reason and direction. */
 const STAIRS_REFUSAL_MESSAGES: Readonly<

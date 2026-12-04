@@ -1,8 +1,8 @@
-import type { Rng } from "../../../rng.js";
-import { buildEmptyColumns } from "../../columns.js";
-import { drawLevelPassages } from "./levelPassages.js";
-import { drawLevelRooms } from "./levelRooms.js";
-import { addDoors, type Room } from "./roomShape.js";
+import type { Rng } from "../../../rng.ts";
+import { buildEmptyColumns } from "../../columns.ts";
+import { drawLevelPassages } from "./levelPassages.ts";
+import { drawLevelRooms } from "./levelRooms.ts";
+import { buildRoomDoors, type Room } from "./roomShape.ts";
 
 // A new level's terrain: original Rogue 5.4's do_rooms() (levelRooms.ts,
 // levelMaze.ts) and do_passages() (levelPassages.ts) dug into solid rock.
@@ -51,21 +51,22 @@ export const drawLevelTerrain = (
 		dig(tile.x, tile.y);
 	}
 	const rooms = realRooms.map((planned): Room => {
-		const room: Room = {
-			kind: "room",
+		const bounds = {
 			x1: planned.x + 1,
 			y1: planned.y + 1,
 			x2: planned.x + planned.width - 2,
 			y2: planned.y + planned.height - 2,
-			doors: {},
+		};
+		return {
+			kind: "room",
+			...bounds,
+			/* door() records nothing for a maze: its passages just run on into the corridors */
+			doors: planned.maze
+				? {}
+				: buildRoomDoors(bounds, (x, y) => terrain[x]?.[y] !== 0),
 			dark: planned.dark,
 			maze: planned.maze,
 		};
-		/* door() records nothing for a maze: its passages just run on into the corridors */
-		if (!planned.maze) {
-			addDoors(room, (x, y) => terrain[x]?.[y] !== 0);
-		}
-		return room;
 	});
 	return { terrain, rooms };
 };

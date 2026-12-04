@@ -2,22 +2,22 @@ import { describe, expect, it } from "vitest";
 import {
 	createRng as createAppearanceRng,
 	type RngState,
-	seedToState,
 	stepUniform,
-} from "../../rng.js";
+	toRngState,
+} from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	PLAYER_MAX_HP,
 	PLAYER_START_STRENGTH,
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
-} from "../balance.js";
-import type { EnemyKind, GameEvent } from "../events.js";
-import { buildArenaGameState } from "../initialState.js";
-import { rollItemAppearances } from "../items/appearances.js";
-import { calculatePlayerDefense } from "../items/equipment/equipmentStats.js";
-import type { Enemy, GameState, HeldItem } from "../state.js";
-import { advanceEnemies } from "./enemies.js";
+} from "../balance.ts";
+import type { EnemyKind, GameEvent } from "../events.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import { rollItemAppearances } from "../items/appearances.ts";
+import { calculatePlayerDefense } from "../items/equipment/equipmentStats.ts";
+import type { Enemy, GameState, HeldItem } from "../state.ts";
+import { deriveEnemyTurnState } from "./enemies.ts";
 
 /** An equipped armor HeldItem with the given defenseBonus — the new stand-in for the old playerDefense field. */
 const equippedArmor = (
@@ -99,7 +99,7 @@ const collectHitDamages = (events: readonly GameEvent[]): number[] =>
  * outcome states the outcome instead of a magic seed number.
  */
 const findRngState = (isWanted: (rng: RngState) => boolean): RngState => {
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let attempt = 0; attempt < 5000; attempt++) {
 		if (isWanted(current)) {
 			return current;
@@ -116,7 +116,7 @@ const findRngState = (isWanted: (rng: RngState) => boolean): RngState => {
  */
 const buildSpreadRngStates = (): readonly RngState[] => {
 	const states: RngState[] = [];
-	let current = seedToState(1);
+	let current = toRngState(1);
 	for (let i = 0; i < 60; i++) {
 		states.push(current);
 		current = stepUniform(current).state;
@@ -145,10 +145,10 @@ const buildUnexplored7x3 = (): boolean[][] => {
 	return columns;
 };
 
-describe("advanceEnemies", () => {
+describe("deriveEnemyTurnState", () => {
 	it("a visible enemy chases the player via A*, consuming no rng", () => {
 		const state = buildCorridorState([zombie(7, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([zombie(6, 1)]);
 		expect(next.status).toBe("playing");
 		expect(next.rng).toEqual(state.rng);
@@ -156,7 +156,7 @@ describe("advanceEnemies", () => {
 
 	it("an adjacent enemy attacks in place instead of moving", () => {
 		const state = buildExposedState([zombie(5, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([zombie(5, 1)]);
 		const [damage] = collectHitDamages(next.events);
 		/* a zombie rolls 1d8 */
@@ -171,7 +171,7 @@ describe("advanceEnemies", () => {
 
 	it("the player's hp reaching zero ends the run", () => {
 		const state = { ...buildExposedState([zombie(5, 1)]), playerHp: 1 };
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.playerHp).toBe(0);
 		expect(next.status).toBe("dead");
 		expect(next.events.map((event) => event.type)).toEqual([
@@ -186,7 +186,7 @@ describe("advanceEnemies", () => {
 			...buildCorridorState([zombie(3, 1), zombie(5, 1)]),
 			playerHp: 1,
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([zombie(3, 1), zombie(5, 1)]);
 		expect(
 			next.events.filter((event) => event.type === "player-hit").length,
@@ -196,7 +196,7 @@ describe("advanceEnemies", () => {
 	it("enemies never stack on the same tile", () => {
 		/* both chase the player westwards along the single row */
 		const state = buildCorridorState([zombie(6, 1), zombie(7, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([zombie(5, 1), zombie(6, 1)]);
 	});
 
@@ -264,10 +264,10 @@ describe("advanceEnemies", () => {
 			amulet: undefined,
 			hasAmulet: false,
 			events: [],
-			rng: seedToState(1),
+			rng: toRngState(1),
 			status: "playing",
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		/* (4,1) is the open neighbor nearest the player, no tie to roll */
 		expect(next.enemies).toEqual([zombie(4, 1)]);
 		expect(next.rng).toEqual(state.rng);
@@ -275,19 +275,19 @@ describe("advanceEnemies", () => {
 
 	it("is deterministic: same state in, same state out", () => {
 		const state = buildCorridorState([zombie(7, 1)]);
-		expect(advanceEnemies(state)).toEqual(advanceEnemies(state));
+		expect(deriveEnemyTurnState(state)).toEqual(deriveEnemyTurnState(state));
 	});
 
 	it("a flying kind still away from the player moves twice in a turn", () => {
 		const state = buildCorridorState([enemyOf("kestrel", 7, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([enemyOf("kestrel", 5, 1)]);
 		expect(next.rng).toEqual(state.rng);
 	});
 
 	it("a flier whose first move brings it next to the player stops there, with no free attack", () => {
 		const state = buildExposedState([enemyOf("kestrel", 6, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([enemyOf("kestrel", 5, 1)]);
 		expect(next.playerHp).toBe(state.playerHp);
 		expect(next.events).toEqual([]);
@@ -295,7 +295,7 @@ describe("advanceEnemies", () => {
 
 	it("an adjacent flier attacks once a turn like anything else", () => {
 		const state = buildExposedState([enemyOf("kestrel", 5, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([enemyOf("kestrel", 5, 1)]);
 		expect(collectHitDamages(next.events).length).toBe(1);
 	});
@@ -303,7 +303,7 @@ describe("advanceEnemies", () => {
 	it("a bat next to the player flutters off instead of biting about half the time", () => {
 		const outcomes = buildSpreadRngStates().map((rng) => {
 			const state = { ...buildExposedState([bat(5, 1)]), rng };
-			const next = advanceEnemies(state);
+			const next = deriveEnemyTurnState(state);
 			const bit = collectHitDamages(next.events).length > 0;
 			/* a bat that bit stayed put; one that fluttered took no bite */
 			expect(bit).toBe(next.playerHp < state.playerHp);
@@ -320,7 +320,7 @@ describe("advanceEnemies", () => {
 	it("a phantom lurches off too, but only now and then", () => {
 		const attacks = buildSpreadRngStates().filter((rng) => {
 			const state = { ...buildExposedState([enemyOf("phantom", 5, 1)]), rng };
-			return collectHitDamages(advanceEnemies(state).events).length > 0;
+			return collectHitDamages(deriveEnemyTurnState(state).events).length > 0;
 		}).length;
 		expect(attacks).toBeGreaterThan(36); /* well over half of 60 */
 		expect(attacks).toBeLessThan(60); /* but not every time */
@@ -328,13 +328,13 @@ describe("advanceEnemies", () => {
 
 	it("a kind that is neither erratic nor flying consumes no rng to chase", () => {
 		const state = buildCorridorState([zombie(7, 1)]);
-		expect(advanceEnemies(state).rng).toEqual(state.rng);
+		expect(deriveEnemyTurnState(state).rng).toEqual(state.rng);
 	});
 
 	it("a kind with several attacks rolls each of them every turn, logged as one summed hit", () => {
 		/* a troll attacks 1d8/1d8/2d6 — all three landing totals 4..28 */
 		const state = buildExposedState([troll(5, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		const damages = collectHitDamages(next.events);
 		expect(damages.length).toBe(1);
 		const [damage = 0] = damages;
@@ -345,7 +345,7 @@ describe("advanceEnemies", () => {
 
 	it("the remaining attacks are skipped once one of them already ended the run", () => {
 		const state = { ...buildExposedState([troll(5, 1)]), playerHp: 1 };
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.playerHp).toBe(0);
 		expect(next.status).toBe("dead");
 		expect(next.events.map((event) => event.type)).toEqual([
@@ -359,7 +359,7 @@ describe("advanceEnemies", () => {
 			...buildCorridorState([troll(5, 1)]),
 			inventory: [equippedArmor(100)],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.playerHp).toBe(state.playerHp);
 		/* three failed to-hit rolls, one log line */
 		expect(next.events).toEqual([
@@ -370,7 +370,7 @@ describe("advanceEnemies", () => {
 	it("a landed hit deals its dice in full, whatever the armor", () => {
 		/* each of a quagga's two bites that lands is a full 1d5, never reduced by armor */
 		const state = buildExposedState([enemyOf("quagga", 5, 1)]);
-		const damages = collectHitDamages(advanceEnemies(state).events);
+		const damages = collectHitDamages(deriveEnemyTurnState(state).events);
 		expect(damages.length).toBe(1);
 		const [damage = 0] = damages;
 		expect(damage).toBeGreaterThanOrEqual(1);
@@ -382,7 +382,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([thief(5, 1)]),
 			goldCollected: 50,
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([]); /* the thief is gone for good */
 		expect(next.playerHp).toBe(state.playerHp - 1);
 		const stolen = state.goldCollected - next.goldCollected;
@@ -403,7 +403,7 @@ describe("advanceEnemies", () => {
 				],
 				goldCollected: 50,
 			};
-			const next = advanceEnemies(state);
+			const next = deriveEnemyTurnState(state);
 			expect(next.enemies).toEqual([enemy]);
 			expect(next.goldCollected).toBe(50);
 			expect(next.inventory).toEqual(state.inventory);
@@ -420,7 +420,7 @@ describe("advanceEnemies", () => {
 				rng,
 				goldCollected: 1000,
 			};
-			return state.goldCollected - advanceEnemies(state).goldCollected;
+			return state.goldCollected - deriveEnemyTurnState(state).goldCollected;
 		});
 		for (const stolen of thefts) {
 			expect(stolen).toBeGreaterThanOrEqual(GOLD_AMOUNT_MIN);
@@ -446,7 +446,9 @@ describe("advanceEnemies", () => {
 						goldCollected: 1000,
 						playerLevel,
 					};
-					return state.goldCollected - advanceEnemies(state).goldCollected;
+					return (
+						state.goldCollected - deriveEnemyTurnState(state).goldCollected
+					);
 				})
 				.reduce((total, stolen) => total + stolen, 0);
 		expect(totalStolenAtLevel(10)).toBeLessThan(totalStolenAtLevel(1));
@@ -457,7 +459,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([thief(5, 1)]),
 			goldCollected: 1,
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.goldCollected).toBe(0);
 		expect(next.events.at(-1)).toEqual({
 			type: "gold-stolen",
@@ -470,7 +472,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([thief(5, 1)]),
 			goldCollected: 0,
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([]);
 		expect(next.goldCollected).toBe(0);
 		expect(next.events.at(-1)).toEqual({
@@ -484,7 +486,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([thief(3, 1), zombie(5, 1)]),
 			goldCollected: 50,
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([
 			zombie(5, 1),
 		]); /* the thief is gone, the zombie remains */
@@ -501,7 +503,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([nymph(5, 1)]),
 			inventory: [EXPOSING_ARMOR, { itemId: 2, kind: "heal-potion" } as const],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([]); /* the nymph is gone for good */
 		expect(next.playerHp).toBe(state.playerHp); /* 0d0: no damage */
 		expect(next.inventory).toEqual([EXPOSING_ARMOR]);
@@ -526,7 +528,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([nymph(5, 1)]),
 			inventory: [EXPOSING_ARMOR, darts],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.inventory).toEqual([EXPOSING_ARMOR, { ...darts, quantity: 4 }]);
 	});
 
@@ -549,7 +551,7 @@ describe("advanceEnemies", () => {
 				{ itemId: 3, kind: "food-ration" } as const,
 			],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([nymph(5, 1)]);
 		expect(next.inventory).toEqual(state.inventory);
 		expect(next.events).toEqual([
@@ -572,7 +574,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([nymph(5, 1)]),
 			inventory: [EXPOSING_ARMOR, enchanted],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.inventory).toEqual([EXPOSING_ARMOR]);
 	});
 
@@ -581,7 +583,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([nymph(3, 1), zombie(5, 1)]),
 			inventory: [EXPOSING_ARMOR, { itemId: 2, kind: "heal-potion" } as const],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([
 			zombie(5, 1),
 		]); /* the nymph is gone, the zombie remains */
@@ -601,7 +603,7 @@ describe("advanceEnemies", () => {
 	const findAquatorRngState = (state: GameState, wantsHit: boolean): RngState =>
 		findRngState(
 			(rng) =>
-				advanceEnemies({ ...state, rng }).events.some(
+				deriveEnemyTurnState({ ...state, rng }).events.some(
 					(event) => event.type === "player-hit",
 				) === wantsHit,
 		);
@@ -612,7 +614,7 @@ describe("advanceEnemies", () => {
 			inventory: [equippedArmor(2)],
 		};
 		const state = { ...base, rng: findAquatorRngState(base, true) };
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([
 			aquator(5, 1),
 		]); /* stays, unlike thief/nymph */
@@ -634,7 +636,7 @@ describe("advanceEnemies", () => {
 			inventory: [equippedArmor(2, true)],
 		};
 		const state = { ...base, rng: findAquatorRngState(base, true) };
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(calculatePlayerDefense(next.inventory)).toBe(
 			calculatePlayerDefense(state.inventory),
 		);
@@ -646,7 +648,7 @@ describe("advanceEnemies", () => {
 	it("no armor equipped at all: a landed aquator hit has nothing to degrade", () => {
 		const base = buildCorridorState([aquator(5, 1)]);
 		const state = { ...base, rng: findAquatorRngState(base, true) };
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.inventory).toEqual([]);
 		expect(next.playerHp).toBe(state.playerHp);
 		expect(next.events.some((event) => event.type === "armor-rusted")).toBe(
@@ -660,7 +662,7 @@ describe("advanceEnemies", () => {
 			inventory: [equippedArmor(2)],
 		};
 		const state = { ...base, rng: findAquatorRngState(base, false) };
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(calculatePlayerDefense(next.inventory)).toBe(
 			calculatePlayerDefense(state.inventory),
 		);
@@ -675,7 +677,7 @@ describe("advanceEnemies", () => {
 			inventory: [equippedArmor(2)],
 		};
 		const state = { ...base, rng: findAquatorRngState(base, true) };
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(calculatePlayerDefense(next.inventory)).toBe(
 			calculatePlayerDefense(state.inventory),
 		);
@@ -691,11 +693,11 @@ describe("advanceEnemies", () => {
 		};
 		const rng = findRngState(
 			(candidate) =>
-				advanceEnemies({ ...base, rng: candidate }).events.filter(
+				deriveEnemyTurnState({ ...base, rng: candidate }).events.filter(
 					(event) => event.type === "armor-rusted",
 				).length === 2,
 		);
-		const next = advanceEnemies({ ...base, rng });
+		const next = deriveEnemyTurnState({ ...base, rng });
 		expect(calculatePlayerDefense(next.inventory)).toBe(
 			calculatePlayerDefense(base.inventory) - 2,
 		);
@@ -707,7 +709,7 @@ describe("advanceEnemies", () => {
 		]);
 		const attacksPerTurn: number[] = [];
 		for (let turn = 0; turn < 4; turn++) {
-			current = advanceEnemies({ ...current, events: [] });
+			current = deriveEnemyTurnState({ ...current, events: [] });
 			attacksPerTurn.push(current.events.length);
 		}
 		expect(attacksPerTurn).toEqual([1, 0, 1, 0]);
@@ -717,7 +719,7 @@ describe("advanceEnemies", () => {
 	it("a held enemy does nothing at all — no wake roll, no attack — until freed", () => {
 		const held = { ...zombie(5, 1), held: true };
 		const state = buildExposedState([held]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([held]);
 		expect(next.events).toEqual([]);
 		expect(next.rng).toEqual(state.rng);
@@ -786,21 +788,21 @@ describe("advanceEnemies", () => {
 			amulet: undefined,
 			hasAmulet: false,
 			events: [],
-			rng: seedToState(1),
+			rng: toRngState(1),
 			status: "playing",
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([zombie(5, 1, false)]); /* did not wander */
 		expect(next.rng).toEqual(state.rng); /* wandering would have advanced it */
 	});
 
 	it("a sleeping enemy does nothing, in view or adjacent — waking is wakeMonster.ts's", () => {
 		const seen = buildCorridorState([{ ...zombie(7, 1, false), mean: true }]);
-		expect(advanceEnemies(seen).enemies).toEqual(seen.enemies);
+		expect(deriveEnemyTurnState(seen).enemies).toEqual(seen.enemies);
 		const adjacent = buildExposedState([
 			{ ...zombie(5, 1, false), mean: true },
 		]);
-		const next = advanceEnemies(adjacent);
+		const next = deriveEnemyTurnState(adjacent);
 		expect(next.enemies).toEqual(adjacent.enemies);
 		expect(next.playerHp).toBe(adjacent.playerHp);
 		expect(next.events).toEqual([]);
@@ -816,7 +818,7 @@ describe("advanceEnemies", () => {
 		let chased = 0;
 		let recovered = 0;
 		for (let i = 0; i < 400; i++) {
-			const next = advanceEnemies({ ...base, rng });
+			const next = deriveEnemyTurnState({ ...base, rng });
 			expect(next.rng).not.toEqual(rng); /* the stagger roll, every time */
 			const moved = next.enemies[0];
 			if (moved?.x === 6 && moved.y === 4 && moved.confused) {
@@ -841,7 +843,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([nymph]),
 			items: [{ x: 6, y: 1, kind: "heal-potion" as const }],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.playerHp).toBe(state.playerHp);
 		/* there, it picks the potion up and stops */
 		expect(next.items).toEqual([]);
@@ -857,19 +859,19 @@ describe("advanceEnemies", () => {
 			playerMaxHp: 200,
 		};
 		const diagonal = { ...arena, enemies: [zombie(5, 5)] };
-		expect(advanceEnemies(diagonal).playerHp).toBeLessThan(200);
+		expect(deriveEnemyTurnState(diagonal).playerHp).toBeLessThan(200);
 		const terrain = arena.terrain.map((column, x) =>
 			column.map((tile, y) =>
 				(x === 5 && y === 4) || (x === 4 && y === 5) ? 1 : tile,
 			),
 		);
 		const cornered = { ...diagonal, terrain };
-		expect(advanceEnemies(cornered).playerHp).toBe(200);
+		expect(deriveEnemyTurnState(cornered).playerHp).toBe(200);
 	});
 
 	it("an unconfused enemy still chases deterministically", () => {
 		const state = buildCorridorState([zombie(7, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([zombie(6, 1)]);
 		expect(next.rng).toEqual(state.rng);
 	});
@@ -877,11 +879,11 @@ describe("advanceEnemies", () => {
 	it("an adjacent vampire's landed hit sometimes drains max HP and HP by 1d3 (original Rogue's 30%)", () => {
 		const base = buildExposedState([vampire(5, 1)]);
 		const rng = findRngState((candidate) =>
-			advanceEnemies({ ...base, rng: candidate }).events.some(
+			deriveEnemyTurnState({ ...base, rng: candidate }).events.some(
 				(event) => event.type === "player-drained",
 			),
 		);
-		const next = advanceEnemies({ ...base, rng });
+		const next = deriveEnemyTurnState({ ...base, rng });
 		const [damage] = collectHitDamages(next.events);
 		const drained = next.events.find(
 			(event) => event.type === "player-drained",
@@ -900,7 +902,7 @@ describe("advanceEnemies", () => {
 			enemyOf("troll", 7, 1, true, TEST_ENEMY_HP - 3),
 			enemyOf("griffin", 7, 1, true, TEST_ENEMY_HP - 3),
 		]) {
-			const next = advanceEnemies(buildCorridorState([enemy]));
+			const next = deriveEnemyTurnState(buildCorridorState([enemy]));
 			expect(next.enemies[0]?.hp).toBe(TEST_ENEMY_HP - 3);
 		}
 	});
@@ -908,7 +910,7 @@ describe("advanceEnemies", () => {
 	it("a scorpion's sting that lands may drain a point of strength, the maximum untouched", () => {
 		const outcomes = buildSpreadRngStates().map((rng) => {
 			const state = { ...buildExposedState([enemyOf("scorpion", 5, 1)]), rng };
-			const next = advanceEnemies(state);
+			const next = deriveEnemyTurnState(state);
 			expect(next.playerMaxStrength).toBe(state.playerMaxStrength);
 			const lost = state.playerStrength - next.playerStrength;
 			expect(
@@ -925,14 +927,14 @@ describe("advanceEnemies", () => {
 
 	it("an awake ice monster chases like any other kind", () => {
 		const state = buildCorridorState([iceMonster(7, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([iceMonster(6, 1)]);
 	});
 
 	it("an adjacent ice monster's hit freezes instead of hurting", () => {
 		/* exposed armor: every attack lands */
 		const state = buildExposedState([iceMonster(5, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.playerHp).toBe(state.playerHp);
 		expect(next.paralyzedTurnsRemaining).toBeGreaterThanOrEqual(2);
 		expect(next.paralyzedTurnsRemaining).toBeLessThanOrEqual(3);
@@ -952,7 +954,7 @@ describe("advanceEnemies", () => {
 			/* armor so hard every attack misses */
 			inventory: [equippedArmor(200)],
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.paralyzedTurnsRemaining).toBe(0);
 		expect(next.events).toEqual([]);
 		expect(next.quietTurns).toBe(0);
@@ -963,7 +965,7 @@ describe("advanceEnemies", () => {
 			...buildExposedState([iceMonster(5, 1)]),
 			paralyzedTurnsRemaining: 49,
 		};
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.status).toBe("dead");
 		expect(next.events).toEqual([
 			{ type: "player-died", payload: { by: "hypothermia" } },
@@ -972,14 +974,14 @@ describe("advanceEnemies", () => {
 
 	it("a venus-flytrap never moves — neither chasing nor wandering — while visible but not adjacent", () => {
 		const state = buildCorridorState([venusFlytrap(7, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([venusFlytrap(7, 1)]);
 		expect(next.rng).toEqual(state.rng); /* no wander roll either */
 	});
 
 	it("an adjacent venus-flytrap still attacks in place", () => {
 		const state = buildExposedState([venusFlytrap(5, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([venusFlytrap(5, 1)]);
 		expect(next.playerHp).toBeLessThan(state.playerHp);
 	});
@@ -989,7 +991,7 @@ describe("advanceEnemies", () => {
 		let state = buildExposedState([venusFlytrap(5, 1)]);
 		const losses: number[] = [];
 		for (let turn = 0; turn < 4; turn++) {
-			const next = advanceEnemies(state);
+			const next = deriveEnemyTurnState(state);
 			losses.push(state.playerHp - next.playerHp);
 			state = next;
 		}
@@ -1003,26 +1005,28 @@ describe("advanceEnemies", () => {
 			flytrapHoldDamage: 6,
 		};
 		/* the flytrap was killed: nothing left on the floor */
-		expect(advanceEnemies({ ...held, enemies: [] }).flytrapHoldDamage).toBe(0);
+		expect(
+			deriveEnemyTurnState({ ...held, enemies: [] }).flytrapHoldDamage,
+		).toBe(0);
 		/* the player was carried away from it */
 		expect(
-			advanceEnemies({ ...held, enemies: [venusFlytrap(1, 1)] })
+			deriveEnemyTurnState({ ...held, enemies: [venusFlytrap(1, 1)] })
 				.flytrapHoldDamage,
 		).toBe(0);
 		/* still held: it keeps growing from where it was */
-		expect(advanceEnemies(held).flytrapHoldDamage).toBe(7);
+		expect(deriveEnemyTurnState(held).flytrapHoldDamage).toBe(7);
 	});
 
 	it("a visible, non-adjacent medusa chases like any monster — its gaze is medusaGaze.ts's", () => {
 		const state = buildCorridorState([medusa(7, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.enemies).toEqual([medusa(6, 1)]);
 		expect(next.confusedTurnsRemaining).toBe(0);
 	});
 
 	it("an adjacent medusa attacks instead of gazing", () => {
 		const state = buildExposedState([medusa(5, 1)]);
-		const next = advanceEnemies(state);
+		const next = deriveEnemyTurnState(state);
 		expect(next.confusedTurnsRemaining).toBe(0);
 		/* 3d4/3d4/2d5 — three attacks in one logged hit, nothing else */
 		expect(next.events.map((event) => event.type)).toEqual(["player-hit"]);
@@ -1035,11 +1039,11 @@ describe("advanceEnemies", () => {
 			playerExperience: 25,
 		};
 		const rng = findRngState((candidate) =>
-			advanceEnemies({ ...base, rng: candidate }).events.some(
+			deriveEnemyTurnState({ ...base, rng: candidate }).events.some(
 				(event) => event.type === "player-level-drained",
 			),
 		);
-		const next = advanceEnemies({ ...base, rng });
+		const next = deriveEnemyTurnState({ ...base, rng });
 		expect(next.playerLevel).toBe(2);
 		/* one past the threshold of the level just lost (LEVEL_EXPERIENCE_THRESHOLDS[1] = 20) */
 		expect(next.playerExperience).toBe(21);

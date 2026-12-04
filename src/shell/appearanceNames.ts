@@ -9,8 +9,8 @@ import {
 	type ScrollKind,
 	WAND_KIND_VALUES,
 	type WandKind,
-} from "../game/events.js";
-import type { ItemAppearances } from "../game/items/appearances.js";
+} from "../game/events.ts";
+import type { ItemAppearances } from "../game/items/appearances.ts";
 
 // The words behind a run's appearances (game/appearances.ts keeps only
 // indices) — original Rogue 5.4's init.c lists, in their order, put into
@@ -107,7 +107,7 @@ const UNIDENTIFIED_SCROLL_NAME = "巻物";
  * when the run's appearances are given, otherwise a shared generic name —
  * the catalog, which describes every run, uses that.
  */
-export const resolveUnidentifiedName = (
+export const formatUnidentifiedName = (
 	kind: ItemKind,
 	appearances: ItemAppearances | undefined,
 ): string => {

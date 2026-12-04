@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import type { Action, Enemy, GameState, Item } from "../game/state.js";
-import { createInitialBotMemory } from "./memory.js";
-import { decideAction, STAGNATION_QUIT_TURNS } from "./policy.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import type { Action, Enemy, GameState, Item } from "../game/state.ts";
+import { buildInitialBotMemory } from "./memory.ts";
+import { decideAction, STAGNATION_QUIT_TURNS } from "./policy.ts";
 
 const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 
@@ -45,7 +45,7 @@ describe("decideAction", () => {
 			inventory: [{ itemId: 1, kind: "heal-potion" as const }],
 			playerHp: 1,
 		};
-		const { action } = decideAction(state, createInitialBotMemory());
+		const { action } = decideAction(state, buildInitialBotMemory());
 		expect(action).toEqual({ type: "wait" });
 	});
 
@@ -55,7 +55,7 @@ describe("decideAction", () => {
 			playerHp: 1,
 			inventory: [{ itemId: 1, kind: "heal-potion" as const }],
 		};
-		const { action } = decideAction(state, createInitialBotMemory());
+		const { action } = decideAction(state, buildInitialBotMemory());
 		expect(action).toEqual({
 			type: "use-item",
 			payload: { itemId: 1 },
@@ -68,7 +68,7 @@ describe("decideAction", () => {
 			items: [weaponAt(8, 8)],
 			enemies: [enemyAt(4, 3)],
 		};
-		const { action } = decideAction(state, createInitialBotMemory());
+		const { action } = decideAction(state, buildInitialBotMemory());
 		expect(action).toEqual({ type: "move", payload: { direction: "north" } });
 	});
 
@@ -77,7 +77,7 @@ describe("decideAction", () => {
 			...baseState(),
 			items: [weaponAt(4, 2)],
 		};
-		const { action, memory } = decideAction(state, createInitialBotMemory());
+		const { action, memory } = decideAction(state, buildInitialBotMemory());
 		expect(action).toEqual({ type: "move", payload: { direction: "north" } });
 		expect(memory.goal).toEqual({ kind: "loot", x: 4, y: 2 });
 	});
@@ -103,7 +103,7 @@ describe("decideAction", () => {
 		eastColumn[arena.player.y] = 1;
 		const state = { ...arena, terrain: isolatedTerrain };
 
-		let memory = createInitialBotMemory();
+		let memory = buildInitialBotMemory();
 		let action: Action | undefined;
 		for (let turn = 0; turn < STAGNATION_QUIT_TURNS + 1; turn++) {
 			({ action, memory } = decideAction(state, memory));
@@ -120,7 +120,7 @@ describe("decideAction", () => {
 		};
 		const { action } = decideAction(
 			state,
-			createInitialBotMemory(),
+			buildInitialBotMemory(),
 			new Set(["heal-potion"]),
 		);
 		/* not the potion — with nothing awake nearby, the wounded bot rests instead */
@@ -133,11 +133,11 @@ describe("decideAction", () => {
 			items: [weaponAt(4, 2)],
 			playerHp: 1,
 		};
-		expect(decideAction(wounded, createInitialBotMemory()).action).toEqual({
+		expect(decideAction(wounded, buildInitialBotMemory()).action).toEqual({
 			type: "wait",
 		});
 		const healed = { ...wounded, playerHp: wounded.playerMaxHp };
-		expect(decideAction(healed, createInitialBotMemory()).action).toEqual({
+		expect(decideAction(healed, buildInitialBotMemory()).action).toEqual({
 			type: "move",
 			payload: { direction: "north" },
 		});
@@ -148,7 +148,7 @@ describe("decideAction", () => {
 			...baseState(),
 			items: [weaponAt(4, 1)],
 		};
-		const first = decideAction(state, createInitialBotMemory());
+		const first = decideAction(state, buildInitialBotMemory());
 		const second = decideAction(state, first.memory);
 		expect(second.memory.goal).toEqual({ kind: "loot", x: 4, y: 1 });
 		expect(second.action).toEqual({

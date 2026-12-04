@@ -1,16 +1,16 @@
-import { at } from "../../indexing.js";
-import type { Rng } from "../../rng.js";
-import { calculateEnemyLevelBonus, HASTED_ENEMY_FLOOR } from "../balance.js";
-import { drawXerocDisguise } from "../enemies/abilities/xerocDisguise.js";
+import { at } from "../../indexing.ts";
+import type { Rng } from "../../rng.ts";
+import { calculateEnemyLevelBonus, HASTED_ENEMY_FLOOR } from "../balance.ts";
+import { drawXerocDisguise } from "../enemies/abilities/xerocDisguise.ts";
 import {
 	ENEMY_DEPTH_ORDER,
 	ENEMY_HP_DICE_SIDES,
 	ENEMY_STATS,
 	NON_WANDERING_ENEMY_KINDS,
-} from "../enemies/enemyStats.js";
-import { ENEMY_IS_MEAN } from "../enemies/wakeMonster.js";
-import type { EnemyKind } from "../events.js";
-import type { Enemy, Position } from "../state.js";
+} from "../enemies/enemyStats.ts";
+import { ENEMY_IS_MEAN } from "../enemies/wakeMonster.ts";
+import type { EnemyKind } from "../events.ts";
+import type { Enemy, Position } from "../state.ts";
 
 /** How far below (and, minus one, above) its own floor's entry of ENEMY_DEPTH_ORDER a floor can draw — original Rogue's `level + (rnd(10) - 6)`. */
 const DEPTH_WINDOW_SIZE = 10;

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.js";
-import { createNewSession, recordAction, toResumedSession } from "./session.js";
+import { buildArenaGameState } from "../game/initialState.ts";
+import {
+	createNewSession,
+	deriveNextSession,
+	toResumedSession,
+} from "./session.ts";
 
 describe("createNewSession", () => {
 	it("records a replay from the given seed, on original Rogue's 80x24 level", () => {
@@ -29,23 +33,23 @@ describe("toResumedSession", () => {
 	});
 });
 
-describe("recordAction", () => {
+describe("deriveNextSession", () => {
 	const state = buildArenaGameState(5, 4, 1);
 	const action = { type: "wait" } as const;
 
 	it("advances the state via the reducer", () => {
-		const next = recordAction({ state, replay: undefined }, action);
+		const next = deriveNextSession({ state, replay: undefined }, action);
 		expect(next.state).not.toBe(state);
 	});
 
 	it("appends to the replay when one is being recorded", () => {
 		const replay = { width: 5, height: 4, seed: 1, actions: [] };
-		const next = recordAction({ state, replay }, action);
+		const next = deriveNextSession({ state, replay }, action);
 		expect(next.replay).toEqual({ ...replay, actions: [action] });
 	});
 
 	it("leaves the replay undefined for a resumed (unrecorded) session", () => {
-		const next = recordAction({ state, replay: undefined }, action);
+		const next = deriveNextSession({ state, replay: undefined }, action);
 		expect(next.replay).toBeUndefined();
 	});
 });

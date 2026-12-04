@@ -1,8 +1,8 @@
-import { at } from "../../indexing.js";
-import type { RngState } from "../../rng.js";
-import { calculatePoisonSaveChancePercent } from "../balance.js";
-import type { GameState, HeldItem } from "../state.js";
-import { rollToHit } from "./damage.js";
+import { at } from "../../indexing.ts";
+import type { RngState } from "../../rng.ts";
+import { calculatePoisonSaveChancePercent } from "../balance.ts";
+import type { GameState, HeldItem } from "../state.ts";
+import { rollToHit } from "./damage.ts";
 
 /** Strength never leaves this range — original Rogue's add_str(). */
 export const STRENGTH_MIN = 3;
@@ -31,7 +31,7 @@ export const calculateStrengthHitBonus = (strength: number): number =>
 export const calculateStrengthDamageBonus = (strength: number): number =>
 	at(STRENGTH_DAMAGE_BONUS, strength);
 
-/** What a poisoned wound did to strength — see resolvePoisonDrain. */
+/** What a poisoned wound did to strength — see derivePoisonDrain. */
 export interface PoisonDrain {
 	readonly playerStrength: number;
 	/** 0 when the save was passed or strength was already at STRENGTH_MIN. */
@@ -46,7 +46,7 @@ export interface PoisonDrain {
  * — original Rogue's `if (!save(VS_POISON)) chg_str(-1)`. The maximum is
  * untouched, as for every drain. Consumes one rng step either way.
  */
-export const resolvePoisonDrain = (
+export const derivePoisonDrain = (
 	playerStrength: number,
 	playerLevel: number,
 	rng: RngState,
@@ -93,7 +93,7 @@ export const findWornAddStrengthBonuses = (
  * strength potion brings a drained strength back to). A drain leaves the
  * maximum where it was.
  */
-export const applyStrengthChange = (
+export const deriveStrengthChangeState = (
 	state: GameState,
 	amount: number,
 ): GameState => {

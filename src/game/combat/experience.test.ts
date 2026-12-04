@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
 	LEVEL_EXPERIENCE_THRESHOLDS,
 	PLAYER_LEVEL_UP_HP_DICE_SIDES,
-} from "../balance.js";
-import { buildArenaGameState } from "../initialState.js";
-import { applyExperienceGain, applyLevelUp } from "./experience.js";
+} from "../balance.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import { deriveExperienceGainState, deriveLevelUpState } from "./experience.ts";
 
-describe("applyExperienceGain", () => {
+describe("deriveExperienceGainState", () => {
 	it("accumulates experience without leveling up below the first threshold", () => {
 		const state = buildArenaGameState(5, 5, 1);
 		const firstThreshold = LEVEL_EXPERIENCE_THRESHOLDS[0] ?? 0;
-		const next = applyExperienceGain(state, firstThreshold - 1);
+		const next = deriveExperienceGainState(state, firstThreshold - 1);
 		expect(next.playerExperience).toBe(firstThreshold - 1);
 		expect(next.playerLevel).toBe(1);
 		expect(next.playerMaxHp).toBe(state.playerMaxHp);
@@ -21,7 +21,7 @@ describe("applyExperienceGain", () => {
 	it("levels up, raising playerMaxHp and playerHp, and logs player-leveled-up", () => {
 		const state = buildArenaGameState(5, 5, 1);
 		const firstThreshold = LEVEL_EXPERIENCE_THRESHOLDS[0] ?? 0;
-		const next = applyExperienceGain(state, firstThreshold);
+		const next = deriveExperienceGainState(state, firstThreshold);
 		expect(next.playerLevel).toBe(2);
 		const gainedHp = next.playerMaxHp - state.playerMaxHp;
 		expect(gainedHp).toBeGreaterThanOrEqual(1);
@@ -36,7 +36,7 @@ describe("applyExperienceGain", () => {
 	it("crosses multiple thresholds at once from a single large gain, rolling one HP die per level", () => {
 		const state = buildArenaGameState(5, 5, 1);
 		const thirdThreshold = LEVEL_EXPERIENCE_THRESHOLDS[2] ?? 0;
-		const next = applyExperienceGain(state, thirdThreshold);
+		const next = deriveExperienceGainState(state, thirdThreshold);
 		expect(next.playerLevel).toBe(4);
 		const gainedHp = next.playerMaxHp - state.playerMaxHp;
 		expect(gainedHp).toBeGreaterThanOrEqual(3);
@@ -50,10 +50,10 @@ describe("applyExperienceGain", () => {
 
 	it("stops growing once the level cap (one past the threshold table) is reached", () => {
 		const state = buildArenaGameState(5, 5, 1);
-		const capped = applyExperienceGain(state, 100_000_000);
+		const capped = deriveExperienceGainState(state, 100_000_000);
 		expect(capped.playerLevel).toBe(LEVEL_EXPERIENCE_THRESHOLDS.length + 1);
 
-		const next = applyExperienceGain(capped, 100_000_000);
+		const next = deriveExperienceGainState(capped, 100_000_000);
 		expect(next.playerLevel).toBe(capped.playerLevel);
 		expect(next.playerMaxHp).toBe(capped.playerMaxHp);
 		expect(next.events).toBe(capped.events); /* no new events appended */
@@ -61,21 +61,21 @@ describe("applyExperienceGain", () => {
 
 	it("consumes no rng when the gain crosses no threshold", () => {
 		const state = buildArenaGameState(5, 5, 1);
-		expect(applyExperienceGain(state, 5).rng).toEqual(state.rng);
+		expect(deriveExperienceGainState(state, 5).rng).toEqual(state.rng);
 	});
 
 	it("is deterministic: the same state and gain roll the same HP", () => {
 		const state = buildArenaGameState(5, 5, 1);
-		expect(applyExperienceGain(state, 100)).toEqual(
-			applyExperienceGain(state, 100),
+		expect(deriveExperienceGainState(state, 100)).toEqual(
+			deriveExperienceGainState(state, 100),
 		);
 	});
 });
 
-describe("applyLevelUp", () => {
+describe("deriveLevelUpState", () => {
 	it("raises playerLevel by 1 and grants one HP die, without touching playerExperience", () => {
 		const state = buildArenaGameState(5, 5, 1);
-		const next = applyLevelUp(state);
+		const next = deriveLevelUpState(state);
 		expect(next.playerLevel).toBe(2);
 		const gainedHp = next.playerMaxHp - state.playerMaxHp;
 		expect(gainedHp).toBeGreaterThanOrEqual(1);
@@ -94,13 +94,13 @@ describe("applyLevelUp", () => {
 			index < LEVEL_EXPERIENCE_THRESHOLDS.length + 5;
 			index++
 		) {
-			state = applyLevelUp(state);
+			state = deriveLevelUpState(state);
 		}
 		expect(state.playerLevel).toBe(LEVEL_EXPERIENCE_THRESHOLDS.length + 6);
 	});
 
 	it("consumes state.rng for the HP die", () => {
 		const state = buildArenaGameState(5, 5, 1);
-		expect(applyLevelUp(state).rng).not.toEqual(state.rng);
+		expect(deriveLevelUpState(state).rng).not.toEqual(state.rng);
 	});
 });

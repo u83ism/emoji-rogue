@@ -1,7 +1,7 @@
-import type { Rng } from "../../rng.js";
-import { MAX_TRAPS_PER_FLOOR } from "../balance.js";
-import { TRAP_KIND_VALUES } from "../events.js";
-import type { Position, Trap } from "../state.js";
+import type { Rng } from "../../rng.ts";
+import { MAX_TRAPS_PER_FLOOR } from "../balance.ts";
+import { TRAP_KIND_VALUES } from "../events.ts";
+import type { Position, Trap } from "../state.ts";
 
 /**
  * Every trap on a fresh floor, by consuming `rng`, as original Rogue's

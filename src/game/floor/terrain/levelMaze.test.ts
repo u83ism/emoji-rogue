@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.js";
-import { carveMaze, type MazeBox } from "./levelMaze.js";
-import { rollRogue } from "./levelRooms.js";
+import { createRng } from "../../../rng.ts";
+import { carveMaze, type MazeBox } from "./levelMaze.ts";
+import { rollRogue } from "./levelRooms.ts";
 
 /** A middle-row maze on the 80x24 map: the cell's 26x8 less one, at (27, 8). */
 const BOX: MazeBox = { x: 27, y: 8, width: 25, height: 7 };

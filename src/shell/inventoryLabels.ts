@@ -1,12 +1,12 @@
-import { INVENTORY_CAPACITY, UNARMORED_ARMOR_CLASS } from "../game/balance.js";
-import { EQUIPPED_GLYPH } from "../game/emoji/glyphs.js";
-import type { ItemKind } from "../game/events.js";
-import { canThrowItem } from "../game/inventoryKeymap.js";
-import type { ItemAppearances } from "../game/items/appearances.js";
-import { calculateArmorClass } from "../game/items/equipment/equipmentStats.js";
-import type { GameState, HeldItem } from "../game/state.js";
-import { EQUIPMENT_NAMES, resolveItemDisplayName } from "./gameNames.js";
-import { INVENTORY_TITLE } from "./systemMessages.js";
+import { INVENTORY_CAPACITY, UNARMORED_ARMOR_CLASS } from "../game/balance.ts";
+import { EQUIPPED_GLYPH } from "../game/emoji/glyphs.ts";
+import type { ItemKind } from "../game/events.ts";
+import { canThrowItem } from "../game/inventoryKeymap.ts";
+import type { ItemAppearances } from "../game/items/appearances.ts";
+import { calculateArmorClass } from "../game/items/equipment/equipmentStats.ts";
+import type { GameState, HeldItem } from "../game/state.ts";
+import { EQUIPMENT_NAMES, formatItemDisplayName } from "./gameNames.ts";
+import { INVENTORY_TITLE } from "./systemMessages.ts";
 
 // Inventory-row display wording, split out of messages.ts (which stays
 // focused on formatEvent's log-line switch) once the two grew past the
@@ -42,7 +42,7 @@ export const formatHeldItemLabel = (
 			? `${EQUIPMENT_NAMES[item.weaponKind]}${item.quantity > 1 ? `×${item.quantity}` : ""}`
 			: item.kind === "armor"
 				? EQUIPMENT_NAMES[item.armorKind]
-				: resolveItemDisplayName(
+				: formatItemDisplayName(
 						item.kind,
 						identifiedItemKinds,
 						undefined,
@@ -84,7 +84,7 @@ export const formatHeldItemLabel = (
  * "drop" and the escape hint never change; "throw" appears for a weapon
  * that is not the one wielded (see inventoryKeymap.ts's canThrowItem).
  */
-export const resolveItemVerbPrompt = (item: HeldItem): string => {
+export const formatItemVerbPrompt = (item: HeldItem): string => {
 	const useLabel = !("equipped" in item)
 		? "つかう"
 		: item.equipped

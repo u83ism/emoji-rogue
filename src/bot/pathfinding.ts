@@ -1,6 +1,5 @@
-import type { GameState, Position } from "../game/state.js";
-import { decodePointKey, encodePointKey } from "../pointkey.js";
-import { getNeighbors, getPathDirs } from "./neighbors.js";
+import type { GameState, Position } from "../game/state.ts";
+import { decodePointKey, encodePointKey } from "../pointkey.ts";
 
 /** What the BFS found: the matching tile itself, and the first step to reach it from the search origin. */
 export interface ReachableTarget {
@@ -8,6 +7,14 @@ export interface ReachableTarget {
 	readonly y: number;
 	readonly nextStep: Position;
 }
+
+/** The four orthogonal steps, tried in this order: north, east, south, west. */
+const ORTHOGONAL_STEPS: readonly (readonly [number, number])[] = [
+	[0, -1],
+	[1, 0],
+	[0, 1],
+	[-1, 0],
+];
 
 const isFloorTile = (
 	terrain: GameState["terrain"],
@@ -31,8 +38,7 @@ export const findNearestReachableTarget = (
 	start: Position,
 	isTarget: (x: number, y: number) => boolean,
 ): ReachableTarget | undefined => {
-	const directionVectors = getPathDirs(4);
-	const passable = (x: number, y: number): boolean =>
+	const isPassable = (x: number, y: number): boolean =>
 		isFloorTile(terrain, x, y);
 
 	const startKey = encodePointKey(start.x, start.y);
@@ -58,12 +64,12 @@ export const findNearestReachableTarget = (
 			return { x: current.x, y: current.y, nextStep: { x: stepX, y: stepY } };
 		}
 
-		for (const [neighborX, neighborY] of getNeighbors(
-			directionVectors,
-			passable,
-			current.x,
-			current.y,
-		)) {
+		for (const [dx, dy] of ORTHOGONAL_STEPS) {
+			const neighborX = current.x + dx;
+			const neighborY = current.y + dy;
+			if (!isPassable(neighborX, neighborY)) {
+				continue;
+			}
 			const neighborKey = encodePointKey(neighborX, neighborY);
 			if (visited.has(neighborKey)) {
 				continue;

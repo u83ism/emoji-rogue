@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { at } from "../../../indexing.js";
-import { createRng } from "../../../rng.js";
-import { advanceTurn } from "../../advanceTurn.js";
-import { INVENTORY_CAPACITY } from "../../balance.js";
+import { at } from "../../../indexing.ts";
+import { createRng } from "../../../rng.ts";
+import { INVENTORY_CAPACITY } from "../../balance.ts";
 import {
 	ITEM_KIND_VALUES,
 	isRingKind,
 	isValuedRingKind,
 	isWandKind,
-} from "../../events.js";
+} from "../../events.ts";
 import {
 	buildArenaGameState,
 	buildDungeonGameState,
-} from "../../initialState.js";
-import type { Action, Direction, HeldItem } from "../../state.js";
-import { buildFloorItem } from "./heldItemFactory.js";
+} from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
+import type { Action, Direction, HeldItem } from "../../state.ts";
+import { buildFloorItem } from "./heldItemFactory.ts";
 
 const move = (direction: Direction): Action => ({
 	type: "move",
@@ -24,7 +24,7 @@ const move = (direction: Direction): Action => ({
 /**
  * A held-item fixture for every ITEM_KIND_VALUES entry, itemId matching its
  * 1-based position — equipment kinds get plausible unequipped/uncursed
- * default fields since applyItemPickup rolls those, but these fixtures
+ * default fields since deriveItemPickupState rolls those, but these fixtures
  * bypass pickup entirely (they simulate already-held inventory).
  */
 const buildFullInventory = (): readonly HeldItem[] =>
@@ -96,7 +96,7 @@ describe("pickups", () => {
 			playerHp: 7,
 			items: [potion],
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.player).toEqual({ x: 5, y: 1 });
 		expect(next.playerHp).toBe(7); /* unchanged — picking up does not heal */
 		expect(next.items).toEqual([]);
@@ -111,7 +111,7 @@ describe("pickups", () => {
 			...buildArenaGameState(9, 3, 1),
 			goldPiles: [{ x: 5, y: 1, amount: 7 }],
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.player).toEqual({ x: 5, y: 1 });
 		expect(next.goldPiles).toEqual([]);
 		expect(next.goldCollected).toBe(state.goldCollected + 7);
@@ -127,7 +127,7 @@ describe("pickups", () => {
 			goldPiles: [{ x: 5, y: 1, amount: 3 }],
 			items: [{ x: 5, y: 1, kind: "heal-potion" as const }],
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.goldCollected).toBe(3);
 		expect(next.inventory).toEqual([{ itemId: 1, kind: "heal-potion" }]);
 	});
@@ -139,7 +139,7 @@ describe("pickups", () => {
 			inventory: [{ itemId: 1, kind: "heal-potion" as const }],
 			nextItemId: 2,
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.inventory).toEqual([
 			{ itemId: 1, kind: "heal-potion" },
 			{ itemId: 2, kind: "heal-potion" },
@@ -165,7 +165,7 @@ describe("pickups", () => {
 			items: [droppedWeapon],
 			nextItemId: 99,
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.inventory).toEqual([
 			{
 				itemId: 42,
@@ -194,7 +194,7 @@ describe("pickups", () => {
 			items: [ring],
 			nextItemId: 12,
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.inventory).toEqual([
 			{
 				itemId: 5,
@@ -220,7 +220,7 @@ describe("pickups", () => {
 			items: [newKindItem],
 			inventory: fullInventory,
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.inventory).toEqual(fullInventory);
 		expect(next.items).toEqual([newKindItem]);
 		expect(next.events).toEqual([
@@ -237,7 +237,7 @@ describe("pickups", () => {
 			items: [floorItem],
 			inventory: fullInventory,
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.items).toEqual([floorItem]);
 		expect(next.inventory).toEqual(fullInventory);
 		expect(next.events).toEqual([
@@ -249,7 +249,7 @@ describe("pickups", () => {
 		const start = buildOpenDungeonStart();
 		const amuletTile = { x: start.player.x + 1, y: start.player.y };
 		const state = { ...start, amulet: amuletTile };
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.hasAmulet).toBe(true);
 		expect(next.amulet).toBeUndefined();
 		expect(next.events).toEqual([{ type: "amulet-obtained", payload: {} }]);
@@ -287,7 +287,7 @@ describe("picking up a bundled weapon", () => {
 			inventory: [arrowsHeld],
 			items: [arrowOnFloor],
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.inventory).toEqual([{ ...arrowsHeld, quantity: 11 }]);
 		expect(next.items).toEqual([]);
 		expect(next.events).toEqual([
@@ -305,7 +305,7 @@ describe("picking up a bundled weapon", () => {
 			inventory: [arrowsHeld, ...fillers],
 			items: [arrowOnFloor],
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.inventory.length).toBe(INVENTORY_CAPACITY);
 		expect(next.inventory[0]).toEqual({ ...arrowsHeld, quantity: 11 });
 		expect(next.items).toEqual([]);
@@ -322,7 +322,7 @@ describe("picking up a bundled weapon", () => {
 				},
 			],
 		};
-		const next = advanceTurn(state, move("east"));
+		const next = deriveNextTurnState(state, move("east"));
 		expect(next.inventory.length).toBe(2);
 	});
 });

@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.js";
+import { createRng } from "../../rng.ts";
 import {
 	BLIND_POTION_DURATION,
 	CONFUSION_POTION_DURATION,
@@ -6,17 +6,17 @@ import {
 	HALLUCINATION_POTION_DURATION,
 	LEVITATION_POTION_DURATION,
 	SEE_INVISIBLE_POTION_DURATION,
-} from "../balance.js";
-import { applyRoomEntryWake } from "../enemies/wakeMonster.js";
-import { buildEventLog, type GameEvent } from "../events.js";
-import type { GameState } from "../state.js";
+} from "../balance.ts";
+import { deriveRoomEntryWakeState } from "../enemies/wakeMonster.ts";
+import { buildEventLog, type GameEvent } from "../events.ts";
+import type { GameState } from "../state.ts";
 
 /**
  * Every timed status whose whole per-turn behavior is "count down by one,
  * log a faded event the turn it reaches 0". What each status actually does
- * while positive lives with whatever reads its field (applyMove for
- * confusion, applyTrapTrigger for levitation, vision.ts's resolveViewRadius
- * for blindness, advanceTurn for paralysis, frame.ts for detect monsters
+ * while positive lives with whatever reads its field (deriveMoveOutcome for
+ * confusion, deriveTrapTriggerState for levitation, vision.ts's resolveViewRadius
+ * for blindness, deriveNextTurnState for paralysis, frame.ts for detect monsters
  * and hallucination) — none of that is here.
  */
 const COUNTDOWN_FIELDS = [
@@ -44,7 +44,7 @@ const FADED_EVENTS: Readonly<Record<CountdownField, GameEvent>> = {
 	seeInvisibleTurnsRemaining: { type: "see-invisible-faded", payload: {} },
 };
 
-const applyCountdownTick = (
+const deriveCountdownTickState = (
 	state: GameState,
 	field: CountdownField,
 ): GameState => {
@@ -67,11 +67,13 @@ const applyCountdownTick = (
  * after every turn-consuming action. Deterministic — nothing to roll. A no-op (same reference) when no
  * countdown is active or the run is no longer playing.
  */
-export const applyStatusCountdownTicks = (state: GameState): GameState => {
+export const deriveStatusCountdownTicksState = (
+	state: GameState,
+): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}
-	const ticked = COUNTDOWN_FIELDS.reduce(applyCountdownTick, state);
+	const ticked = COUNTDOWN_FIELDS.reduce(deriveCountdownTickState, state);
 	/* original Rogue's "you can move again" turns the run flag back on */
 	const moving =
 		state.paralyzedTurnsRemaining > 0 && ticked.paralyzedTurnsRemaining === 0
@@ -79,7 +81,7 @@ export const applyStatusCountdownTicks = (state: GameState): GameState => {
 			: ticked;
 	/* sight coming back is original Rogue's enter_room() all over again */
 	return state.blindTurnsRemaining > 0 && ticked.blindTurnsRemaining === 0
-		? applyRoomEntryWake(moving)
+		? deriveRoomEntryWakeState(moving)
 		: moving;
 };
 
@@ -132,7 +134,7 @@ const SPREAD_POTIONS: ReadonlySet<keyof typeof TIMED_POTIONS> = new Set([
  * potions, and a status already running is lengthened by that much
  * instead of restarted (lengthen()).
  */
-export const applyTimedPotion = (
+export const deriveTimedPotionState = (
 	state: GameState,
 	kind: keyof typeof TIMED_POTIONS,
 ): GameState => {

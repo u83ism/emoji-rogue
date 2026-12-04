@@ -3,7 +3,7 @@ import {
 	DEFAULT_PLAYER_NAME,
 	PLAYER_NAME_MAX_COLUMNS,
 	type SetupField,
-} from "./setupSteps.js";
+} from "./setupSteps.ts";
 
 // 冒険の準備 (はじめから → here): the name and the seed, one field marked
 // as the one being typed into. The keys live in setupSteps.ts.

@@ -4,9 +4,9 @@ import {
 	isOneOf,
 	isPositiveInteger,
 	isRecord,
-} from "../../game/format/primitives.js";
-import { err, ok, type Result } from "../../result.js";
-import { RANKING_SIZE, type RankingEntry, type RunOutcome } from "./ranking.js";
+} from "../../game/format/primitives.ts";
+import { err, ok, type Result } from "../../result.ts";
+import { RANKING_SIZE, type RankingEntry, type RunOutcome } from "./ranking.ts";
 
 // The ranking as text, the same for the CLI's file and the browser's
 // localStorage: a versioned JSON list. Like a save, it is user-editable

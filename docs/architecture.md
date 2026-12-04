@@ -4,7 +4,7 @@
 
 ## 一言でいうと
 
-rot.js(2012年発のローグライクライブラリ)のフォークとして始まり、その乱数などの小さな土台(`src/` 直下、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `advanceTurn` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
+rot.js(2012年発のローグライクライブラリ)のフォークとして始まり(最後まで残っていた乱数などの土台も2026-12-05に書き直すか消し、rot.jsのコードは残っていない。謝辞は`license.txt`)、乱数などの小さな土台(`src/` 直下、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `deriveNextTurnState` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
 
 ゲームのルールは本家Rogue 5.4の移植なので、rot.jsのマップ生成器・FOV・A*/Dijkstra・スケジューラ等はゲームから使われなくなり、2026-12-02に削除した(`docs/review-2026-12-02.md`の1章③)。近代化したrot.js全体は`modernization`ブランチ(タグ`modernization-complete`)に残っている。
 
@@ -12,57 +12,58 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 
 | 層 | 場所 | 役割 |
 |---|---|---|
-| 土台(rot.js由来) | `src/` 直下 | 乱数・Result型・座標キー・添字。ゲームを知らない |
-| ゲーム層(純粋核) | `src/game/` | `advanceTurn(state, action): GameState` のリデューサと、その状態・生成・検証。I/Oなし |
+| 土台 | `src/` 直下 | 乱数・Result型・座標キー・添字。ゲームを知らない |
+| ゲーム層(純粋核) | `src/game/` | `deriveNextTurnState(state, action): GameState` のリデューサと、その状態・生成・検証。I/Oなし |
 | シェル層(命令的殻) | `src/shell/`(+エントリポイント `src/main.tsx` のみルート直下) | 入力読み取り・文言化・描画chrome・ファイルI/O。ここだけが効果を持つ |
 
 **土台を読むなら**: ①`src/rng.ts`(純粋な状態遷移 `stepUniform(state) => {value, state}` が全ての土台。グローバルシングルトンは存在しない — 乱数が必要な関数は全て `rng` を明示引数で受け取る) ②`src/result.ts`(10行のResult型。チェーンAPIなし、早期return一択)。
 
-**ゲーム層を読むなら**: ①`src/game/state.ts`(`GameState`と`Action`の型定義 = ゲームの全語彙。関数値を含まない完全シリアライズ可能なデータ) ②`src/game/advanceTurn.ts`(リデューサ本体。move/wait/use-item/drop-item/save/quitの6アクション) ③`src/game/events.ts`(`GameEvent` = ゲーム内の出来事の判別可能union。核は文字列を作らず、文言化はシェルの `src/shell/eventMessages.ts` に集約 — i18n規律)。
+**ゲーム層を読むなら**: ①`src/game/state.ts`(`GameState`と`Action`の型定義 = ゲームの全語彙。関数値を含まない完全シリアライズ可能なデータ) ②`src/game/nextTurnState.ts`(リデューサ本体。move/wait/use-item/drop-item/save/quitの6アクション) ③`src/game/events.ts`(`GameEvent` = ゲーム内の出来事の判別可能union。核は文字列を作らず、文言化はシェルの `src/shell/eventMessages.ts` に集約 — i18n規律)。
 
 ## 全体データフロー
 
 ```
 キー入力 (useInput)                        src/main.tsx
  └→ toAction / toUseItemAction             src/game/keymap.ts, inventoryKeymap.ts
-     └→ advanceTurn(state, action)         src/game/advanceTurn.ts
-         ├→ applyMove → 攻撃/階段/拾得/罠    combat/combat.ts, floor/, items/inventory/pickups.ts, trapTrigger.ts
-         ├→ applyUseItem(網羅switch)          items/use.ts → 各カテゴリモジュール
-         ├→ advanceEnemies(敵の1ターン)       enemies/enemies.ts → enemies/turn/action.ts
-         └→ applyTurnEndTicks(状態異常等)     turnEnd/hunger.ts, turnEnd/statusCountdowns.ts, ...
+     └→ deriveNextTurnState(state, action)         src/game/nextTurnState.ts
+         ├→ deriveMoveOutcome → 攻撃/階段/拾得/罠    combat/combat.ts, floor/, items/inventory/pickups.ts, traps/trapTrigger.ts
+         ├→ deriveUseItemState(網羅switch)          items/use.ts → 各カテゴリモジュール
+         ├→ deriveEnemyTurnState(敵の1ターン)       enemies/enemies.ts → enemies/turn/action.ts
+         └→ deriveTurnEndTicksState(状態異常等)     turnEnd/hunger.ts, turnEnd/statusCountdowns.ts, ...
              └→ buildFrameGrid(state)      src/game/emoji/frame.ts + glyphs.ts
                  └→ <GameScreen>           src/renderer/ (Inkが端末に描画)
 ```
 
-新しいフロアは `floor/layout.ts`(本家5.4の部屋割りと通路〈`floor/terrain/`〉 + 部屋ごとの金貨と敵`floor/rooms.ts` + `floor/items.ts` のスポーンテーブル)が生成し、`floor/transitions.ts` の `descendStairs`/`ascendStairs` が遷移させる。**rngは常に `GameState.rng` 経由で消費される**ので、セーブ・リプレイ・シード共有が構造的に成立する。
+新しいフロアは `floor/layout.ts`(本家5.4の部屋割りと通路〈`floor/terrain/`〉 + 部屋ごとの金貨と敵`floor/rooms.ts` + `floor/items.ts` のスポーンテーブル)が生成し、`floor/transitions.ts` の `deriveDescentState`/`deriveAscentState` が遷移させる。**rngは常に `GameState.rng` 経由で消費される**ので、セーブ・リプレイ・シード共有が構造的に成立する。
 
 ## ディレクトリマップ(ゲーム層)
 
 | 場所 | 中身 |
 |---|---|
 | `state.ts` / `events.ts` / `balance.ts` | 型定義(GameState/Action) / イベントunion+kindカタログ(値配列が正、型は導出) / 全調整ノブ |
-| `advanceTurn.ts` | リデューサ本体。`trapTrigger.ts`(罠)・`teleport.ts`(ランダム転移)が脇を固める |
+| `nextTurnState.ts` | リデューサ本体。`traps/`(罠)・`teleport.ts`(ランダム転移)が脇を固める |
+| `traps/` | 踏んだ罠の処理。`trapTrigger.ts`(踏んだときの当たり・ダメージ・死亡)と`trapEffects.ts`(種類ごとの後の効果の表)。罠の配置は`floor/traps.ts`(2026-12-04本人裁可。`src/game/`が上限で一杯のときに表を分けるため) |
 | `items/` | アイテムドメイン: `itemShape.ts`が種類を「武器・防具・2種の指輪・杖・それ以外」の形に振り分ける唯一の場所(床と持ち物の行き来やセーブの読み直しは、杖や指輪の種類を並べ直さずに形でswitchする)。`use.ts`のdefaultなし網羅switch(**kind追加時のハンドラ書き忘れはコンパイルエラー**)が`equipment/`・`potions/`・`scrolls/`・`wands/`・`rings/`(種別ごとのフォルダ、同日分割)と`food.ts`へ分配。`equipment/`は武器・防具の着脱と数値、装備に効く巻物(2026-11-21本人裁可で分割)。`inventory/`は持ち物の出し入れ(`inventory.ts`・拾得`pickups.ts`・`drop.ts`・拾った物を持ち物にする`heldItemFactory.ts`。同日分割) |
 | `items/throw.ts` | 武器を投げる(`throw-item`アクション、外れた武器の落下は`items/missileLanding.ts`)。視界内の最も近い敵への自動照準、命中判定。命中・ダメージの式は`combat/`から使う |
 | `items/startingInventory.ts` | 新規開始時の持ち物(本家の初期装備)。同じく`items/`に、未鑑定の見た目`appearances.ts`・使うと正体が分かるか`identification.ts`・勝ったときの売値`itemWorth.ts`(2026-12-02の構造監査で`src/game/`直下から移した) |
-| `combat/` | 戦闘の解決と、その数値の式(2026-11-21の構造監査で`src/game/`直下と`items/`から集約)。`combat.ts`(プレイヤー側の攻撃解決、共通コア`applyEnemyHit`)・`hitChance.ts`(プレイヤー・投擲・矢の罠・敵の命中率)・`damage.ts`(`rollToHit`/`rollDamageDice`)・`strength.ts`(力と、その命中・ダメージ補正、毒による低下)・`experience.ts`(経験値とレベルアップ) |
-| `enemies/` | 敵の1ターン。`enemies.ts`(全敵を回すループ。アイテムを拾う・炎の当たりはループの後)・`wakeMonster.ts`(本家の`wake_monster()`: 部屋に入ったとき・隣にいるときの目覚め)・`enemyAttack.ts`(攻撃ダイスごとの命中とダメージ、種類ごとの命中時の効果)・`enemyPack.ts`(持ち物・床のアイテムへ向かう`find_dest()`)・`enemyStats.ts`(本家5.4の`monsters[]`表)。`turn/`は1体の行動の決め方(2026-11-21本人裁可で分割): `action.ts`(1行動。混乱・でたらめな動き・アイテムへ向かう・ドラゴンの炎・隣なら`adjacentAction.ts`、離れていれば`enemyMovement.ts`の本家どおりの`chase()`)・`enemySpeed.ts`(加速・鈍足・飛ぶ敵の1ターンの行動回数)・`enemyFlight.ts`。`abilities/`は種類ごとの特殊能力(同日分割): 盗んで逃げる`enemyFlee.ts`・ハエトリソウの拘束`flytrapHold.ts`・凍結`iceMonsterFreeze.ts`・メデューサの視線`medusaGaze.ts`・吸収`vitalityDrain.ts`・ドラゴンの炎`dragonFlame.ts`。出現(階に応じた種類の窓)は`floor/enemies.ts`、部屋ごとの抽選は`floor/rooms.ts`、グリフは`enemyGlyphs.ts`で別物 |
+| `combat/` | 戦闘の解決と、その数値の式(2026-11-21の構造監査で`src/game/`直下と`items/`から集約)。`combat.ts`(プレイヤー側の攻撃解決、共通コア`deriveEnemyHitState`)・`hitChance.ts`(プレイヤー・投擲・矢の罠・敵の命中率)・`damage.ts`(`rollToHit`/`rollDamageDice`)・`strength.ts`(力と、その命中・ダメージ補正、毒による低下)・`experience.ts`(経験値とレベルアップ) |
+| `enemies/` | 敵の1ターン。`enemies.ts`(全敵を回すループ。アイテムを拾う・炎の当たりはループの後)・`wakeMonster.ts`(本家の`wake_monster()`: 部屋に入ったとき・隣にいるときの目覚め)・`enemyAttack.ts`(攻撃ダイスごとの命中とダメージ、種類ごとの命中時の効果)・`enemyPack.ts`(持ち物・床のアイテムへ向かう`find_dest()`)・`enemyStats.ts`(本家5.4の`monsters[]`表)。`turn/`は1体の行動の決め方(2026-11-21本人裁可で分割): `action.ts`(1行動。混乱・でたらめな動き・アイテムへ向かう・ドラゴンの炎・隣なら`adjacentAction.ts`、離れていれば`enemyMovement.ts`の本家どおりの`chase()`)・`enemySpeed.ts`(加速・鈍足・飛ぶ敵の1ターンの行動回数)・`enemyFlight.ts`・`enemyTurnTypes.ts`(手番を通して受け渡す途中経過などの型。2026-12-05本人裁可で`action.ts`から分割)。`abilities/`は種類ごとの特殊能力(同日分割): 盗んで逃げる`enemyFlee.ts`・ハエトリソウの拘束`flytrapHold.ts`・凍結`iceMonsterFreeze.ts`・メデューサの視線`medusaGaze.ts`・吸収`vitalityDrain.ts`・ドラゴンの炎`dragonFlame.ts`(吐くかどうか)と`dragonFlameFlight.ts`(飛ぶ炎の跳ね返りと当たり。2026-12-05本人裁可で分割)。出現(階に応じた種類の窓)は`floor/enemies.ts`、部屋ごとの抽選は`floor/rooms.ts`、グリフは`enemyGlyphs.ts`で別物 |
 | `emoji/` | 画面に並べる絵文字の格子を状態から組み立てる一式(2026-12-02の構造監査で`src/game/`直下からまとめた。フォルダ名は本人裁可): 1画面分の格子`frame.ts`(見えている所・覚えている所・扉)、地形・アイテム・状態チップの絵文字`glyphs.ts`、敵1体の見た目(擬態・幻覚)`enemyCells.ts`、下の`enemyGlyphs.ts` |
 | `emoji/enemyGlyphs.ts` | 敵26種のグリフ+選定理由コメント(`emoji/glyphs.ts`から分離——26種分のコメントで200行超過のため) |
 | `floor/` | フロア遷移`transitions.ts`とフロア生成: `terrain/`(地形=床と壁の格子を作る一式。2026-12-02本人裁可で分割: 部屋割り`levelRooms.ts`・迷路の部屋`levelMaze.ts`・通路`levelPassages.ts`・組み立て`levelTerrain.ts`・部屋の形`roomShape.ts`・隠し扉と隠し通路`hiddenTiles.ts`。本家の`do_rooms()`/`do_maze()`/`do_passages()`)・`layout.ts`(組み立て)・`rooms.ts`(部屋ごとの金貨と敵。本家の`do_rooms()`)・`enemies.ts`(敵の種類と生成)/`items.ts`(アイテムと罠の配置)+`spawnTable.ts`(スポーンテーブル — **配列順=rng消費順**。並び替えは全シードを変える)・`spawnPool.ts`(抽選プール) |
-| `turnEnd/` | ターン終了時に毎回自動で進む処理。`hunger.ts`(空腹)・`regeneration.ts`(自然回復と再生の指輪)・`wanderer.ts`(徘徊モンスターの追加出現)と、「残りターンを1減らし0で解除イベント」だけの状態異常6種(混乱・浮遊・盲目・麻痺・索敵・幻覚)をフィールド表で回す`statusCountdowns.ts`。全て`applyTurnEndTicks`から呼ばれる |
+| `turnEnd/` | ターン終了時に毎回自動で進む処理。`hunger.ts`(空腹)・`regeneration.ts`(自然回復と再生の指輪)・`wanderer.ts`(徘徊モンスターの追加出現)と、「残りターンを1減らし0で解除イベント」だけの状態異常6種(混乱・浮遊・盲目・麻痺・索敵・幻覚)をフィールド表で回す`statusCountdowns.ts`。全て`deriveTurnEndTicksState`から呼ばれる |
 | `format/` | セーブ・リプレイの**純粋な**形式化とパース+検証(`SAVE_FORMAT_VERSION`/`REPLAY_FORMAT_VERSION`、`validateGameState`/`validateReplay`、リプレイ再構築`replay.ts`)。ファイルI/Oはシェル側。セーブの検証は`schema.ts`の小さな組み合わせ関数で書く: `validateGameState.ts`の`GAME_STATE`が`GameState`の全フィールドを1回ずつ並べ(**フィールドを足して検証を書き忘れるとコンパイルエラー**)、アイテムは`itemChecks.ts`、イベントは`eventPayloads.ts`/`itemEventPayloads.ts`、フィールド間の整合(床の上か・上限以下か)は`crossFieldChecks.ts` |
 | `vision.ts` / `emoji/frame.ts` / `emoji/glyphs.ts` | 本家どおりの見え方の導出(明るい部屋は部屋全体、暗い部屋と通路は周囲1マス。可視集合は保存せず毎回導出、既踏破のみ状態。暗い部屋は出ると床の記憶が消える) / フレーム構築 / 絵文字辞書 |
 | `keymap.ts` / `inventoryKeymap.ts` / `score.ts` / `initialState.ts` / `columns.ts` | キー変換 / スコア / 初期状態(`INITIAL_RUN_STATE`に集約) / グリッド生成 |
 | `index.ts` | ゲーム層の公開APIバレル(`scripts/`のBOT・リプレイ確認・カタログ生成向け) |
 
-シェル層 `src/shell/`: `statusBar.tsx`・`inventoryOverlay.tsx`(chrome部品) / `eventMessages.ts`(`formatEvent`本体。持ち物を使う系の文言は`itemEventMessages.ts`)+`messages.ts`(スコアの短い文言)+`gameNames.ts`(イベント→日本語。ロケール差し替え点) / `systemMessages.ts`(ですます調のシステム通知 — ログとは別物) / `saveFile.ts`・`replayFile.ts`(ファイルI/O) / `cliArgs.ts` / `session.ts`(新しい冒険・再開・1手ごとのリプレイ記録) / `ranking/`(ランキング: 記録の型と上位10件への差し込み`ranking.ts`、保存形式`rankingFormat.ts`、CLIのファイル(前回の名前も)`rankingFile.ts`、文言`rankingText.ts`、画面`rankingScreen.tsx`、アプリでの保持`useRanking.ts`) / `catalog/`(`docs/catalog.md`生成の一式: `catalog.ts`・`catalogData.ts`(罠+共有型)・`enemyCatalog.ts`・`itemCatalog.ts`・`potionCatalog.ts`・`ringCatalog.ts`。同じ文書をゲーム内の図鑑用に項目へ分け直す`catalogEntries.ts`) / `screens/`(端末アプリ本体`app.tsx`(画面の移り変わり・入力・効果の実行。セーブ・ランキング・前回の名前の置き場所・端末の種類・シード・やめたときの行き先は`Platform`(`platform.ts`)として受け取り、CLIとブラウザで違うのはここだけ)。冒険の準備(名前とシード)は`setupSteps.ts`・`setupScreen.tsx`。冒険の終わりの画面(墓石・やめたとき・生還と売値の一覧)は`gameEnd/`と、CLIの画面: タイトル(ロゴの字形と絵文字は`titleLogo.ts`、積み上がるアニメーションの時計は`titleScreen.tsx`の中だけに持つ)・冒険の準備・操作方法・図鑑(まず種類を選ぶ表紙を出し、ページでEscを押すと表紙に戻る)・ライセンス(license.txtの本文は`Platform`が読んで渡す)・終了の確認。どの画面かとキーでの移り変わりは純粋関数`screen.ts`・`titleSteps.ts`で、GameStateには入れない。文章の画面(操作方法・図鑑・ライセンス)のページ作りと枠は`textPages/`(折り返しとページ分けは`pagination.ts`、画面ごとのページは`manualPages.ts`・`catalogPages.ts`・`licensePages.ts`、まとめて作るのは`textPages.ts`、枠と図鑑の表紙の描画は`textPage.tsx`)、ゲーム中の描画は`gameView.tsx`、画面の振り分けは`screenView.tsx`、端末が地図を映すのに足りるかの確認は`terminalFit.tsx`)。エントリポイント`src/main.tsx`(ファイルに書く`Platform`を渡して`App`を描くだけ)はビルド設定の都合でルート直下。
+シェル層 `src/shell/`: `statusBar.tsx`・`inventoryOverlay.tsx`(chrome部品) / `eventMessages.ts`(`formatEvent`本体。持ち物を使う系の文言は`itemEventMessages.ts`)+`messages.ts`(スコアの短い文言)+`gameNames.ts`(イベント→日本語。ロケール差し替え点) / `systemMessages.ts`(ですます調のシステム通知 — ログとは別物) / `saveFile.ts`・`replayFile.ts`(ファイルI/O) / `cliArgs.ts` / `session.ts`(新しい冒険・再開・1手ごとのリプレイ記録) / `ranking/`(ランキング: 記録の型と上位10件への差し込み`ranking.ts`、保存形式`rankingFormat.ts`、CLIのファイル(前回の名前も)`rankingFile.ts`、文言`rankingText.ts`、画面`rankingScreen.tsx`、アプリでの保持`useRanking.ts`) / `catalog/`(`docs/catalog.md`生成の一式: `catalog.ts`・`catalogData.ts`(罠+共有型)・`enemyCatalog.ts`・`itemCatalog.ts`・`potionCatalog.ts`・`ringCatalog.ts`。同じ文書をゲーム内の図鑑用に項目へ分け直す`catalogEntries.ts`) / `screens/`(端末アプリ本体`app.tsx`(画面の移り変わり・入力・効果の実行。セーブ・ランキング・前回の名前の置き場所・端末の種類・シード・やめたときの行き先は`Platform`(`platform.ts`)として受け取り、CLIとブラウザで違うのはここだけ)。冒険の準備(名前とシード)は`setupSteps.ts`・`setupScreen.tsx`。冒険の終わりの画面(墓石・やめたとき・生還と売値の一覧)は`gameEnd/`と、CLIの画面: タイトル(ロゴの字形と絵文字は`titleLogo.ts`、積み上がるアニメーションの時計は`titleScreen.tsx`の中だけに持つ)・冒険の準備・操作方法・図鑑(まず種類を選ぶ表紙を出し、ページでEscを押すと表紙に戻る)・ライセンス(license.txtの本文は`Platform`が読んで渡す)・終了の確認。どの画面かとキーでの移り変わりは純粋関数`screen.ts`・`titleSteps.ts`で、GameStateには入れない。文章の画面(操作方法・図鑑・ライセンス)のページ作りと枠は`textPages/`(折り返しとページ分けは`pagination.ts`、画面ごとのページは`manualPages.ts`・`catalogPages.ts`・`licensePages.ts`、まとめて作るのは`textPages.ts`、枠と図鑑の表紙の描画は`textPage.tsx`)、ゲーム中の描画は`gameView.tsx`、画面の振り分けは`screenView.tsx`、端末が地図を映すのに足りるかの確認は`terminalFit.tsx`)。エントリポイント`src/main.tsx`(ファイルに書く`Platform`を`screens/cliPlatform.ts`で組み立てて`App`を描くだけ)はビルド設定の都合でルート直下。
 
 ブラウザ版 `web/`: 同じInkの`App`を、ページの中の端末(xterm.js)で動かすラッパー。`main.tsx`(入口)・`browserTerminal.ts`(xterm.jsと、Inkが読み書きするstdin/stdoutの代わり。160×32固定で、窓の幅と高さに収まるようにフォントを縮める)・`inkWidths.ts`(端末の文字幅をInkと同じ`string-width`で数えさせる。ずれるとInkが行を折り返して画面が崩れる)・`browserPlatform.ts`(`localStorage`に書く`Platform`。幅がInkと揃うので端末の種類は`standard`)・`shims/`(InkがさわるNodeのモジュールのブラウザ用の代わり。`vite.config.ts`の別名で差し替える)。`npm run build`がViteで`demo/`(gitに入れない)へ書き出し、Cloudflare Pagesが`/demo/`で配信する。**画面や操作をブラウザ版だけに足さない**(2026-12-02本人方針「ただのラッパーであるべき」)。
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
-rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。ほかにrot.jsから来たものは、使う側へ寄せてある(2026-12-02の構造監査): 部屋の形と扉の印`game/floor/terrain/roomShape.ts`、空の部屋の地形`game/columns.ts`の`buildArenaColumns`、BOTの経路探索が使う近傍の列挙`bot/neighbors.ts`。
+土台: `src/rng.ts`(Alea。シード・セーブ・リプレイが乱数の出方に乗っているので、計算は1つも変えない) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。rot.jsから来たものは2026-12-05にすべて書き直すか消した: 乱数はゲームが使う`getUniformInt`・`getState`・`setState`だけにし(書き直す前と315シードで1バイトも違わないことを確認)、部屋の扉は扉の一覧を返す`game/floor/terrain/roomShape.ts`の`buildRoomDoors`にし、BOTの近傍の列挙`bot/neighbors.ts`は消して経路探索(`bot/pathfinding.ts`)に4方向の表を直接置いた。
 
 ## 地形データの形
 
@@ -91,13 +92,13 @@ rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src
 - **座標キー**: `src/pointkey.ts` の `encodePointKey/decodePointKey`(`"x,y"`形式)。直書き禁止
 - **構造lint(正当化ベース)**: `scripts/check-structure.ts` が`npm run lint`で、ファイル200行(目安150)とフォルダ15ファイル(目安10、非テスト)を強制。hint→error→justifiedの3段で、超過の容認は**人間裁可の正当化**(ファイル=先頭の`file-size-exception:`コメント、フォルダ=`scripts/structure-exceptions.json`)のみ。フォルダ分割=ドメインモデリングはAIが提案し人間が命名を裁可する(`.claude/rules/file-structure.md`)
 - **構造lintの逆方向(監査hint)**: 上記2チェックは肥大化→分割の一方向にしか反応しない。軸の切り直し・過剰分割の集約はサイズでは検出できないため、`scripts/structure-audit-state.json`の最終監査コミットからの差分規模(ファイル数/行数)に応じてhintのみを出す第3チェックがある(常にhint止まり、errorには昇格しない)。hint発火時や依頼時は`structure-audit`スキルで人間主導のレビューを行う(`.claude/rules/file-structure.md`「The reverse direction」節)
-- テストはソースと同居(`foo.ts` → `foo.test.ts`)。横断テストは `advanceTurn.test.ts` のファズテスト
+- テストはソースと同居(`foo.ts` → `foo.test.ts`)。関数を持つソースにテストが無いと`scripts/check-tests.ts`(`npm run lint`)が止める(2026-12-04)。関数を持たない型・バレル・データの表は対象外、それ以外の容認は人間裁可の`test-exception:`コメントのみ。横断テストは `nextTurnState.test.ts` のファズテスト
 
 ## 検証コマンド
 
 ```
 npm run typecheck   # tsc --noEmit(エラー0が正常)
-npm run lint        # Biome + 構造lint(行数+フォルダ粒度、正当化ベース)
+npm run lint        # Biome + 構造lint(行数+フォルダ粒度、正当化ベース) + テストの有無
 npm run knip        # 未使用ファイル・export検出(--productionでテストからしか使われないexportも)
 npm test            # Vitest
 npm run build       # tsdown → dist/
@@ -115,6 +116,6 @@ CI(`.github/workflows/ci.yml`)はPRと`main`へのpushでだけ同じ5つを走�
 ## 設計上の既知の決定
 
 - **Dijkstraのキャッシュ廃止**(2026-07-13): 原本由来の呼び出し間キャッシュは地形変化時に古い経路を返すため除去。性能が問題になったら距離場のターンごと純粋導出で対応
-- **敵チェイスの距離場化を試して撤回**(2026-07-23): 上記の対応方針を実際に試作(プレイヤー起点のBFS距離場をターン毎に1回だけ展開し、追跡中の敵はそこから隣接4マスを参照するだけにして`stepTowardPlayer`のA*呼び出しを削減)。しかしベンチマーク(`advanceEnemies`単体・実際のBOT周回の両方)の結果、**明確な高速化は一度も再現できず、密集シナリオ(同時に多数の敵が追跡)ではむしろ2倍以上遅化**した。原因はA*がヒューリスティック付きで目標まわりの局所領域しか探索しないのに対し、全域展開のBFS距離場は敵の位置に関係なく到達可能な全マスを毎回走査するため、この物量(最大でも同時待機16体程度、多くの局面は数体以下)ではA*の枝刈りの方が優る。**結論: 現状の敵数・マップ規模では per-enemy A* のままで良い**。将来ボトルネックが実測されたら、全域展開ではなく「その時点で追跡中の敵の位置だけを目標集合にした早期終了付き多点探索」のような、対象を絞った形で再検討する
+- **敵チェイスの距離場化を試して撤回**(2026-07-23): 上記の対応方針を実際に試作(プレイヤー起点のBFS距離場をターン毎に1回だけ展開し、追跡中の敵はそこから隣接4マスを参照するだけにして`stepTowardPlayer`のA*呼び出しを削減)。しかしベンチマーク(`deriveEnemyTurnState`単体・実際のBOT周回の両方)の結果、**明確な高速化は一度も再現できず、密集シナリオ(同時に多数の敵が追跡)ではむしろ2倍以上遅化**した。原因はA*がヒューリスティック付きで目標まわりの局所領域しか探索しないのに対し、全域展開のBFS距離場は敵の位置に関係なく到達可能な全マスを毎回走査するため、この物量(最大でも同時待機16体程度、多くの局面は数体以下)ではA*の枝刈りの方が優る。**結論: 現状の敵数・マップ規模では per-enemy A* のままで良い**。将来ボトルネックが実測されたら、全域展開ではなく「その時点で追跡中の敵の位置だけを目標集合にした早期終了付き多点探索」のような、対象を絞った形で再検討する
 - **スケジューラ未接続**: クロージャベースの`Scheduler`はシリアライズ可能な`GameState`と相性が悪い。敵の速度差は`ENEMY_ACTIONS_PER_TURN`のプレーンデータで表現(docs/tasks/game-history.md マイルストーン9)
 - **イベントログはローリングウィンドウ**(直近20件)。ラン全体の履歴は持たない — ラン通算の事実が必要なら`deepestFloor`のような恒久フィールドを直接持つ(docs/tasks/game-history.md マイルストーン54の教訓)

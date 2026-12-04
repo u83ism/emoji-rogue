@@ -1,4 +1,4 @@
-import { buildCatalogMarkdown } from "./catalog.js";
+import { buildCatalogMarkdown } from "./catalog.ts";
 
 // Builds web/catalog.html — the web page twin of docs/catalog.md — by
 // converting buildCatalogMarkdown()'s output, so both are always the same

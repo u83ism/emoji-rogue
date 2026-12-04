@@ -1,12 +1,12 @@
-import { createRng } from "../../rng.js";
+import { createRng } from "../../rng.ts";
 import {
 	NATURAL_HEALING_FAST_INTERVAL,
 	NATURAL_HEALING_FAST_LEVEL,
 	NATURAL_HEALING_SLOW_THRESHOLD,
 	RING_REGEN_AMOUNT,
-} from "../balance.js";
-import { findWornRings } from "../items/rings/rings.js";
-import type { GameState } from "../state.js";
+} from "../balance.ts";
+import { findWornRings } from "../items/rings/rings.ts";
+import type { GameState } from "../state.ts";
 
 /**
  * Original Rogue's doctor() daemon, run after every turn-consuming action:
@@ -20,9 +20,9 @@ import type { GameState } from "../state.js";
  * turn on top. Any healing resets quietTurns — so with the ring on, a low-level
  * player heals by the ring alone, exactly as in the original. Silent: no
  * event, the HP readout is the feedback. A no-op once the run is no longer
- * playing, for the same reason applyHungerTick is.
+ * playing, for the same reason deriveHungerTickState is.
  */
-export const applyRegenerationTick = (state: GameState): GameState => {
+export const deriveRegenerationTickState = (state: GameState): GameState => {
 	if (state.status !== "playing") {
 		return state;
 	}

@@ -1,11 +1,19 @@
 /**
- * This code is an implementation of the Alea algorithm; (C) 2010 Johannes Baagøe.
- * Alea is licensed according to the http://en.wikipedia.org/wiki/MIT_License.
+ * The game's random numbers: Johannes Baagøe's Alea generator ((C) 2010,
+ * MIT License — license.txt). Seeds, saves and replays all rest on its exact
+ * stream, so the arithmetic below must stay draw-for-draw as it is.
+ *
+ * Two ways to draw: pure (toRngState / stepUniform — a state in, a value and
+ * the next state out) and a small mutable stream for loops that draw many
+ * times (createRng — getState / setState hand its state back and forth).
  */
 
-const FRAC = 2.3283064365386963e-10; /* 2^-32 */
+const TWO_TO_MINUS_32 = 2 ** -32;
 
-/** The mutable part of an RNG's state that getState()/setState() round-trip. */
+/**
+ * The generator's whole state: three fractions and a carry. The field names
+ * are written into saves (GameState.rng), so they stay as they are.
+ */
 export interface RngState {
 	readonly s0: number;
 	readonly s1: number;
@@ -18,171 +26,63 @@ export interface UniformStep {
 	readonly state: RngState;
 }
 
-/**
- * Derive the initial RNG state from a seed. Pure: same seed always produces
- * the same state.
- */
-export const seedToState = (seed: number): RngState => {
-	const normalizedSeed = seed < 1 ? 1 / seed : seed;
-	const s0 = (normalizedSeed >>> 0) * FRAC;
-	const step1 = (normalizedSeed * 69069 + 1) >>> 0;
-	const s1 = step1 * FRAC;
-	const step2 = (step1 * 69069 + 1) >>> 0;
-	const s2 = step2 * FRAC;
-	return { s0, s1, s2, c: 1 };
+/** A seed below 1 (zero, a fraction, a negative) is turned over first, as Alea seeds a number. */
+const normalizeSeed = (seed: number): number => (seed < 1 ? 1 / seed : seed);
+
+/** One step of the linear congruential generator that spreads a seed over the state, as an unsigned 32-bit integer. */
+const scrambleSeed = (value: number): number => (value * 69069 + 1) >>> 0;
+
+/** The state a seed starts from. Pure: the same seed always gives the same state. */
+export const toRngState = (seed: number): RngState => {
+	const normalized = normalizeSeed(seed);
+	const second = scrambleSeed(normalized);
+	const third = scrambleSeed(second);
+	return {
+		s0: (normalized >>> 0) * TWO_TO_MINUS_32,
+		s1: second * TWO_TO_MINUS_32,
+		s2: third * TWO_TO_MINUS_32,
+		c: 1,
+	};
 };
 
-/**
- * Advance the RNG by one step. Pure: returns the next pseudorandom value
- * [0,1) together with the next state, rather than mutating anything.
- */
+/** One draw: a value in [0, 1) and the state after it. Pure — nothing is mutated. */
 export const stepUniform = (state: RngState): UniformStep => {
-	const t = 2091639 * state.s0 + state.c * FRAC;
-	const c = t | 0;
-	const value = t - c;
-	return { value, state: { s0: state.s1, s1: state.s2, s2: value, c } };
+	const sum = 2091639 * state.s0 + state.c * TWO_TO_MINUS_32;
+	const carry = sum | 0;
+	const value = sum - carry;
+	return {
+		value,
+		state: { s0: state.s1, s1: state.s2, s2: value, c: carry },
+	};
 };
 
+/** A stream of draws that keeps its own state. */
 export interface Rng {
-	getSeed(): number;
-	setSeed(seed: number): Rng;
-	/** Pseudorandom value [0,1), uniformly distributed. */
-	getUniform(): number;
-	/** Pseudorandom value [lowerBound, upperBound], inclusive. */
+	/** An integer in [lowerBound, upperBound], both included, whichever order they come in. */
 	getUniformInt(lowerBound: number, upperBound: number): number;
-	/** A normally distributed pseudorandom value. ~95% of absolute values are below 2*stddev. */
-	getNormal(mean?: number, stddev?: number): number;
-	/** Pseudorandom value [1,100] inclusive, uniformly distributed. */
-	getPercentage(): number;
-	/** Randomly picked item, null when the array is empty. */
-	getItem<T>(array: readonly T[]): T | null;
-	/** A new array with the same items in randomized order. */
-	shuffle<T>(array: readonly T[]): T[];
-	/** Picks a key at random, weighted by its (relative) value. */
-	getWeightedValue<K extends string>(data: Record<K, number>): K;
 	getState(): RngState;
 	setState(state: RngState): Rng;
-	clone(): Rng;
 }
 
 /**
- * Creates an independent RNG stream, seeded explicitly by the caller (or by
- * the current time if omitted). Unlike rot.js's original `RNG` singleton,
- * this is a value you create and thread through explicitly — nothing is
- * shared unless you pass the same instance around.
+ * A new stream from `seed` — the current time when left out, which makes it
+ * an effect. Each call makes an independent stream; nothing is shared unless
+ * the same one is passed around.
  */
 export const createRng = (seed: number = Date.now()): Rng => {
-	let seedValue = seed < 1 ? 1 / seed : seed;
-	let state = seedToState(seed);
-
-	const getUniform = (): number => {
-		const step = stepUniform(state);
-		state = step.state;
-		return step.value;
-	};
-
-	const getUniformInt = (lowerBound: number, upperBound: number): number => {
-		const max = Math.max(lowerBound, upperBound);
-		const min = Math.min(lowerBound, upperBound);
-		return Math.floor(getUniform() * (max - min + 1)) + min;
-	};
-
-	const getNormal = (mean = 0, stddev = 1): number => {
-		let u: number;
-		let v: number;
-		let r: number;
-		do {
-			u = 2 * getUniform() - 1;
-			v = 2 * getUniform() - 1;
-			r = u * u + v * v;
-		} while (r > 1 || r === 0);
-		const gauss = u * Math.sqrt((-2 * Math.log(r)) / r);
-		return mean + gauss * stddev;
-	};
-
-	const getPercentage = (): number => {
-		return 1 + Math.floor(getUniform() * 100);
-	};
-
-	const getItem = <T>(array: readonly T[]): T | null => {
-		if (!array.length) {
-			return null;
-		}
-		const index = Math.floor(getUniform() * array.length);
-		const value = array[index];
-		if (value === undefined) {
-			throw new Error("getItem: computed index out of range");
-		}
-		return value;
-	};
-
-	const shuffle = <T>(array: readonly T[]): T[] => {
-		const result: T[] = [];
-		const remaining = array.slice();
-		while (remaining.length) {
-			const picked = getItem(remaining);
-			if (picked === null) {
-				throw new Error("unreachable: remaining is non-empty");
-			}
-			const index = remaining.indexOf(picked);
-			result.push(...remaining.splice(index, 1));
-		}
-		return result;
-	};
-
-	const getWeightedValue = <K extends string>(data: Record<K, number>): K => {
-		const keys = Object.keys(data) as K[];
-		if (keys.length === 0) {
-			throw new Error("getWeightedValue: data must have at least one entry");
-		}
-
-		let total = 0;
-		for (const key of keys) {
-			total += data[key];
-		}
-		const random = getUniform() * total;
-
-		let part = 0;
-		for (const key of keys) {
-			part += data[key];
-			if (random < part) {
-				return key;
-			}
-		}
-
-		// If by some floating-point annoyance we have random >= total, just return the last key.
-		const lastKey = keys[keys.length - 1];
-		if (lastKey === undefined) {
-			throw new Error("unreachable: keys is non-empty");
-		}
-		return lastKey;
-	};
-
+	let state = toRngState(seed);
 	const rng: Rng = {
-		getSeed: () => seedValue,
-		setSeed: (newSeed: number) => {
-			seedValue = newSeed < 1 ? 1 / newSeed : newSeed;
-			state = seedToState(newSeed);
-			return rng;
+		getUniformInt: (lowerBound, upperBound) => {
+			const low = Math.min(lowerBound, upperBound);
+			const high = Math.max(lowerBound, upperBound);
+			const step = stepUniform(state);
+			state = step.state;
+			return Math.floor(step.value * (high - low + 1)) + low;
 		},
-		getUniform,
-		getUniformInt,
-		getNormal,
-		getPercentage,
-		getItem,
-		shuffle,
-		getWeightedValue,
 		getState: () => state,
-		setState: (newState: RngState) => {
-			state = newState;
+		setState: (next) => {
+			state = next;
 			return rng;
-		},
-		clone: () => {
-			// Carry the source's seed over so the clone's getSeed() reports where
-			// its stream originally came from (the original rot.js clone reported
-			// a meaningless 0 here); the stream itself is defined by setState.
-			const cloned = createRng(seedValue);
-			return cloned.setState(state);
 		},
 	};
 	return rng;

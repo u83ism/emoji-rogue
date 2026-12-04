@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { advanceTurn } from "../advanceTurn.js";
-import { PLAYER_START_STRENGTH } from "../balance.js";
-import { calculateStrengthDamageBonus } from "../combat/strength.js";
-import type { EnemyKind, WeaponKind } from "../events.js";
-import { buildArenaGameState } from "../initialState.js";
-import type { Enemy, GameState, HeldItem } from "../state.js";
-import { applyThrowItem } from "./throw.js";
+import { PLAYER_START_STRENGTH } from "../balance.ts";
+import { calculateStrengthDamageBonus } from "../combat/strength.ts";
+import type { EnemyKind, WeaponKind } from "../events.ts";
+import { buildArenaGameState } from "../initialState.ts";
+import { deriveNextTurnState } from "../nextTurnState.ts";
+import type { Enemy, GameState, HeldItem } from "../state.ts";
+import { deriveThrowItemState } from "./throw.ts";
 
 /** add_dam[] for the starting strength of 16 — what every fixture hit adds on top of its dice. */
 const START_STRENGTH_DAMAGE = calculateStrengthDamageBonus(
@@ -71,22 +71,22 @@ const readDamage = (state: GameState): number => {
 	return event?.type === "missile-hit" ? event.payload.damage : Number.NaN;
 };
 
-describe("applyThrowItem", () => {
+describe("deriveThrowItemState", () => {
 	it("is a no-op for an item that is not held, not a weapon, or the weapon being wielded", () => {
 		const state = buildState([
 			weaponOf(1, "mace", { equipped: true }),
 			{ itemId: 2, kind: "food-ration" },
 		]);
-		expect(applyThrowItem(state, 99, "east")).toBe(state);
-		expect(applyThrowItem(state, 2, "east")).toBe(state);
-		expect(applyThrowItem(state, 1, "east")).toBe(state);
+		expect(deriveThrowItemState(state, 99, "east")).toBe(state);
+		expect(deriveThrowItemState(state, 2, "east")).toBe(state);
+		expect(deriveThrowItemState(state, 1, "east")).toBe(state);
 	});
 
 	it("thrown at no monster, it flies to the wall and falls near it (missile-landed)", () => {
 		const state = buildState([weaponOf(1, "dart", { quantity: 2 })], {
 			enemies: [],
 		});
-		const next = applyThrowItem(state, 1, "east");
+		const next = deriveThrowItemState(state, 1, "east");
 		expect(next.events).toEqual([
 			{ type: "missile-landed", payload: { variant: "dart" } },
 		]);
@@ -98,7 +98,7 @@ describe("applyThrowItem", () => {
 
 	it("flies only where it is aimed — a monster off the line is not hit", () => {
 		const state = buildState([weaponOf(1, "dart")]);
-		const next = applyThrowItem(state, 1, "north");
+		const next = deriveThrowItemState(state, 1, "north");
 		expect(next.enemies).toEqual(state.enemies);
 		expect(next.events[0]?.type).toBe("missile-landed");
 	});
@@ -107,7 +107,7 @@ describe("applyThrowItem", () => {
 		const state = buildState([weaponOf(1, "spear")], {
 			enemies: [enemyOf("zombie", 7, 4, false)],
 		});
-		const next = applyThrowItem(state, 1, "east");
+		const next = deriveThrowItemState(state, 1, "east");
 		const damage = readDamage(next);
 		/* a thrown spear is 1d6 */
 		expect(damage).toBeGreaterThanOrEqual(1 + START_STRENGTH_DAMAGE);
@@ -128,7 +128,7 @@ describe("applyThrowItem", () => {
 
 	it("takes one off a stack and leaves the rest in the same slot", () => {
 		const state = buildState([weaponOf(1, "dart", { quantity: 10 })]);
-		const next = applyThrowItem(state, 1, "east");
+		const next = deriveThrowItemState(state, 1, "east");
 		expect(next.inventory).toEqual([weaponOf(1, "dart", { quantity: 9 })]);
 	});
 
@@ -137,7 +137,7 @@ describe("applyThrowItem", () => {
 			weaponOf(1, "short-bow", { equipped: true, damageBonus: 10 }),
 			weaponOf(2, "arrow", { quantity: 5 }),
 		]);
-		const damage = readDamage(applyThrowItem(state, 2, "east"));
+		const damage = readDamage(deriveThrowItemState(state, 2, "east"));
 		expect(damage).toBeGreaterThanOrEqual(2 + 10 + START_STRENGTH_DAMAGE);
 		expect(damage).toBeLessThanOrEqual(6 + 10 + START_STRENGTH_DAMAGE);
 	});
@@ -147,7 +147,7 @@ describe("applyThrowItem", () => {
 			weaponOf(1, "short-bow", { damageBonus: 10 }) /* held, not wielded */,
 			weaponOf(2, "arrow", { quantity: 5 }),
 		]);
-		expect(readDamage(applyThrowItem(state, 2, "east"))).toBe(
+		expect(readDamage(deriveThrowItemState(state, 2, "east"))).toBe(
 			1 + START_STRENGTH_DAMAGE,
 		);
 	});
@@ -156,7 +156,7 @@ describe("applyThrowItem", () => {
 		const state = buildState([weaponOf(1, "shuriken", { quantity: 3 })], {
 			enemies: [{ ...enemyOf("zombie", 7, 4), hp: 1 }],
 		});
-		const next = applyThrowItem(state, 1, "east");
+		const next = deriveThrowItemState(state, 1, "east");
 		expect(next.enemies).toEqual([]);
 		expect(next.playerExperience).toBeGreaterThan(state.playerExperience);
 		expect(next.events.map((event) => event.type)).toContain("enemy-defeated");
@@ -168,7 +168,7 @@ describe("applyThrowItem", () => {
 			[weaponOf(1, "dart", { quantity: 4, hitBonus: -200 })],
 			{ nextItemId: 50 },
 		);
-		const next = applyThrowItem(state, 1, "east");
+		const next = deriveThrowItemState(state, 1, "east");
 		expect(next.inventory).toEqual([
 			weaponOf(1, "dart", { quantity: 3, hitBonus: -200 }),
 		]);
@@ -202,7 +202,7 @@ describe("applyThrowItem", () => {
 		const state = buildState([weaponOf(7, "spear", { hitBonus: -200 })], {
 			nextItemId: 50,
 		});
-		const next = applyThrowItem(state, 7, "east");
+		const next = deriveThrowItemState(state, 7, "east");
 		expect(next.inventory).toEqual([]);
 		const landed = next.items[0];
 		expect(landed?.kind === "weapon" ? landed.identity.itemId : undefined).toBe(
@@ -215,7 +215,7 @@ describe("applyThrowItem", () => {
 		const state = buildState([weaponOf(1, "dart", { hitBonus: -200 })], {
 			enemies: [enemyOf("zombie", 7, 4, false)],
 		});
-		expect(applyThrowItem(state, 1, "east").enemies[0]?.awake).toBe(true);
+		expect(deriveThrowItemState(state, 1, "east").enemies[0]?.awake).toBe(true);
 	});
 
 	it("gets no edge against a sleeping target — original Rogue's fight() wakes it before rolling", () => {
@@ -228,7 +228,7 @@ describe("applyThrowItem", () => {
 			});
 			let hits = 0;
 			for (let attempt = 0; attempt < 300; attempt++) {
-				const next = applyThrowItem(state, 1, "east");
+				const next = deriveThrowItemState(state, 1, "east");
 				if (next.events.some((event) => event.type === "missile-hit")) {
 					hits += 1;
 				}
@@ -245,9 +245,9 @@ describe("applyThrowItem", () => {
 		expect(countHits(false)).toBe(0);
 	});
 
-	it("through advanceTurn, throwing spends the turn", () => {
+	it("through deriveNextTurnState, throwing spends the turn", () => {
 		const state = buildState([weaponOf(1, "dart", { quantity: 2 })]);
-		const next = advanceTurn(state, {
+		const next = deriveNextTurnState(state, {
 			type: "throw-item",
 			payload: { itemId: 1, direction: "east" },
 		});

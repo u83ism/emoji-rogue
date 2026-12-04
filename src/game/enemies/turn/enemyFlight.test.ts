@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canFlyAgain, ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.js";
+import { canFlyAgain, ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.ts";
 
 const player = { x: 5, y: 5 };
 

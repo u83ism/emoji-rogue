@@ -1,25 +1,17 @@
-import { calculateEnemyLevelBonus } from "../../balance.js";
-import { calculateEnemyHitChancePercent } from "../../combat/hitChance.js";
-import type { EnemyKind, GameEvent } from "../../events.js";
-import type { Enemy, GameState } from "../../state.js";
-import { nameEnemy } from "../../vision.js";
-import { resolveFleeingTheft } from "../abilities/enemyFlee.js";
-import { resolveFlytrapAttack } from "../abilities/flytrapHold.js";
-import { resolveIceMonsterAttack } from "../abilities/iceMonsterFreeze.js";
-import { resolveEnemyAttack } from "../enemyAttack.js";
+import { calculateEnemyLevelBonus } from "../../balance.ts";
+import { calculateEnemyHitChancePercent } from "../../combat/hitChance.ts";
+import { type EnemyKind, withEvents } from "../../events.ts";
+import type { Enemy, GameState } from "../../state.ts";
+import { toEnemyName } from "../../vision.ts";
+import { deriveFleeingTheftResult } from "../abilities/enemyFlee.ts";
+import { deriveFlytrapAttackResult } from "../abilities/flytrapHold.ts";
+import { deriveIceMonsterAttackResult } from "../abilities/iceMonsterFreeze.ts";
+import { deriveEnemyAttackResult } from "../enemyAttack.ts";
 import type {
 	EnemyActionResult,
 	EnemyActor,
 	EnemyTurnProgress,
-} from "./action.js";
-
-export const withEvents = (
-	progress: EnemyTurnProgress,
-	events: readonly GameEvent[],
-): EnemyTurnProgress =>
-	events.length === 0
-		? progress
-		: { ...progress, events: [...progress.events, ...events] };
+} from "./enemyTurnTypes.ts";
 
 type AdjacentAction = (
 	state: GameState,
@@ -29,7 +21,7 @@ type AdjacentAction = (
 ) => EnemyActionResult;
 
 /**
- * Thief/nymph: an ordinary attack first (attackWithDice — a thief's 1d1, a
+ * Thief/nymph: an ordinary attack first (deriveDiceAttackResult — a thief's 1d1, a
  * nymph's 0d0); only a landed hit lets it steal (enemyFlee.ts), as in
  * original Rogue's attack(). A thief then always vanishes; a nymph only
  * once it has taken something.
@@ -38,11 +30,11 @@ const stealAndFlee: AdjacentAction = (state, enemy, actor, progress) => {
 	if (enemy.kind !== "thief" && enemy.kind !== "nymph") {
 		throw new Error("unreachable: stealAndFlee is only listed for thieves");
 	}
-	const attacked = attackWithDice(state, enemy, actor, progress);
+	const attacked = deriveDiceAttackResult(state, enemy, actor, progress);
 	if (!attacked.landed || attacked.progress.died) {
 		return attacked;
 	}
-	const { event, ...stolen } = resolveFleeingTheft(
+	const { event, ...stolen } = deriveFleeingTheftResult(
 		enemy.kind,
 		attacked.progress.rng,
 		attacked.progress.goldCollected,
@@ -61,7 +53,7 @@ const stealAndFlee: AdjacentAction = (state, enemy, actor, progress) => {
 
 /**
  * The kinds whose turn next to the player is not a plain melee attack. A
- * kind absent here attacks with its dice (attackWithDice). A lookup table
+ * kind absent here attacks with its dice (deriveDiceAttackResult). A lookup table
  * rather than an if-chain (functional-style.md's limit) — converted at the
  * 4th special kind, the ice monster.
  */
@@ -72,7 +64,7 @@ const SPECIAL_ADJACENT_ACTIONS: Readonly<
 	nymph: stealAndFlee,
 	/* tightens its hold instead of rolling dice — flytrapHold.ts */
 	"venus-flytrap": (state, enemy, actor, progress) => {
-		const { events, ...squeezed } = resolveFlytrapAttack(
+		const { events, ...squeezed } = deriveFlytrapAttackResult(
 			progress.flytrapHoldDamage,
 			progress.playerHp,
 			calculateEnemyHitChancePercent(
@@ -93,7 +85,7 @@ const SPECIAL_ADJACENT_ACTIONS: Readonly<
 	},
 	/* freezes instead of dealing damage — iceMonsterFreeze.ts */
 	"ice-monster": (state, enemy, actor, progress) => {
-		const { events, ...frozen } = resolveIceMonsterAttack(
+		const { events, ...frozen } = deriveIceMonsterAttackResult(
 			progress.playerParalyzedTurnsRemaining,
 			calculateEnemyHitChancePercent(
 				enemy.kind,
@@ -125,13 +117,16 @@ const SPECIAL_ADJACENT_ACTIONS: Readonly<
 };
 
 /** Every other kind: one to-hit and damage roll per attack die, plus its own on-hit effect (enemyAttack.ts). */
-const attackWithDice = (
+/** An enemy's dice attack, and whether any of its attacks landed. */
+type DiceAttackResult = EnemyActionResult & { readonly landed: boolean };
+
+const deriveDiceAttackResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
 	progress: EnemyTurnProgress,
-): EnemyActionResult & { readonly landed: boolean } => {
-	const hit = resolveEnemyAttack(enemy, actor.hp, {
+): DiceAttackResult => {
+	const hit = deriveEnemyAttackResult(enemy, actor.hp, {
 		playerHp: progress.playerHp,
 		playerMaxHp: progress.playerMaxHp,
 		playerStrength: progress.playerStrength,
@@ -141,7 +136,7 @@ const attackWithDice = (
 		rng: progress.rng,
 		levelBonus: calculateEnemyLevelBonus(state.floor),
 		playerRunFlag: progress.playerRunFlag,
-		attackerName: nameEnemy(state, { ...enemy, ...actor.position }),
+		attackerName: toEnemyName(state, { ...enemy, ...actor.position }),
 	});
 	return {
 		actor: { ...actor, hp: hit.enemyHp },
@@ -158,7 +153,7 @@ const attackWithDice = (
  * the player has been attacked — original Rogue's attack() ends the quiet
  * that natural healing waits for, even for a theft or a miss.
  */
-export const resolveAdjacentAction = (
+export const deriveAdjacentActionResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
@@ -166,7 +161,7 @@ export const resolveAdjacentAction = (
 ): EnemyActionResult => {
 	const action =
 		(enemy.cancelled ? undefined : SPECIAL_ADJACENT_ACTIONS[enemy.kind]) ??
-		attackWithDice;
+		deriveDiceAttackResult;
 	const result = action(state, enemy, actor, {
 		...progress,
 		playerAttacked: true,

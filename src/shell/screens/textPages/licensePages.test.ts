@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildLicensePages } from "./licensePages.js";
-import { PAGE_BODY_LINES } from "./pagination.js";
+import { buildLicensePages } from "./licensePages.ts";
+import { PAGE_BODY_LINES } from "./pagination.ts";
 
 const LICENSE_TEXT = readFileSync(
 	new URL("../../../../license.txt", import.meta.url),

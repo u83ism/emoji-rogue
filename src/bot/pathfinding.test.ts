@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findNearestReachableTarget } from "./pathfinding.js";
+import { findNearestReachableTarget } from "./pathfinding.ts";
 
 /** Builds a column-major terrain grid from rows of '#' (wall) / '.' (floor), one string per row (y), left to right (x). */
 const buildTerrain = (rows: readonly string[]): number[][] => {

@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { encodePointKey } from "../../pointkey.js";
+import { encodePointKey } from "../../pointkey.ts";
 import {
 	AMULET_FLOOR,
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
 	ITEM_DRAW_ATTEMPTS_PER_FLOOR,
 	TREASURE_ROOM_MAX,
-} from "../balance.js";
-import { buildDungeonGameState } from "../initialState.js";
-import { calculateEnemyFloorRange } from "./enemies.js";
-import { ascendStairs, descendStairs } from "./transitions.js";
+} from "../balance.ts";
+import { buildDungeonGameState } from "../initialState.ts";
+import { calculateEnemyFloorRange } from "./enemies.ts";
+import { deriveAscentState, deriveDescentState } from "./transitions.ts";
 
-describe("descendStairs", () => {
+describe("deriveDescentState", () => {
 	const start = buildDungeonGameState(40, 20, 12345);
-	const below = descendStairs({ ...start, playerHp: 5 });
+	const below = deriveDescentState({ ...start, playerHp: 5 });
 
 	it("is deterministic: the whole run replays from (dimensions, seed)", () => {
-		expect(descendStairs({ ...start, playerHp: 5 })).toEqual(below);
+		expect(deriveDescentState({ ...start, playerHp: 5 })).toEqual(below);
 	});
 
 	it("generates a fresh floor: terrain, enemies, stairs, explored", () => {
@@ -38,17 +38,17 @@ describe("descendStairs", () => {
 	it("tracks the deepest floor reached", () => {
 		expect(start.deepestFloor).toBe(1);
 		expect(below.deepestFloor).toBe(2);
-		expect(descendStairs(below).deepestFloor).toBe(3);
+		expect(deriveDescentState(below).deepestFloor).toBe(3);
 	});
 
 	it("leaves a venus-flytrap's hold behind", () => {
 		expect(
-			descendStairs({ ...start, flytrapHoldDamage: 5 }).flytrapHoldDamage,
+			deriveDescentState({ ...start, flytrapHoldDamage: 5 }).flytrapHoldDamage,
 		).toBe(0);
 	});
 
 	it("resets turnsOnCurrentFloor to 0", () => {
-		const loitered = descendStairs({ ...start, turnsOnCurrentFloor: 150 });
+		const loitered = deriveDescentState({ ...start, turnsOnCurrentFloor: 150 });
 		expect(loitered.turnsOnCurrentFloor).toBe(0);
 	});
 
@@ -119,7 +119,7 @@ describe("descendStairs", () => {
 	it("keeps descending: several floors without breaking invariants", () => {
 		let state = buildDungeonGameState(40, 20, 7);
 		for (let i = 0; i < 5; i++) {
-			state = descendStairs(state);
+			state = deriveDescentState(state);
 			expect(state.floor).toBe(i + 2);
 			expect(state.terrain[state.player.x]?.[state.player.y]).toBe(0);
 			expect(state.terrain[state.stairs.x]?.[state.stairs.y]).toBe(0);
@@ -129,21 +129,21 @@ describe("descendStairs", () => {
 	it("AMULET_FLOOR is a real floor with the amulet, and the dungeon goes on below it", () => {
 		let state = buildDungeonGameState(40, 20, 7);
 		for (let floor = 2; floor <= AMULET_FLOOR; floor++) {
-			state = descendStairs(state);
+			state = deriveDescentState(state);
 		}
 		expect(state.floor).toBe(AMULET_FLOOR);
 		expect(state.status).toBe("playing");
 		expect(state.amulet).not.toBeUndefined();
 		expect(state.hasAmulet).toBe(false);
 		expect(state.terrain[state.stairs.x]?.[state.stairs.y]).toBe(0);
-		const below = descendStairs(state);
+		const below = deriveDescentState(state);
 		expect(below.floor).toBe(AMULET_FLOOR + 1);
 		expect(below.amulet).not.toBeUndefined(); /* still not carried */
 	});
 
 	it("descending while carrying the amulet spawns no second one", () => {
 		const carrying = { ...start, floor: AMULET_FLOOR - 1, hasAmulet: true };
-		const fallen = descendStairs(carrying);
+		const fallen = deriveDescentState(carrying);
 		expect(fallen.floor).toBe(AMULET_FLOOR);
 		expect(fallen.amulet).toBeUndefined();
 	});
@@ -151,7 +151,7 @@ describe("descendStairs", () => {
 	it("only spawns kinds whose floor range covers the new floor (or the one below, for a treasure room)", () => {
 		let state = buildDungeonGameState(40, 20, 7);
 		for (let floor = 2; floor <= 12; floor++) {
-			state = descendStairs(state);
+			state = deriveDescentState(state);
 			for (const enemy of state.enemies) {
 				const range = calculateEnemyFloorRange(enemy.kind);
 				/* treasure room monsters come from the floor below (treasureRoom.ts) */
@@ -162,10 +162,10 @@ describe("descendStairs", () => {
 		}
 	});
 });
-describe("ascendStairs", () => {
+describe("deriveAscentState", () => {
 	it("ascending from floor 2 regenerates floor 1 as a real floor", () => {
-		const deep = descendStairs(buildDungeonGameState(40, 20, 7));
-		const back = ascendStairs({ ...deep, playerHp: 5 });
+		const deep = deriveDescentState(buildDungeonGameState(40, 20, 7));
+		const back = deriveAscentState({ ...deep, playerHp: 5 });
 		expect(back.floor).toBe(1);
 		expect(back.status).toBe("playing"); /* not a finish line anymore */
 		expect(back.playerHp).toBe(5);
@@ -176,10 +176,12 @@ describe("ascendStairs", () => {
 	});
 
 	it("resets turnsOnCurrentFloor to 0 on a mid-retrace ascent", () => {
-		/* floor 3, so ascending lands on floor 2 — buildFloorTransition's path,
+		/* floor 3, so ascending lands on floor 2 — deriveFloorTransitionState's path,
 		 * not the surfacing early return */
-		const deep = descendStairs(descendStairs(buildDungeonGameState(40, 20, 7)));
-		const back = ascendStairs({ ...deep, turnsOnCurrentFloor: 80 });
+		const deep = deriveDescentState(
+			deriveDescentState(buildDungeonGameState(40, 20, 7)),
+		);
+		const back = deriveAscentState({ ...deep, turnsOnCurrentFloor: 80 });
 		expect(back.floor).toBe(2);
 		expect(back.turnsOnCurrentFloor).toBe(0);
 	});
@@ -187,14 +189,14 @@ describe("ascendStairs", () => {
 	it("climbing back keeps the deepest floor; with the amulet those floors hold no gold", () => {
 		let state = buildDungeonGameState(40, 20, 7);
 		for (let floor = 2; floor <= 6; floor++) {
-			state = descendStairs(state);
+			state = deriveDescentState(state);
 		}
 		let emptyHanded = state;
 		let carrying = { ...state, hasAmulet: true };
 		let emptyHandedGold = 0;
 		for (let floor = 5; floor >= 1; floor--) {
-			emptyHanded = ascendStairs(emptyHanded);
-			carrying = ascendStairs(carrying);
+			emptyHanded = deriveAscentState(emptyHanded);
+			carrying = deriveAscentState(carrying);
 			expect(emptyHanded.deepestFloor).toBe(6);
 			expect(carrying.deepestFloor).toBe(6);
 			expect(carrying.goldPiles).toEqual([]);
@@ -213,7 +215,7 @@ describe("ascendStairs", () => {
 				deepestFloor: 6,
 				hasAmulet: true,
 			};
-			piles += descendStairs(carrying).goldPiles.length;
+			piles += deriveDescentState(carrying).goldPiles.length;
 		}
 		expect(piles).toBeGreaterThan(0);
 	});
@@ -221,14 +223,14 @@ describe("ascendStairs", () => {
 	it("surfacing from floor 1 with the amulet wins the run without generating a floor 0", () => {
 		let state = buildDungeonGameState(40, 20, 7);
 		for (let floor = 2; floor <= AMULET_FLOOR; floor++) {
-			state = descendStairs(state);
+			state = deriveDescentState(state);
 		}
 		state = { ...state, hasAmulet: true };
 		for (let floor = AMULET_FLOOR - 1; floor >= 1; floor--) {
-			state = ascendStairs(state);
+			state = deriveAscentState(state);
 		}
 		expect(state.floor).toBe(1);
-		const surfaced = ascendStairs(state);
+		const surfaced = deriveAscentState(state);
 		expect(surfaced.floor).toBe(1);
 		expect(surfaced.status).toBe("won");
 		expect(surfaced.events.at(-1)).toEqual({
@@ -238,21 +240,21 @@ describe("ascendStairs", () => {
 	});
 
 	it("surfacing from floor 1 without the amulet exits instead of winning", () => {
-		const deep = descendStairs(buildDungeonGameState(40, 20, 7));
+		const deep = deriveDescentState(buildDungeonGameState(40, 20, 7));
 		expect(deep.hasAmulet).toBe(false);
-		const retracedFirstFloor = ascendStairs(deep);
+		const retracedFirstFloor = deriveAscentState(deep);
 		expect(retracedFirstFloor.status).toBe("playing");
-		const surfaced = ascendStairs(retracedFirstFloor);
+		const surfaced = deriveAscentState(retracedFirstFloor);
 		expect(surfaced.status).toBe("exited");
 		/* no event logged for an empty-handed exit */
 		expect(surfaced.events).toEqual(retracedFirstFloor.events);
 	});
 
-	it("is deterministic, like descendStairs", () => {
+	it("is deterministic, like deriveDescentState", () => {
 		let state = buildDungeonGameState(40, 20, 7);
 		for (let floor = 2; floor <= 3; floor++) {
-			state = descendStairs(state);
+			state = deriveDescentState(state);
 		}
-		expect(ascendStairs(state)).toEqual(ascendStairs(state));
+		expect(deriveAscentState(state)).toEqual(deriveAscentState(state));
 	});
 });

@@ -1,19 +1,19 @@
-import type { Rng } from "../../rng.js";
+import type { Rng } from "../../rng.ts";
 import {
 	FOOD_DROUGHT_FLOOR_LIMIT,
 	ITEM_DRAW_ATTEMPTS_PER_FLOOR,
 	ITEM_DRAW_CHANCE_PERCENT,
-} from "../balance.js";
-import { hasItemIdentity, type ItemKind, isFoodKind } from "../events.js";
-import { buildFloorItem } from "../items/inventory/heldItemFactory.js";
-import type { Item, Position } from "../state.js";
+} from "../balance.ts";
+import { hasItemIdentity, type ItemKind, isFoodKind } from "../events.ts";
+import { buildFloorItem } from "../items/inventory/heldItemFactory.ts";
+import type { Item, Position } from "../state.ts";
 import {
 	calculateCategoryTotalWeight,
 	ITEM_CATEGORY_TOTAL_WEIGHT,
 	ITEM_CATEGORY_WEIGHTS,
 	ITEM_KIND_WEIGHTS,
 	pickByWeight,
-} from "./spawnTable.js";
+} from "./spawnTable.ts";
 
 /** The items drawFloorItems scatters on a floor — gold and enemies are placed per room instead (rooms.ts), traps by traps.ts. */
 export interface FloorItems {

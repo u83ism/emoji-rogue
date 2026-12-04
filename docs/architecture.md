@@ -4,7 +4,7 @@
 
 ## 一言でいうと
 
-rot.js(2012年発のローグライクライブラリ)のフォークとして始まり、その乱数などの小さな土台(`src/` 直下、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `deriveNextTurnState` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
+rot.js(2012年発のローグライクライブラリ)のフォークとして始まり(最後まで残っていた乱数などの土台も2026-12-05に書き直すか消し、rot.jsのコードは残っていない。謝辞は`license.txt`)、乱数などの小さな土台(`src/` 直下、**クラスなしの関数型スタイル + 最新TypeScript**に書き換え済み)の上に、**純粋リデューサ方式のゲーム層**(`src/game/`)と**Ink製絵文字レンダラー**(`src/renderer/`)を載せた、一通り遊べるCLIローグライク。シェル(`src/main.tsx`)がキー入力を `Action` に変換して `deriveNextTurnState` に流し、返ってきた `GameState` を描画する — ゲームロジックはすべて純粋関数の世界に閉じている。
 
 ゲームのルールは本家Rogue 5.4の移植なので、rot.jsのマップ生成器・FOV・A*/Dijkstra・スケジューラ等はゲームから使われなくなり、2026-12-02に削除した(`docs/review-2026-12-02.md`の1章③)。近代化したrot.js全体は`modernization`ブランチ(タグ`modernization-complete`)に残っている。
 
@@ -12,7 +12,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 
 | 層 | 場所 | 役割 |
 |---|---|---|
-| 土台(rot.js由来) | `src/` 直下 | 乱数・Result型・座標キー・添字。ゲームを知らない |
+| 土台 | `src/` 直下 | 乱数・Result型・座標キー・添字。ゲームを知らない |
 | ゲーム層(純粋核) | `src/game/` | `deriveNextTurnState(state, action): GameState` のリデューサと、その状態・生成・検証。I/Oなし |
 | シェル層(命令的殻) | `src/shell/`(+エントリポイント `src/main.tsx` のみルート直下) | 入力読み取り・文言化・描画chrome・ファイルI/O。ここだけが効果を持つ |
 
@@ -63,7 +63,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
-rot.js由来の土台: `src/rng.ts`(Alea) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。ほかにrot.jsから来たものは、使う側へ寄せてある(2026-12-02の構造監査): 部屋の形と扉の印`game/floor/terrain/roomShape.ts`、空の部屋の地形`game/columns.ts`の`buildArenaColumns`、BOTの経路探索が使う近傍の列挙`bot/neighbors.ts`。
+土台: `src/rng.ts`(Alea。シード・セーブ・リプレイが乱数の出方に乗っているので、計算は1つも変えない) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。rot.jsから来たものは2026-12-05にすべて書き直すか消した: 乱数はゲームが使う`getUniformInt`・`getState`・`setState`だけにし(書き直す前と315シードで1バイトも違わないことを確認)、部屋の扉は扉の一覧を返す`game/floor/terrain/roomShape.ts`の`buildRoomDoors`にし、BOTの近傍の列挙`bot/neighbors.ts`は消して経路探索(`bot/pathfinding.ts`)に4方向の表を直接置いた。
 
 ## 地形データの形
 

@@ -110,4 +110,4 @@ npx vite preview --config web/vite.config.ts
 
 ## ライセンス
 
-[BSD-3-Clause](license.txt)(© 2026 ゆうやみ)。[license.txt](license.txt)には、元になったものの表示も載せている: フォーク元の[rot.js](https://github.com/ondras/rot.js)(© Ondřej Žára、BSD-3-Clause)、ルールと一部のゲームロジックの移植元の[Rogue 5.4](https://github.com/lcn2/rogue5.4)(© Michael Toy, Ken Arnold and Glenn Wichman、BSD-3-Clause)、乱数のAlea(© Johannes Baagøe、MIT)。ゲーム内ではタイトルの「ライセンス」で読める。ブラウザ版は同梱しているnpmパッケージのライセンス一覧(`third-party-licenses.md`、ビルド時にViteが書き出し、ページと同じ場所に置かれる)も案内する。
+[BSD-3-Clause](license.txt)(© 2026 ゆうやみ)。[license.txt](license.txt)には、元になったものの表示も載せている: ルールと一部のゲームロジックの移植元の[Rogue 5.4](https://github.com/lcn2/rogue5.4)(© Michael Toy, Ken Arnold and Glenn Wichman、BSD-3-Clause)、乱数のAlea(© Johannes Baagøe、MIT)。フォーク元の[rot.js](https://github.com/ondras/rot.js)(© Ondřej Žára)のコードはもう残っていないので、謝辞として載せている。ゲーム内ではタイトルの「ライセンス」で読める。ブラウザ版は同梱しているnpmパッケージのライセンス一覧(`third-party-licenses.md`、ビルド時にViteが書き出し、ページと同じ場所に置かれる)も案内する。

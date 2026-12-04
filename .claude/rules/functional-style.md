@@ -44,7 +44,9 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
       value into another shape (`toEnemyCell`, `toPageStep`); `find*` looks something up and may return
       `undefined` (`findStairsRefusal`, `findArmorWearOutcome`); `pick*` chooses one out of a set of
       candidates, usually by rng (`pickByWeight`); `calculate*` / `count*` give a number; `normalize*` tidies
-      a value; `is*` / `has*` / `can*` answer yes or no.
+      a value; `is*` / `has*` / `can*` answer yes or no; `with*` gives back a copy of what it was handed,
+      the same type, with one part changed (`withEvents` — JavaScript's own `Array.prototype.with`;
+      added 2026-12-05 by the human).
     - `decide*` is kept for the bot choosing its move, and only when what comes back is a decision type
       named `…Decision` (`decideAction` → `BotDecision`, `decideWeaponToThrow` → `ThrowDecision`).
       A bot function that returns a plain value is named by that value like any other: `pickWeaponToEquip`

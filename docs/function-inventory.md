@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 69f61a0 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 81b4751 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全647個。純粋608・外側を書き換え4・副作用16・フック6・画面の状態3・副作用(間接)10。
+全640個。純粋602・外側を書き換え3・副作用16・フック6・画面の状態3・副作用(間接)10。
 
 ## 規約との食い違い(0)
 
@@ -46,7 +46,6 @@
 | `count` | 9 | 純粋9 |
 | `pick` | 9 | 純粋9 |
 | `save` | 9 | 副作用5・副作用(間接)4 |
-| `get` | 8 | 外側を書き換え1・純粋7 |
 | `parse` | 8 | 純粋8 |
 | `has` | 7 | 純粋7 |
 | `load` | 7 | 副作用4・副作用(間接)3 |
@@ -68,10 +67,11 @@
 | `dig` | 2 | 純粋2 |
 | `edit` | 2 | 純粋2 |
 | `encode` | 2 | 純粋2 |
+| `get` | 2 | 外側を書き換え1・純粋1 |
 | `move` | 2 | 純粋2 |
+| `normalize` | 2 | 純粋2 |
 | `pad` | 2 | 純粋2 |
 | `read` | 2 | 副作用2 |
-| `set` | 2 | 外側を書き換え2 |
 | `split` | 2 | 純粋2 |
 | `sum` | 2 | 純粋2 |
 | `validate` | 2 | 純粋2 |
@@ -85,7 +85,6 @@
 | `choose` | 1 | 純粋1 |
 | `chunk` | 1 | 純粋1 |
 | `clamp` | 1 | 純粋1 |
-| `clone` | 1 | 純粋1 |
 | `close` | 1 | 画面の状態1 |
 | `compute` | 1 | 純粋1 |
 | `decode` | 1 | 純粋1 |
@@ -107,7 +106,6 @@
 | `leave` | 1 | 副作用1 |
 | `literal` | 1 | 純粋1 |
 | `never` | 1 | 純粋1 |
-| `normalize` | 1 | 純粋1 |
 | `object` | 1 | 純粋1 |
 | `ok` | 1 | 純粋1 |
 | `open` | 1 | 画面の状態1 |
@@ -119,9 +117,10 @@
 | `put` | 1 | 純粋1 |
 | `refine` | 1 | 純粋1 |
 | `replace` | 1 | 純粋1 |
+| `scramble` | 1 | 純粋1 |
 | `sensed` | 1 | 純粋1 |
+| `set` | 1 | 外側を書き換え1 |
 | `should` | 1 | 純粋1 |
-| `shuffle` | 1 | 純粋1 |
 | `steal` | 1 | 純粋1 |
 | `step` | 1 | 純粋1 |
 | `toggle` | 1 | 純粋1 |
@@ -562,7 +561,7 @@
 | `toPulseColor` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/titleScreen.tsx:70](../src/shell/screens/titleScreen.tsx#L70) |
 | `toResumedSession` | 純粋 |  | `Session` | 公開 | [src/shell/session.ts:46](../src/shell/session.ts#L46) |
 | `toReturnStep` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/screen.ts:49](../src/shell/screens/screen.ts#L49) |
-| `toRngState` | 純粋 |  | `RngState` | 公開 | [src/rng.ts:25](../src/rng.ts#L25) |
+| `toRngState` | 純粋 |  | `RngState` | 公開 | [src/rng.ts:36](../src/rng.ts#L36) |
 | `toScreenStep` | 純粋 |  | `ScreenStep \| undefined` | 公開 | [src/shell/screens/screen.ts:86](../src/shell/screens/screen.ts#L86) |
 | `toSelectedHeldItem` | 純粋 |  | `HeldItem \| undefined` | 公開 | [src/game/inventoryKeymap.ts:29](../src/game/inventoryKeymap.ts#L29) |
 | `toSetupStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/setupSteps.ts:101](../src/shell/screens/setupSteps.ts#L101) |
@@ -693,19 +692,6 @@
 | `savePlayerName` | 副作用(間接) | 呼ぶ: savePlayerName | `-` | メソッド | [src/shell/screens/cliPlatform.ts:42](../src/shell/screens/cliPlatform.ts#L42) |
 | `saveRanking` | 副作用(間接) | 呼ぶ: saveRanking | `-` | メソッド | [src/shell/screens/cliPlatform.ts:44](../src/shell/screens/cliPlatform.ts#L44) |
 | `saveReplay` | 副作用(間接) | 呼ぶ: saveReplay | `-` | メソッド | [src/shell/screens/cliPlatform.ts:38](../src/shell/screens/cliPlatform.ts#L38) |
-
-### `get` (8)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `getUniform` | 外側を書き換え | state | `number` | 内側(createRng) | [src/rng.ts:78](../src/rng.ts#L78) |
-| `getItem` | 純粋 |  | `T \| null` | 内側(createRng) | [src/rng.ts:107](../src/rng.ts#L107) |
-| `getNormal` | 純粋 |  | `number` | 内側(createRng) | [src/rng.ts:90](../src/rng.ts#L90) |
-| `getPercentage` | 純粋 |  | `number` | 内側(createRng) | [src/rng.ts:103](../src/rng.ts#L103) |
-| `getSeed` | 純粋 |  | `-` | メソッド | [src/rng.ts:162](../src/rng.ts#L162) |
-| `getState` | 純粋 |  | `-` | メソッド | [src/rng.ts:175](../src/rng.ts#L175) |
-| `getUniformInt` | 純粋 |  | `number` | 内側(createRng) | [src/rng.ts:84](../src/rng.ts#L84) |
-| `getWeightedValue` | 純粋 |  | `K` | 内側(createRng) | [src/rng.ts:133](../src/rng.ts#L133) |
 
 ### `parse` (8)
 
@@ -852,7 +838,7 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `createNewSession` | 副作用 | 外部: Date.now | `Session` | 公開 | [src/shell/session.ts:26](../src/shell/session.ts#L26) |
-| `createRng` | 副作用 | 引数を省いたとき: Date.now | `Rng` | 公開 | [src/rng.ts:74](../src/rng.ts#L74) |
+| `createRng` | 副作用 | 引数を省いたとき: Date.now | `Rng` | 公開 | [src/rng.ts:72](../src/rng.ts#L72) |
 
 ### `delete` (2)
 
@@ -889,12 +875,26 @@
 | `encodePairKey` | 純粋 |  | `string` | 内側(drawLevelPassages) | [src/game/floor/terrain/levelPassages.ts:143](../src/game/floor/terrain/levelPassages.ts#L143) |
 | `encodePointKey` | 純粋 |  | `string` | 公開 | [src/pointkey.ts:7](../src/pointkey.ts#L7) |
 
+### `get` (2)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `getUniformInt` | 外側を書き換え | state | `-` | メソッド | [src/rng.ts:75](../src/rng.ts#L75) |
+| `getState` | 純粋 |  | `-` | メソッド | [src/rng.ts:82](../src/rng.ts#L82) |
+
 ### `move` (2)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `move` | 純粋 |  | `EnemyTurnResult` | 内側(deriveEnemyTurnResult) | [src/game/enemies/turn/enemySpeed.ts:50](../src/game/enemies/turn/enemySpeed.ts#L50) |
 | `moveAction` | 純粋 |  | `Action` | ファイル内 | [src/game/keymap.ts:4](../src/game/keymap.ts#L4) |
+
+### `normalize` (2)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `normalizePlayerName` | 純粋 |  | `string` | 公開 | [src/shell/screens/setupSteps.ts:67](../src/shell/screens/setupSteps.ts#L67) |
+| `normalizeSeed` | 純粋 |  | `number` | ファイル内 | [src/rng.ts:30](../src/rng.ts#L30) |
 
 ### `pad` (2)
 
@@ -909,13 +909,6 @@
 |---|---|---|---|---|---|
 | `readLicenseText` | 副作用 | 外部: readFileSync | `-` | メソッド | [src/shell/screens/cliPlatform.ts:40](../src/shell/screens/cliPlatform.ts#L40) |
 | `readTerminalSize` | 副作用 | 外部: stdout(外の資源) | `TerminalSize \| undefined` | ファイル内 | [src/shell/screens/terminalFit.tsx:28](../src/shell/screens/terminalFit.tsx#L28) |
-
-### `set` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `setSeed` | 外側を書き換え | seedValue, state | `-` | メソッド | [src/rng.ts:163](../src/rng.ts#L163) |
-| `setState` | 外側を書き換え | state | `-` | メソッド | [src/rng.ts:176](../src/rng.ts#L176) |
 
 ### `split` (2)
 
@@ -999,12 +992,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `clampIndex` | 純粋 |  | `number` | 公開 | [src/shell/screens/screenTypes.ts:94](../src/shell/screens/screenTypes.ts#L94) |
-
-### `clone` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `clone` | 純粋 |  | `-` | メソッド | [src/rng.ts:180](../src/rng.ts#L180) |
 
 ### `close` (1)
 
@@ -1132,12 +1119,6 @@
 |---|---|---|---|---|---|
 | `never` | 純粋 |  | `-` | ファイル内 | [src/game/items/identification.ts:18](../src/game/items/identification.ts#L18) |
 
-### `normalize` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `normalizePlayerName` | 純粋 |  | `string` | 公開 | [src/shell/screens/setupSteps.ts:67](../src/shell/screens/setupSteps.ts#L67) |
-
 ### `object` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1204,23 +1185,29 @@
 |---|---|---|---|---|---|
 | `replaceHeldItem` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/inventory/inventory.ts:48](../src/game/items/inventory/inventory.ts#L48) |
 
+### `scramble` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `scrambleSeed` | 純粋 |  | `number` | ファイル内 | [src/rng.ts:33](../src/rng.ts#L33) |
+
 ### `sensed` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `sensedItems` | 純粋 |  | `-` | ファイル内 | [src/game/format/validateGameState.ts:77](../src/game/format/validateGameState.ts#L77) |
 
+### `set` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `setState` | 外側を書き換え | state | `-` | メソッド | [src/rng.ts:83](../src/rng.ts#L83) |
+
 ### `should` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `shouldRestToHeal` | 純粋 |  | `boolean` | 公開 | [src/bot/combatPolicy.ts:113](../src/bot/combatPolicy.ts#L113) |
-
-### `shuffle` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `shuffle` | 純粋 |  | `T[]` | 内側(createRng) | [src/rng.ts:119](../src/rng.ts#L119) |
 
 ### `steal` (1)
 
@@ -1232,7 +1219,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `stepUniform` | 純粋 |  | `UniformStep` | 公開 | [src/rng.ts:39](../src/rng.ts#L39) |
+| `stepUniform` | 純粋 |  | `UniformStep` | 公開 | [src/rng.ts:49](../src/rng.ts#L49) |
 
 ### `toggle` (1)
 

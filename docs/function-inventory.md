@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット bb97059 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 1d85e0a 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全652個。純粋613・外側を書き換え4・副作用16・フック6・画面の状態3・副作用(間接)10。
+全651個。純粋612・外側を書き換え4・副作用16・フック6・画面の状態3・副作用(間接)10。
 
 ## 規約との食い違い(0)
 
@@ -78,7 +78,6 @@
 | `sum` | 2 | 純粋2 |
 | `validate` | 2 | 純粋2 |
 | `view` | 2 | 純粋2 |
-| `with` | 2 | 純粋2 |
 | `wrap` | 2 | 純粋2 |
 | `act` | 1 | 純粋1 |
 | `always` | 1 | 純粋1 |
@@ -134,15 +133,16 @@
 | `toggle` | 1 | 純粋1 |
 | `trace` | 1 | 純粋1 |
 | `update` | 1 | 副作用(間接)1 |
+| `with` | 1 | 純粋1 |
 
 ## 表の項目(11)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `aquator` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:71](../src/game/enemies/enemyAttack.ts#L71) |
-| `vampire` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:79](../src/game/enemies/enemyAttack.ts#L79) |
-| `wraith` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:81](../src/game/enemies/enemyAttack.ts#L81) |
-| `scorpion` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:83](../src/game/enemies/enemyAttack.ts#L83) |
+| `aquator` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:73](../src/game/enemies/enemyAttack.ts#L73) |
+| `vampire` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:81](../src/game/enemies/enemyAttack.ts#L81) |
+| `wraith` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:83](../src/game/enemies/enemyAttack.ts#L83) |
+| `scorpion` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:85](../src/game/enemies/enemyAttack.ts#L85) |
 | `trapdoor` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:75](../src/game/traps/trapEffects.ts#L75) |
 | `teleport` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:76](../src/game/traps/trapEffects.ts#L76) |
 | `bear` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:78](../src/game/traps/trapEffects.ts#L78) |
@@ -158,7 +158,7 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `deriveActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:301](../src/game/nextTurnState.ts#L301) |
-| `deriveAdjacentActionResult` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/adjacentAction.ts:161](../src/game/enemies/turn/adjacentAction.ts#L161) |
+| `deriveAdjacentActionResult` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/adjacentAction.ts:153](../src/game/enemies/turn/adjacentAction.ts#L153) |
 | `deriveAmuletPickupState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/pickups.ts:83](../src/game/items/inventory/pickups.ts#L83) |
 | `deriveArmorRust` | 純粋 |  | `ArmorRust` | 公開 | [src/game/items/equipment/armorRust.ts:24](../src/game/items/equipment/armorRust.ts#L24) |
 | `deriveAscentState` | 純粋 |  | `GameState` | 公開 | [src/game/floor/transitions.ts:112](../src/game/floor/transitions.ts#L112) |
@@ -172,7 +172,7 @@
 | `deriveDescentState` | 純粋 |  | `GameState` | 公開 | [src/game/floor/transitions.ts:95](../src/game/floor/transitions.ts#L95) |
 | `deriveDragonFlameResult` | 純粋 |  | `DragonFlameResult` | 公開 | [src/game/enemies/abilities/dragonFlame.ts:166](../src/game/enemies/abilities/dragonFlame.ts#L166) |
 | `deriveEnemyActionResult` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/action.ts:78](../src/game/enemies/turn/action.ts#L78) |
-| `deriveEnemyAttackResult` | 純粋 |  | `EnemyAttackResult` | 公開 | [src/game/enemies/enemyAttack.ts:121](../src/game/enemies/enemyAttack.ts#L121) |
+| `deriveEnemyAttackResult` | 純粋 |  | `EnemyAttackResult` | 公開 | [src/game/enemies/enemyAttack.ts:125](../src/game/enemies/enemyAttack.ts#L125) |
 | `deriveEnemyHitState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/combat.ts:75](../src/game/combat/combat.ts#L75) |
 | `deriveEnemyMovementResult` | 純粋 |  | `EnemyMovementResult` | 公開 | [src/game/enemies/turn/enemyMovement.ts:183](../src/game/enemies/turn/enemyMovement.ts#L183) |
 | `deriveEnemyPickupsState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemyPack.ts:146](../src/game/enemies/enemyPack.ts#L146) |
@@ -889,7 +889,7 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `drainLevel` | 純粋 |  | `{ readonly level: number; readonly experience: number } \| undefined` | ファイル内 | [src/game/enemies/abilities/vitalityDrain.ts:37](../src/game/enemies/abilities/vitalityDrain.ts#L37) |
-| `drainVitality` | 純粋 |  | `OnHit` | ファイル内 | [src/game/enemies/enemyAttack.ts:54](../src/game/enemies/enemyAttack.ts#L54) |
+| `drainVitality` | 純粋 |  | `OnHit` | ファイル内 | [src/game/enemies/enemyAttack.ts:56](../src/game/enemies/enemyAttack.ts#L56) |
 
 ### `edit` (2)
 
@@ -961,13 +961,6 @@
 | `viewFloorItem` | 純粋 |  | `FloorItemView` | 公開 | [src/game/items/itemShape.ts:106](../src/game/items/itemShape.ts#L106) |
 | `viewHeldItem` | 純粋 |  | `HeldItemView` | 公開 | [src/game/items/itemShape.ts:87](../src/game/items/itemShape.ts#L87) |
 
-### `with` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `withEvent` | 純粋 |  | `OnHit` | ファイル内 | [src/game/enemies/enemyAttack.ts:51](../src/game/enemies/enemyAttack.ts#L51) |
-| `withEvents` | 純粋 |  | `EnemyTurnProgress` | 公開 | [src/game/enemies/turn/adjacentAction.ts:16](../src/game/enemies/turn/adjacentAction.ts#L16) |
-
 ### `wrap` (2)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1003,7 +996,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `attackWithDice` | 純粋 |  | `EnemyActionResult & { readonly landed: boolean }` | ファイル内 | [src/game/enemies/turn/adjacentAction.ts:128](../src/game/enemies/turn/adjacentAction.ts#L128) |
+| `attackWithDice` | 純粋 |  | `EnemyActionResult & { readonly landed: boolean }` | ファイル内 | [src/game/enemies/turn/adjacentAction.ts:120](../src/game/enemies/turn/adjacentAction.ts#L120) |
 
 ### `carve` (1)
 
@@ -1279,7 +1272,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `stealAndFlee` | 純粋 |  | `-` | ファイル内 | [src/game/enemies/turn/adjacentAction.ts:37](../src/game/enemies/turn/adjacentAction.ts#L37) |
+| `stealAndFlee` | 純粋 |  | `-` | ファイル内 | [src/game/enemies/turn/adjacentAction.ts:29](../src/game/enemies/turn/adjacentAction.ts#L29) |
 
 ### `toggle` (1)
 
@@ -1298,3 +1291,9 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `update` | 副作用(間接) | 呼ぶ: readTerminalSize | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:40](../src/shell/screens/terminalFit.tsx#L40) |
+
+### `with` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `withEvents` | 純粋 |  | `T` | 公開 | [src/game/events.ts:980](../src/game/events.ts#L980) |

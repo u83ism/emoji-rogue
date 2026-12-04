@@ -970,3 +970,17 @@ export const deriveStateWithEvents = (
 	...state,
 	events: buildEventLog(state.events, appended),
 });
+
+/**
+ * A copy of `holder` — any value that gathers events while a turn is worked
+ * out (an on-hit effect, an enemy's turn progress) — with `appended` after its
+ * events. Unlike deriveStateWithEvents it keeps every event: the window is
+ * applied once they reach the state.
+ */
+export const withEvents = <T extends { readonly events: readonly GameEvent[] }>(
+	holder: T,
+	appended: readonly GameEvent[],
+): T =>
+	appended.length === 0
+		? holder
+		: { ...holder, events: [...holder.events, ...appended] };

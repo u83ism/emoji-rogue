@@ -1,6 +1,6 @@
 import { calculateEnemyLevelBonus } from "../../balance.ts";
 import { calculateEnemyHitChancePercent } from "../../combat/hitChance.ts";
-import type { EnemyKind, GameEvent } from "../../events.ts";
+import { type EnemyKind, withEvents } from "../../events.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import { toEnemyName } from "../../vision.ts";
 import { deriveFleeingTheftResult } from "../abilities/enemyFlee.ts";
@@ -12,14 +12,6 @@ import type {
 	EnemyActor,
 	EnemyTurnProgress,
 } from "./action.ts";
-
-export const withEvents = (
-	progress: EnemyTurnProgress,
-	events: readonly GameEvent[],
-): EnemyTurnProgress =>
-	events.length === 0
-		? progress
-		: { ...progress, events: [...progress.events, ...events] };
 
 type AdjacentAction = (
 	state: GameState,

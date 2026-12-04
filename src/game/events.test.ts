@@ -4,6 +4,7 @@ import {
 	deriveStateWithEvents,
 	EVENT_LOG_LIMIT,
 	type GameEvent,
+	withEvents,
 } from "./events.ts";
 import { buildArenaGameState } from "./initialState.ts";
 
@@ -45,5 +46,21 @@ describe("deriveStateWithEvents", () => {
 		expect(next.events.at(-1)).toEqual(hit(4));
 		expect(next.events.length).toBe(state.events.length + 1);
 		expect({ ...next, events: state.events }).toEqual(state);
+	});
+});
+
+describe("withEvents", () => {
+	it("keeps the same holder when there is nothing to add", () => {
+		const holder = { events: [hit(1)], other: 7 };
+		expect(withEvents(holder, [])).toBe(holder);
+	});
+
+	it("appends after the events already there, past the log's window, keeping the rest", () => {
+		const many = Array.from({ length: EVENT_LOG_LIMIT }, (_, index) =>
+			hit(index),
+		);
+		const next = withEvents({ events: many, other: 7 }, [hit(99)]);
+		expect(next.events).toEqual([...many, hit(99)]);
+		expect(next.other).toBe(7);
 	});
 });

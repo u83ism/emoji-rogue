@@ -2,7 +2,12 @@ import type { RngState } from "../../rng.ts";
 import { rollDamageDice, rollToHit } from "../combat/damage.ts";
 import { calculateEnemyHitChancePercent } from "../combat/hitChance.ts";
 import { derivePoisonDrain, isStrengthSustained } from "../combat/strength.ts";
-import type { EnemyKind, EnemyName, GameEvent } from "../events.ts";
+import {
+	type EnemyKind,
+	type EnemyName,
+	type GameEvent,
+	withEvents,
+} from "../events.ts";
 import { deriveArmorRust } from "../items/equipment/armorRust.ts";
 import type { Enemy, HeldItem } from "../state.ts";
 import {
@@ -48,9 +53,6 @@ interface OnHit {
 }
 type OnHitEffect = (enemy: Enemy, hit: OnHit) => OnHit;
 
-const withEvent = (hit: OnHit, event: GameEvent | undefined): OnHit =>
-	event === undefined ? hit : { ...hit, events: [...hit.events, event] };
-
 const drainVitality = (kind: VitalityDrainerKind, hit: OnHit): OnHit => {
 	const drain = deriveVitalityDrainResult(kind, hit.target);
 	return {
@@ -70,9 +72,9 @@ const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
 	/* rusts the worn armor — or logs that its protection blocked the rust */
 	aquator: (_enemy, hit) => {
 		const rust = deriveArmorRust(hit.target.inventory);
-		return withEvent(
+		return withEvents(
 			{ ...hit, target: { ...hit.target, inventory: rust.inventory } },
-			rust.event,
+			rust.event === undefined ? [] : [rust.event],
 		);
 	},
 	/* sometimes takes max HP for good — vitalityDrain.ts */
@@ -87,7 +89,7 @@ const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
 			hit.target.rng,
 			isStrengthSustained(hit.target.inventory),
 		);
-		return withEvent(
+		return withEvents(
 			{
 				...hit,
 				target: {
@@ -97,11 +99,13 @@ const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
 				},
 			},
 			drain.strengthLost > 0
-				? {
-						type: "player-strength-drained",
-						payload: { strengthLost: drain.strengthLost },
-					}
-				: undefined,
+				? [
+						{
+							type: "player-strength-drained",
+							payload: { strengthLost: drain.strengthLost },
+						},
+					]
+				: [],
 		);
 	},
 };

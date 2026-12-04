@@ -4,7 +4,7 @@ import { toRngState } from "../../../rng.ts";
 import { buildDungeonGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import type { EnemyActor, EnemyTurnProgress } from "./action.ts";
-import { deriveAdjacentActionResult, withEvents } from "./adjacentAction.ts";
+import { deriveAdjacentActionResult } from "./adjacentAction.ts";
 
 const state: GameState = {
 	...buildDungeonGameState(80, 24, 3),
@@ -55,25 +55,6 @@ const actAs = (kind: Enemy["kind"], seed: number, cancelled = false) => {
 		progressWith(seed),
 	);
 };
-
-describe("withEvents", () => {
-	it("keeps the same progress when there is nothing to add", () => {
-		const progress = progressWith(1);
-		expect(withEvents(progress, [])).toBe(progress);
-	});
-
-	it("appends events after the ones already logged", () => {
-		const progress = withEvents(progressWith(1), [
-			{ type: "secret-door-found", payload: {} },
-		]);
-		expect(
-			withEvents(progress, [{ type: "flame-dodged", payload: {} }]).events,
-		).toEqual([
-			{ type: "secret-door-found", payload: {} },
-			{ type: "flame-dodged", payload: {} },
-		]);
-	});
-});
 
 describe("deriveAdjacentActionResult", () => {
 	it("always counts as attacking the player, hit or miss", () => {

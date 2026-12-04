@@ -2,7 +2,7 @@ import type { Rng } from "../../../rng.ts";
 import { AMULET_FLOOR } from "../../balance.ts";
 import { buildEventLog } from "../../events.ts";
 import type { Enemy, GameState } from "../../state.ts";
-import type { EnemyTurnProgress } from "../turn/action.ts";
+import type { EnemyTurnProgress } from "../turn/enemyTurnTypes.ts";
 
 /**
  * What a xeroc passes itself off as — original Rogue's rnd_thing(): one of

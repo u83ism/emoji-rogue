@@ -11,7 +11,7 @@ import type {
 	EnemyActionResult,
 	EnemyActor,
 	EnemyTurnProgress,
-} from "./action.ts";
+} from "./enemyTurnTypes.ts";
 
 type AdjacentAction = (
 	state: GameState,

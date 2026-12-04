@@ -10,8 +10,8 @@ import {
 	removeDisguise,
 } from "./abilities/xerocDisguise.ts";
 import { deriveEnemyPickupsState, findItemGoal } from "./enemyPack.ts";
-import type { EnemyTurnProgress, FlameStrike } from "./turn/action.ts";
 import { deriveEnemyTurnResult } from "./turn/enemySpeed.ts";
+import type { EnemyTurnProgress, FlameStrike } from "./turn/enemyTurnTypes.ts";
 
 /**
  * One turn for every enemy, in array order. A sleeping enemy does nothing —

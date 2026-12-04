@@ -3,8 +3,8 @@ import { at } from "../../../indexing.ts";
 import { toRngState } from "../../../rng.ts";
 import { buildDungeonGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
-import type { EnemyActor, EnemyTurnProgress } from "./action.ts";
 import { deriveAdjacentActionResult } from "./adjacentAction.ts";
+import type { EnemyActor, EnemyTurnProgress } from "./enemyTurnTypes.ts";
 
 const state: GameState = {
 	...buildDungeonGameState(80, 24, 3),

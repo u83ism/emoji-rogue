@@ -3,11 +3,8 @@ import { at } from "../../../indexing.ts";
 import { toRngState } from "../../../rng.ts";
 import { buildDungeonGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
-import {
-	deriveEnemyActionResult,
-	type EnemyActor,
-	type EnemyTurnProgress,
-} from "./action.ts";
+import { deriveEnemyActionResult } from "./action.ts";
+import type { EnemyActor, EnemyTurnProgress } from "./enemyTurnTypes.ts";
 
 const state = buildDungeonGameState(80, 24, 3);
 /* spread seeds: small consecutive ones start nearly alike (see rng.ts) */

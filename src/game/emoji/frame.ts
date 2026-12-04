@@ -7,7 +7,7 @@ import {
 	computePlayerVisiblePoints,
 	findRoomAt,
 } from "../vision.ts";
-import { resolveEnemyCell } from "./enemyCells.ts";
+import { toEnemyCell } from "./enemyCells.ts";
 import {
 	AMULET_CELL,
 	DEAD_PLAYER_CELL,
@@ -75,7 +75,7 @@ const collectDoors = (state: GameState): ReadonlySet<string> =>
 	);
 
 /** Which glyph stands on the player's own tile, by run outcome. */
-const resolvePlayerCell = (status: GameStatus): Cell => {
+const toPlayerCell = (status: GameStatus): Cell => {
 	if (status === "dead") {
 		return DEAD_PLAYER_CELL;
 	}
@@ -179,7 +179,7 @@ export const buildFrameGrid = (state: GameState): Cell[][] => {
 		}
 		const enemyRow = grid[enemy.y];
 		if (enemyRow !== undefined) {
-			enemyRow[enemy.x] = resolveEnemyCell(enemy, {
+			enemyRow[enemy.x] = toEnemyCell(enemy, {
 				inSight,
 				hallucinating,
 				turnsOnCurrentFloor: state.turnsOnCurrentFloor,
@@ -192,6 +192,6 @@ export const buildFrameGrid = (state: GameState): Cell[][] => {
 	if (playerRow === undefined) {
 		throw new Error("unreachable: player is always inside the terrain grid");
 	}
-	playerRow[state.player.x] = resolvePlayerCell(state.status);
+	playerRow[state.player.x] = toPlayerCell(state.status);
 	return grid;
 };

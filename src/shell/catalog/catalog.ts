@@ -18,7 +18,7 @@ import {
 } from "../../game/events.ts";
 import { calculateEnemyFloorRange } from "../../game/floor/enemies.ts";
 import { TRAP_NAMES } from "../dungeonEventMessages.ts";
-import { ENEMY_NAMES, resolveItemDisplayName } from "../gameNames.ts";
+import { ENEMY_NAMES, formatItemDisplayName } from "../gameNames.ts";
 import {
 	type ItemCategory,
 	type SpawnInfo,
@@ -93,7 +93,7 @@ const buildItemSection = (): string => {
 			(kind) => ITEM_CATALOG[kind].category === category,
 		).map((kind) => {
 			const entry = ITEM_CATALOG[kind];
-			return `| ${ITEM_GLYPHS[kind].glyph} | ${entry.catalogName} | ${entry.category} | ${resolveItemDisplayName(kind, [])} | ${formatSpawn(entry.spawn)} | ${entry.effect} |`;
+			return `| ${ITEM_GLYPHS[kind].glyph} | ${entry.catalogName} | ${entry.category} | ${formatItemDisplayName(kind, [])} | ${formatSpawn(entry.spawn)} | ${entry.effect} |`;
 		}),
 	);
 	return [

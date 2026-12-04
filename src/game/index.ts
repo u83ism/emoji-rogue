@@ -8,17 +8,17 @@ export type { Cell } from "../renderer/index.ts";
 export { buildCatalogMarkdown } from "../shell/catalog/catalog.ts";
 export { buildCatalogHtml } from "../shell/catalog/catalogHtml.ts";
 export { formatEvent } from "../shell/eventMessages.ts";
-export { resolveItemDisplayName } from "../shell/gameNames.ts";
+export { formatItemDisplayName } from "../shell/gameNames.ts";
 export {
 	formatHeldItemLabel,
 	formatInventoryTitle,
+	formatItemVerbPrompt,
 	formatPlayerStrength,
-	resolveItemVerbPrompt,
 } from "../shell/inventoryLabels.ts";
 export {
+	formatStairsHint,
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
-	resolveStairsHint,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../shell/systemMessages.ts";

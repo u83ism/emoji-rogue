@@ -22,7 +22,7 @@ export const CATALOG_KEY = "/";
 export const QUIT_KEY = "Q";
 
 /** ← / h back a page, → / l / space forward; 0 for any other key. */
-const resolvePageStep = (input: string, key: ScreenKey): number => {
+const toPageStep = (input: string, key: ScreenKey): number => {
 	if (key.leftArrow || input === "h") {
 		return -1;
 	}
@@ -105,7 +105,7 @@ export const advanceScreen = (
 				return leavePage(screen.returnTo);
 			}
 			const page = clampIndex(
-				screen.page + resolvePageStep(input, key),
+				screen.page + toPageStep(input, key),
 				context.manualPageCount,
 			);
 			return { screen: { ...screen, page } };
@@ -138,7 +138,7 @@ export const advanceScreen = (
 				context.catalogSectionStarts,
 			);
 			const page = clampIndex(
-				jumped ?? screen.page + resolvePageStep(input, key),
+				jumped ?? screen.page + toPageStep(input, key),
 				context.catalogPageCount,
 			);
 			return { screen: { ...screen, page } };
@@ -148,7 +148,7 @@ export const advanceScreen = (
 				return { screen: TITLE_SCREEN };
 			}
 			const page = clampIndex(
-				screen.page + resolvePageStep(input, key),
+				screen.page + toPageStep(input, key),
 				context.licensePageCount,
 			);
 			return { screen: { kind: "license", page } };

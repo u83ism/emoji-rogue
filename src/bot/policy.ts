@@ -24,10 +24,7 @@ import { findNearestReachableTarget } from "./pathfinding.ts";
  */
 export const STAGNATION_QUIT_TURNS = 200;
 
-const resolveDirection = (
-	from: Position,
-	to: Position,
-): Direction | undefined => {
+const findDirection = (from: Position, to: Position): Direction | undefined => {
 	if (to.x === from.x && to.y === from.y - 1) {
 		return "north";
 	}
@@ -155,7 +152,7 @@ export const decideAction = (
 		const toward =
 			secret === undefined || secret === "search"
 				? undefined
-				: resolveDirection(state.player, secret);
+				: findDirection(state.player, secret);
 		if (secret === "search" || toward !== undefined) {
 			const action: Action =
 				toward === undefined
@@ -180,7 +177,7 @@ export const decideAction = (
 		};
 	}
 
-	const direction = resolveDirection(state.player, step.nextStep);
+	const direction = findDirection(state.player, step.nextStep);
 	if (direction === undefined) {
 		throw new Error(
 			"unreachable: findNearestReachableTarget's next step is always one orthogonal tile away",

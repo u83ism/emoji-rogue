@@ -7,10 +7,10 @@ import { RankingScreen } from "../ranking/rankingScreen.tsx";
 import type { Session } from "../session.ts";
 import {
 	FULL_WIDTH_INPUT_WARNING,
+	formatStairsHint,
 	GAME_SAVED_MESSAGE,
 	QUIT_CONFIRM_PROMPT,
 	RUN_ENDED_PROMPT,
-	resolveStairsHint,
 } from "../systemMessages.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
@@ -50,7 +50,7 @@ const collectNotices = (
 	session: Session,
 	showFullWidthWarning: boolean,
 ): readonly GameNotice[] => {
-	const stairsHint = resolveStairsHint(session.state);
+	const stairsHint = formatStairsHint(session.state);
 	return [
 		...(stairsHint === undefined
 			? []

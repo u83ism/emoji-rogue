@@ -107,7 +107,7 @@ const UNIDENTIFIED_SCROLL_NAME = "巻物";
  * when the run's appearances are given, otherwise a shared generic name —
  * the catalog, which describes every run, uses that.
  */
-export const resolveUnidentifiedName = (
+export const formatUnidentifiedName = (
 	kind: ItemKind,
 	appearances: ItemAppearances | undefined,
 ): string => {

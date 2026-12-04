@@ -70,7 +70,7 @@ export type StairsRefusal = "no-stairs" | "levitating" | "magically-blocked";
  * blocks both ways, then the player must stand on the staircase, and going
  * up also needs the amulet. Undefined when the stairs can be taken.
  */
-export const resolveStairsRefusal = (
+export const findStairsRefusal = (
 	state: GameState,
 	direction: "down" | "up",
 ): StairsRefusal | undefined => {

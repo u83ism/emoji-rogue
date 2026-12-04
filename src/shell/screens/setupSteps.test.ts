@@ -3,8 +3,8 @@ import type { ScreenKey } from "./screenTypes.ts";
 import {
 	advanceSetup,
 	buildSetupScreen,
+	normalizePlayerName,
 	parseSeedText,
-	resolvePlayerName,
 	type SetupScreen,
 } from "./setupSteps.ts";
 
@@ -47,10 +47,10 @@ describe("parseSeedText", () => {
 	});
 });
 
-describe("resolvePlayerName", () => {
+describe("normalizePlayerName", () => {
 	it("trims the name and falls back to 名無し when blank", () => {
-		expect(resolvePlayerName("  ゆうやみ ")).toBe("ゆうやみ");
-		expect(resolvePlayerName("   ")).toBe("名無し");
+		expect(normalizePlayerName("  ゆうやみ ")).toBe("ゆうやみ");
+		expect(normalizePlayerName("   ")).toBe("名無し");
 	});
 });
 

@@ -4,7 +4,7 @@ import type { HeldItem } from "../game/state.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,
-	resolveItemVerbPrompt,
+	formatItemVerbPrompt,
 } from "./inventoryLabels.ts";
 
 describe("formatInventoryTitle", () => {
@@ -166,10 +166,10 @@ describe("an item whose numbers are known", () => {
 	});
 });
 
-describe("resolveItemVerbPrompt", () => {
+describe("formatItemVerbPrompt", () => {
 	it("reads つかう for a consumable", () => {
 		const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
-		expect(resolveItemVerbPrompt(potion)).toBe(
+		expect(formatItemVerbPrompt(potion)).toBe(
 			"u: つかう  d: すてる (Escで戻る)",
 		);
 	});
@@ -186,10 +186,10 @@ describe("resolveItemVerbPrompt", () => {
 			quantity: 1,
 		};
 		/* an unwielded weapon can also be thrown */
-		expect(resolveItemVerbPrompt(weapon)).toBe(
+		expect(formatItemVerbPrompt(weapon)).toBe(
 			"u: 装備する  d: すてる  t: なげる (Escで戻る)",
 		);
-		expect(resolveItemVerbPrompt({ ...weapon, equipped: true })).toBe(
+		expect(formatItemVerbPrompt({ ...weapon, equipped: true })).toBe(
 			"u: はずす  d: すてる (Escで戻る)",
 		);
 	});
@@ -205,7 +205,7 @@ describe("resolveItemVerbPrompt", () => {
 			damageBonus: 1,
 			quantity: 1,
 		};
-		expect(resolveItemVerbPrompt(weapon)).toBe(
+		expect(formatItemVerbPrompt(weapon)).toBe(
 			"u: はずす  d: すてる (Escで戻る)",
 		);
 	});

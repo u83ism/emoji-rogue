@@ -64,7 +64,7 @@ export const parseSeedText = (seedText: string): number | undefined | null => {
 };
 
 /** The typed name, or DEFAULT_PLAYER_NAME when it is blank. */
-export const resolvePlayerName = (nameText: string): string =>
+export const normalizePlayerName = (nameText: string): string =>
 	nameText.trim() === "" ? DEFAULT_PLAYER_NAME : nameText.trim();
 
 /** `text` with `input` added, character by character, while it fits in PLAYER_NAME_MAX_COLUMNS. */
@@ -115,7 +115,7 @@ export const advanceSetup = (
 					effect: {
 						type: "start-run",
 						seed,
-						playerName: resolvePlayerName(setup.nameText),
+						playerName: normalizePlayerName(setup.nameText),
 					},
 				};
 	}

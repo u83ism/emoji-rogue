@@ -73,7 +73,7 @@ export type EnemyView = {
  * sight) draws its real form, as turn_see() and chase.c draw t_type, not
  * t_disguise.
  */
-export const resolveEnemyCell = (enemy: Enemy, view: EnemyView): Cell => {
+export const toEnemyCell = (enemy: Enemy, view: EnemyView): Cell => {
 	if (enemy.disguise !== undefined && view.inSight) {
 		const disguise = view.hallucinating
 			? pickHallucinated(

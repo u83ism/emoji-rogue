@@ -4,7 +4,7 @@ import { rollItemAppearances } from "../game/items/appearances.ts";
 import { createRng } from "../rng.ts";
 import {
 	formatAppearanceName,
-	resolveUnidentifiedName,
+	formatUnidentifiedName,
 } from "./appearanceNames.ts";
 
 const appearances = rollItemAppearances(createRng(7));
@@ -42,21 +42,17 @@ describe("formatAppearanceName", () => {
 	});
 });
 
-describe("resolveUnidentifiedName", () => {
+describe("formatUnidentifiedName", () => {
 	it("uses the run's look when appearances are given", () => {
-		expect(resolveUnidentifiedName("heal-potion", appearances)).toBe(
+		expect(formatUnidentifiedName("heal-potion", appearances)).toBe(
 			formatAppearanceName("heal-potion", appearances),
 		);
 	});
 
 	it("falls back to a generic name per family without appearances", () => {
-		expect(resolveUnidentifiedName("heal-potion", undefined)).toBe(
-			"未鑑定の薬",
-		);
-		expect(resolveUnidentifiedName("regeneration-ring", undefined)).toBe(
-			"指輪",
-		);
-		expect(resolveUnidentifiedName("teleport-scroll", undefined)).toBe("巻物");
-		expect(resolveUnidentifiedName("slow-wand", undefined)).toBe("杖");
+		expect(formatUnidentifiedName("heal-potion", undefined)).toBe("未鑑定の薬");
+		expect(formatUnidentifiedName("regeneration-ring", undefined)).toBe("指輪");
+		expect(formatUnidentifiedName("teleport-scroll", undefined)).toBe("巻物");
+		expect(formatUnidentifiedName("slow-wand", undefined)).toBe("杖");
 	});
 });

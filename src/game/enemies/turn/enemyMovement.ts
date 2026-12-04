@@ -37,7 +37,7 @@ const distanceSquared = (left: Position, right: Position): number =>
  * in a doorway weighs the corridor beyond too (heading straight on when the
  * destination is in that corridor).
  */
-const resolveChaseTarget = (
+const findChaseTarget = (
 	state: GameState,
 	from: Position,
 	destination: Position,
@@ -78,7 +78,7 @@ const resolveChaseTarget = (
 /**
  * One chasing step, as original Rogue's chase(): of the tiles around (no
  * corner cutting, no wall, no other monster, never the player's own), the
- * one nearest the target (resolveChaseTarget) — staying put unless one is
+ * one nearest the target (findChaseTarget) — staying put unless one is
  * no farther than where it stands, ties going at random (one rng step per
  * tie). `destination` is the player unless the monster heads for an item.
  */
@@ -89,7 +89,7 @@ export const stepChase = (
 	rng: RngState,
 	destination: Position = state.player,
 ): EnemyMovementResult => {
-	const target = resolveChaseTarget(state, from, destination);
+	const target = findChaseTarget(state, from, destination);
 	let best = from;
 	let bestDistance = distanceSquared(from, target);
 	let ties = 1;

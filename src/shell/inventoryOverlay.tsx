@@ -8,7 +8,7 @@ import type { GameState, HeldItem } from "../game/state.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,
-	resolveItemVerbPrompt,
+	formatItemVerbPrompt,
 } from "./inventoryLabels.ts";
 import {
 	INVENTORY_EMPTY_MESSAGE,
@@ -143,7 +143,7 @@ export const InventoryOverlay = ({
 							state.knownItemIds,
 						)}
 					</Text>
-					<Text>{resolveItemVerbPrompt(selectedItem)}</Text>
+					<Text>{formatItemVerbPrompt(selectedItem)}</Text>
 				</>
 			) : state.inventory.length === 0 ? (
 				<Text>{INVENTORY_EMPTY_MESSAGE}</Text>

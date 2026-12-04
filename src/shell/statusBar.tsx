@@ -59,31 +59,31 @@ const STATUS_CHIPS: readonly {
 	readonly label: string;
 	readonly glyph: string;
 	readonly color: string;
-	readonly resolveRemaining: (state: GameState) => number;
+	readonly countRemainingTurns: (state: GameState) => number;
 }[] = [
 	{
 		label: "混乱中",
 		glyph: CONFUSION_GLYPH,
 		color: "magenta",
-		resolveRemaining: (state) => state.confusedTurnsRemaining,
+		countRemainingTurns: (state) => state.confusedTurnsRemaining,
 	},
 	{
 		label: "浮遊中",
 		glyph: LEVITATION_GLYPH,
 		color: "cyan",
-		resolveRemaining: (state) => state.levitationTurnsRemaining,
+		countRemainingTurns: (state) => state.levitationTurnsRemaining,
 	},
 	{
 		label: "盲目",
 		glyph: BLINDNESS_GLYPH,
 		color: "gray",
-		resolveRemaining: (state) => state.blindTurnsRemaining,
+		countRemainingTurns: (state) => state.blindTurnsRemaining,
 	},
 	{
 		label: "麻痺",
 		glyph: PARALYSIS_GLYPH,
 		color: "red",
-		resolveRemaining: (state) =>
+		countRemainingTurns: (state) =>
 			state.frozen ? 0 : state.paralyzedTurnsRemaining,
 	},
 	{
@@ -91,20 +91,20 @@ const STATUS_CHIPS: readonly {
 		label: "凍結",
 		glyph: FROZEN_GLYPH,
 		color: "cyan",
-		resolveRemaining: (state) =>
+		countRemainingTurns: (state) =>
 			state.frozen ? state.paralyzedTurnsRemaining : 0,
 	},
 	{
 		label: "索敵中",
 		glyph: DETECT_MONSTER_GLYPH,
 		color: "green",
-		resolveRemaining: (state) => state.detectMonstersTurnsRemaining,
+		countRemainingTurns: (state) => state.detectMonstersTurnsRemaining,
 	},
 	{
 		label: "幻覚中",
 		glyph: HALLUCINATION_GLYPH,
 		color: "magentaBright",
-		resolveRemaining: (state) => state.hallucinatingTurnsRemaining,
+		countRemainingTurns: (state) => state.hallucinatingTurnsRemaining,
 	},
 ];
 
@@ -138,7 +138,7 @@ export const StatusBar = ({ state }: { readonly state: GameState }) => (
 		<Text> </Text>
 		<Text color="yellow">💰 {state.goldCollected}</Text>
 		{STATUS_CHIPS.map((chip) => {
-			const remaining = chip.resolveRemaining(state);
+			const remaining = chip.countRemainingTurns(state);
 			if (remaining <= 0) {
 				return null;
 			}

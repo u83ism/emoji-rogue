@@ -11,9 +11,12 @@ import { buildEventLog } from "./events.ts";
 import {
 	deriveAscentState,
 	deriveDescentState,
-	resolveStairsRefusal,
+	findStairsRefusal,
 } from "./floor/transitions.ts";
-import { resolveArmorWear } from "./items/equipment/equipment.ts";
+import {
+	type ArmorWearOutcome,
+	findArmorWearOutcome,
+} from "./items/equipment/equipment.ts";
 import { deriveItemDropState } from "./items/inventory/drop.ts";
 import {
 	deriveAmuletPickupState,
@@ -247,7 +250,7 @@ const deriveItemActionState = (
 const deriveWearArmorState = (
 	state: GameState,
 	itemId: number,
-	wear: "put-on" | "refused",
+	wear: ArmorWearOutcome,
 ): GameState => {
 	if (wear === "refused") {
 		return deriveUseItemState(state, itemId, undefined, undefined);
@@ -263,7 +266,7 @@ const deriveWearArmorState = (
 
 /**
  * Taking the staircase under the player (original Rogue's `>`/`<`): down
- * always, up only with the amulet. A refusal (resolveStairsRefusal) only
+ * always, up only with the amulet. A refusal (findStairsRefusal) only
  * logs why, spending no turn — as the original's "I see no way down". The
  * whole floor is replaced, so the old floor's enemies never act; ascending
  * out of floor 1 ends the run.
@@ -278,7 +281,7 @@ const deriveStairsState = (
 	if (state.paralyzedTurnsRemaining > 0) {
 		return derivePlayerTurnEndState(state);
 	}
-	const reason = resolveStairsRefusal(state, direction);
+	const reason = findStairsRefusal(state, direction);
 	if (reason !== undefined) {
 		return {
 			...state,
@@ -350,7 +353,7 @@ const deriveActionState = (state: GameState, action: Action): GameState => {
 		case "use-item": {
 			const wear =
 				state.status === "playing" && state.paralyzedTurnsRemaining === 0
-					? resolveArmorWear(state, action.payload.itemId)
+					? findArmorWearOutcome(state, action.payload.itemId)
 					: undefined;
 			if (wear !== undefined) {
 				return deriveWearArmorState(state, action.payload.itemId, wear);

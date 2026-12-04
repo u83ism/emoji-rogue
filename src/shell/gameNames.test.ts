@@ -5,8 +5,8 @@ import {
 	EQUIPMENT_NAMES,
 	formatDeathMessage,
 	formatEnemyName,
+	formatItemDisplayName,
 	ITEM_NAMES,
-	resolveItemDisplayName,
 } from "./gameNames.ts";
 
 describe("formatEnemyName", () => {
@@ -32,22 +32,22 @@ describe("formatDeathMessage", () => {
 	});
 });
 
-describe("resolveItemDisplayName", () => {
+describe("formatItemDisplayName", () => {
 	it("names a weapon or armor by which one it is", () => {
-		expect(resolveItemDisplayName("weapon", [], "mace")).toBe(
+		expect(formatItemDisplayName("weapon", [], "mace")).toBe(
 			EQUIPMENT_NAMES.mace,
 		);
 	});
 
 	it("hides an unidentified kind behind a generic name until identified", () => {
-		expect(resolveItemDisplayName("heal-potion", [])).toBe("未鑑定の薬");
-		expect(resolveItemDisplayName("heal-potion", ["heal-potion"])).toBe(
+		expect(formatItemDisplayName("heal-potion", [])).toBe("未鑑定の薬");
+		expect(formatItemDisplayName("heal-potion", ["heal-potion"])).toBe(
 			ITEM_NAMES["heal-potion"],
 		);
 	});
 
 	it("always names a kind that needs no identifying", () => {
-		expect(resolveItemDisplayName("food-ration", [])).toBe(
+		expect(formatItemDisplayName("food-ration", [])).toBe(
 			ITEM_NAMES["food-ration"],
 		);
 	});

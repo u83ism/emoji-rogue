@@ -408,7 +408,7 @@ export type GameEvent =
 			readonly payload: ItemEventPayload;
 	  }
 	| {
-			/** `>`/`<` that could not be taken — see floor/transitions.ts's resolveStairsRefusal. No turn passes. */
+			/** `>`/`<` that could not be taken — see floor/transitions.ts's findStairsRefusal. No turn passes. */
 			readonly type: "stairs-refused";
 			readonly payload: {
 				readonly direction: "down" | "up";

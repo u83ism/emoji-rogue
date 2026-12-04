@@ -4,7 +4,7 @@ import type { ItemAppearances } from "../game/items/appearances.ts";
 import {
 	ENEMY_NAMES,
 	EQUIPMENT_NAMES,
-	resolveItemDisplayName,
+	formatItemDisplayName,
 } from "./gameNames.ts";
 import { formatSignedBonus } from "./inventoryLabels.ts";
 
@@ -34,7 +34,7 @@ const RING_EQUIPPED_EFFECT: Readonly<Partial<Record<ItemKind, string>>> = {
 };
 
 /** Original Rogue's eat(): "my, that was a yummy <fruit>", or a ration's "yum, that tasted good" / "yuk, this food tastes awful". */
-const resolveTasteText = (kind: FoodKind, awful: boolean): string => {
+const formatTasteText = (kind: FoodKind, awful: boolean): string => {
 	if (kind === "fruit") {
 		return "とてもおいしかった";
 	}
@@ -97,18 +97,18 @@ export const formatItemUseEvent = (
 ): string => {
 	/* what was used, named as the player knows it — real name only once identified */
 	const nameOf = (kind: ItemKind): string =>
-		resolveItemDisplayName(kind, identifiedItemKinds, undefined, appearances);
+		formatItemDisplayName(kind, identifiedItemKinds, undefined, appearances);
 	switch (event.type) {
 		case "player-healed":
 			return event.payload.amount > 0
 				? `${nameOf(event.payload.by)}を飲んだ。HPが${event.payload.amount}回復した`
 				: `${nameOf(event.payload.by)}を飲んだが、HPは満タンだった`;
 		case "item-picked-up":
-			return `${resolveItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を拾った`;
+			return `${formatItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を拾った`;
 		case "inventory-full":
-			return `${resolveItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を持てなかった。持ち物がいっぱいだ`;
+			return `${formatItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を持てなかった。持ち物がいっぱいだ`;
 		case "item-dropped":
-			return `${resolveItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を足元に置いた`;
+			return `${formatItemDisplayName(event.payload.kind, identifiedItemKinds, event.payload.variant, appearances)}を足元に置いた`;
 		case "weapon-equipped":
 			return `${EQUIPMENT_NAMES[event.payload.weaponKind]}を装備した。命中${formatSignedBonus(event.payload.hitBonus)}・ダメージ${formatSignedBonus(event.payload.damageBonus)}`;
 		case "armor-equipped":
@@ -142,14 +142,14 @@ export const formatItemUseEvent = (
 		case "armor-already-worn":
 			return "もう鎧を着ている。先に脱がなければならない";
 		case "wand-empty":
-			return `${resolveItemDisplayName(event.payload.kind, identifiedItemKinds, undefined, appearances)}を振ったが、何も起きなかった`;
+			return `${formatItemDisplayName(event.payload.kind, identifiedItemKinds, undefined, appearances)}を振ったが、何も起きなかった`;
 		case "scroll-wasted":
 			return `${nameOf(event.payload.kind)}を読んだが、何も起きなかった`;
 		case "items-decursed":
 			return `${nameOf("remove-curse-scroll")}を読んだ。呪いが解け、${event.payload.count}個のアイテムを外せるようになった!`;
 		case "player-ate":
 			/* original Rogue's eat(): how it tasted, never how much it filled */
-			return `${nameOf(event.payload.kind)}を食べた。${resolveTasteText(event.payload.kind, event.payload.awful)}`;
+			return `${nameOf(event.payload.kind)}を食べた。${formatTasteText(event.payload.kind, event.payload.awful)}`;
 		case "player-poisoned":
 			return event.payload.strengthLost > 0
 				? `毒薬を飲んでしまった。力が${event.payload.strengthLost}下がった`

@@ -8,7 +8,7 @@ import {
 	type ItemKind,
 } from "../game/events.ts";
 import type { ItemAppearances } from "../game/items/appearances.ts";
-import { resolveUnidentifiedName } from "./appearanceNames.ts";
+import { formatUnidentifiedName } from "./appearanceNames.ts";
 
 // The name dictionaries behind eventMessages.ts / messages.ts — same i18n discipline: the
 // core never produces strings, and a locale swap touches this pair of files
@@ -59,7 +59,7 @@ export const ITEM_NAMES: Readonly<Record<ItemKind, string>> = {
 	"mapping-scroll": "地図の巻物",
 	"identify-potion-scroll": "薬識別の巻物",
 	"gain-strength-potion": "怪力の薬",
-	/* Rings and wands are real names too — resolveItemDisplayName hides them behind 指輪/杖 until worn or zapped. */
+	/* Rings and wands are real names too — formatItemDisplayName hides them behind 指輪/杖 until worn or zapped. */
 	"regeneration-ring": "再生の指輪",
 	"sustenance-ring": "満腹の指輪",
 	"enchant-weapon-scroll": "武器強化の巻物",
@@ -173,7 +173,7 @@ export const formatDeathMessage = (by: DeathCause): string =>
  * identified, and two rings until one is worn.
  * A weapon or armor is named by `variant` (which one it is) when given.
  */
-export const resolveItemDisplayName = (
+export const formatItemDisplayName = (
 	kind: ItemKind,
 	identifiedItemKinds: readonly ItemKind[],
 	variant?: EquipmentVariant,
@@ -184,6 +184,6 @@ export const resolveItemDisplayName = (
 	}
 	return IDENTIFIABLE_ITEM_KINDS.includes(kind) &&
 		!identifiedItemKinds.includes(kind)
-		? resolveUnidentifiedName(kind, appearances)
+		? formatUnidentifiedName(kind, appearances)
 		: ITEM_NAMES[kind];
 };

@@ -96,16 +96,19 @@ export const deriveToggleWeaponEquipState = (
 	return { ...state, inventory, events: buildEventLog(state.events, events) };
 };
 
+/** What wearing a held armor comes to (findArmorWearOutcome). */
+export type ArmorWearOutcome = "put-on" | "refused";
+
 /**
  * What a use-item on `itemId` would do as original Rogue's wear(): "put-on"
  * for held armor going on with none worn (which wastes a turn first —
  * nextTurnState.ts runs it), "refused" for armor while some is already worn
  * (armor-already-worn, no turn spent), undefined for anything else.
  */
-export const resolveArmorWear = (
+export const findArmorWearOutcome = (
 	state: GameState,
 	itemId: number,
-): "put-on" | "refused" | undefined => {
+): ArmorWearOutcome | undefined => {
 	const item = state.inventory.find((held) => held.itemId === itemId);
 	if (item?.kind !== "armor" || item.equipped) {
 		return undefined;

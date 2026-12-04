@@ -21,7 +21,7 @@ import {
 	TITLE_SCREEN,
 } from "./screenTypes.ts";
 import { ScreenView } from "./screenView.tsx";
-import { resolvePlayerName } from "./setupSteps.ts";
+import { normalizePlayerName } from "./setupSteps.ts";
 import {
 	calculateFits,
 	TerminalTooSmall,
@@ -43,7 +43,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			? undefined
 			: createNewSession(
 					platform.seed,
-					resolvePlayerName(lastPlayerName ?? ""),
+					normalizePlayerName(lastPlayerName ?? ""),
 				),
 	);
 	const [screen, setScreen] = useState<Screen>(() =>

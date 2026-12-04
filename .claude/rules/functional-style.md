@@ -45,8 +45,11 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
       `undefined` (`findStairsRefusal`, `findArmorWearOutcome`); `pick*` chooses one out of a set of
       candidates, usually by rng (`pickByWeight`); `calculate*` / `count*` give a number; `normalize*` tidies
       a value; `is*` / `has*` / `can*` answer yes or no.
-    - Still open: the bot's `decide*` (it chooses the bot's next move; the name doesn't say what comes
-      back) — decide with the human before renaming.
+    - `decide*` is kept for the bot choosing its move, and only when what comes back is a decision type
+      named `…Decision` (`decideAction` → `BotDecision`, `decideWeaponToThrow` → `ThrowDecision`).
+      A bot function that returns a plain value is named by that value like any other: `pickWeaponToEquip`
+      picks an item id out of the pack, `findSecretSearchStep` may find none (decided 2026-12-04 by
+      the human).
   - Randomness: *generating* it (`Math.random()`, a time-based seed, `createRng()` without a seed) is an
     effect. Taking an `RngState` and returning the value together with the next `RngState` is pure — the
     same state in gives the same roll out, which is what makes seeds and replays work. Such functions are

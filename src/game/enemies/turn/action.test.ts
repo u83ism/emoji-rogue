@@ -4,9 +4,9 @@ import { seedToState } from "../../../rng.ts";
 import { buildDungeonGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import {
+	deriveEnemyActionResult,
 	type EnemyActor,
 	type EnemyTurnProgress,
-	resolveEnemyAction,
 } from "./action.ts";
 
 const state = buildDungeonGameState(80, 24, 3);
@@ -58,9 +58,10 @@ const act = (
 	actor: EnemyActor,
 	seed: number,
 	game: GameState = state,
-) => resolveEnemyAction(game, enemy, actor, progressWith(seed), NOBODY_ELSE);
+) =>
+	deriveEnemyActionResult(game, enemy, actor, progressWith(seed), NOBODY_ELSE);
 
-describe("resolveEnemyAction", () => {
+describe("deriveEnemyActionResult", () => {
 	it("attacks in place when next to the player", () => {
 		const result = act(orcAt(beside), actorAt(beside), SEEDS[0] ?? 1);
 		expect(result.actor.position).toEqual(beside);
@@ -86,7 +87,7 @@ describe("resolveEnemyAction", () => {
 	it("stays put, without consuming rng, once standing on its goal", () => {
 		const enemy = { ...orcAt(beside), goal: beside };
 		const progress = progressWith(1);
-		const result = resolveEnemyAction(
+		const result = deriveEnemyActionResult(
 			state,
 			enemy,
 			actorAt(beside),

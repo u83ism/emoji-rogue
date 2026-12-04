@@ -5,7 +5,7 @@ import {
 	calculatePlayerMagicSaveChancePercent,
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
 } from "../balance.ts";
-import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.ts";
+import { deriveXerocUnmaskingResult } from "../enemies/abilities/xerocDisguise.ts";
 import { deriveCarriedItemsDropState } from "../enemies/enemyPack.ts";
 import { calculateEnemyExperienceReward } from "../enemies/enemyStats.ts";
 import { buildEventLog, type GameEvent } from "../events.ts";
@@ -160,7 +160,7 @@ export const derivePlayerAttackState = (
 	state: GameState,
 	target: Enemy,
 ): GameState => {
-	const unmasked = applyXerocUnmasking(state, target);
+	const unmasked = deriveXerocUnmaskingResult(state, target);
 	if (unmasked.state !== state) {
 		return unmasked.state;
 	}

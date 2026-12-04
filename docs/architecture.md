@@ -26,7 +26,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 キー入力 (useInput)                        src/main.tsx
  └→ toAction / toUseItemAction             src/game/keymap.ts, inventoryKeymap.ts
      └→ deriveNextTurnState(state, action)         src/game/nextTurnState.ts
-         ├→ applyMove → 攻撃/階段/拾得/罠    combat/combat.ts, floor/, items/inventory/pickups.ts, traps/trapTrigger.ts
+         ├→ deriveMoveOutcome → 攻撃/階段/拾得/罠    combat/combat.ts, floor/, items/inventory/pickups.ts, traps/trapTrigger.ts
          ├→ deriveUseItemState(網羅switch)          items/use.ts → 各カテゴリモジュール
          ├→ deriveEnemyTurnState(敵の1ターン)       enemies/enemies.ts → enemies/turn/action.ts
          └→ deriveTurnEndTicksState(状態異常等)     turnEnd/hunger.ts, turnEnd/statusCountdowns.ts, ...

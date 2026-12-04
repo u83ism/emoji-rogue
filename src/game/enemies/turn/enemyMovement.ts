@@ -179,7 +179,7 @@ export interface EnemyMovementResult {
  * where the player is. A confused one's stumbles are action.ts's, and a
  * medusa's gaze is not a move of its own (medusaGaze.ts).
  */
-export const resolveEnemyMovement = (
+export const deriveEnemyMovementResult = (
 	state: GameState,
 	enemy: Enemy,
 	next: Position,

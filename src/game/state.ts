@@ -350,7 +350,7 @@ export interface GameState {
 	readonly playerFood: number;
 	/** Original Rogue's hungry_state — what the status bar shows instead of playerFood. See turnEnd/hunger.ts's HUNGER_STAGES. */
 	readonly hungerStage: HungerStage;
-	/** Turns left of randomized movement — see deriveStatusCountdownTicksState and applyMove. 0 means not confused. */
+	/** Turns left of randomized movement — see deriveStatusCountdownTicksState and deriveMoveOutcome. 0 means not confused. */
 	readonly confusedTurnsRemaining: number;
 	/** Turns left of floating over traps unharmed — see deriveStatusCountdownTicksState and deriveTrapTriggerState. */
 	readonly levitationTurnsRemaining: number;

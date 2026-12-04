@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット e95bd93 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 3531899 時点。
 
 ## 判定の仕方
 
@@ -39,7 +39,7 @@
 
 | 動詞 | 個数 | 内訳 |
 |---|---|---|
-| `derive` | 92 | 純粋92 |
+| `derive` | 109 | 純粋109 |
 | `is` | 80 | 純粋80 |
 | `build` | 38 | 純粋38 |
 | `format` | 36 | 純粋36 |
@@ -48,7 +48,6 @@
 | `draw` | 30 | 純粋29・外側を書き換え1 |
 | `(コンポーネント名)` | 22 | 純粋20・フック2 |
 | `to` | 22 | 純粋22 |
-| `resolve` | 14 | 純粋14 |
 | `roll` | 13 | 純粋13 |
 | `get` | 11 | 純粋10・外側を書き換え1 |
 | `count` | 9 | 純粋9 |
@@ -65,7 +64,6 @@
 | `add` | 4 | 純粋4 |
 | `collect` | 4 | 純粋4 |
 | `has` | 4 | 純粋4 |
-| `apply` | 3 | 純粋3 |
 | `create` | 3 | 純粋2・副作用1 |
 | `render` | 3 | 純粋3 |
 | `step` | 3 | 純粋3 |
@@ -177,34 +175,46 @@
 
 ## 一覧(動詞ごと)
 
-### `derive` (92)
+### `derive` (109)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `deriveActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:298](../src/game/nextTurnState.ts#L298) |
+| `deriveActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:301](../src/game/nextTurnState.ts#L301) |
+| `deriveAdjacentActionResult` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/adjacentAction.ts:161](../src/game/enemies/turn/adjacentAction.ts#L161) |
 | `deriveAmuletPickupState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/pickups.ts:83](../src/game/items/inventory/pickups.ts#L83) |
+| `deriveArmorRust` | 純粋 |  | `ArmorRust` | 公開 | [src/game/items/equipment/armorRust.ts:24](../src/game/items/equipment/armorRust.ts#L24) |
 | `deriveAscentState` | 純粋 |  | `GameState` | 公開 | [src/game/floor/transitions.ts:112](../src/game/floor/transitions.ts#L112) |
 | `deriveBlindnessCuredState` | 純粋 |  | `GameState` | ファイル内 | [src/game/items/potions/healing.ts:10](../src/game/items/potions/healing.ts#L10) |
 | `deriveBoltState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/boltWands.ts:47](../src/game/items/wands/boltWands.ts#L47) |
 | `deriveCarriedItemsDropState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemyPack.ts:80](../src/game/enemies/enemyPack.ts#L80) |
+| `deriveChaseOrBiteResult` | 純粋 |  | `EnemyActionResult` | ファイル内 | [src/game/enemies/turn/action.ts:171](../src/game/enemies/turn/action.ts#L171) |
 | `deriveCountdownTickState` | 純粋 |  | `GameState` | ファイル内 | [src/game/turnEnd/statusCountdowns.ts:47](../src/game/turnEnd/statusCountdowns.ts#L47) |
 | `deriveCurseBlockedState` | 純粋 |  | `GameState` | ファイル内 | [src/game/items/equipment/equipment.ts:32](../src/game/items/equipment/equipment.ts#L32) |
 | `deriveDartPoisonState` | 純粋 |  | `GameState` | ファイル内 | [src/game/traps/trapEffects.ts:50](../src/game/traps/trapEffects.ts#L50) |
 | `deriveDescentState` | 純粋 |  | `GameState` | 公開 | [src/game/floor/transitions.ts:95](../src/game/floor/transitions.ts#L95) |
+| `deriveDragonFlameResult` | 純粋 |  | `DragonFlameResult` | 公開 | [src/game/enemies/abilities/dragonFlame.ts:166](../src/game/enemies/abilities/dragonFlame.ts#L166) |
+| `deriveEnemyActionResult` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/action.ts:78](../src/game/enemies/turn/action.ts#L78) |
+| `deriveEnemyAttackResult` | 純粋 |  | `EnemyAttackResult` | 公開 | [src/game/enemies/enemyAttack.ts:121](../src/game/enemies/enemyAttack.ts#L121) |
 | `deriveEnemyHitState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/combat.ts:75](../src/game/combat/combat.ts#L75) |
+| `deriveEnemyMovementResult` | 純粋 |  | `EnemyMovementResult` | 公開 | [src/game/enemies/turn/enemyMovement.ts:182](../src/game/enemies/turn/enemyMovement.ts#L182) |
 | `deriveEnemyPickupsState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemyPack.ts:146](../src/game/enemies/enemyPack.ts#L146) |
 | `deriveEnemyTeleportState` | 純粋 |  | `GameState` | 公開 | [src/game/teleport.ts:76](../src/game/teleport.ts#L76) |
+| `deriveEnemyTurnResult` | 純粋 |  | `EnemyTurnResult` | 公開 | [src/game/enemies/turn/enemySpeed.ts:42](../src/game/enemies/turn/enemySpeed.ts#L42) |
 | `deriveEnemyTurnState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemies.ts:31](../src/game/enemies/enemies.ts#L31) |
 | `deriveExperienceGainState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/experience.ts:47](../src/game/combat/experience.ts#L47) |
 | `deriveExploredState` | 純粋 |  | `GameState` | 公開 | [src/game/vision.ts:61](../src/game/vision.ts#L61) |
 | `deriveFlameStrikesState` | 純粋 |  | `GameState` | ファイル内 | [src/game/enemies/enemies.ts:174](../src/game/enemies/enemies.ts#L174) |
+| `deriveFleeingTheftResult` | 純粋 |  | `FleeingTheftResult` | 公開 | [src/game/enemies/abilities/enemyFlee.ts:85](../src/game/enemies/abilities/enemyFlee.ts#L85) |
 | `deriveFloorTransitionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/floor/transitions.ts:20](../src/game/floor/transitions.ts#L20) |
-| `deriveFloorTurnCounterTickState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:178](../src/game/nextTurnState.ts#L178) |
+| `deriveFloorTurnCounterTickState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:181](../src/game/nextTurnState.ts#L181) |
+| `deriveFlytrapAttackResult` | 純粋 |  | `FlytrapAttackResult` | 公開 | [src/game/enemies/abilities/flytrapHold.ts:24](../src/game/enemies/abilities/flytrapHold.ts#L24) |
 | `deriveGoldPickupState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/pickups.ts:106](../src/game/items/inventory/pickups.ts#L106) |
 | `deriveHastePotionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/items/potions/potions.ts:28](../src/game/items/potions/potions.ts#L28) |
 | `deriveHealingPotionState` | 純粋 |  | `GameState` | 公開 | [src/game/items/potions/healing.ts:23](../src/game/items/potions/healing.ts#L23) |
 | `deriveHungerTickState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/hunger.ts:85](../src/game/turnEnd/hunger.ts#L85) |
-| `deriveItemActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:224](../src/game/nextTurnState.ts#L224) |
+| `deriveIceMonsterAttackResult` | 純粋 |  | `IceMonsterAttackResult` | 公開 | [src/game/enemies/abilities/iceMonsterFreeze.ts:27](../src/game/enemies/abilities/iceMonsterFreeze.ts#L27) |
+| `deriveIntendedActionResult` | 純粋 |  | `EnemyActionResult` | ファイル内 | [src/game/enemies/turn/action.ts:134](../src/game/enemies/turn/action.ts#L134) |
+| `deriveItemActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:227](../src/game/nextTurnState.ts#L227) |
 | `deriveItemDropState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/drop.ts:58](../src/game/items/inventory/drop.ts#L58) |
 | `deriveItemEffectState` | 純粋 |  | `GameState` | 公開 | [src/game/items/itemEffect.ts:60](../src/game/items/itemEffect.ts#L60) |
 | `deriveItemPickupState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/pickups.ts:23](../src/game/items/inventory/pickups.ts#L23) |
@@ -213,11 +223,14 @@
 | `deriveLookWakeState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/wakeMonster.ts:151](../src/game/enemies/wakeMonster.ts#L151) |
 | `deriveMagicDetectionPotionState` | 純粋 |  | `GameState` | 公開 | [src/game/items/potions/magicDetection.ts:24](../src/game/items/potions/magicDetection.ts#L24) |
 | `deriveMagicMissileWandStrikeState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/wands.ts:72](../src/game/items/wands/wands.ts#L72) |
+| `deriveMedusaGazeResult` | 純粋 |  | `MedusaGazeResult` | 公開 | [src/game/enemies/abilities/medusaGaze.ts:26](../src/game/enemies/abilities/medusaGaze.ts#L26) |
 | `deriveMissedArrowDropState` | 純粋 |  | `GameState` | ファイル内 | [src/game/traps/trapEffects.ts:17](../src/game/traps/trapEffects.ts#L17) |
 | `deriveMissileLandingState` | 純粋 |  | `GameState` | 公開 | [src/game/items/missileLanding.ts:46](../src/game/items/missileLanding.ts#L46) |
-| `deriveNextTurnState` | 純粋 |  | `GameState` | 公開 | [src/game/nextTurnState.ts:401](../src/game/nextTurnState.ts#L401) |
+| `deriveMoveOutcome` | 純粋 |  | `MoveOutcome` | ファイル内 | [src/game/nextTurnState.ts:110](../src/game/nextTurnState.ts#L110) |
+| `deriveNextTurnState` | 純粋 |  | `GameState` | 公開 | [src/game/nextTurnState.ts:404](../src/game/nextTurnState.ts#L404) |
 | `derivePlayerAttackState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/combat.ts:159](../src/game/combat/combat.ts#L159) |
-| `derivePlayerTurnEndState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:210](../src/game/nextTurnState.ts#L210) |
+| `derivePlayerTurnEndState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:213](../src/game/nextTurnState.ts#L213) |
+| `derivePoisonDrain` | 純粋 |  | `PoisonDrain` | 公開 | [src/game/combat/strength.ts:49](../src/game/combat/strength.ts#L49) |
 | `deriveRandomTeleportState` | 純粋 |  | `GameState` | 公開 | [src/game/teleport.ts:43](../src/game/teleport.ts#L43) |
 | `deriveRegenerationTickState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/regeneration.ts:25](../src/game/turnEnd/regeneration.ts#L25) |
 | `deriveRingRemovalState` | 純粋 |  | `GameState` | ファイル内 | [src/game/items/rings/rings.ts:37](../src/game/items/rings/rings.ts#L37) |
@@ -225,7 +238,7 @@
 | `deriveScrollWastedState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipmentScrolls.ts:29](../src/game/items/equipment/equipmentScrolls.ts#L29) |
 | `deriveSearchingRingTickState` | 純粋 |  | `GameState` | 公開 | [src/game/search.ts:88](../src/game/search.ts#L88) |
 | `deriveSearchState` | 純粋 |  | `GameState` | 公開 | [src/game/search.ts:31](../src/game/search.ts#L31) |
-| `deriveStairsState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:274](../src/game/nextTurnState.ts#L274) |
+| `deriveStairsState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:277](../src/game/nextTurnState.ts#L277) |
 | `deriveStarvationTurnState` | 純粋 |  | `GameState` | ファイル内 | [src/game/turnEnd/hunger.ts:34](../src/game/turnEnd/hunger.ts#L34) |
 | `deriveStateWithEvents` | 純粋 |  | `GameState` | 公開 | [src/game/events.ts:966](../src/game/events.ts#L966) |
 | `deriveStatusCountdownTicksState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/statusCountdowns.ts:70](../src/game/turnEnd/statusCountdowns.ts#L70) |
@@ -238,7 +251,7 @@
 | `deriveToggleRingEquipState` | 純粋 |  | `GameState` | 公開 | [src/game/items/rings/rings.ts:71](../src/game/items/rings/rings.ts#L71) |
 | `deriveToggleWeaponEquipState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipment.ts:49](../src/game/items/equipment/equipment.ts#L49) |
 | `deriveTrapTriggerState` | 純粋 |  | `GameState` | 公開 | [src/game/traps/trapTrigger.ts:58](../src/game/traps/trapTrigger.ts#L58) |
-| `deriveTurnEndTicksState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:191](../src/game/nextTurnState.ts#L191) |
+| `deriveTurnEndTicksState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:194](../src/game/nextTurnState.ts#L194) |
 | `deriveUseAggravateMonstersScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:156](../src/game/items/scrolls/scrolls.ts#L156) |
 | `deriveUseCancellationWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/teleportWands.ts:90](../src/game/items/wands/teleportWands.ts#L90) |
 | `deriveUseColdWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/boltWands.ts:155](../src/game/items/wands/boltWands.ts#L155) |
@@ -270,9 +283,11 @@
 | `deriveUseTeleportScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:23](../src/game/items/scrolls/scrolls.ts#L23) |
 | `deriveUseTeleportToWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/teleportWands.ts:34](../src/game/items/wands/teleportWands.ts#L34) |
 | `deriveUseTeleportWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/teleportWands.ts:14](../src/game/items/wands/teleportWands.ts#L14) |
+| `deriveVitalityDrainResult` | 純粋 |  | `VitalityDrainResult` | 公開 | [src/game/enemies/abilities/vitalityDrain.ts:61](../src/game/enemies/abilities/vitalityDrain.ts#L61) |
 | `deriveWakeRollsState` | 純粋 |  | `GameState` | ファイル内 | [src/game/enemies/wakeMonster.ts:89](../src/game/enemies/wakeMonster.ts#L89) |
 | `deriveWandererTickState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/wanderer.ts:73](../src/game/turnEnd/wanderer.ts#L73) |
-| `deriveWearArmorState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:250](../src/game/nextTurnState.ts#L250) |
+| `deriveWearArmorState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:253](../src/game/nextTurnState.ts#L253) |
+| `deriveXerocUnmaskingResult` | 純粋 |  | `XerocUnmaskingResult` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:62](../src/game/enemies/abilities/xerocDisguise.ts#L62) |
 
 ### `is` (80)
 
@@ -611,25 +626,6 @@
 | `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:96](../src/game/inventoryKeymap.ts#L96) |
 | `toXy` | 純粋 |  | `[number, number]` | 公開 | [src/indexing.ts:19](../src/indexing.ts#L19) |
 
-### `resolve` (14)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `resolveAdjacentAction` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/adjacentAction.ts:161](../src/game/enemies/turn/adjacentAction.ts#L161) |
-| `resolveArmorRust` | 純粋 |  | `ArmorRust` | 公開 | [src/game/items/equipment/armorRust.ts:24](../src/game/items/equipment/armorRust.ts#L24) |
-| `resolveChaseOrBite` | 純粋 |  | `EnemyActionResult` | ファイル内 | [src/game/enemies/turn/action.ts:165](../src/game/enemies/turn/action.ts#L165) |
-| `resolveDragonFlame` | 純粋 |  | `{ readonly breathed: boolean; readonly progress: EnemyTurnProgress }` | 公開 | [src/game/enemies/abilities/dragonFlame.ts:160](../src/game/enemies/abilities/dragonFlame.ts#L160) |
-| `resolveEnemyAction` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/action.ts:78](../src/game/enemies/turn/action.ts#L78) |
-| `resolveEnemyAttack` | 純粋 |  | `EnemyAttackResult` | 公開 | [src/game/enemies/enemyAttack.ts:121](../src/game/enemies/enemyAttack.ts#L121) |
-| `resolveEnemyMovement` | 純粋 |  | `EnemyMovementResult` | 公開 | [src/game/enemies/turn/enemyMovement.ts:182](../src/game/enemies/turn/enemyMovement.ts#L182) |
-| `resolveEnemyTurnActions` | 純粋 |  | `EnemyTurnResult` | 公開 | [src/game/enemies/turn/enemySpeed.ts:42](../src/game/enemies/turn/enemySpeed.ts#L42) |
-| `resolveFleeingTheft` | 純粋 |  | `FleeingTheftResult` | 公開 | [src/game/enemies/abilities/enemyFlee.ts:85](../src/game/enemies/abilities/enemyFlee.ts#L85) |
-| `resolveFlytrapAttack` | 純粋 |  | `FlytrapAttackResult` | 公開 | [src/game/enemies/abilities/flytrapHold.ts:24](../src/game/enemies/abilities/flytrapHold.ts#L24) |
-| `resolveIceMonsterAttack` | 純粋 |  | `IceMonsterAttackResult` | 公開 | [src/game/enemies/abilities/iceMonsterFreeze.ts:27](../src/game/enemies/abilities/iceMonsterFreeze.ts#L27) |
-| `resolveIntendedAction` | 純粋 |  | `EnemyActionResult` | ファイル内 | [src/game/enemies/turn/action.ts:134](../src/game/enemies/turn/action.ts#L134) |
-| `resolvePoisonDrain` | 純粋 |  | `PoisonDrain` | 公開 | [src/game/combat/strength.ts:49](../src/game/combat/strength.ts#L49) |
-| `resolveVitalityDrain` | 純粋 |  | `VitalityDrainResult` | 公開 | [src/game/enemies/abilities/vitalityDrain.ts:61](../src/game/enemies/abilities/vitalityDrain.ts#L61) |
-
 ### `roll` (13)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -818,14 +814,6 @@
 | `hasInventorySpace` | 純粋 |  | `boolean` | ファイル内 | [src/bot/goals.ts:20](../src/bot/goals.ts#L20) |
 | `hasItemIdentity` | 純粋 |  | `kind is EquipmentItemKind \| WandKind` | 公開 | [src/game/events.ts:221](../src/game/events.ts#L221) |
 
-### `apply` (3)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `applyMedusaGaze` | 純粋 |  | `GazeResult` | 公開 | [src/game/enemies/abilities/medusaGaze.ts:26](../src/game/enemies/abilities/medusaGaze.ts#L26) |
-| `applyMove` | 純粋 |  | `MoveOutcome` | ファイル内 | [src/game/nextTurnState.ts:110](../src/game/nextTurnState.ts#L110) |
-| `applyXerocUnmasking` | 純粋 |  | `{ readonly state: GameState; readonly target: Enemy }` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:56](../src/game/enemies/abilities/xerocDisguise.ts#L56) |
-
 ### `create` (3)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -917,7 +905,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `move` | 純粋 |  | `EnemyTurnResult` | 内側(resolveEnemyTurnActions) | [src/game/enemies/turn/enemySpeed.ts:50](../src/game/enemies/turn/enemySpeed.ts#L50) |
+| `move` | 純粋 |  | `EnemyTurnResult` | 内側(deriveEnemyTurnResult) | [src/game/enemies/turn/enemySpeed.ts:50](../src/game/enemies/turn/enemySpeed.ts#L50) |
 | `moveAction` | 純粋 |  | `Action` | ファイル内 | [src/game/keymap.ts:4](../src/game/keymap.ts#L4) |
 
 ### `name` (2)
@@ -1022,7 +1010,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `act` | 純粋 |  | `EnemyActionResult` | 内側(resolveEnemyTurnActions) | [src/game/enemies/turn/enemySpeed.ts:48](../src/game/enemies/turn/enemySpeed.ts#L48) |
+| `act` | 純粋 |  | `EnemyActionResult` | 内側(deriveEnemyTurnResult) | [src/game/enemies/turn/enemySpeed.ts:48](../src/game/enemies/turn/enemySpeed.ts#L48) |
 
 ### `always` (1)
 
@@ -1304,7 +1292,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `mergeXerocUnmasking` | 純粋 |  | `{ readonly progress: EnemyTurnProgress; readonly unmasked: boolean }` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:91](../src/game/enemies/abilities/xerocDisguise.ts#L91) |
+| `mergeXerocUnmasking` | 純粋 |  | `{ readonly progress: EnemyTurnProgress; readonly unmasked: boolean }` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:97](../src/game/enemies/abilities/xerocDisguise.ts#L97) |
 
 ### `mysterious` (1)
 

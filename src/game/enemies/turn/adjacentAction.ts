@@ -3,10 +3,10 @@ import { calculateEnemyHitChancePercent } from "../../combat/hitChance.ts";
 import type { EnemyKind, GameEvent } from "../../events.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import { nameEnemy } from "../../vision.ts";
-import { resolveFleeingTheft } from "../abilities/enemyFlee.ts";
-import { resolveFlytrapAttack } from "../abilities/flytrapHold.ts";
-import { resolveIceMonsterAttack } from "../abilities/iceMonsterFreeze.ts";
-import { resolveEnemyAttack } from "../enemyAttack.ts";
+import { deriveFleeingTheftResult } from "../abilities/enemyFlee.ts";
+import { deriveFlytrapAttackResult } from "../abilities/flytrapHold.ts";
+import { deriveIceMonsterAttackResult } from "../abilities/iceMonsterFreeze.ts";
+import { deriveEnemyAttackResult } from "../enemyAttack.ts";
 import type {
 	EnemyActionResult,
 	EnemyActor,
@@ -42,7 +42,7 @@ const stealAndFlee: AdjacentAction = (state, enemy, actor, progress) => {
 	if (!attacked.landed || attacked.progress.died) {
 		return attacked;
 	}
-	const { event, ...stolen } = resolveFleeingTheft(
+	const { event, ...stolen } = deriveFleeingTheftResult(
 		enemy.kind,
 		attacked.progress.rng,
 		attacked.progress.goldCollected,
@@ -72,7 +72,7 @@ const SPECIAL_ADJACENT_ACTIONS: Readonly<
 	nymph: stealAndFlee,
 	/* tightens its hold instead of rolling dice — flytrapHold.ts */
 	"venus-flytrap": (state, enemy, actor, progress) => {
-		const { events, ...squeezed } = resolveFlytrapAttack(
+		const { events, ...squeezed } = deriveFlytrapAttackResult(
 			progress.flytrapHoldDamage,
 			progress.playerHp,
 			calculateEnemyHitChancePercent(
@@ -93,7 +93,7 @@ const SPECIAL_ADJACENT_ACTIONS: Readonly<
 	},
 	/* freezes instead of dealing damage — iceMonsterFreeze.ts */
 	"ice-monster": (state, enemy, actor, progress) => {
-		const { events, ...frozen } = resolveIceMonsterAttack(
+		const { events, ...frozen } = deriveIceMonsterAttackResult(
 			progress.playerParalyzedTurnsRemaining,
 			calculateEnemyHitChancePercent(
 				enemy.kind,
@@ -131,7 +131,7 @@ const attackWithDice = (
 	actor: EnemyActor,
 	progress: EnemyTurnProgress,
 ): EnemyActionResult & { readonly landed: boolean } => {
-	const hit = resolveEnemyAttack(enemy, actor.hp, {
+	const hit = deriveEnemyAttackResult(enemy, actor.hp, {
 		playerHp: progress.playerHp,
 		playerMaxHp: progress.playerMaxHp,
 		playerStrength: progress.playerStrength,
@@ -158,7 +158,7 @@ const attackWithDice = (
  * the player has been attacked — original Rogue's attack() ends the quiet
  * that natural healing waits for, even for a theft or a miss.
  */
-export const resolveAdjacentAction = (
+export const deriveAdjacentActionResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,

@@ -3,10 +3,10 @@ import {
 	BEAR_TRAP_STUCK_TURNS,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
 } from "../balance.ts";
-import { isStrengthSustained, resolvePoisonDrain } from "../combat/strength.ts";
+import { derivePoisonDrain, isStrengthSustained } from "../combat/strength.ts";
 import { deriveStateWithEvents, type TrapKind } from "../events.ts";
 import { deriveDescentState } from "../floor/transitions.ts";
-import { resolveArmorRust } from "../items/equipment/armorRust.ts";
+import { deriveArmorRust } from "../items/equipment/armorRust.ts";
 import type { GameState, Item } from "../state.ts";
 import { deriveRandomTeleportState } from "../teleport.ts";
 
@@ -46,9 +46,9 @@ const deriveMissedArrowDropState = (state: GameState): GameState => {
  * (rollTrapDamage) — applied only while still "playing". A lookup table
  * rather than an if-chain (functional-style.md).
  */
-/** A dart that hit: its poison may drain a point of strength (resolvePoisonDrain). */
+/** A dart that hit: its poison may drain a point of strength (derivePoisonDrain). */
 const deriveDartPoisonState = (state: GameState): GameState => {
-	const drain = resolvePoisonDrain(
+	const drain = derivePoisonDrain(
 		state.playerStrength,
 		state.playerLevel,
 		state.rng,
@@ -88,7 +88,7 @@ export const TRAP_SIDE_EFFECTS: Readonly<
 		playerRunFlag: false,
 	}),
 	rust: (state) => {
-		const rust = resolveArmorRust(state.inventory);
+		const rust = deriveArmorRust(state.inventory);
 		return rust.event === undefined
 			? state
 			: deriveStateWithEvents({ ...state, inventory: rust.inventory }, [

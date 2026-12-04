@@ -21,7 +21,7 @@ export interface ArmorRust {
  * otherwise the armor loses a point (defenseBonus - 1) and armor-rusted is
  * logged.
  */
-export const resolveArmorRust = (inventory: readonly HeldItem[]): ArmorRust => {
+export const deriveArmorRust = (inventory: readonly HeldItem[]): ArmorRust => {
 	const equippedArmor = findEquippedArmor(inventory);
 	if (
 		equippedArmor === undefined ||

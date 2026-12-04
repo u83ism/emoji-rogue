@@ -82,7 +82,7 @@ const rollGoldPileAmount = (
  * original Rogue's attack(). The caller has already landed the hit
  * (adjacentAction.ts).
  */
-export const resolveFleeingTheft = (
+export const deriveFleeingTheftResult = (
 	kind: "thief" | "nymph",
 	rng: RngState,
 	goldCollected: number,

@@ -646,7 +646,7 @@ export type GameEvent =
 			readonly payload: { readonly amount: number };
 	  }
 	| {
-			/** A rust attempt the worn armor's protection (the protect-armor scroll) blocked — armorRust.ts's resolveArmorRust. */
+			/** A rust attempt the worn armor's protection (the protect-armor scroll) blocked — armorRust.ts's deriveArmorRust. */
 			readonly type: "armor-rust-blocked";
 			readonly payload: Record<string, never>;
 	  }
@@ -678,7 +678,7 @@ export type GameEvent =
 			readonly payload: { readonly target: EnemyName };
 	  }
 	| {
-			/** Drinking a confusion potion — see deriveStatusCountdownTicksState and applyMove. */
+			/** Drinking a confusion potion — see deriveStatusCountdownTicksState and deriveMoveOutcome. */
 			readonly type: "player-confused";
 			readonly payload: { readonly turns: number };
 	  }
@@ -915,7 +915,7 @@ export type GameEvent =
 			readonly payload: { readonly turns: number };
 	  }
 	| {
-			/** A poisoned wound (a dart trap's dart, a scorpion's sting) costing strength — see strength.ts's resolvePoisonDrain. */
+			/** A poisoned wound (a dart trap's dart, a scorpion's sting) costing strength — see strength.ts's derivePoisonDrain. */
 			readonly type: "player-strength-drained";
 			readonly payload: { readonly strengthLost: number };
 	  }
@@ -930,7 +930,7 @@ export type GameEvent =
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** An attempt to move away from an adjacent, awake venus-flytrap — the turn is still spent struggling. See nextTurnState.ts's applyMove. */
+			/** An attempt to move away from an adjacent, awake venus-flytrap — the turn is still spent struggling. See nextTurnState.ts's deriveMoveOutcome. */
 			readonly type: "player-held";
 			readonly payload: { readonly by: EnemyKind };
 	  }

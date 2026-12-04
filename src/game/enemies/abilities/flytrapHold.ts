@@ -4,7 +4,7 @@ import { rollToHit } from "../../combat/damage.ts";
 import type { GameEvent } from "../../events.ts";
 import type { Enemy, Position } from "../../state.ts";
 
-/** What one turn of a venus-flytrap's hold changes — see resolveFlytrapAttack. */
+/** What one turn of a venus-flytrap's hold changes — see deriveFlytrapAttackResult. */
 export interface FlytrapAttackResult {
 	readonly playerHp: number;
 	readonly flytrapHoldDamage: number;
@@ -21,7 +21,7 @@ export interface FlytrapAttackResult {
  * and a miss still squeezes for whatever the hold has built up. A miss
  * before the first bite is an ordinary miss.
  */
-export const resolveFlytrapAttack = (
+export const deriveFlytrapAttackResult = (
 	holdDamage: number,
 	playerHp: number,
 	hitChancePercent: number,

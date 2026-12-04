@@ -58,7 +58,7 @@ const drainLevel = (
  * of VITALITY_DRAIN_DICE. HP never drops below 1 from this; max HP reaching
  * 0 kills. A failed chance roll changes nothing but the rng.
  */
-export const resolveVitalityDrain = (
+export const deriveVitalityDrainResult = (
 	kind: VitalityDrainerKind,
 	target: VitalityDrainTarget,
 ): VitalityDrainResult => {

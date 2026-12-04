@@ -31,7 +31,7 @@ export const calculateStrengthHitBonus = (strength: number): number =>
 export const calculateStrengthDamageBonus = (strength: number): number =>
 	at(STRENGTH_DAMAGE_BONUS, strength);
 
-/** What a poisoned wound did to strength — see resolvePoisonDrain. */
+/** What a poisoned wound did to strength — see derivePoisonDrain. */
 export interface PoisonDrain {
 	readonly playerStrength: number;
 	/** 0 when the save was passed or strength was already at STRENGTH_MIN. */
@@ -46,7 +46,7 @@ export interface PoisonDrain {
  * — original Rogue's `if (!save(VS_POISON)) chg_str(-1)`. The maximum is
  * untouched, as for every drain. Consumes one rng step either way.
  */
-export const resolvePoisonDrain = (
+export const derivePoisonDrain = (
 	playerStrength: number,
 	playerLevel: number,
 	rng: RngState,

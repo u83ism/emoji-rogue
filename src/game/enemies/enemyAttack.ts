@@ -1,12 +1,12 @@
 import type { RngState } from "../../rng.ts";
 import { rollDamageDice, rollToHit } from "../combat/damage.ts";
 import { calculateEnemyHitChancePercent } from "../combat/hitChance.ts";
-import { isStrengthSustained, resolvePoisonDrain } from "../combat/strength.ts";
+import { derivePoisonDrain, isStrengthSustained } from "../combat/strength.ts";
 import type { EnemyKind, EnemyName, GameEvent } from "../events.ts";
-import { resolveArmorRust } from "../items/equipment/armorRust.ts";
+import { deriveArmorRust } from "../items/equipment/armorRust.ts";
 import type { Enemy, HeldItem } from "../state.ts";
 import {
-	resolveVitalityDrain,
+	deriveVitalityDrainResult,
 	type VitalityDrainerKind,
 } from "./abilities/vitalityDrain.ts";
 import { ENEMY_STATS } from "./enemyStats.ts";
@@ -52,7 +52,7 @@ const withEvent = (hit: OnHit, event: GameEvent | undefined): OnHit =>
 	event === undefined ? hit : { ...hit, events: [...hit.events, event] };
 
 const drainVitality = (kind: VitalityDrainerKind, hit: OnHit): OnHit => {
-	const drain = resolveVitalityDrain(kind, hit.target);
+	const drain = deriveVitalityDrainResult(kind, hit.target);
 	return {
 		...hit,
 		target: { ...hit.target, ...drain.target },
@@ -69,7 +69,7 @@ const drainVitality = (kind: VitalityDrainerKind, hit: OnHit): OnHit => {
 const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
 	/* rusts the worn armor — or logs that its protection blocked the rust */
 	aquator: (_enemy, hit) => {
-		const rust = resolveArmorRust(hit.target.inventory);
+		const rust = deriveArmorRust(hit.target.inventory);
 		return withEvent(
 			{ ...hit, target: { ...hit.target, inventory: rust.inventory } },
 			rust.event,
@@ -79,9 +79,9 @@ const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
 	vampire: (_enemy, hit) => drainVitality("vampire", hit),
 	/* sometimes takes a level and max HP for good — vitalityDrain.ts */
 	wraith: (_enemy, hit) => drainVitality("wraith", hit),
-	/* original Rogue's rattlesnake: a poisoned sting — strength.ts's resolvePoisonDrain */
+	/* original Rogue's rattlesnake: a poisoned sting — strength.ts's derivePoisonDrain */
 	scorpion: (_enemy, hit) => {
-		const drain = resolvePoisonDrain(
+		const drain = derivePoisonDrain(
 			hit.target.playerStrength,
 			hit.target.playerLevel,
 			hit.target.rng,
@@ -118,7 +118,7 @@ const ON_HIT_EFFECTS: Readonly<Partial<Record<EnemyKind, OnHitEffect>>> = {
  * `landed` (adjacentAction.ts); the venus-flytrap and the ice monster
  * never come here — their turn next to the player is their own.
  */
-export const resolveEnemyAttack = (
+export const deriveEnemyAttackResult = (
 	enemy: Enemy,
 	enemyHp: number,
 	target: AttackTarget,

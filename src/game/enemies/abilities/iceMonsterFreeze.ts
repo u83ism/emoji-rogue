@@ -7,7 +7,7 @@ import {
 import { rollToHit } from "../../combat/damage.ts";
 import type { GameEvent } from "../../events.ts";
 
-/** What one ice monster attack changes — see resolveIceMonsterAttack. */
+/** What one ice monster attack changes — see deriveIceMonsterAttackResult. */
 export interface IceMonsterAttackResult {
 	readonly paralyzedTurnsRemaining: number;
 	readonly rng: RngState;
@@ -24,7 +24,7 @@ export interface IceMonsterAttackResult {
  * starts a freeze is logged (player-frozen); a hit on an already frozen
  * player and a miss are silent, as in the original.
  */
-export const resolveIceMonsterAttack = (
+export const deriveIceMonsterAttackResult = (
 	paralyzedTurnsRemaining: number,
 	hitChancePercent: number,
 	rng: RngState,

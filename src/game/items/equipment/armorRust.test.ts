@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HeldItem } from "../../state.ts";
-import { resolveArmorRust } from "./armorRust.ts";
+import { deriveArmorRust } from "./armorRust.ts";
 import { calculatePlayerDefense } from "./equipmentStats.ts";
 
 describe("items/equipment/armorRust", () => {
@@ -22,7 +22,7 @@ describe("items/equipment/armorRust", () => {
 				cursed: false,
 			},
 		];
-		const rust = resolveArmorRust(inventory);
+		const rust = deriveArmorRust(inventory);
 		expect(rust.inventory).toBe(inventory);
 		expect(rust.event).toEqual({ type: "armor-rust-blocked", payload: {} });
 	});
@@ -40,11 +40,11 @@ describe("items/equipment/armorRust", () => {
 			},
 		];
 		const rusted = (inventory: readonly HeldItem[]): number =>
-			calculatePlayerDefense(resolveArmorRust(inventory).inventory);
+			calculatePlayerDefense(deriveArmorRust(inventory).inventory);
 		/* ring mail is armor class 7, i.e. 3 points of defense before its own bonus */
 		expect(rusted(armorWith(2))).toBe(4);
 		expect(rusted(armorWith(0))).toBe(2);
-		expect(resolveArmorRust(armorWith(0)).event).toEqual({
+		expect(deriveArmorRust(armorWith(0)).event).toEqual({
 			type: "armor-rusted",
 			payload: { amount: 1 },
 		});
@@ -52,13 +52,13 @@ describe("items/equipment/armorRust", () => {
 		expect(rusted(armorWith(-1))).toBe(1);
 		/* ...and no further, silently */
 		expect(rusted(armorWith(-2))).toBe(1);
-		expect(resolveArmorRust(armorWith(-2)).event).toBeUndefined();
+		expect(deriveArmorRust(armorWith(-2)).event).toBeUndefined();
 
 		const leather = armorWith(0).map((armor) => ({
 			...armor,
 			armorKind: "leather-armor" as const,
 		}));
-		expect(resolveArmorRust(leather)).toEqual({
+		expect(deriveArmorRust(leather)).toEqual({
 			inventory: leather,
 			event: undefined,
 		});
@@ -76,7 +76,7 @@ describe("items/equipment/armorRust", () => {
 				rustProtected: true,
 			},
 		];
-		expect(resolveArmorRust(protectedArmor)).toEqual({
+		expect(deriveArmorRust(protectedArmor)).toEqual({
 			inventory: protectedArmor,
 			event: { type: "armor-rust-blocked", payload: {} },
 		});

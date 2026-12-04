@@ -1,4 +1,4 @@
-/* file-size-exception: リデューサ本体(applyMove/deriveTurnEndTicksState/deriveItemActionState/deriveNextTurnState)の一体性を優先(2026-07-19裁可) */
+/* file-size-exception: リデューサ本体(deriveMoveOutcome/deriveTurnEndTicksState/deriveItemActionState/deriveNextTurnState)の一体性を優先(2026-07-19裁可) */
 import { stepUniform } from "../rng.ts";
 import { derivePlayerAttackState, isAdjacent } from "./combat/combat.ts";
 import { canStepBetween, DIRECTION_VECTORS } from "./directions.ts";
@@ -107,7 +107,10 @@ const pickConfusedStep = (
  * random tile — and when that is no good the player stays put, the turn not
  * spent but the rolls are (the returned state carries the new rng).
  */
-const applyMove = (state: GameState, direction: Direction): MoveOutcome => {
+const deriveMoveOutcome = (
+	state: GameState,
+	direction: Direction,
+): MoveOutcome => {
 	let stateWithRng = state;
 	let confusedTarget: Position | undefined;
 	if (state.confusedTurnsRemaining > 0) {
@@ -316,7 +319,7 @@ const deriveActionState = (state: GameState, action: Action): GameState => {
 					]),
 				});
 			}
-			const moved = applyMove(state, action.payload.direction);
+			const moved = deriveMoveOutcome(state, action.payload.direction);
 			if (!moved.spent) {
 				return moved.state; /* a bump into rock spends no turn */
 			}

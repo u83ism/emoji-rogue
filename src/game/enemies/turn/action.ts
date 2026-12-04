@@ -2,12 +2,12 @@ import { type RngState, stepUniform } from "../../../rng.ts";
 import { isWithinReach } from "../../directions.ts";
 import type { EnemyName, GameEvent } from "../../events.ts";
 import type { Enemy, GameState, HeldItem, Position } from "../../state.ts";
-import { resolveDragonFlame } from "../abilities/dragonFlame.ts";
-import { resolveAdjacentAction } from "./adjacentAction.ts";
+import { deriveDragonFlameResult } from "../abilities/dragonFlame.ts";
+import { deriveAdjacentActionResult } from "./adjacentAction.ts";
 import { ERRATIC_MOVE_CHANCE_PERCENT } from "./enemyFlight.ts";
 import {
+	deriveEnemyMovementResult,
 	isScareTile,
-	resolveEnemyMovement,
 	stepChase,
 	stepWandering,
 } from "./enemyMovement.ts";
@@ -71,11 +71,11 @@ export interface EnemyActionResult {
  * Adjacent to the player it acts in place (adjacentAction.ts: an attack,
  * or a kind's own special — stealing, the flytrap's hold, the ice monster's
  * freeze). Otherwise it moves or does its kind's ranged thing
- * (enemyMovement.ts's resolveEnemyMovement). `enemy` is the enemy as it
+ * (enemyMovement.ts's deriveEnemyMovementResult). `enemy` is the enemy as it
  * started the turn; `actor` is where it stands and what HP it has now.
  * `occupied` is the other enemies' tiles.
  */
-export const resolveEnemyAction = (
+export const deriveEnemyActionResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
@@ -106,11 +106,11 @@ export const resolveEnemyAction = (
 	}
 	const erraticChancePercent = ERRATIC_MOVE_CHANCE_PERCENT[enemy.kind];
 	if (erraticChancePercent === undefined) {
-		return resolveIntendedAction(state, enemy, actor, progress, occupied);
+		return deriveIntendedActionResult(state, enemy, actor, progress, occupied);
 	}
 	const erraticRoll = stepUniform(progress.rng);
 	if (erraticRoll.value >= erraticChancePercent / 100) {
-		return resolveIntendedAction(
+		return deriveIntendedActionResult(
 			state,
 			enemy,
 			actor,
@@ -130,8 +130,8 @@ export const resolveEnemyAction = (
 	};
 };
 
-/** What the enemy does when it is not lurching about at random — see resolveEnemyAction. */
-const resolveIntendedAction = (
+/** What the enemy does when it is not lurching about at random — see deriveEnemyActionResult. */
+const deriveIntendedActionResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
@@ -152,17 +152,23 @@ const resolveIntendedAction = (
 		};
 	}
 	if (enemy.kind === "dragon" && !enemy.cancelled) {
-		const flame = resolveDragonFlame(state, actor.position, progress);
+		const flame = deriveDragonFlameResult(state, actor.position, progress);
 		if (flame.breathed) {
 			return { actor, progress: flame.progress };
 		}
-		return resolveChaseOrBite(state, enemy, actor, flame.progress, occupied);
+		return deriveChaseOrBiteResult(
+			state,
+			enemy,
+			actor,
+			flame.progress,
+			occupied,
+		);
 	}
-	return resolveChaseOrBite(state, enemy, actor, progress, occupied);
+	return deriveChaseOrBiteResult(state, enemy, actor, progress, occupied);
 };
 
 /** Chase the player while out of reach, else act next to them. */
-const resolveChaseOrBite = (
+const deriveChaseOrBiteResult = (
 	state: GameState,
 	enemy: Enemy,
 	actor: EnemyActor,
@@ -172,7 +178,7 @@ const resolveChaseOrBite = (
 	/* standing on a scare monster scroll, the player cannot be attacked */
 	const scared = isScareTile(state, state.player.x, state.player.y);
 	if (scared || !isWithinReach(state.terrain, actor.position, state.player)) {
-		const movement = resolveEnemyMovement(
+		const movement = deriveEnemyMovementResult(
 			state,
 			enemy,
 			actor.position,
@@ -184,5 +190,5 @@ const resolveChaseOrBite = (
 			progress: { ...progress, rng: movement.rng },
 		};
 	}
-	return resolveAdjacentAction(state, enemy, actor, progress);
+	return deriveAdjacentActionResult(state, enemy, actor, progress);
 };

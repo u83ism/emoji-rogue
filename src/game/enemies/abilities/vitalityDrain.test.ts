@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type RngState, seedToState, stepUniform } from "../../../rng.ts";
 import {
-	resolveVitalityDrain,
+	deriveVitalityDrainResult,
 	type VitalityDrainerKind,
 	type VitalityDrainTarget,
 } from "./vitalityDrain.ts";
@@ -25,7 +25,8 @@ const findChanceRng = (
 	let current = seedToState(1);
 	for (let attempt = 0; attempt < 5000; attempt++) {
 		const drained =
-			resolveVitalityDrain(kind, target({ rng: current })).events.length > 0;
+			deriveVitalityDrainResult(kind, target({ rng: current })).events.length >
+			0;
 		if (drained === wanted) {
 			return current;
 		}
@@ -34,10 +35,10 @@ const findChanceRng = (
 	throw new Error("no rng state in the first 5000 satisfies the test");
 };
 
-describe("resolveVitalityDrain", () => {
+describe("deriveVitalityDrainResult", () => {
 	it("a missed chance roll changes nothing but the rng", () => {
 		const rng = findChanceRng("vampire", false);
-		const result = resolveVitalityDrain("vampire", target({ rng }));
+		const result = deriveVitalityDrainResult("vampire", target({ rng }));
 		expect(result.events).toEqual([]);
 		expect(result.died).toBe(false);
 		expect({ ...result.target, rng }).toEqual(target({ rng }));
@@ -45,7 +46,7 @@ describe("resolveVitalityDrain", () => {
 
 	it("a vampire drains 1d3 from both max HP and HP, and never a level", () => {
 		const rng = findChanceRng("vampire", true);
-		const result = resolveVitalityDrain("vampire", target({ rng }));
+		const result = deriveVitalityDrainResult("vampire", target({ rng }));
 		const [event] = result.events;
 		if (event?.type !== "player-drained") {
 			throw new Error("expected player-drained");
@@ -61,7 +62,7 @@ describe("resolveVitalityDrain", () => {
 
 	it("a wraith takes a level, leaving experience one past the lost level's threshold", () => {
 		const rng = findChanceRng("wraith", true);
-		const result = resolveVitalityDrain("wraith", target({ rng }));
+		const result = deriveVitalityDrainResult("wraith", target({ rng }));
 		expect(result.target.playerLevel).toBe(3);
 		/* LEVEL_EXPERIENCE_THRESHOLDS[2] = 40 is what reaching level 4 took */
 		expect(result.target.playerExperience).toBe(41);
@@ -74,7 +75,7 @@ describe("resolveVitalityDrain", () => {
 
 	it("a wraith at level 1 keeps level 1 but loses all its experience", () => {
 		const rng = findChanceRng("wraith", true);
-		const result = resolveVitalityDrain(
+		const result = deriveVitalityDrainResult(
 			"wraith",
 			target({ rng, playerLevel: 1, playerExperience: 5 }),
 		);
@@ -87,7 +88,7 @@ describe("resolveVitalityDrain", () => {
 
 	it("a wraith kills a player with no experience left", () => {
 		const rng = findChanceRng("wraith", true);
-		const result = resolveVitalityDrain(
+		const result = deriveVitalityDrainResult(
 			"wraith",
 			target({ rng, playerLevel: 1, playerExperience: 0 }),
 		);
@@ -96,13 +97,13 @@ describe("resolveVitalityDrain", () => {
 
 	it("HP never drops below 1 from a drain, but max HP reaching 0 kills", () => {
 		const rng = findChanceRng("vampire", true);
-		const survived = resolveVitalityDrain(
+		const survived = deriveVitalityDrainResult(
 			"vampire",
 			target({ rng, playerHp: 1, playerMaxHp: 30 }),
 		);
 		expect(survived.target.playerHp).toBe(1);
 		expect(survived.died).toBe(false);
-		const killed = resolveVitalityDrain(
+		const killed = deriveVitalityDrainResult(
 			"vampire",
 			target({ rng, playerHp: 1, playerMaxHp: 1 }),
 		);

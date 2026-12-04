@@ -4,7 +4,7 @@ import { seedToState } from "../../../rng.ts";
 import { buildDungeonGameState } from "../../initialState.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import type { EnemyActor, EnemyTurnProgress } from "./action.ts";
-import { resolveAdjacentAction, withEvents } from "./adjacentAction.ts";
+import { deriveAdjacentActionResult, withEvents } from "./adjacentAction.ts";
 
 const state: GameState = {
 	...buildDungeonGameState(80, 24, 3),
@@ -48,7 +48,7 @@ const actorOf = (enemy: Enemy): EnemyActor => ({
 });
 const actAs = (kind: Enemy["kind"], seed: number, cancelled = false) => {
 	const enemy = enemyOf(kind, cancelled);
-	return resolveAdjacentAction(
+	return deriveAdjacentActionResult(
 		state,
 		enemy,
 		actorOf(enemy),
@@ -75,7 +75,7 @@ describe("withEvents", () => {
 	});
 });
 
-describe("resolveAdjacentAction", () => {
+describe("deriveAdjacentActionResult", () => {
 	it("always counts as attacking the player, hit or miss", () => {
 		for (const seed of SEEDS.slice(0, 5)) {
 			expect(actAs("orc", seed).progress.playerAttacked).toBe(true);

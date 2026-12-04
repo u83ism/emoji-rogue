@@ -11,21 +11,21 @@ import {
 } from "./abilities/xerocDisguise.ts";
 import { deriveEnemyPickupsState, findItemGoal } from "./enemyPack.ts";
 import type { EnemyTurnProgress, FlameStrike } from "./turn/action.ts";
-import { resolveEnemyTurnActions } from "./turn/enemySpeed.ts";
+import { deriveEnemyTurnResult } from "./turn/enemySpeed.ts";
 
 /**
  * One turn for every enemy, in array order. A sleeping enemy does nothing —
  * what wakes one is wakeMonster.ts (and attacks, wands, scrolls). An awake
  * one takes one action per turn —
  * what that action is (attack, steal and flee, chase, wander, a kind's own
- * special case) lives in action.ts's resolveEnemyAction. The flying kinds
+ * special case) lives in action.ts's deriveEnemyActionResult. The flying kinds
  * (bat, kestrel, griffin) take a second action while they are still away
  * from the player after the first, and from HASTED_ENEMY_FLOOR down every
  * monster acts twice per move, a slowed one every other move (enemySpeed.ts).
  * A held enemy (hold monster scroll) does nothing at all. No kind heals itself between hits: original Rogue's
  * ISREGEN flag (griffin, troll, vampire) only feeds the player-side status
  * display, never an enemy heal. The player's HP reaching zero ends the run; the enemies
- * after that one still take their turn, but resolveEnemyAction's attack
+ * after that one still take their turn, but deriveEnemyActionResult's attack
  * path stops rolling against a dead player.
  */
 export const deriveEnemyTurnState = (state: GameState): GameState => {
@@ -83,7 +83,7 @@ export const deriveEnemyTurnState = (state: GameState): GameState => {
 			keep(enemy, enemy);
 			continue;
 		}
-		const result = resolveEnemyTurnActions(
+		const result = deriveEnemyTurnResult(
 			state,
 			enemy,
 			{ ...progress, playerAttacked: false },

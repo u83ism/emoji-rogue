@@ -3,7 +3,7 @@ import type { EnemyKind } from "../events.ts";
 import { hasEquippedRing } from "../items/rings/rings.ts";
 import type { Enemy, GameState } from "../state.ts";
 import { findPlayerRoom, findRoomAt } from "../vision.ts";
-import { applyMedusaGaze } from "./abilities/medusaGaze.ts";
+import { deriveMedusaGazeResult } from "./abilities/medusaGaze.ts";
 
 /**
  * Original Rogue's ISMEAN flag per kind: a mean monster may start chasing
@@ -102,7 +102,7 @@ const deriveWakeRollsState = (
 		let current = enemy;
 		for (let i = 0; i < calls; i++) {
 			const woken = rollWake(current, running.rng, quiet);
-			const gazed = applyMedusaGaze(
+			const gazed = deriveMedusaGazeResult(
 				woken.rng === running.rng ? running : { ...running, rng: woken.rng },
 				guardGold(running, woken.enemy, current),
 			);

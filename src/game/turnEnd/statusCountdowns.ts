@@ -14,7 +14,7 @@ import type { GameState } from "../state.ts";
 /**
  * Every timed status whose whole per-turn behavior is "count down by one,
  * log a faded event the turn it reaches 0". What each status actually does
- * while positive lives with whatever reads its field (applyMove for
+ * while positive lives with whatever reads its field (deriveMoveOutcome for
  * confusion, deriveTrapTriggerState for levitation, vision.ts's resolveViewRadius
  * for blindness, deriveNextTurnState for paralysis, frame.ts for detect monsters
  * and hallucination) — none of that is here.

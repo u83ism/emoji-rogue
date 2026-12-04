@@ -2,7 +2,7 @@ import { deriveEnemyHitState } from "../combat/combat.ts";
 import { rollDamageDice, rollToHit } from "../combat/damage.ts";
 import { calculateThrowHitChancePercent } from "../combat/hitChance.ts";
 import { DIRECTION_VECTORS } from "../directions.ts";
-import { applyXerocUnmasking } from "../enemies/abilities/xerocDisguise.ts";
+import { deriveXerocUnmaskingResult } from "../enemies/abilities/xerocDisguise.ts";
 import type { Direction, Enemy, GameState, Position } from "../state.ts";
 import { nameEnemy } from "../vision.ts";
 import { WEAPON_STATS } from "./equipment/equipmentKinds.ts";
@@ -109,7 +109,10 @@ export const deriveThrowItemState = (
 		);
 	}
 	/* fight() unmasks a xeroc, then rolls as usual for a thrown weapon */
-	const { state: thrown, target } = applyXerocUnmasking(launched, sighted);
+	const { state: thrown, target } = deriveXerocUnmaskingResult(
+		launched,
+		sighted,
+	);
 	const hitRoll = rollToHit(
 		state.rng,
 		calculateThrowHitChancePercent(state, target.kind, hitBonus),

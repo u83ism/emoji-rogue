@@ -47,16 +47,22 @@ export const removeDisguise = (enemy: Enemy): Enemy => {
 	return revealed;
 };
 
+/** The state after a xeroc is unmasked, and the target as it stands in it (deriveXerocUnmaskingResult). */
+export interface XerocUnmaskingResult {
+	readonly state: GameState;
+	readonly target: Enemy;
+}
+
 /**
  * The player swinging at or throwing at a disguised xeroc, as original
  * Rogue's fight(): before any roll, the xeroc wakes (runto()) and, unless
  * the player is blind, its disguise drops with xeroc-revealed ("wait!
  * That's a xeroc!"). Returns the state and the target as it stands in it.
  */
-export const applyXerocUnmasking = (
+export const deriveXerocUnmaskingResult = (
 	state: GameState,
 	target: Enemy,
-): { readonly state: GameState; readonly target: Enemy } => {
+): XerocUnmaskingResult => {
 	if (!isXerocUnmasked(state, target)) {
 		return { state, target };
 	}

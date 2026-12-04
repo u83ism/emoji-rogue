@@ -1,9 +1,9 @@
 import type { Enemy, EnemySpeed, GameState } from "../../state.ts";
 import {
+	deriveEnemyActionResult,
 	type EnemyActionResult,
 	type EnemyActor,
 	type EnemyTurnProgress,
-	resolveEnemyAction,
 } from "./action.ts";
 import { canFlyAgain } from "./enemyFlight.ts";
 
@@ -37,16 +37,16 @@ export interface EnemyTurnResult extends EnemyActionResult {
  * — which for a slowed flier flips its turn back, so it ends up acting
  * every turn while far away, as in the original. The turn stops early
  * once the enemy flees or the player dies. See action.ts's
- * resolveEnemyAction for what one action is.
+ * deriveEnemyActionResult for what one action is.
  */
-export const resolveEnemyTurnActions = (
+export const deriveEnemyTurnResult = (
 	state: GameState,
 	enemy: Enemy,
 	progress: EnemyTurnProgress,
 	occupied: ReadonlySet<string>,
 ): EnemyTurnResult => {
 	const act = (from: EnemyActionResult): EnemyActionResult =>
-		resolveEnemyAction(state, enemy, from.actor, from.progress, occupied);
+		deriveEnemyActionResult(state, enemy, from.actor, from.progress, occupied);
 	const move = (from: EnemyTurnResult): EnemyTurnResult => {
 		const first = from.speed === "slowed-resting" ? from : act(from);
 		const second =

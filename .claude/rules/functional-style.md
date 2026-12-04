@@ -63,7 +63,11 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
   class instances.
 - Branching over a union's members (item kinds, enemy kinds, event types) must be either a per-kind lookup
   table (`Readonly<Record<Kind, Value>>` — see `balance.ts`'s `ENEMY_MAX_HP` idiom) or an exhaustive
-  `switch` the compiler checks (no `default`; end a non-returning switch with `kind satisfies never`).
+  `switch` the compiler checks. No `default` that takes in the remaining members: a switch that returns a
+  value needs none (a missing case is already a type error), and a non-returning one checks with
+  `default: kind satisfies never;` — the only `default` allowed. Put after the switch instead, the check
+  fails even when every case is handled: each `break` leaves with its own member, so the type is not
+  narrowed to `never` there (checked with `tsc --strict`, 2026-12-05).
   `if`-chains over a union are forbidden past ~3 branches: they carry no exhaustiveness check, so a newly
   added member silently falls into whatever the last branch does (the `applyUseItem` near-miss this rule
   exists to prevent — its trailing block silently treated any unhandled kind as a healing potion).

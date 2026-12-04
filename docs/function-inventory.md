@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット b7e988a 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 69f61a0 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全648個。純粋609・外側を書き換え4・副作用16・フック6・画面の状態3・副作用(間接)10。
+全647個。純粋608・外側を書き換え4・副作用16・フック6・画面の状態3・副作用(間接)10。
 
 ## 規約との食い違い(0)
 
@@ -35,7 +35,7 @@
 |---|---|---|
 | `derive` | 116 | 純粋116 |
 | `is` | 86 | 純粋86 |
-| `build` | 39 | 純粋39 |
+| `build` | 40 | 純粋40 |
 | `format` | 39 | 純粋39 |
 | `find` | 38 | 純粋38 |
 | `calculate` | 36 | 純粋36 |
@@ -54,11 +54,11 @@
 | `can` | 5 | 純粋5 |
 | `remove` | 5 | 純粋5 |
 | `use` | 5 | フック4・副作用1 |
-| `add` | 4 | 純粋4 |
 | `collect` | 4 | 純粋4 |
 | `decide` | 4 | 純粋4 |
 | `render` | 3 | 純粋3 |
 | `with` | 3 | 純粋3 |
+| `add` | 2 | 純粋2 |
 | `append` | 2 | 純粋2 |
 | `center` | 2 | 純粋2 |
 | `check` | 2 | 純粋2 |
@@ -358,7 +358,7 @@
 | `isWornRing` | 純粋 |  | `item is RingItem` | ファイル内 | [src/game/items/rings/rings.ts:15](../src/game/items/rings/rings.ts#L15) |
 | `isXerocUnmasked` | 純粋 |  | `boolean` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:39](../src/game/enemies/abilities/xerocDisguise.ts#L39) |
 
-### `build` (39)
+### `build` (40)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -390,6 +390,7 @@
 | `buildRankingEntry` | 純粋 |  | `RankingEntry \| undefined` | 公開 | [src/shell/ranking/ranking.ts:52](../src/shell/ranking/ranking.ts#L52) |
 | `buildReplayFileContent` | 純粋 |  | `string` | 公開 | [src/game/format/replayFormat.ts:15](../src/game/format/replayFormat.ts#L15) |
 | `buildReplayGameState` | 純粋 |  | `GameState` | 公開 | [src/game/format/replay.ts:25](../src/game/format/replay.ts#L25) |
+| `buildRoomDoors` | 純粋 |  | `Readonly<Record<string, number>>` | 公開 | [src/game/floor/terrain/roomShape.ts:22](../src/game/floor/terrain/roomShape.ts#L22) |
 | `buildSaveFileContent` | 純粋 |  | `string` | 公開 | [src/game/format/saveFormat.ts:15](../src/game/format/saveFormat.ts#L15) |
 | `buildSectionPages` | 純粋 |  | `readonly CatalogPage[]` | ファイル内 | [src/shell/screens/textPages/catalogPages.ts:73](../src/shell/screens/textPages/catalogPages.ts#L73) |
 | `buildSetupScreen` | 純粋 |  | `Screen` | 公開 | [src/shell/screens/setupSteps.ts:43](../src/shell/screens/setupSteps.ts#L43) |
@@ -784,15 +785,6 @@
 | `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:36](../src/shell/screens/terminalFit.tsx#L36) |
 | `useFrameCount` | 副作用 | 外部: clearInterval | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:45](../src/shell/screens/titleScreen.tsx#L45) |
 
-### `add` (4)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `addDoor` | 純粋 |  | `void` | 公開 | [src/game/floor/terrain/roomShape.ts:19](../src/game/floor/terrain/roomShape.ts#L19) |
-| `addDoors` | 純粋 |  | `void` | 公開 | [src/game/floor/terrain/roomShape.ts:24](../src/game/floor/terrain/roomShape.ts#L24) |
-| `addStrength` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:71](../src/game/combat/strength.ts#L71) |
-| `addToInventory` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/inventory/inventory.ts:32](../src/game/items/inventory/inventory.ts#L32) |
-
 ### `collect` (4)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -826,6 +818,13 @@
 | `withEvents` | 純粋 |  | `T` | 公開 | [src/game/events.ts:980](../src/game/events.ts#L980) |
 | `withGoldGoal` | 純粋 |  | `Enemy` | ファイル内 | [src/game/enemies/wakeMonster.ts:75](../src/game/enemies/wakeMonster.ts#L75) |
 | `withIdentifiedKind` | 純粋 |  | `readonly ItemKind[]` | ファイル内 | [src/game/items/use.ts:14](../src/game/items/use.ts#L14) |
+
+### `add` (2)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `addStrength` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:71](../src/game/combat/strength.ts#L71) |
+| `addToInventory` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/inventory/inventory.ts:32](../src/game/items/inventory/inventory.ts#L32) |
 
 ### `append` (2)
 

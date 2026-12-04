@@ -3,7 +3,14 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { parseSync } from "oxc-parser";
-import { type AstNode, child, isNode, nameOf, walk } from "./ast.ts";
+import {
+	type AstNode,
+	bindingNames,
+	child,
+	isNode,
+	nameOf,
+	walk,
+} from "./ast.ts";
 
 const FUNCTION_TYPES = new Set([
 	"FunctionDeclaration",
@@ -31,6 +38,8 @@ export interface Found {
 	readonly returnType: string;
 	readonly functionNode: AstNode;
 	readonly worldImports: ReadonlySet<string>;
+	/** Names the file takes out of a hook's return value (`const { exit } = useApp()`). */
+	readonly hookBindings: ReadonlySet<string>;
 }
 
 export const findFunctions = (repo: string, file: string): Found[] => {
@@ -61,6 +70,22 @@ export const findFunctions = (repo: string, file: string): Found[] => {
 			});
 		}
 	}
+	const hookBindings = new Set<string>();
+	walk(program.body, (current) => {
+		const init = child(current, "init");
+		const callee =
+			init?.type === "CallExpression"
+				? nameOf(child(init, "callee"))
+				: undefined;
+		if (
+			current.type === "VariableDeclarator" &&
+			callee !== undefined &&
+			/^use[A-Z]/.test(callee)
+		) {
+			for (const name of bindingNames(child(current, "id")))
+				hookBindings.add(name);
+		}
+	});
 	const found: Found[] = [];
 	const visit = (node: unknown, owner: string | undefined): void => {
 		if (Array.isArray(node)) {
@@ -91,6 +116,7 @@ export const findFunctions = (repo: string, file: string): Found[] => {
 								.replace(/\s+/g, " "),
 				functionNode: named.functionNode,
 				worldImports,
+				hookBindings,
 			});
 			visit(named.functionNode.params, named.name);
 			visit(named.functionNode.body, named.name);

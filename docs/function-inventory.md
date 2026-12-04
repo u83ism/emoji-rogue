@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 5a865d1 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット f67a64b 時点。
 
 ## 判定の仕方
 
@@ -9,6 +9,7 @@
 | 副作用 | 本体で外の世界に触れる: `Math.random`・`Date.now`・`new Date()`・引数なしの`createRng()`・`node:fs`など・`process`・`console`・タイマー・`window`など |
 | 副作用(間接) | 自分では触れないが、副作用の関数を名前で呼んでいる |
 | フック | Reactのフック(`use*`)を呼ぶ。画面の状態を持つ |
+| 画面の状態 | Reactの状態を更新する(`setX`)だけ。外の世界には触れないので、副作用の動詞は要らない(2026-12-04本人決定) |
 | 外側を書き換え | 自分の外で宣言された変数・オブジェクトに代入している(閉包の中の状態など) |
 | 純粋 | 上のどれも無い |
 
@@ -20,15 +21,12 @@
 
 ## 全体
 
-全652個。純粋614・外側を書き換え4・副作用20・フック6・副作用(間接)8。
+全652個。純粋614・外側を書き換え4・副作用15・フック6・画面の状態4・副作用(間接)9。
 
-## 規約との食い違い(5)
+## 規約との食い違い(2)
 
 | 名前 | 食い違い | 判定 | 戻り値 | 場所 |
 |---|---|---|---|---|
-| `close` | 副作用なのに副作用の動詞でない | 副作用 | `void` | [src/shell/inventoryInteraction.ts:58](../src/shell/inventoryInteraction.ts#L58) |
-| `handleInput` | 副作用なのに副作用の動詞でない | 副作用 | `Action \| undefined` | [src/shell/inventoryInteraction.ts:65](../src/shell/inventoryInteraction.ts#L65) |
-| `open` | 副作用なのに副作用の動詞でない | 副作用 | `-` | [src/shell/inventoryInteraction.ts:137](../src/shell/inventoryInteraction.ts#L137) |
 | `leave` | 副作用なのに副作用の動詞でない | 副作用 | `void` | [src/shell/screens/app.tsx:65](../src/shell/screens/app.tsx#L65) |
 | `readTerminalSize` | 副作用の動詞なのに純粋 | 純粋 | `TerminalSize \| undefined` | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 
@@ -102,7 +100,7 @@
 | `chunk` | 1 | 純粋1 |
 | `clamp` | 1 | 純粋1 |
 | `clone` | 1 | 純粋1 |
-| `close` | 1 | 副作用1 |
+| `close` | 1 | 画面の状態1 |
 | `color` | 1 | 純粋1 |
 | `compute` | 1 | 純粋1 |
 | `dart` | 1 | 純粋1 |
@@ -120,7 +118,7 @@
 | `group` | 1 | 純粋1 |
 | `guard` | 1 | 純粋1 |
 | `guarded` | 1 | 純粋1 |
-| `handle` | 1 | 副作用1 |
+| `handle` | 1 | 画面の状態1 |
 | `identify` | 1 | 純粋1 |
 | `in` | 1 | 純粋1 |
 | `insert` | 1 | 純粋1 |
@@ -139,13 +137,13 @@
 | `object` | 1 | 純粋1 |
 | `ok` | 1 | 純粋1 |
 | `on` | 1 | 純粋1 |
-| `open` | 1 | 副作用1 |
+| `open` | 1 | 画面の状態1 |
 | `optional` | 1 | 純粋1 |
 | `or` | 1 | 純粋1 |
 | `paginate` | 1 | 純粋1 |
 | `pair` | 1 | 純粋1 |
 | `passable` | 1 | 純粋1 |
-| `perform` | 1 | 副作用1 |
+| `perform` | 1 | 副作用(間接)1 |
 | `picked` | 1 | 純粋1 |
 | `put` | 1 | 純粋1 |
 | `record` | 1 | 純粋1 |
@@ -166,7 +164,7 @@
 | `toggle` | 1 | 純粋1 |
 | `trace` | 1 | 純粋1 |
 | `trapdoor` | 1 | 純粋1 |
-| `update` | 1 | 副作用1 |
+| `update` | 1 | 画面の状態1 |
 | `vampire` | 1 | 純粋1 |
 | `wraith` | 1 | 純粋1 |
 
@@ -681,7 +679,7 @@
 | `savePlayerName` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/ranking/rankingFile.ts:30](../src/shell/ranking/rankingFile.ts#L30) |
 | `saveRanking` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/ranking/rankingFile.ts:56](../src/shell/ranking/rankingFile.ts#L56) |
 | `saveReplay` | 副作用 | 外部: mkdirSync, writeFileSync | `void` | 公開 | [src/shell/replayFile.ts:16](../src/shell/replayFile.ts#L16) |
-| `saveRunToRanking` | 副作用 | 外部: Date.now, Reactの状態(setRanking), Reactの状態(setLastEntry), Reactの状態(setLastRank) | `void` | 内側(useRanking) | [src/shell/ranking/useRanking.ts:34](../src/shell/ranking/useRanking.ts#L34) |
+| `saveRunToRanking` | 副作用 | 外部: Date.now | `void` | 内側(useRanking) | [src/shell/ranking/useRanking.ts:34](../src/shell/ranking/useRanking.ts#L34) |
 | `saveGame` | 副作用(間接) | 呼ぶ: saveGameState | `-` | メソッド | [src/shell/screens/cliPlatform.ts:36](../src/shell/screens/cliPlatform.ts#L36) |
 | `savePlayerName` | 副作用(間接) | 呼ぶ: savePlayerName | `-` | メソッド | [src/shell/screens/cliPlatform.ts:42](../src/shell/screens/cliPlatform.ts#L42) |
 | `saveRanking` | 副作用(間接) | 呼ぶ: saveRanking | `-` | メソッド | [src/shell/screens/cliPlatform.ts:44](../src/shell/screens/cliPlatform.ts#L44) |
@@ -785,7 +783,7 @@
 | `useRanking` | フック | useState | `RankingHold` | 公開 | [src/shell/ranking/useRanking.ts:28](../src/shell/ranking/useRanking.ts#L28) |
 | `useSkippedOnInput` | フック | useState, useEffect | `boolean` | ファイル内 | [src/shell/screens/titleScreen.tsx:58](../src/shell/screens/titleScreen.tsx#L58) |
 | `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:34](../src/shell/screens/terminalFit.tsx#L34) |
-| `useFrameCount` | 副作用 | 外部: Reactの状態(setInterval), clearInterval | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:45](../src/shell/screens/titleScreen.tsx#L45) |
+| `useFrameCount` | 副作用 | 外部: clearInterval | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:45](../src/shell/screens/titleScreen.tsx#L45) |
 
 ### `add` (4)
 
@@ -898,7 +896,7 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `leavePage` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/screen.ts:49](../src/shell/screens/screen.ts#L49) |
-| `leave` | 副作用 | 外部: Reactの状態(setSession), Reactの状態(setScreen) | `void` | 内側(App) | [src/shell/screens/app.tsx:65](../src/shell/screens/app.tsx#L65) |
+| `leave` | 副作用 | 外部: exit(フックから) | `void` | 内側(App) | [src/shell/screens/app.tsx:65](../src/shell/screens/app.tsx#L65) |
 
 ### `move` (2)
 
@@ -1091,7 +1089,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `close` | 副作用 | 外部: Reactの状態(setIsOpen), Reactの状態(setSelectedItem), Reactの状態(setPendingTargetFor), Reactの状態(setPendingDirectionFor) | `void` | 内側(useInventoryInteraction) | [src/shell/inventoryInteraction.ts:58](../src/shell/inventoryInteraction.ts#L58) |
+| `close` | 画面の状態 | setIsOpen, setSelectedItem, setPendingTargetFor, setPendingDirectionFor | `void` | 内側(useInventoryInteraction) | [src/shell/inventoryInteraction.ts:58](../src/shell/inventoryInteraction.ts#L58) |
 
 ### `color` (1)
 
@@ -1199,7 +1197,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `handleInput` | 副作用 | 外部: Reactの状態(setPendingTargetFor), Reactの状態(setPendingDirectionFor), Reactの状態(setSelectedItem) | `Action \| undefined` | 内側(useInventoryInteraction) | [src/shell/inventoryInteraction.ts:65](../src/shell/inventoryInteraction.ts#L65) |
+| `handleInput` | 画面の状態 | setPendingTargetFor, setPendingDirectionFor, setSelectedItem | `Action \| undefined` | 内側(useInventoryInteraction) | [src/shell/inventoryInteraction.ts:65](../src/shell/inventoryInteraction.ts#L65) |
 
 ### `identify` (1)
 
@@ -1313,7 +1311,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `open` | 副作用 | 外部: Reactの状態(setIsOpen) | `-` | メソッド | [src/shell/inventoryInteraction.ts:137](../src/shell/inventoryInteraction.ts#L137) |
+| `open` | 画面の状態 | setIsOpen | `-` | メソッド | [src/shell/inventoryInteraction.ts:137](../src/shell/inventoryInteraction.ts#L137) |
 
 ### `optional` (1)
 
@@ -1349,7 +1347,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `performScreenEffect` | 副作用 | 外部: Reactの状態(setLastPlayerName), Reactの状態(setSession), Reactの状態(setSavedState) | `void` | 内側(App) | [src/shell/screens/app.tsx:74](../src/shell/screens/app.tsx#L74) |
+| `performScreenEffect` | 副作用(間接) | 呼ぶ: createNewSession, leave | `void` | 内側(App) | [src/shell/screens/app.tsx:74](../src/shell/screens/app.tsx#L74) |
 
 ### `picked` (1)
 
@@ -1475,7 +1473,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `update` | 副作用 | 外部: Reactの状態(setSize) | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
+| `update` | 画面の状態 | setSize | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
 
 ### `vampire` (1)
 

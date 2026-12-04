@@ -14,6 +14,7 @@ export type Verdict =
 	| "副作用"
 	| "副作用(間接)"
 	| "フック"
+	| "画面の状態"
 	| "外側を書き換え"
 	| "純粋";
 
@@ -56,6 +57,7 @@ interface BodyFacts {
 	readonly world: ReadonlySet<string>;
 	readonly defaultWorld: ReadonlySet<string>;
 	readonly hooks: ReadonlySet<string>;
+	readonly screenState: ReadonlySet<string>;
 	readonly calls: ReadonlySet<string>;
 	readonly outerWrites: ReadonlySet<string>;
 	readonly jsx: boolean;
@@ -64,6 +66,7 @@ interface BodyFacts {
 const scanBody = (found: Found, nested: ReadonlySet<AstNode>): BodyFacts => {
 	const world = new Set<string>();
 	const hooks = new Set<string>();
+	const screenState = new Set<string>();
 	const calls = new Set<string>();
 	const outerWrites = new Set<string>();
 	const locals = new Set(bindingNames(found.functionNode.params));
@@ -107,7 +110,12 @@ const scanBody = (found: Found, nested: ReadonlySet<AstNode>): BodyFacts => {
 						/^set[A-Z]/.test(callee) &&
 						!locals.has(callee)
 					)
-						sink.add(`Reactの状態(${callee})`);
+						screenState.add(callee);
+					/* anything else a hook hands out (Ink's `exit`) reaches past the screen */ else if (
+						found.hookBindings.has(callee) &&
+						!locals.has(callee)
+					)
+						sink.add(`${callee}(フックから)`);
 					else if (WORLD_GLOBALS.has(callee) || found.worldImports.has(callee))
 						sink.add(callee);
 					else if (callee === "createRng" && argumentCount === 0)
@@ -135,7 +143,7 @@ const scanBody = (found: Found, nested: ReadonlySet<AstNode>): BodyFacts => {
 	const defaultWorld = new Set<string>();
 	scanInto(found.functionNode.params, defaultWorld);
 	scanInto(child(found.functionNode, "body"), world);
-	return { world, defaultWorld, hooks, calls, outerWrites, jsx };
+	return { world, defaultWorld, hooks, screenState, calls, outerWrites, jsx };
 };
 
 /** Classifies every named function under `<repo>/src`, spreading effects to callers by name. */
@@ -189,9 +197,11 @@ export const collectFunctionInventory = (repo: string): FunctionEntry[] => {
 							? ["フック", [...fact.hooks].join(", ")]
 							: via.size > 0
 								? ["副作用(間接)", `呼ぶ: ${[...via].join(", ")}`]
-								: fact.outerWrites.size > 0
-									? ["外側を書き換え", [...fact.outerWrites].join(", ")]
-									: ["純粋", fact.jsx ? "JSXを返す" : ""];
+								: fact.screenState.size > 0
+									? ["画面の状態", [...fact.screenState].join(", ")]
+									: fact.outerWrites.size > 0
+										? ["外側を書き換え", [...fact.outerWrites].join(", ")]
+										: ["純粋", fact.jsx ? "JSXを返す" : ""];
 		return {
 			name: entry.name,
 			file: entry.file,

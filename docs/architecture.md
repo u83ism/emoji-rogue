@@ -26,7 +26,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 キー入力 (useInput)                        src/main.tsx
  └→ toAction / toUseItemAction             src/game/keymap.ts, inventoryKeymap.ts
      └→ advanceTurn(state, action)         src/game/advanceTurn.ts
-         ├→ applyMove → 攻撃/階段/拾得/罠    combat/combat.ts, floor/, items/inventory/pickups.ts, trapTrigger.ts
+         ├→ applyMove → 攻撃/階段/拾得/罠    combat/combat.ts, floor/, items/inventory/pickups.ts, traps/trapTrigger.ts
          ├→ applyUseItem(網羅switch)          items/use.ts → 各カテゴリモジュール
          ├→ advanceEnemies(敵の1ターン)       enemies/enemies.ts → enemies/turn/action.ts
          └→ applyTurnEndTicks(状態異常等)     turnEnd/hunger.ts, turnEnd/statusCountdowns.ts, ...
@@ -41,7 +41,8 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 | 場所 | 中身 |
 |---|---|
 | `state.ts` / `events.ts` / `balance.ts` | 型定義(GameState/Action) / イベントunion+kindカタログ(値配列が正、型は導出) / 全調整ノブ |
-| `advanceTurn.ts` | リデューサ本体。`trapTrigger.ts`(罠)・`teleport.ts`(ランダム転移)が脇を固める |
+| `advanceTurn.ts` | リデューサ本体。`traps/`(罠)・`teleport.ts`(ランダム転移)が脇を固める |
+| `traps/` | 踏んだ罠の処理。`trapTrigger.ts`(踏んだときの当たり・ダメージ・死亡)と`trapEffects.ts`(種類ごとの後の効果の表)。罠の配置は`floor/traps.ts`(2026-12-04本人裁可。`src/game/`が上限で一杯のときに表を分けるため) |
 | `items/` | アイテムドメイン: `itemShape.ts`が種類を「武器・防具・2種の指輪・杖・それ以外」の形に振り分ける唯一の場所(床と持ち物の行き来やセーブの読み直しは、杖や指輪の種類を並べ直さずに形でswitchする)。`use.ts`のdefaultなし網羅switch(**kind追加時のハンドラ書き忘れはコンパイルエラー**)が`equipment/`・`potions/`・`scrolls/`・`wands/`・`rings/`(種別ごとのフォルダ、同日分割)と`food.ts`へ分配。`equipment/`は武器・防具の着脱と数値、装備に効く巻物(2026-11-21本人裁可で分割)。`inventory/`は持ち物の出し入れ(`inventory.ts`・拾得`pickups.ts`・`drop.ts`・拾った物を持ち物にする`heldItemFactory.ts`。同日分割) |
 | `items/throw.ts` | 武器を投げる(`throw-item`アクション、外れた武器の落下は`items/missileLanding.ts`)。視界内の最も近い敵への自動照準、命中判定。命中・ダメージの式は`combat/`から使う |
 | `items/startingInventory.ts` | 新規開始時の持ち物(本家の初期装備)。同じく`items/`に、未鑑定の見た目`appearances.ts`・使うと正体が分かるか`identification.ts`・勝ったときの売値`itemWorth.ts`(2026-12-02の構造監査で`src/game/`直下から移した) |

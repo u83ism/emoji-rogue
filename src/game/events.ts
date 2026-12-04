@@ -338,7 +338,7 @@ export const TRAP_KIND_VALUES = [
 	"mysterious",
 ] as const;
 
-/** Hidden until stepped on or searched out, then shown for good — see trapTrigger.ts and search.ts. */
+/** Hidden until stepped on or searched out, then shown for good — see traps/trapTrigger.ts and search.ts. */
 export type TrapKind = (typeof TRAP_KIND_VALUES)[number];
 
 /** What killed the player — an enemy kind, starvation, a trap, or being frozen too long (an ice monster's freeze piled up). */

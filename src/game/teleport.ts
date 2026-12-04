@@ -38,7 +38,7 @@ const collectTeleportTargets = (state: GameState): readonly Position[] => {
 /**
  * Relocates the player to a random floor tile (consuming state.rng) and
  * refreshes the explored grid from the new position. Shared by the teleport
- * scroll (items/scrolls/scrolls.ts) and the teleport trap (trapTrigger.ts).
+ * scroll (items/scrolls/scrolls.ts) and the teleport trap (traps/trapEffects.ts).
  */
 export const applyRandomTeleport = (
 	state: GameState,

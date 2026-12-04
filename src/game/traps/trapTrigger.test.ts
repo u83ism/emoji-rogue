@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { type RngState, seedToState, stepUniform } from "../rng.ts";
-import { advanceTurn } from "./advanceTurn.ts";
+import { type RngState, seedToState, stepUniform } from "../../rng.ts";
+import { advanceTurn } from "../advanceTurn.ts";
 import {
 	BEAR_TRAP_STUCK_TURNS,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
-} from "./balance.ts";
-import { buildFrameGrid } from "./emoji/frame.ts";
-import { TRAP_CELL } from "./emoji/glyphs.ts";
-import type { TrapKind } from "./events.ts";
-import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
-import { applySearch } from "./search.ts";
-import type { Action, Direction, GameState } from "./state.ts";
+} from "../balance.ts";
+import { buildFrameGrid } from "../emoji/frame.ts";
+import { TRAP_CELL } from "../emoji/glyphs.ts";
+import type { TrapKind } from "../events.ts";
+import { buildArenaGameState, buildDungeonGameState } from "../initialState.ts";
+import { applySearch } from "../search.ts";
+import type { Action, Direction, GameState } from "../state.ts";
 
 /** Levels at which a dart's or arrow's to-hit chance clamps to 100% / 0% (see combat/hitChance.ts). */
 const SURE_HIT_LEVEL = 30;

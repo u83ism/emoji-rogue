@@ -21,7 +21,7 @@ import { applyThrowItem } from "./items/throw.ts";
 import { applyUseItem } from "./items/use.ts";
 import { applySearch, applySearchingRingTick } from "./search.ts";
 import type { Action, Direction, Enemy, GameState, Position } from "./state.ts";
-import { applyTrapTrigger } from "./trapTrigger.ts";
+import { applyTrapTrigger } from "./traps/trapTrigger.ts";
 import { applyHungerTick } from "./turnEnd/hunger.ts";
 import { applyRegenerationTick } from "./turnEnd/regeneration.ts";
 import { applyTeleportationRingTick } from "./turnEnd/ringTeleport.ts";

@@ -52,11 +52,20 @@ describe("TitleScreen", () => {
 		);
 		expect(view.lastFrame()).not.toContain("💎");
 		expect(view.lastFrame()).not.toContain(BUILT_LAST_ROW);
-		await vi.advanceTimersByTimeAsync(5000);
+		/* stop once the logo is built: the selected item's pulse keeps re-rendering
+		   forever, and rendering 5 s of it at once took most of the 5 s test timeout */
+		for (
+			let elapsed = 0;
+			elapsed < 5000 && !(view.lastFrame() ?? "").includes(BUILT_LAST_ROW);
+			elapsed += 400
+		) {
+			await vi.advanceTimersByTimeAsync(400);
+		}
 		expect(view.lastFrame()).toContain("💎💎💎💎");
 		expect(view.lastFrame()).toContain(BUILT_LAST_ROW);
 		view.unmount();
-	});
+		/* ~38 real Ink renders: 1.4 s alone, over 3 s in a full parallel run */
+	}, 15_000);
 
 	it("shows the whole logo at once when the cursor moves", async () => {
 		const props = {

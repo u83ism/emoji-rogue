@@ -42,31 +42,35 @@ describe("drawLevelPassages", () => {
 		expect(drawLevel(42, 1)).toEqual(drawLevel(42, 1));
 	});
 
+	/* one expect over the collected misses: an expect per tile made ~290k calls and timed out under a full run */
 	it("keeps every passage tile on the map and out of every room's floor", () => {
-		for (const seed of SEEDS) {
-			for (const floor of FLOORS) {
+		const misplaced = SEEDS.flatMap((seed) =>
+			FLOORS.flatMap((floor) => {
 				const { rooms, passages } = drawLevel(seed, floor);
-				for (const tile of passages) {
-					expect(tile.x).toBeGreaterThanOrEqual(0);
-					expect(tile.x).toBeLessThan(WIDTH);
-					expect(tile.y).toBeGreaterThanOrEqual(0);
-					expect(tile.y).toBeLessThan(HEIGHT);
-					for (const room of walledRooms(rooms)) {
-						expect(isInside(room, tile)).toBe(false);
-					}
-				}
-			}
-		}
+				return passages
+					.filter(
+						(tile) =>
+							tile.x < 0 ||
+							tile.x >= WIDTH ||
+							tile.y < 0 ||
+							tile.y >= HEIGHT ||
+							walledRooms(rooms).some((room) => isInside(room, tile)),
+					)
+					.map((tile) => ({ seed, floor, tile }));
+			}),
+		);
+		expect(misplaced).toEqual([]);
 	});
 
 	it("gives every walled room at least one door", () => {
-		for (const seed of SEEDS) {
-			for (const floor of FLOORS) {
+		const doorless = SEEDS.flatMap((seed) =>
+			FLOORS.flatMap((floor) => {
 				const { rooms, passages } = drawLevel(seed, floor);
-				for (const room of walledRooms(rooms)) {
-					expect(passages.some((tile) => isOnWall(room, tile))).toBe(true);
-				}
-			}
-		}
+				return walledRooms(rooms)
+					.filter((room) => !passages.some((tile) => isOnWall(room, tile)))
+					.map((room) => ({ seed, floor, room }));
+			}),
+		);
+		expect(doorless).toEqual([]);
 	});
 });

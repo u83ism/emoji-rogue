@@ -87,12 +87,23 @@ export const findFunctions = (repo: string, file: string): Found[] => {
 		}
 	});
 	const found: Found[] = [];
-	const visit = (node: unknown, owner: string | undefined): void => {
+	/* `table`: the lookup table (`Record<Kind, …>`) whose entry `node` is, if any — its key is a kind's name, not a function name */
+	const visit = (
+		node: unknown,
+		owner: string | undefined,
+		table?: string,
+	): void => {
 		if (Array.isArray(node)) {
 			for (const item of node) visit(item, owner);
 			return;
 		}
 		if (!isNode(node)) return;
+		const tableName = findTableName(node);
+		if (tableName !== undefined) {
+			for (const entry of tableEntries(child(node, "init")))
+				visit(entry, owner, tableName);
+			return;
+		}
 		const named = namedFunction(node);
 		if (named !== undefined) {
 			const returnAnnotation = child(named.functionNode, "returnType");
@@ -100,13 +111,16 @@ export const findFunctions = (repo: string, file: string): Found[] => {
 				name: named.name,
 				file: rel,
 				line: lineAt(node.start),
-				scope: named.method
-					? "メソッド"
-					: owner !== undefined
-						? `内側(${owner})`
-						: exported.has(named.name)
-							? "公開"
-							: "ファイル内",
+				scope:
+					named.method && table !== undefined
+						? `表の項目(${table})`
+						: named.method
+							? "メソッド"
+							: owner !== undefined
+								? `内側(${owner})`
+								: exported.has(named.name)
+									? "公開"
+									: "ファイル内",
 				returnType:
 					returnAnnotation === undefined
 						? ""
@@ -126,6 +140,35 @@ export const findFunctions = (repo: string, file: string): Found[] => {
 	};
 	visit(program.body, undefined);
 	return found;
+};
+
+/** The declared name when `node` declares a lookup table typed `Record<…>` (annotated, or `satisfies`/`as`). */
+const findTableName = (node: AstNode): string | undefined => {
+	if (node.type !== "VariableDeclarator") return undefined;
+	const id = child(node, "id");
+	const init = child(node, "init");
+	const annotations = [
+		id === undefined ? undefined : child(id, "typeAnnotation"),
+		init?.type === "TSSatisfiesExpression" || init?.type === "TSAsExpression"
+			? child(init, "typeAnnotation")
+			: undefined,
+	];
+	let isRecord = false;
+	walk(annotations, (current) => {
+		if (nameOf(current) === "Record") isRecord = true;
+	});
+	return isRecord && tableEntries(init).length > 0 ? nameOf(id) : undefined;
+};
+
+/** The properties of a table's object literal, looking through `satisfies` / `as`. */
+const tableEntries = (init: AstNode | undefined): unknown[] => {
+	const object =
+		init?.type === "TSSatisfiesExpression" || init?.type === "TSAsExpression"
+			? child(init, "expression")
+			: init;
+	return object?.type === "ObjectExpression" && Array.isArray(object.properties)
+		? object.properties
+		: [];
 };
 
 const namedFunction = (

@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 8822d70 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 38b5942 時点。
 
 ## 判定の仕方
 
@@ -16,6 +16,7 @@
 - 「名前」は`const x = () => …`・`function`・オブジェクトのメソッドの名前。無名のコールバックは含まない。関数の中の関数は「内側(外の関数名)」
 - 動詞は名前の先頭の小文字の並び(`deriveLevelUpState`→`derive`)。大文字で始まるものはコンポーネント名
 - 戻り値の型は、書かれているときだけ(`-`は推論任せ)
+- 型が`Record<…>`の対照表(`ON_HIT_EFFECTS`など)の中の関数は「表の項目」。名前は種類の名前(`vampire`)で関数の名前ではないので、規約との照合と動詞の集計から外し、別の節に載せる
 
 **限界**: 引数で渡された物のメソッド越しの副作用(`platform.saveGame(…)`)は追えない(名前で呼ぶ関数だけをたどる)。ただし型が`NodeJS.`の引数(`stdout: NodeJS.WriteStream`)は外の資源として、中身を読むだけで副作用と見る。引数の中身の書き換えは代入の形でしか見ない(`push`などは見ない)。同じ名前の関数が複数あるときは、どれか1つが副作用なら「間接」にする
 
@@ -83,13 +84,10 @@
 | `wrap` | 2 | 純粋2 |
 | `act` | 1 | 純粋1 |
 | `always` | 1 | 純粋1 |
-| `aquator` | 1 | 純粋1 |
 | `array` | 1 | 純粋1 |
-| `arrow` | 1 | 純粋1 |
 | `asks` | 1 | 純粋1 |
 | `at` | 1 | 純粋1 |
 | `attack` | 1 | 純粋1 |
-| `bear` | 1 | 純粋1 |
 | `blanks` | 1 | 純粋1 |
 | `carve` | 1 | 純粋1 |
 | `cell` | 1 | 純粋1 |
@@ -100,7 +98,6 @@
 | `close` | 1 | 画面の状態1 |
 | `color` | 1 | 純粋1 |
 | `compute` | 1 | 純粋1 |
-| `dart` | 1 | 純粋1 |
 | `decode` | 1 | 純粋1 |
 | `deep` | 1 | 純粋1 |
 | `distance` | 1 | 純粋1 |
@@ -129,7 +126,6 @@
 | `leave` | 1 | 副作用1 |
 | `literal` | 1 | 純粋1 |
 | `merge` | 1 | 純粋1 |
-| `mysterious` | 1 | 純粋1 |
 | `never` | 1 | 純粋1 |
 | `normalize` | 1 | 純粋1 |
 | `object` | 1 | 純粋1 |
@@ -148,23 +144,33 @@
 | `refine` | 1 | 純粋1 |
 | `replace` | 1 | 純粋1 |
 | `reveals` | 1 | 純粋1 |
-| `rust` | 1 | 純粋1 |
 | `same` | 1 | 純粋1 |
-| `scorpion` | 1 | 純粋1 |
 | `seed` | 1 | 純粋1 |
 | `sensed` | 1 | 純粋1 |
 | `shape` | 1 | 純粋1 |
 | `should` | 1 | 純粋1 |
 | `shuffle` | 1 | 純粋1 |
 | `steal` | 1 | 純粋1 |
-| `teleport` | 1 | 純粋1 |
 | `tiles` | 1 | 純粋1 |
 | `toggle` | 1 | 純粋1 |
 | `trace` | 1 | 純粋1 |
-| `trapdoor` | 1 | 純粋1 |
 | `update` | 1 | 副作用(間接)1 |
-| `vampire` | 1 | 純粋1 |
-| `wraith` | 1 | 純粋1 |
+
+## 表の項目(11)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `aquator` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:71](../src/game/enemies/enemyAttack.ts#L71) |
+| `vampire` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:79](../src/game/enemies/enemyAttack.ts#L79) |
+| `wraith` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:81](../src/game/enemies/enemyAttack.ts#L81) |
+| `scorpion` | 純粋 |  | `-` | 表の項目(ON_HIT_EFFECTS) | [src/game/enemies/enemyAttack.ts:83](../src/game/enemies/enemyAttack.ts#L83) |
+| `trapdoor` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:75](../src/game/traps/trapEffects.ts#L75) |
+| `teleport` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:76](../src/game/traps/trapEffects.ts#L76) |
+| `bear` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:78](../src/game/traps/trapEffects.ts#L78) |
+| `rust` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:90](../src/game/traps/trapEffects.ts#L90) |
+| `dart` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:99](../src/game/traps/trapEffects.ts#L99) |
+| `arrow` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:100](../src/game/traps/trapEffects.ts#L100) |
+| `mysterious` | 純粋 |  | `-` | 表の項目(TRAP_SIDE_EFFECTS) | [src/game/traps/trapEffects.ts:102](../src/game/traps/trapEffects.ts#L102) |
 
 ## 一覧(動詞ごと)
 
@@ -993,23 +999,11 @@
 |---|---|---|---|---|---|
 | `always` | 純粋 |  | `-` | ファイル内 | [src/game/items/identification.ts:17](../src/game/items/identification.ts#L17) |
 
-### `aquator` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `aquator` | 純粋 |  | `-` | メソッド | [src/game/enemies/enemyAttack.ts:71](../src/game/enemies/enemyAttack.ts#L71) |
-
 ### `array` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `arrayOf` | 純粋 |  | `Check<readonly T[]>` | 公開 | [src/game/format/schema.ts:52](../src/game/format/schema.ts#L52) |
-
-### `arrow` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `arrow` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:100](../src/game/traps/trapEffects.ts#L100) |
 
 ### `asks` (1)
 
@@ -1028,12 +1022,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `attackWithDice` | 純粋 |  | `EnemyActionResult & { readonly landed: boolean }` | ファイル内 | [src/game/enemies/turn/adjacentAction.ts:128](../src/game/enemies/turn/adjacentAction.ts#L128) |
-
-### `bear` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `bear` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:78](../src/game/traps/trapEffects.ts#L78) |
 
 ### `blanks` (1)
 
@@ -1094,12 +1082,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `computePlayerVisiblePoints` | 純粋 |  | `ReadonlySet<string>` | 公開 | [src/game/vision.ts:30](../src/game/vision.ts#L30) |
-
-### `dart` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `dart` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:99](../src/game/traps/trapEffects.ts#L99) |
 
 ### `decode` (1)
 
@@ -1269,12 +1251,6 @@
 |---|---|---|---|---|---|
 | `mergeXerocUnmasking` | 純粋 |  | `{ readonly progress: EnemyTurnProgress; readonly unmasked: boolean }` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:97](../src/game/enemies/abilities/xerocDisguise.ts#L97) |
 
-### `mysterious` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `mysterious` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:102](../src/game/traps/trapEffects.ts#L102) |
-
 ### `never` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1383,23 +1359,11 @@
 |---|---|---|---|---|---|
 | `revealsItemKind` | 純粋 |  | `boolean` | 公開 | [src/game/items/identification.ts:103](../src/game/items/identification.ts#L103) |
 
-### `rust` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `rust` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:90](../src/game/traps/trapEffects.ts#L90) |
-
 ### `same` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `sameStyle` | 純粋 |  | `boolean` | ファイル内 | [src/renderer/runs.ts:18](../src/renderer/runs.ts#L18) |
-
-### `scorpion` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `scorpion` | 純粋 |  | `-` | メソッド | [src/game/enemies/enemyAttack.ts:83](../src/game/enemies/enemyAttack.ts#L83) |
 
 ### `seed` (1)
 
@@ -1437,12 +1401,6 @@
 |---|---|---|---|---|---|
 | `stealAndFlee` | 純粋 |  | `-` | ファイル内 | [src/game/enemies/turn/adjacentAction.ts:37](../src/game/enemies/turn/adjacentAction.ts#L37) |
 
-### `teleport` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `teleport` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:76](../src/game/traps/trapEffects.ts#L76) |
-
 ### `tiles` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1461,26 +1419,8 @@
 |---|---|---|---|---|---|
 | `traceFlight` | 純粋 |  | `{ readonly stop: Position; readonly target: Enemy \| undefined }` | 公開 | [src/game/items/throw.ts:26](../src/game/items/throw.ts#L26) |
 
-### `trapdoor` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `trapdoor` | 純粋 |  | `-` | メソッド | [src/game/traps/trapEffects.ts:75](../src/game/traps/trapEffects.ts#L75) |
-
 ### `update` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `update` | 副作用(間接) | 呼ぶ: readTerminalSize | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
-
-### `vampire` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `vampire` | 純粋 |  | `-` | メソッド | [src/game/enemies/enemyAttack.ts:79](../src/game/enemies/enemyAttack.ts#L79) |
-
-### `wraith` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `wraith` | 純粋 |  | `-` | メソッド | [src/game/enemies/enemyAttack.ts:81](../src/game/enemies/enemyAttack.ts#L81) |

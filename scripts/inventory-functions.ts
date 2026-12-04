@@ -66,9 +66,14 @@ const formatDocument = (
 	entries: readonly FunctionEntry[],
 	commit: string,
 ): string => {
-	const mismatches = entries.filter((entry) => findMismatch(entry) !== "");
+	/* a lookup table's entry is keyed by a kind's name (`vampire`), not named as a function */
+	const isTableEntry = (entry: FunctionEntry): boolean =>
+		entry.scope.startsWith("表の項目");
+	const named = entries.filter((entry) => !isTableEntry(entry));
+	const tableEntries = entries.filter(isTableEntry);
+	const mismatches = named.filter((entry) => findMismatch(entry) !== "");
 	const byVerb = new Map<string, FunctionEntry[]>();
-	for (const entry of entries)
+	for (const entry of named)
 		byVerb.set(verbOf(entry.name), [
 			...(byVerb.get(verbOf(entry.name)) ?? []),
 			entry,
@@ -103,6 +108,7 @@ const formatDocument = (
 		"- 「名前」は`const x = () => …`・`function`・オブジェクトのメソッドの名前。無名のコールバックは含まない。関数の中の関数は「内側(外の関数名)」",
 		"- 動詞は名前の先頭の小文字の並び(`deriveLevelUpState`→`derive`)。大文字で始まるものはコンポーネント名",
 		"- 戻り値の型は、書かれているときだけ(`-`は推論任せ)",
+		"- 型が`Record<…>`の対照表(`ON_HIT_EFFECTS`など)の中の関数は「表の項目」。名前は種類の名前(`vampire`)で関数の名前ではないので、規約との照合と動詞の集計から外し、別の節に載せる",
 		"",
 		"**限界**: 引数で渡された物のメソッド越しの副作用(`platform.saveGame(…)`)は追えない(名前で呼ぶ関数だけをたどる)。ただし型が`NodeJS.`の引数(`stdout: NodeJS.WriteStream`)は外の資源として、中身を読むだけで副作用と見る。引数の中身の書き換えは代入の形でしか見ない(`push`などは見ない)。同じ名前の関数が複数あるときは、どれか1つが副作用なら「間接」にする",
 		"",
@@ -127,6 +133,12 @@ const formatDocument = (
 			([verb, list]) =>
 				`| \`${verb}\` | ${list.length} | ${countVerdicts(list)} |`,
 		),
+		"",
+		`## 表の項目(${tableEntries.length})`,
+		"",
+		"| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |",
+		"|---|---|---|---|---|---|",
+		...tableEntries.map(row),
 		"",
 		"## 一覧(動詞ごと)",
 		...verbs.flatMap(([verb, list]) => [

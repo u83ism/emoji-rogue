@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット dbe283f 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 29f4b98 時点。
 
 ## 判定の仕方
 
@@ -42,7 +42,7 @@
 | `draw` | 30 | 純粋29・外側を書き換え1 |
 | `to` | 23 | 純粋23 |
 | `(コンポーネント名)` | 22 | 純粋20・フック2 |
-| `roll` | 13 | 純粋13 |
+| `roll` | 15 | 純粋15 |
 | `get` | 11 | 純粋10・外側を書き換え1 |
 | `count` | 9 | 純粋9 |
 | `pick` | 9 | 純粋9 |
@@ -73,7 +73,6 @@
 | `name` | 2 | 純粋2 |
 | `pad` | 2 | 純粋2 |
 | `read` | 2 | 副作用2 |
-| `rolls` | 2 | 純粋2 |
 | `score` | 2 | 純粋2 |
 | `set` | 2 | 外側を書き換え2 |
 | `split` | 2 | 純粋2 |
@@ -98,7 +97,6 @@
 | `color` | 1 | 純粋1 |
 | `compute` | 1 | 純粋1 |
 | `decode` | 1 | 純粋1 |
-| `deep` | 1 | 純粋1 |
 | `distance` | 1 | 純粋1 |
 | `empty` | 1 | 純粋1 |
 | `encode` | 1 | 純粋1 |
@@ -137,6 +135,7 @@
 | `record` | 1 | 純粋1 |
 | `refine` | 1 | 純粋1 |
 | `replace` | 1 | 純粋1 |
+| `rolls` | 1 | 純粋1 |
 | `seed` | 1 | 純粋1 |
 | `sensed` | 1 | 純粋1 |
 | `shape` | 1 | 純粋1 |
@@ -626,7 +625,7 @@
 | `Tombstone` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:41](../src/shell/screens/gameEnd/gameEndView.tsx#L41) |
 | `VictoryPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:40](../src/shell/screens/gameEnd/victoryPages.tsx#L40) |
 
-### `roll` (13)
+### `roll` (15)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -636,6 +635,8 @@
 | `rollFlameDamage` | 純粋 |  | `{ readonly damage: number; readonly rng: RngState }` | ファイル内 | [src/game/enemies/abilities/dragonFlame.ts:34](../src/game/enemies/abilities/dragonFlame.ts#L34) |
 | `rollFoundBonus` | 純粋 |  | `{ readonly cursed: boolean; readonly bonus: number }` | 公開 | [src/game/items/identityRolls.ts:40](../src/game/items/identityRolls.ts#L40) |
 | `rollGoldPileAmount` | 純粋 |  | `{ readonly amount: number; readonly rng: RngState }` | ファイル内 | [src/game/enemies/abilities/enemyFlee.ts:58](../src/game/enemies/abilities/enemyFlee.ts#L58) |
+| `rollIsCarryingItem` | 純粋 |  | `boolean` | 公開 | [src/game/enemies/enemyPack.ts:30](../src/game/enemies/enemyPack.ts#L30) |
+| `rollIsDeepEnough` | 純粋 |  | `boolean` | 内側(drawHiddenTiles) | [src/game/floor/terrain/hiddenTiles.ts:32](../src/game/floor/terrain/hiddenTiles.ts#L32) |
 | `rollItemAppearances` | 純粋 |  | `ItemAppearances` | 公開 | [src/game/items/appearances.ts:94](../src/game/items/appearances.ts#L94) |
 | `rollPassageEnd` | 純粋 |  | `Point` | ファイル内 | [src/game/floor/terrain/levelPassages.ts:37](../src/game/floor/terrain/levelPassages.ts#L37) |
 | `rollPlayerDamage` | 純粋 |  | `DamageRoll` | ファイル内 | [src/game/combat/combat.ts:141](../src/game/combat/combat.ts#L141) |
@@ -924,13 +925,6 @@
 | `readLicenseText` | 副作用 | 外部: readFileSync | `-` | メソッド | [src/shell/screens/cliPlatform.ts:40](../src/shell/screens/cliPlatform.ts#L40) |
 | `readTerminalSize` | 副作用 | 外部: stdout(外の資源) | `TerminalSize \| undefined` | ファイル内 | [src/shell/screens/terminalFit.tsx:28](../src/shell/screens/terminalFit.tsx#L28) |
 
-### `rolls` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `rollsCarriedItem` | 純粋 |  | `boolean` | 公開 | [src/game/enemies/enemyPack.ts:30](../src/game/enemies/enemyPack.ts#L30) |
-| `rollsZero` | 純粋 |  | `{ readonly zero: boolean; readonly rng: RngState }` | ファイル内 | [src/game/enemies/abilities/dragonFlame.ts:25](../src/game/enemies/abilities/dragonFlame.ts#L25) |
-
 ### `score` (2)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1082,12 +1076,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `decodePointKey` | 純粋 |  | `[number, number]` | 公開 | [src/pointkey.ts:12](../src/pointkey.ts#L12) |
-
-### `deep` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `deepEnough` | 純粋 |  | `boolean` | 内側(drawHiddenTiles) | [src/game/floor/terrain/hiddenTiles.ts:32](../src/game/floor/terrain/hiddenTiles.ts#L32) |
 
 ### `distance` (1)
 
@@ -1316,6 +1304,12 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `replaceHeldItem` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/inventory/inventory.ts:48](../src/game/items/inventory/inventory.ts#L48) |
+
+### `rolls` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `rollsZero` | 純粋 |  | `{ readonly zero: boolean; readonly rng: RngState }` | ファイル内 | [src/game/enemies/abilities/dragonFlame.ts:25](../src/game/enemies/abilities/dragonFlame.ts#L25) |
 
 ### `seed` (1)
 

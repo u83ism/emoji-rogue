@@ -4,7 +4,7 @@ import {
 	TREASURE_ROOM_MAX,
 	TREASURE_ROOM_MIN,
 } from "../balance.ts";
-import { rollsCarriedItem } from "../enemies/enemyPack.ts";
+import { rollIsCarryingItem } from "../enemies/enemyPack.ts";
 import { hasItemIdentity, isFoodKind } from "../events.ts";
 import { buildFloorItem } from "../items/inventory/heldItemFactory.ts";
 import type { Enemy, Item, Position } from "../state.ts";
@@ -113,7 +113,7 @@ export const drawTreasureRoom = (
 			mean: true,
 		};
 		enemies.push(
-			rollsCarriedItem(rng, enemy.kind, true)
+			rollIsCarryingItem(rng, enemy.kind, true)
 				? { ...enemy, carried: [drawItem(tile)] }
 				: enemy,
 		);

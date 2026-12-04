@@ -27,7 +27,7 @@ export const ENEMY_CARRY_PERCENT: Readonly<Partial<Record<EnemyKind, number>>> =
  * give_pack(): only on the deepest floor reached (\`restocks\`), then its
  * ENEMY_CARRY_PERCENT. Consumes \`rng\` once when it can carry at all.
  */
-export const rollsCarriedItem = (
+export const rollIsCarryingItem = (
 	rng: Rng,
 	kind: EnemyKind,
 	restocks: boolean,

@@ -6,7 +6,7 @@ import {
 	ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD,
 	ROOM_GOLD_CHANCE_PERCENT,
 } from "../balance.ts";
-import { rollsCarriedItem } from "../enemies/enemyPack.ts";
+import { rollIsCarryingItem } from "../enemies/enemyPack.ts";
 import { hasItemIdentity, isFoodKind } from "../events.ts";
 import { buildFloorItem } from "../items/inventory/heldItemFactory.ts";
 import type { Enemy, GoldPile, Position } from "../state.ts";
@@ -38,7 +38,7 @@ export const drawGoldAmount = (rng: Rng, floor: number): number =>
  * ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD otherwise — of a kind
  * drawEnemyKindForFloor picks for this depth.
  *
- * A monster may carry an item (enemies/enemyPack.ts's rollsCarriedItem —
+ * A monster may carry an item (enemies/enemyPack.ts's rollIsCarryingItem —
  * original Rogue's give_pack(), drawn like any found item), taking an
  * itemId from `startItemId` and touching the food drought counter.
  *
@@ -88,7 +88,7 @@ export const drawRoomContents = (
 			rng,
 			floor,
 		);
-		if (!rollsCarriedItem(rng, enemy.kind, placesGold)) {
+		if (!rollIsCarryingItem(rng, enemy.kind, placesGold)) {
 			enemies.push(enemy);
 			continue;
 		}

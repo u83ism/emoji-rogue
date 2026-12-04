@@ -29,14 +29,18 @@ export const drawHiddenTiles = (
 	floor: number,
 	occupied: ReadonlySet<string>,
 ): readonly HiddenTile[] => {
-	const deepEnough = (): boolean => rng.getUniformInt(0, 9) + 1 < floor;
+	const rollIsDeepEnough = (): boolean => rng.getUniformInt(0, 9) + 1 < floor;
 	const hidden: HiddenTile[] = [];
 	const doorKeys = new Set<string>();
 	for (const room of rooms) {
 		for (const key of Object.keys(room.doors)) {
 			doorKeys.add(key);
 			const [x, y] = decodePointKey(key);
-			if (deepEnough() && rng.getUniformInt(0, 4) === 0 && !occupied.has(key)) {
+			if (
+				rollIsDeepEnough() &&
+				rng.getUniformInt(0, 4) === 0 &&
+				!occupied.has(key)
+			) {
 				hidden.push({ x, y, kind: "door" });
 			}
 		}
@@ -49,7 +53,7 @@ export const drawHiddenTiles = (
 				column[y] === 0 && !isInsideRoom(rooms, x, y) && !doorKeys.has(key);
 			if (
 				isCorridor &&
-				deepEnough() &&
+				rollIsDeepEnough() &&
 				rng.getUniformInt(0, 39) === 0 &&
 				!occupied.has(key)
 			) {

@@ -20,6 +20,11 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
     `load*`, `read*`, `query*`, `save*`, `create*` (persistence-implying), `update*`, `delete*`, `write*`,
     `send*`, `emit*`, `perform*` (carries out effects of several kinds — `performScreenEffect`; added
     2026-12-04, when no verb above fitted it).
+  - Not counted as an effect: a function that only updates React state (`setX` from `useState`) — the
+    screen's own state, not the outside world. It keeps the ordinary UI name it reads best with (`open`,
+    `close`, `handleInput`); forcing an effect verb onto it would only make it harder to read (decided
+    2026-12-04 by the human). Anything else a hook hands out can reach past the screen (Ink's `exit`
+    ends the process) and does count.
   - Pure (same input → same output, no I/O, no `Date.now()`/`Math.random()`, no external state read): must
     never use those verbs. Beyond that no fixed verb list is required — `calculate*`, `format*`, `parse*`,
     `toX`, `is*`, `find*` are examples, not a whitelist. (An earlier whitelist was used by only 16% of the

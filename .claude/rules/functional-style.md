@@ -15,13 +15,24 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
 - Prefer `const` + arrow functions over `function` declarations.
 - Minimize variable scope. Prefer `const` over `let`; avoid reassignment unless the value is genuinely a
   running accumulator inside a tightly-scoped loop.
-- Naming signals purity:
-  - Pure (same input → same output, no I/O, no `Date.now()`/`Math.random()`, no external state read):
-    `calculate*`, `compute*`, `derive*`, `build*` (in-memory construction only), `map*`, `filter*`, `format*`,
-    `parse*`, `toX`, `fromX`, `validate*`, `normalize*`.
-  - Effect (I/O, wall-clock time, randomness, env vars): must be named with one of `fetch*`, `load*`, `read*`,
-    `query*`, `save*`, `create*` (persistence-implying), `update*`, `delete*`, `write*`, `send*`, `emit*`.
-  - A pure function must never use a forbidden-verb name, and vice versa.
+- Naming signals purity — by marking the effects, and by naming what a function returns:
+  - Effect (I/O, wall-clock time, generating randomness, env vars): must be named with one of `fetch*`,
+    `load*`, `read*`, `query*`, `save*`, `create*` (persistence-implying), `update*`, `delete*`, `write*`,
+    `send*`, `emit*`.
+  - Pure (same input → same output, no I/O, no `Date.now()`/`Math.random()`, no external state read): must
+    never use those verbs. Beyond that no fixed verb list is required — `calculate*`, `format*`, `parse*`,
+    `toX`, `is*`, `find*` are examples, not a whitelist. (An earlier whitelist was used by only 16% of the
+    pure functions and did not tell purity apart — docs/review-2026-12-04-architecture.md, 2.⑥.)
+  - The name tells what comes back. A function that takes the game state and returns the next `GameState`
+    is `derive…State` (`deriveLevelUpState`, `deriveNextTurnState` — never `applyX`, which reads as
+    mutating its argument); one that builds a fresh `GameState` from scratch is `build…GameState`
+    (`buildDungeonGameState`). Decided 2026-12-04 by the human: a name that shows its return value reads
+    better than one that hides it. Functions returning the state bundled with a result (`applyMove` →
+    `MoveOutcome`, `resolve*` → `…Result`) are not yet decided — don't invent a scheme for them alone.
+  - Randomness: *generating* it (`Math.random()`, a time-based seed, `createRng()` without a seed) is an
+    effect. Taking an `RngState` and returning the value together with the next `RngState` is pure — the
+    same state in gives the same roll out, which is what makes seeds and replays work. Such functions are
+    `roll*` / `draw*` (`rollDamageDice`, `drawItemKind`).
 - Events / notification-shaped data are plain discriminated unions (`{ type: "...", payload: {...} }`), never
   class instances.
 - Branching over a union's members (item kinds, enemy kinds, event types) must be either a per-kind lookup

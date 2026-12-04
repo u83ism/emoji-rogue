@@ -46,7 +46,7 @@ const jumpCatalogSection = (
 	return undefined;
 };
 
-const leavePage = (returnTo: ReturnTarget): ScreenStep => ({
+const toReturnStep = (returnTo: ReturnTarget): ScreenStep => ({
 	screen: returnTo === "title" ? TITLE_SCREEN : PLAYING_SCREEN,
 });
 
@@ -63,7 +63,7 @@ const advanceCatalogCover = (
 	starts: readonly number[],
 ): ScreenStep => {
 	if (key.escape || input === CATALOG_KEY) {
-		return leavePage(returnTo);
+		return toReturnStep(returnTo);
 	}
 	if (key.return) {
 		return {
@@ -102,7 +102,7 @@ export const advanceScreen = (
 			return advanceSetup(screen, input, key);
 		case "manual": {
 			if (key.escape || input === MANUAL_KEY) {
-				return leavePage(screen.returnTo);
+				return toReturnStep(screen.returnTo);
 			}
 			const page = clampIndex(
 				screen.page + toPageStep(input, key),
@@ -120,7 +120,7 @@ export const advanceScreen = (
 			);
 		case "catalog": {
 			if (input === CATALOG_KEY) {
-				return leavePage(screen.returnTo);
+				return toReturnStep(screen.returnTo);
 			}
 			if (key.escape) {
 				return {

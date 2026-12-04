@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット e59ec73 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット b983fad 時点。
 
 ## 判定の仕方
 
@@ -23,11 +23,10 @@
 
 全652個。純粋614・外側を書き換え4・副作用15・フック6・画面の状態4・副作用(間接)9。
 
-## 規約との食い違い(2)
+## 規約との食い違い(1)
 
 | 名前 | 食い違い | 判定 | 戻り値 | 場所 |
 |---|---|---|---|---|
-| `leavePage` | 副作用の動詞なのに純粋 | 純粋 | `ScreenStep` | [src/shell/screens/screen.ts:49](../src/shell/screens/screen.ts#L49) |
 | `readTerminalSize` | 副作用の動詞なのに純粋 | 純粋 | `TerminalSize \| undefined` | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 
 ## 動詞ごとの数
@@ -41,8 +40,8 @@
 | `find` | 35 | 純粋35 |
 | `calculate` | 34 | 純粋34 |
 | `draw` | 30 | 純粋29・外側を書き換え1 |
+| `to` | 23 | 純粋23 |
 | `(コンポーネント名)` | 22 | 純粋20・フック2 |
-| `to` | 22 | 純粋22 |
 | `roll` | 13 | 純粋13 |
 | `get` | 11 | 純粋10・外側を書き換え1 |
 | `count` | 9 | 純粋9 |
@@ -70,7 +69,6 @@
 | `dig` | 2 | 純粋2 |
 | `drain` | 2 | 純粋2 |
 | `edit` | 2 | 純粋2 |
-| `leave` | 2 | 副作用1・純粋1 |
 | `move` | 2 | 純粋2 |
 | `name` | 2 | 純粋2 |
 | `pad` | 2 | 純粋2 |
@@ -129,6 +127,7 @@
 | `keep` | 1 | 純粋1 |
 | `kind` | 1 | 純粋1 |
 | `leads` | 1 | 純粋1 |
+| `leave` | 1 | 副作用1 |
 | `literal` | 1 | 純粋1 |
 | `merge` | 1 | 純粋1 |
 | `mysterious` | 1 | 純粋1 |
@@ -569,6 +568,34 @@
 | `drawWeightedKind` | 純粋 |  | `Kind` | 公開 | [src/game/items/identityRolls.ts:15](../src/game/items/identityRolls.ts#L15) |
 | `drawXerocDisguise` | 純粋 |  | `XerocDisguise` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:28](../src/game/enemies/abilities/xerocDisguise.ts#L28) |
 
+### `to` (23)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `toAction` | 純粋 |  | `Action \| undefined` | 公開 | [src/game/keymap.ts:72](../src/game/keymap.ts#L72) |
+| `toCell` | 純粋 |  | `Cell` | ファイル内 | [src/game/emoji/frame.ts:33](../src/game/emoji/frame.ts#L33) |
+| `toDirectedAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:87](../src/game/inventoryKeymap.ts#L87) |
+| `toDirection` | 純粋 |  | `Direction \| undefined` | 公開 | [src/game/keymap.ts:35](../src/game/keymap.ts#L35) |
+| `toEnemyCell` | 純粋 |  | `Cell` | 公開 | [src/game/emoji/enemyCells.ts:76](../src/game/emoji/enemyCells.ts#L76) |
+| `toEntry` | 純粋 |  | `CatalogEntry` | ファイル内 | [src/shell/catalog/catalogEntries.ts:38](../src/shell/catalog/catalogEntries.ts#L38) |
+| `toEntryBlock` | 純粋 |  | `readonly PageLine[]` | ファイル内 | [src/shell/screens/textPages/catalogPages.ts:55](../src/shell/screens/textPages/catalogPages.ts#L55) |
+| `toFloorItem` | 純粋 |  | `Item` | ファイル内 | [src/game/items/inventory/drop.ts:13](../src/game/items/inventory/drop.ts#L13) |
+| `toHeldItem` | 純粋 |  | `HeldItem` | 公開 | [src/game/items/inventory/heldItemFactory.ts:137](../src/game/items/inventory/heldItemFactory.ts#L137) |
+| `toInventoryLetter` | 純粋 |  | `string` | 公開 | [src/game/inventoryKeymap.ts:20](../src/game/inventoryKeymap.ts#L20) |
+| `toItemEventPayload` | 純粋 |  | `{ readonly kind: ItemKind; readonly variant?: EquipmentVariant }` | 公開 | [src/game/items/equipment/equipmentKinds.ts:125](../src/game/items/equipment/equipmentKinds.ts#L125) |
+| `toItemVerbAction` | 純粋 |  | `Action \| undefined` | 公開 | [src/game/inventoryKeymap.ts:69](../src/game/inventoryKeymap.ts#L69) |
+| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | ファイル内 | [src/shell/screens/gameView.tsx:21](../src/shell/screens/gameView.tsx#L21) |
+| `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
+| `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/screen.ts:25](../src/shell/screens/screen.ts#L25) |
+| `toParagraphs` | 純粋 |  | `readonly (readonly string[])[]` | ファイル内 | [src/shell/screens/textPages/licensePages.ts:17](../src/shell/screens/textPages/licensePages.ts#L17) |
+| `toPlayerCell` | 純粋 |  | `Cell` | ファイル内 | [src/game/emoji/frame.ts:78](../src/game/emoji/frame.ts#L78) |
+| `toPulseColor` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/titleScreen.tsx:70](../src/shell/screens/titleScreen.tsx#L70) |
+| `toResumedSession` | 純粋 |  | `Session` | 公開 | [src/shell/session.ts:46](../src/shell/session.ts#L46) |
+| `toReturnStep` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/screen.ts:49](../src/shell/screens/screen.ts#L49) |
+| `toSelectedHeldItem` | 純粋 |  | `HeldItem \| undefined` | 公開 | [src/game/inventoryKeymap.ts:29](../src/game/inventoryKeymap.ts#L29) |
+| `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:96](../src/game/inventoryKeymap.ts#L96) |
+| `toXy` | 純粋 |  | `[number, number]` | 公開 | [src/indexing.ts:19](../src/indexing.ts#L19) |
+
 ### `(コンポーネント名)` (22)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -595,33 +622,6 @@
 | `TextPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:39](../src/shell/screens/textPages/textPage.tsx#L39) |
 | `Tombstone` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:41](../src/shell/screens/gameEnd/gameEndView.tsx#L41) |
 | `VictoryPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:40](../src/shell/screens/gameEnd/victoryPages.tsx#L40) |
-
-### `to` (22)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `toAction` | 純粋 |  | `Action \| undefined` | 公開 | [src/game/keymap.ts:72](../src/game/keymap.ts#L72) |
-| `toCell` | 純粋 |  | `Cell` | ファイル内 | [src/game/emoji/frame.ts:33](../src/game/emoji/frame.ts#L33) |
-| `toDirectedAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:87](../src/game/inventoryKeymap.ts#L87) |
-| `toDirection` | 純粋 |  | `Direction \| undefined` | 公開 | [src/game/keymap.ts:35](../src/game/keymap.ts#L35) |
-| `toEnemyCell` | 純粋 |  | `Cell` | 公開 | [src/game/emoji/enemyCells.ts:76](../src/game/emoji/enemyCells.ts#L76) |
-| `toEntry` | 純粋 |  | `CatalogEntry` | ファイル内 | [src/shell/catalog/catalogEntries.ts:38](../src/shell/catalog/catalogEntries.ts#L38) |
-| `toEntryBlock` | 純粋 |  | `readonly PageLine[]` | ファイル内 | [src/shell/screens/textPages/catalogPages.ts:55](../src/shell/screens/textPages/catalogPages.ts#L55) |
-| `toFloorItem` | 純粋 |  | `Item` | ファイル内 | [src/game/items/inventory/drop.ts:13](../src/game/items/inventory/drop.ts#L13) |
-| `toHeldItem` | 純粋 |  | `HeldItem` | 公開 | [src/game/items/inventory/heldItemFactory.ts:137](../src/game/items/inventory/heldItemFactory.ts#L137) |
-| `toInventoryLetter` | 純粋 |  | `string` | 公開 | [src/game/inventoryKeymap.ts:20](../src/game/inventoryKeymap.ts#L20) |
-| `toItemEventPayload` | 純粋 |  | `{ readonly kind: ItemKind; readonly variant?: EquipmentVariant }` | 公開 | [src/game/items/equipment/equipmentKinds.ts:125](../src/game/items/equipment/equipmentKinds.ts#L125) |
-| `toItemVerbAction` | 純粋 |  | `Action \| undefined` | 公開 | [src/game/inventoryKeymap.ts:69](../src/game/inventoryKeymap.ts#L69) |
-| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | ファイル内 | [src/shell/screens/gameView.tsx:21](../src/shell/screens/gameView.tsx#L21) |
-| `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
-| `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/screen.ts:25](../src/shell/screens/screen.ts#L25) |
-| `toParagraphs` | 純粋 |  | `readonly (readonly string[])[]` | ファイル内 | [src/shell/screens/textPages/licensePages.ts:17](../src/shell/screens/textPages/licensePages.ts#L17) |
-| `toPlayerCell` | 純粋 |  | `Cell` | ファイル内 | [src/game/emoji/frame.ts:78](../src/game/emoji/frame.ts#L78) |
-| `toPulseColor` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/titleScreen.tsx:70](../src/shell/screens/titleScreen.tsx#L70) |
-| `toResumedSession` | 純粋 |  | `Session` | 公開 | [src/shell/session.ts:46](../src/shell/session.ts#L46) |
-| `toSelectedHeldItem` | 純粋 |  | `HeldItem \| undefined` | 公開 | [src/game/inventoryKeymap.ts:29](../src/game/inventoryKeymap.ts#L29) |
-| `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:96](../src/game/inventoryKeymap.ts#L96) |
-| `toXy` | 純粋 |  | `[number, number]` | 公開 | [src/indexing.ts:19](../src/indexing.ts#L19) |
 
 ### `roll` (13)
 
@@ -890,13 +890,6 @@
 |---|---|---|---|---|---|
 | `editName` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/setupSteps.ts:80](../src/shell/screens/setupSteps.ts#L80) |
 | `editSeed` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/setupSteps.ts:87](../src/shell/screens/setupSteps.ts#L87) |
-
-### `leave` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `leavePage` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/screen.ts:49](../src/shell/screens/screen.ts#L49) |
-| `leave` | 副作用 | 外部: exit(フックから) | `void` | 内側(App) | [src/shell/screens/app.tsx:65](../src/shell/screens/app.tsx#L65) |
 
 ### `move` (2)
 
@@ -1258,6 +1251,12 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `leadsOut` | 純粋 |  | `boolean` | 内側(findRoomExits) | [src/game/floor/passages.ts:37](../src/game/floor/passages.ts#L37) |
+
+### `leave` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `leave` | 副作用 | 外部: exit(フックから) | `void` | 内側(App) | [src/shell/screens/app.tsx:65](../src/shell/screens/app.tsx#L65) |
 
 ### `literal` (1)
 

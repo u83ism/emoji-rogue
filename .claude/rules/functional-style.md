@@ -53,7 +53,10 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
   - Randomness: *generating* it (`Math.random()`, a time-based seed, `createRng()` without a seed) is an
     effect. Taking an `RngState` and returning the value together with the next `RngState` is pure — the
     same state in gives the same roll out, which is what makes seeds and replays work. Such functions are
-    `roll*` / `draw*` (`rollDamageDice`, `drawItemKind`).
+    `roll*` / `draw*` (`rollDamageDice`, `drawItemKind`). One that rolls a yes/no — a die checked
+    against a threshold, original Rogue's `rnd(100) < x` — says both: `rollIs…` (`rollIsCarryingItem`).
+    Don't split it into a draw and a comparison: the roll and its outcome are one check, and the
+    comparison alone would be an empty function (decided 2026-12-05 by the human).
 - Events / notification-shaped data are plain discriminated unions (`{ type: "...", payload: {...} }`), never
   class instances.
 - Branching over a union's members (item kinds, enemy kinds, event types) must be either a per-kind lookup

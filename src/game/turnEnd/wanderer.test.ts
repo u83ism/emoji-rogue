@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import {
 	WANDERER_DELAY_TURNS,
 	WANDERER_ROLL_INTERVAL_TURNS,
@@ -33,7 +33,7 @@ const tickUntilArrival = (
 
 describe("drawWandererDelay", () => {
 	it("is 67-73 turns, as original Rogue's spread(70)", () => {
-		const rng = createRng(1);
+		const rng = toRng(toRngState(1));
 		const delays = new Set(
 			Array.from({ length: 500 }, () => drawWandererDelay(rng)),
 		);

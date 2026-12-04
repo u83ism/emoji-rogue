@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import {
 	FOUND_BONUS_ADJUSTMENT_MAX,
 	FOUND_BONUS_ADJUSTMENT_MIN,
@@ -25,14 +25,16 @@ describe("drawWeightedKind", () => {
 
 	it("never picks a weight-0 kind, and picks both weighted kinds across seeds", () => {
 		const picked = new Set(
-			SEEDS.map((seed) => drawWeightedKind(createRng(seed), kinds, stats)),
+			SEEDS.map((seed) =>
+				drawWeightedKind(toRng(toRngState(seed)), kinds, stats),
+			),
 		);
 		expect(picked).toEqual(new Set(["common", "rare"]));
 	});
 
 	it("is deterministic for the same rng", () => {
-		expect(drawWeightedKind(createRng(9), kinds, stats)).toBe(
-			drawWeightedKind(createRng(9), kinds, stats),
+		expect(drawWeightedKind(toRng(toRngState(9)), kinds, stats)).toBe(
+			drawWeightedKind(toRng(toRngState(9)), kinds, stats),
 		);
 	});
 });
@@ -40,7 +42,7 @@ describe("drawWeightedKind", () => {
 describe("rollFoundBonus", () => {
 	it("is plain with no curse or enchantment chance", () => {
 		for (const seed of SEEDS) {
-			expect(rollFoundBonus(createRng(seed), 0, 0)).toEqual({
+			expect(rollFoundBonus(toRng(toRngState(seed)), 0, 0)).toEqual({
 				cursed: false,
 				bonus: 0,
 			});
@@ -49,7 +51,7 @@ describe("rollFoundBonus", () => {
 
 	it("is always cursed, with a negative bonus, at a 100% curse chance", () => {
 		for (const seed of SEEDS) {
-			const { cursed, bonus } = rollFoundBonus(createRng(seed), 100, 0);
+			const { cursed, bonus } = rollFoundBonus(toRng(toRngState(seed)), 100, 0);
 			expect(cursed).toBe(true);
 			expect(-bonus).toBeGreaterThanOrEqual(FOUND_BONUS_ADJUSTMENT_MIN);
 			expect(-bonus).toBeLessThanOrEqual(FOUND_BONUS_ADJUSTMENT_MAX);
@@ -58,7 +60,7 @@ describe("rollFoundBonus", () => {
 
 	it("is always enchanted, uncursed, at a 100% enchantment chance", () => {
 		for (const seed of SEEDS) {
-			const { cursed, bonus } = rollFoundBonus(createRng(seed), 0, 100);
+			const { cursed, bonus } = rollFoundBonus(toRng(toRngState(seed)), 0, 100);
 			expect(cursed).toBe(false);
 			expect(bonus).toBeGreaterThanOrEqual(FOUND_BONUS_ADJUSTMENT_MIN);
 			expect(bonus).toBeLessThanOrEqual(FOUND_BONUS_ADJUSTMENT_MAX);
@@ -69,7 +71,7 @@ describe("rollFoundBonus", () => {
 describe("buildFloorRing", () => {
 	it("curses only the aggravate monster and teleportation rings among plain rings", () => {
 		const ring = (kind: Parameters<typeof buildFloorRing>[0]) =>
-			buildFloorRing(kind, 1, place, createRng(1));
+			buildFloorRing(kind, 1, place, toRng(toRngState(1)));
 		expect(ring("teleportation-ring")).toMatchObject({
 			identity: { cursed: true },
 		});
@@ -82,16 +84,21 @@ describe("buildFloorRing", () => {
 	});
 
 	it("does not consume the rng for a plain ring", () => {
-		const rng = createRng(1);
-		const before = rng.getState();
+		const rng = toRng(toRngState(1));
+		const before = rng.toState();
 		buildFloorRing("stealth-ring", 1, place, rng);
-		expect(rng.getState()).toEqual(before);
+		expect(rng.toState()).toEqual(before);
 	});
 
 	it("gives a valued ring -1 and a curse, or an uncursed +1/+2", () => {
 		const bonuses = new Set<number>();
 		for (const seed of SEEDS) {
-			const ring = buildFloorRing("protection-ring", 7, place, createRng(seed));
+			const ring = buildFloorRing(
+				"protection-ring",
+				7,
+				place,
+				toRng(toRngState(seed)),
+			);
 			if (!("identity" in ring) || !("bonus" in ring.identity)) {
 				throw new Error("unreachable: a valued ring carries a bonus");
 			}

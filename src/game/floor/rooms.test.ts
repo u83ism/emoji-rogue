@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.ts";
+import { type Rng, toRng, toRngState } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
@@ -16,14 +16,14 @@ import type { Room } from "./terrain/roomShape.ts";
 
 /** Every roll returns its lower bound: percent rolls land, amounts and dice roll their minimum. */
 const createLowestRollRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (lowerBound, _upperBound) => lowerBound,
+	...toRng(toRngState(1)),
+	drawInt: (lowerBound, _upperBound) => lowerBound,
 });
 
 /** Every roll returns its upper bound: percent rolls miss. */
 const createHighestRollRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (_lowerBound, upperBound) => upperBound,
+	...toRng(toRngState(1)),
+	drawInt: (_lowerBound, upperBound) => upperBound,
 });
 
 const buildRoom = (x1: number): Room => ({
@@ -166,7 +166,7 @@ describe("drawRoomContents", () => {
 	it("gold lands in about half the rooms; a room with gold holds an enemy far more often than one without", () => {
 		const { enemies, goldPiles } = drawRoomContents(
 			buildManyRoomsPool(),
-			createRng(3),
+			toRng(toRngState(3)),
 			5,
 			MANY_ROOMS,
 			true,
@@ -206,7 +206,7 @@ describe("drawRoomContents", () => {
 	it("without gold every room rolls the lower enemy chance", () => {
 		const { enemies } = drawRoomContents(
 			buildManyRoomsPool(),
-			createRng(3),
+			toRng(toRngState(3)),
 			5,
 			MANY_ROOMS,
 			false,

@@ -1,4 +1,4 @@
-import { createRng, toRngState } from "../rng.ts";
+import { toRng, toRngState } from "../rng.ts";
 import {
 	PLAYER_MAX_HP,
 	PLAYER_START_FOOD,
@@ -133,7 +133,7 @@ export const buildArenaGameState = (
 		],
 		amulet: undefined,
 		/* a separate stream, so the fixture's own rng stays exactly the seed's */
-		appearances: rollItemAppearances(createRng(seed)),
+		appearances: rollItemAppearances(toRng(toRngState(seed))),
 		rng: toRngState(seed),
 		seed,
 	});
@@ -153,9 +153,9 @@ export const buildDungeonGameState = (
 	height: number,
 	seed: number,
 ): GameState => {
-	const rng = createRng(seed);
+	const rng = toRng(toRngState(seed));
 	const startingInventory = buildStartingInventory(
-		rng.getUniformInt(STARTING_ARROWS_MIN, STARTING_ARROWS_MAX),
+		rng.drawInt(STARTING_ARROWS_MIN, STARTING_ARROWS_MAX),
 	);
 	const wandererDelayTurns = drawWandererDelay(rng);
 	const layout = buildFloorLayout(
@@ -189,7 +189,7 @@ export const buildDungeonGameState = (
 			inventory: startingInventory,
 			/* original Rogue draws these first (init.c); last here keeps every seed's floors as they were */
 			appearances: rollItemAppearances(rng),
-			rng: rng.getState(),
+			rng: rng.toState(),
 			seed,
 			nextItemId: layout.nextItemId,
 			floorsWithoutFood: layout.floorsWithoutFood,

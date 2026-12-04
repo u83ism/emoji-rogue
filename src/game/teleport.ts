@@ -1,5 +1,5 @@
 import { encodePointKey } from "../pointkey.ts";
-import { createRng } from "../rng.ts";
+import { toRng } from "../rng.ts";
 import { deriveRoomEntryWakeState } from "./enemies/wakeMonster.ts";
 import { buildEventLog, type TeleportSource } from "./events.ts";
 import type { Enemy, GameState, Position } from "./state.ts";
@@ -45,8 +45,8 @@ export const deriveRandomTeleportState = (
 	source: TeleportSource,
 ): GameState => {
 	const targets = collectTeleportTargets(state);
-	const rng = createRng(1).setState(state.rng);
-	const target = targets[rng.getUniformInt(0, targets.length - 1)];
+	const rng = toRng(state.rng);
+	const target = targets[rng.drawInt(0, targets.length - 1)];
 	if (target === undefined) {
 		throw new Error(
 			"unreachable: collectTeleportTargets always returns at least one tile",
@@ -56,7 +56,7 @@ export const deriveRandomTeleportState = (
 		deriveExploredState({
 			...state,
 			player: target,
-			rng: rng.getState(),
+			rng: rng.toState(),
 			events: buildEventLog(state.events, [
 				{
 					type: "player-teleported",
@@ -78,8 +78,8 @@ export const deriveEnemyTeleportState = (
 	target: Enemy,
 ): GameState => {
 	const tiles = collectTeleportTargets(state);
-	const rng = createRng(1).setState(state.rng);
-	const destination = tiles[rng.getUniformInt(0, tiles.length - 1)];
+	const rng = toRng(state.rng);
+	const destination = tiles[rng.drawInt(0, tiles.length - 1)];
 	if (destination === undefined) {
 		throw new Error(
 			"unreachable: collectTeleportTargets always returns at least one tile",
@@ -98,7 +98,7 @@ export const deriveEnemyTeleportState = (
 					}
 				: enemy,
 		),
-		rng: rng.getState(),
+		rng: rng.toState(),
 		events: buildEventLog(state.events, [
 			{ type: "enemy-teleported", payload: { target: target.kind } },
 		]),

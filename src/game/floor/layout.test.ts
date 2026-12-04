@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import { calculateGoldAmountMax, GOLD_AMOUNT_MIN } from "../balance.ts";
 import { buildFloorLayout } from "./layout.ts";
 import { isInsideRoom } from "./spawnPool.ts";
@@ -12,25 +12,61 @@ import type { Room } from "./terrain/roomShape.ts";
 
 describe("buildFloorLayout", () => {
 	it("is deterministic: the same rng state produces the same layout", () => {
-		const first = buildFloorLayout(40, 20, createRng(7), 1, false, 1, 0, true);
-		const second = buildFloorLayout(40, 20, createRng(7), 1, false, 1, 0, true);
+		const first = buildFloorLayout(
+			40,
+			20,
+			toRng(toRngState(7)),
+			1,
+			false,
+			1,
+			0,
+			true,
+		);
+		const second = buildFloorLayout(
+			40,
+			20,
+			toRng(toRngState(7)),
+			1,
+			false,
+			1,
+			0,
+			true,
+		);
 		expect(second).toEqual(first);
 	});
 
 	it("places the player and the staircase on floor tiles", () => {
-		const layout = buildFloorLayout(40, 20, createRng(7), 1, false, 1, 0, true);
+		const layout = buildFloorLayout(
+			40,
+			20,
+			toRng(toRngState(7)),
+			1,
+			false,
+			1,
+			0,
+			true,
+		);
 		expect(layout.terrain[layout.player.x]?.[layout.player.y]).toBe(0);
 		expect(layout.terrain[layout.stairs.x]?.[layout.stairs.y]).toBe(0);
 	});
 
 	it("places the amulet on a floor tile only when told to, with a staircase either way", () => {
-		const plain = buildFloorLayout(40, 20, createRng(7), 2, false, 1, 0, true);
+		const plain = buildFloorLayout(
+			40,
+			20,
+			toRng(toRngState(7)),
+			2,
+			false,
+			1,
+			0,
+			true,
+		);
 		expect(plain.amulet).toBeUndefined();
 
 		const withAmulet = buildFloorLayout(
 			40,
 			20,
-			createRng(7),
+			toRng(toRngState(7)),
 			30,
 			true,
 			1,
@@ -54,7 +90,7 @@ describe("buildFloorLayout", () => {
 			const layout = buildFloorLayout(
 				80,
 				24,
-				createRng(seed),
+				toRng(toRngState(seed)),
 				30,
 				true,
 				1,
@@ -94,7 +130,16 @@ describe("buildFloorLayout", () => {
 		for (let seed = 1; seed <= 200; seed++) {
 			if (
 				isNextToDoor(
-					buildFloorLayout(80, 24, createRng(seed), 2, false, 1, 0, true),
+					buildFloorLayout(
+						80,
+						24,
+						toRng(toRngState(seed)),
+						2,
+						false,
+						1,
+						0,
+						true,
+					),
 				)
 			) {
 				nextToDoor += 1;
@@ -109,7 +154,7 @@ describe("buildFloorLayout", () => {
 			const layout = buildFloorLayout(
 				40,
 				20,
-				createRng(seed),
+				toRng(toRngState(seed)),
 				4,
 				false,
 				1,
@@ -129,7 +174,7 @@ describe("buildFloorLayout", () => {
 			const bare = buildFloorLayout(
 				40,
 				20,
-				createRng(seed),
+				toRng(toRngState(seed)),
 				4,
 				false,
 				1,
@@ -148,7 +193,7 @@ describe("rooms one tile thick", () => {
 			const layout = buildFloorLayout(
 				40,
 				20,
-				createRng(seed),
+				toRng(toRngState(seed)),
 				1,
 				false,
 				1,
@@ -177,7 +222,7 @@ describe("maze rooms", () => {
 			const layout = buildFloorLayout(
 				80,
 				24,
-				createRng(seed),
+				toRng(toRngState(seed)),
 				20,
 				true,
 				1,

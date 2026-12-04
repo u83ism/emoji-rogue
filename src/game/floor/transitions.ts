@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import { AMULET_FLOOR } from "../balance.ts";
 import { buildUnexploredColumns } from "../columns.ts";
 import { deriveRoomEntryWakeState } from "../enemies/wakeMonster.ts";
@@ -22,7 +22,7 @@ const deriveFloorTransitionState = (
 	nextFloor: number,
 	event: GameEvent,
 ): GameState => {
-	const rng = createRng(1).setState(state.rng);
+	const rng = toRng(state.rng);
 	const deepestFloor = Math.max(state.deepestFloor, nextFloor);
 	const layout = buildFloorLayout(
 		state.width,
@@ -51,7 +51,7 @@ const deriveFloorTransitionState = (
 			rooms: layout.dungeonRooms,
 			amulet: layout.amulet,
 			events: buildEventLog(state.events, [event]),
-			rng: rng.getState(),
+			rng: rng.toState(),
 			floor: nextFloor,
 			deepestFloor,
 			flytrapHoldDamage: 0,

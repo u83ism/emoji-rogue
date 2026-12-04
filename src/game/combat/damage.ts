@@ -1,4 +1,4 @@
-import { createRng, type RngState, stepUniform } from "../../rng.ts";
+import { type RngState, stepUniform, toRng } from "../../rng.ts";
 
 export interface DamageRoll {
 	readonly damage: number;
@@ -34,10 +34,10 @@ export const rollDamageDice = (
 	bonus: number,
 	minimum: number,
 ): DamageRoll => {
-	const source = createRng(1).setState(rng);
+	const source = toRng(rng);
 	let total = bonus;
 	for (let dieIndex = 0; dieIndex < dice.count; dieIndex++) {
-		total += source.getUniformInt(1, dice.sides);
+		total += source.drawInt(1, dice.sides);
 	}
-	return { damage: Math.max(minimum, total), rng: source.getState() };
+	return { damage: Math.max(minimum, total), rng: source.toState() };
 };

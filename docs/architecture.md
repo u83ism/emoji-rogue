@@ -63,7 +63,7 @@ rot.js(2012年発のローグライクライブラリ)のフォークとして�
 
 BOT層 `src/bot/`: バランス統計用の全踏破プレイBOT(方策は純関数。ドライバは`scripts/run-bot.ts`でJSONLログを`~/.emoji-rogue/bot-logs/`へ出す。出荷するゲームの一部ではない)。
 
-土台: `src/rng.ts`(Alea。シード・セーブ・リプレイが乱数の出方に乗っているので、計算は1つも変えない) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。rot.jsから来たものは2026-12-05にすべて書き直すか消した: 乱数はゲームが使う`getUniformInt`・`getState`・`setState`だけにし(書き直す前と315シードで1バイトも違わないことを確認)、部屋の扉は扉の一覧を返す`game/floor/terrain/roomShape.ts`の`buildRoomDoors`にし、BOTの近傍の列挙`bot/neighbors.ts`は消して経路探索(`bot/pathfinding.ts`)に4方向の表を直接置いた。
+土台: `src/rng.ts`(Alea。シード・セーブ・リプレイが乱数の出方に乗っているので、計算は1つも変えない) `src/result.ts` `src/indexing.ts` `src/pointkey.ts`。rot.jsから来たものは2026-12-05にすべて書き直すか消した: 乱数はゲームが使う、引く(`drawInt`)と状態に戻す(`toState`)だけにし、状態から引き続ける`toRng(state)`で作る(書き直す前と315シードで1バイトも違わないことを確認)、部屋の扉は扉の一覧を返す`game/floor/terrain/roomShape.ts`の`buildRoomDoors`にし、BOTの近傍の列挙`bot/neighbors.ts`は消して経路探索(`bot/pathfinding.ts`)に4方向の表を直接置いた。
 
 ## 地形データの形
 

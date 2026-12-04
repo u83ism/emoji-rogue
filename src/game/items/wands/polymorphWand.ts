@@ -1,4 +1,4 @@
-import { createRng } from "../../../rng.ts";
+import { toRng } from "../../../rng.ts";
 import { buildEventLog, ENEMY_KIND_VALUES } from "../../events.ts";
 import { buildSpawnedEnemy } from "../../floor/enemies.ts";
 import type { Direction, GameState } from "../../state.ts";
@@ -24,9 +24,9 @@ export const deriveUsePolymorphWandState = (
 	if (target === undefined) {
 		return { ...state };
 	}
-	const rng = createRng(1).setState(state.rng);
+	const rng = toRng(state.rng);
 	const kind =
-		ENEMY_KIND_VALUES[rng.getUniformInt(0, ENEMY_KIND_VALUES.length - 1)] ??
+		ENEMY_KIND_VALUES[rng.drawInt(0, ENEMY_KIND_VALUES.length - 1)] ??
 		target.kind;
 	const reborn = {
 		...buildSpawnedEnemy(kind, target, rng, state.floor),
@@ -35,7 +35,7 @@ export const deriveUsePolymorphWandState = (
 	};
 	const next = {
 		...state,
-		rng: rng.getState(),
+		rng: rng.toState(),
 		enemies: state.enemies.map((enemy) => (enemy === target ? reborn : enemy)),
 	};
 	return canSeeEnemy(next, reborn)

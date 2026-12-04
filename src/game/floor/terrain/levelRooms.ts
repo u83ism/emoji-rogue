@@ -38,7 +38,7 @@ export interface PlannedRoom {
 
 /** common.c's rnd(): 0 to range - 1, and 0 for an empty range. */
 export const rollRogue = (rng: Rng, range: number): number =>
-	range <= 0 ? 0 : rng.getUniformInt(0, range - 1);
+	range <= 0 ? 0 : rng.drawInt(0, range - 1);
 
 interface CellSize {
 	readonly x: number;

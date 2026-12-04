@@ -28,7 +28,7 @@ export type XerocDisguise = (typeof XEROC_DISGUISES)[number];
 export const drawXerocDisguise = (rng: Rng, floor: number): XerocDisguise => {
 	const count =
 		floor >= AMULET_FLOOR ? XEROC_DISGUISES.length : XEROC_DISGUISES.length - 1;
-	const disguise = XEROC_DISGUISES[rng.getUniformInt(0, count - 1)];
+	const disguise = XEROC_DISGUISES[rng.drawInt(0, count - 1)];
 	if (disguise === undefined) {
 		throw new Error("unreachable: the index is drawn within XEROC_DISGUISES");
 	}

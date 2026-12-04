@@ -27,16 +27,16 @@ const DEPTH_EDGE_SIZE = 5;
  */
 const drawEnemyKindOnce = (rng: Rng, floor: number): EnemyKind => {
 	const drawn =
-		floor + rng.getUniformInt(0, DEPTH_WINDOW_SIZE - 1) - DEPTH_WINDOW_OFFSET;
+		floor + rng.drawInt(0, DEPTH_WINDOW_SIZE - 1) - DEPTH_WINDOW_OFFSET;
 	if (drawn < 0) {
-		return at(ENEMY_DEPTH_ORDER, rng.getUniformInt(0, DEPTH_EDGE_SIZE - 1));
+		return at(ENEMY_DEPTH_ORDER, rng.drawInt(0, DEPTH_EDGE_SIZE - 1));
 	}
 	if (drawn >= ENEMY_DEPTH_ORDER.length) {
 		return at(
 			ENEMY_DEPTH_ORDER,
 			ENEMY_DEPTH_ORDER.length -
 				DEPTH_EDGE_SIZE +
-				rng.getUniformInt(0, DEPTH_EDGE_SIZE - 1),
+				rng.drawInt(0, DEPTH_EDGE_SIZE - 1),
 		);
 	}
 	return at(ENEMY_DEPTH_ORDER, drawn);
@@ -98,7 +98,7 @@ export const buildSpawnedEnemy = (
 	let maxHp = 0;
 	const level = ENEMY_STATS[kind].level + calculateEnemyLevelBonus(floor);
 	for (let dieIndex = 0; dieIndex < level; dieIndex++) {
-		maxHp += rng.getUniformInt(1, ENEMY_HP_DICE_SIDES);
+		maxHp += rng.drawInt(1, ENEMY_HP_DICE_SIDES);
 	}
 	return {
 		...position,

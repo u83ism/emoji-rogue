@@ -1,4 +1,4 @@
-import { createRng, type RngState } from "../../../rng.ts";
+import { type RngState, toRng } from "../../../rng.ts";
 import {
 	ICE_MONSTER_FREEZE_TURNS_MAX,
 	ICE_MONSTER_FREEZE_TURNS_MIN,
@@ -38,8 +38,8 @@ export const deriveIceMonsterAttackResult = (
 			died: false,
 		};
 	}
-	const source = createRng(1).setState(hitRoll.rng);
-	const turns = source.getUniformInt(
+	const source = toRng(hitRoll.rng);
+	const turns = source.drawInt(
 		ICE_MONSTER_FREEZE_TURNS_MIN,
 		ICE_MONSTER_FREEZE_TURNS_MAX,
 	);
@@ -54,7 +54,7 @@ export const deriveIceMonsterAttackResult = (
 	}
 	return {
 		paralyzedTurnsRemaining: frozenTurns,
-		rng: source.getState(),
+		rng: source.toState(),
 		events,
 		died,
 	};

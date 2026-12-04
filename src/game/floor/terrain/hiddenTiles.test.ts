@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { encodePointKey } from "../../../pointkey.ts";
-import { createRng } from "../../../rng.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import { buildFloorLayout } from "../layout.ts";
 
 describe("buildFloorLayout's secret doors and passages", () => {
@@ -9,7 +9,7 @@ describe("buildFloorLayout's secret doors and passages", () => {
 			const layout = buildFloorLayout(
 				80,
 				22,
-				createRng(seed),
+				toRng(toRngState(seed)),
 				1,
 				false,
 				1,
@@ -27,7 +27,7 @@ describe("buildFloorLayout's secret doors and passages", () => {
 			const layout = buildFloorLayout(
 				80,
 				22,
-				createRng(seed),
+				toRng(toRngState(seed)),
 				20,
 				false,
 				1,

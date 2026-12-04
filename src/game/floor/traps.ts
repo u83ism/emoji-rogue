@@ -19,18 +19,17 @@ export const drawFloorTraps = (
 	floor: number,
 	drawTile: () => Position | undefined,
 ): readonly Trap[] => {
-	if (rng.getUniformInt(0, 9) >= floor) {
+	if (rng.drawInt(0, 9) >= floor) {
 		return [];
 	}
 	const quarter = Math.floor(floor / 4);
 	const count = Math.min(
 		MAX_TRAPS_PER_FLOOR,
-		(quarter > 0 ? rng.getUniformInt(0, quarter - 1) : 0) + 1,
+		(quarter > 0 ? rng.drawInt(0, quarter - 1) : 0) + 1,
 	);
 	const traps: Trap[] = [];
 	for (let i = 0; i < count; i++) {
-		const kind =
-			TRAP_KIND_VALUES[rng.getUniformInt(0, TRAP_KIND_VALUES.length - 1)];
+		const kind = TRAP_KIND_VALUES[rng.drawInt(0, TRAP_KIND_VALUES.length - 1)];
 		const tile = drawTile();
 		if (kind === undefined || tile === undefined) {
 			continue;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../indexing.ts";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import { PLAYER_MAX_HP } from "../balance.ts";
 import { buildDungeonGameState } from "../initialState.ts";
 import { deriveNextTurnState } from "../nextTurnState.ts";
@@ -53,13 +53,13 @@ describe("buildReplayGameState", () => {
 		];
 
 		for (const seed of [1, 2, 3]) {
-			const actionPicker = createRng(seed + 1000);
+			const actionPicker = toRng(toRngState(seed + 1000));
 			const actions: Action[] = [];
 			let expected = buildDungeonGameState(40, 20, seed);
 			for (let turn = 0; turn < 300 && expected.status === "playing"; turn++) {
 				const picked = at(
 					candidateActions,
-					actionPicker.getUniformInt(0, candidateActions.length - 1),
+					actionPicker.drawInt(0, candidateActions.length - 1),
 				);
 				actions.push(picked);
 				expected = deriveNextTurnState(expected, picked);

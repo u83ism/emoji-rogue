@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import {
 	FOUND_BONUS_ADJUSTMENT_MAX,
 	FOUND_BONUS_ADJUSTMENT_MIN,
@@ -10,7 +10,7 @@ import { ARMOR_KIND_VALUES, WEAPON_KIND_VALUES } from "../../events.ts";
 import { buildFloorItem, toHeldItem } from "./heldItemFactory.ts";
 
 const rollWeaponIdentities = (count: number) => {
-	const rng = createRng(1);
+	const rng = toRng(toRngState(1));
 	return Array.from({ length: count }, () => {
 		const item = buildFloorItem("weapon", 1, { x: 0, y: 0 }, rng);
 		if (item.kind !== "weapon") {
@@ -21,7 +21,7 @@ const rollWeaponIdentities = (count: number) => {
 };
 
 const rollArmorIdentities = (count: number) => {
-	const rng = createRng(1);
+	const rng = toRng(toRngState(1));
 	return Array.from({ length: count }, () => {
 		const item = buildFloorItem("armor", 1, { x: 0, y: 0 }, rng);
 		if (item.kind !== "armor") {
@@ -33,12 +33,22 @@ const rollArmorIdentities = (count: number) => {
 
 describe("buildFloorItem", () => {
 	it("gives a consumable just its position and kind, no identity, never touching rng", () => {
-		const item = buildFloorItem("heal-potion", 3, { x: 0, y: 0 }, createRng(1));
+		const item = buildFloorItem(
+			"heal-potion",
+			3,
+			{ x: 0, y: 0 },
+			toRng(toRngState(1)),
+		);
 		expect(item).toEqual({ x: 0, y: 0, kind: "heal-potion" });
 	});
 
 	it("gives a weapon an identity with the requested itemId", () => {
-		const item = buildFloorItem("weapon", 5, { x: 1, y: 2 }, createRng(1));
+		const item = buildFloorItem(
+			"weapon",
+			5,
+			{ x: 1, y: 2 },
+			toRng(toRngState(1)),
+		);
 		if (item.kind !== "weapon") {
 			throw new Error("unreachable: requested a weapon");
 		}
@@ -120,8 +130,8 @@ describe("buildFloorItem", () => {
 	});
 
 	it("always curses the aggravate-monster ring and never any other ring, consuming no rng", () => {
-		const rng = createRng(1);
-		const before = rng.getState();
+		const rng = toRng(toRngState(1));
+		const before = rng.toState();
 		const aggravate = buildFloorItem(
 			"aggravate-monster-ring",
 			1,
@@ -146,12 +156,22 @@ describe("buildFloorItem", () => {
 				identity: { itemId: 2, cursed: false },
 			});
 		}
-		expect(rng.getState()).toEqual(before);
+		expect(rng.toState()).toEqual(before);
 	});
 
 	it("is deterministic: the same seed and itemId always produce the same identity", () => {
-		const first = buildFloorItem("armor", 1, { x: 0, y: 0 }, createRng(42));
-		const second = buildFloorItem("armor", 1, { x: 0, y: 0 }, createRng(42));
+		const first = buildFloorItem(
+			"armor",
+			1,
+			{ x: 0, y: 0 },
+			toRng(toRngState(42)),
+		);
+		const second = buildFloorItem(
+			"armor",
+			1,
+			{ x: 0, y: 0 },
+			toRng(toRngState(42)),
+		);
 		expect(first).toEqual(second);
 	});
 });
@@ -206,7 +226,7 @@ describe("toHeldItem", () => {
 
 describe("bundled weapon kinds", () => {
 	it("come several at a time — arrows, darts and shuriken 8-15, daggers 2-5 — and everything else singly", () => {
-		const rng = createRng(3);
+		const rng = toRng(toRngState(3));
 		const seen = new Map<string, Set<number>>();
 		for (let draw = 0; draw < 3000; draw++) {
 			const item = buildFloorItem("weapon", 1, { x: 0, y: 0 }, rng);
@@ -238,7 +258,7 @@ describe("bundled weapon kinds", () => {
 
 describe("a wand's charges", () => {
 	it("are rolled at generation within original Rogue's 3..7, and carried into the pack as they are", () => {
-		const rng = createRng(1);
+		const rng = toRng(toRngState(1));
 		const seen = new Set<number>();
 		for (let attempt = 0; attempt < 200; attempt++) {
 			const item = buildFloorItem("slow-wand", 4, { x: 0, y: 0 }, rng);

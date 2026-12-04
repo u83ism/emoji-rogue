@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import { buildArenaGameState } from "../initialState.ts";
 import type { Enemy, GameState, Item } from "../state.ts";
 import { deriveEnemyPickupsState, findItemGoal } from "./enemyPack.ts";
@@ -39,7 +39,10 @@ describe("findItemGoal", () => {
 	it("sends a carrying kind out of the player's room and sight to an item in its own room", () => {
 		const nymph = monster("nymph", 15, 2); /* carries 100% */
 		const state = twoRooms({ items: [potion(17, 3)], enemies: [nymph] });
-		expect(findItemGoal(state, nymph, createRng(1))).toEqual({ x: 17, y: 3 });
+		expect(findItemGoal(state, nymph, toRng(toRngState(1)))).toEqual({
+			x: 17,
+			y: 3,
+		});
 	});
 
 	it("leaves it after the player when it cannot carry, shares the player's room, or the item is elsewhere", () => {
@@ -49,7 +52,7 @@ describe("findItemGoal", () => {
 			findItemGoal(
 				twoRooms({ items, enemies: [zombie] }),
 				zombie,
-				createRng(1),
+				toRng(toRngState(1)),
 			),
 		).toBeUndefined();
 		const near = monster("nymph", 5, 2); /* in the player's room */
@@ -57,7 +60,7 @@ describe("findItemGoal", () => {
 			findItemGoal(
 				twoRooms({ items: [potion(6, 3)], enemies: [near] }),
 				near,
-				createRng(1),
+				toRng(toRngState(1)),
 			),
 		).toBeUndefined();
 		const nymph = monster("nymph", 15, 2);
@@ -65,7 +68,7 @@ describe("findItemGoal", () => {
 			findItemGoal(
 				twoRooms({ items: [potion(6, 3)], enemies: [nymph] }),
 				nymph,
-				createRng(1),
+				toRng(toRngState(1)),
 			),
 		).toBeUndefined();
 	});
@@ -74,7 +77,7 @@ describe("findItemGoal", () => {
 		const nymph = monster("nymph", 15, 2);
 		const other = { ...monster("nymph", 13, 1), goal: { x: 17, y: 3 } };
 		const state = twoRooms({ items: [potion(17, 3)], enemies: [other, nymph] });
-		expect(findItemGoal(state, nymph, createRng(1))).toBeUndefined();
+		expect(findItemGoal(state, nymph, toRng(toRngState(1)))).toBeUndefined();
 	});
 });
 

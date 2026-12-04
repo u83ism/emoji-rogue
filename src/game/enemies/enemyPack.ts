@@ -33,9 +33,7 @@ export const rollIsCarryingItem = (
 	restocks: boolean,
 ): boolean => {
 	const carryPercent = ENEMY_CARRY_PERCENT[kind] ?? 0;
-	return (
-		restocks && carryPercent > 0 && rng.getUniformInt(0, 99) < carryPercent
-	);
+	return restocks && carryPercent > 0 && rng.drawInt(0, 99) < carryPercent;
 };
 
 const NEIGHBOR_OFFSETS: readonly (readonly [number, number])[] = [
@@ -124,7 +122,7 @@ export const findItemGoal = (
 		) {
 			continue;
 		}
-		if (rng.getUniformInt(0, 99) >= carryPercent) {
+		if (rng.drawInt(0, 99) >= carryPercent) {
 			continue;
 		}
 		const taken = state.enemies.some(

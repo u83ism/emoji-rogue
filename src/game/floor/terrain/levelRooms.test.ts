@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import { drawLevelRooms, LEVEL_CELLS } from "./levelRooms.ts";
 
 const SEEDS = Array.from({ length: 300 }, (_, index) => index * 7919 + 1);
@@ -8,7 +8,7 @@ describe("drawLevelRooms", () => {
 	it("keeps every room, walls included, inside its own cell of a 40x21 map", () => {
 		/* cells: columns 1-13, 14-26, 27-39; rows 0..6, 7..13, 14..20 */
 		for (const seed of SEEDS) {
-			const rooms = drawLevelRooms(createRng(seed), 40, 21, 1);
+			const rooms = drawLevelRooms(toRng(toRngState(seed)), 40, 21, 1);
 			expect(rooms).toHaveLength(LEVEL_CELLS);
 			rooms.forEach((room, index) => {
 				const left = (index % 3) * 13 + 1;
@@ -29,7 +29,7 @@ describe("drawLevelRooms", () => {
 
 	it("makes rooms 2 to 10 wide and 2 to 4 tall inside", () => {
 		for (const seed of SEEDS) {
-			for (const room of drawLevelRooms(createRng(seed), 40, 20, 1)) {
+			for (const room of drawLevelRooms(toRng(toRngState(seed)), 40, 20, 1)) {
 				if (room.gone) continue;
 				expect(room.width - 2).toBeGreaterThanOrEqual(2);
 				expect(room.width - 2).toBeLessThanOrEqual(10);
@@ -43,20 +43,23 @@ describe("drawLevelRooms", () => {
 		const goneCounts = new Set(
 			SEEDS.map(
 				(seed) =>
-					drawLevelRooms(createRng(seed), 40, 20, 1).filter((room) => room.gone)
-						.length,
+					drawLevelRooms(toRng(toRngState(seed)), 40, 20, 1).filter(
+						(room) => room.gone,
+					).length,
 			),
 		);
 		expect([...goneCounts].sort()).toEqual([0, 1, 2, 3]);
 	});
 
 	it("rejects a map too small for a room in every cell", () => {
-		expect(() => drawLevelRooms(createRng(1), 20, 12, 1)).toThrow();
-		expect(() => drawLevelRooms(createRng(1), 11, 20, 1)).toThrow();
-		expect(() => drawLevelRooms(createRng(1), 40, 17, 1)).toThrow();
+		expect(() => drawLevelRooms(toRng(toRngState(1)), 20, 12, 1)).toThrow();
+		expect(() => drawLevelRooms(toRng(toRngState(1)), 11, 20, 1)).toThrow();
+		expect(() => drawLevelRooms(toRng(toRngState(1)), 40, 17, 1)).toThrow();
 		/* the smallest that always ends: seeds across the range */
 		for (let seed = 1; seed <= 200; seed++) {
-			expect(() => drawLevelRooms(createRng(seed), 12, 18, 1)).not.toThrow();
+			expect(() =>
+				drawLevelRooms(toRng(toRngState(seed)), 12, 18, 1),
+			).not.toThrow();
 		}
 	});
 });
@@ -64,7 +67,7 @@ describe("drawLevelRooms", () => {
 describe("dark rooms and maze rooms", () => {
 	const deepFloors = (floor: number) =>
 		SEEDS.flatMap((seed) =>
-			drawLevelRooms(createRng(seed), 80, 24, floor),
+			drawLevelRooms(toRng(toRngState(seed)), 80, 24, floor),
 		).filter((room) => !room.gone);
 
 	it("are never rolled on the first floor (rnd(10) < level - 1)", () => {
@@ -83,16 +86,18 @@ describe("dark rooms and maze rooms", () => {
 
 	it("a maze fills its whole cell, off the message line and the map's first column", () => {
 		for (const seed of SEEDS) {
-			drawLevelRooms(createRng(seed), 80, 24, 20).forEach((room, index) => {
-				if (!room.maze) return;
-				expect(room.dark).toBe(false); /* its flags are ISMAZE alone */
-				expect(room.width).toBe(25);
-				expect(room.x).toBe((index % 3) * 26 + 1);
-				expect(room.mazeTiles.every((tile) => tile.x >= 1)).toBe(true);
-				expect(room.y).toBe(index < 3 ? 1 : Math.floor(index / 3) * 8);
-				expect(room.height).toBe(index < 3 ? 6 : 7);
-				expect(room.mazeTiles.length).toBeGreaterThan(0);
-			});
+			drawLevelRooms(toRng(toRngState(seed)), 80, 24, 20).forEach(
+				(room, index) => {
+					if (!room.maze) return;
+					expect(room.dark).toBe(false); /* its flags are ISMAZE alone */
+					expect(room.width).toBe(25);
+					expect(room.x).toBe((index % 3) * 26 + 1);
+					expect(room.mazeTiles.every((tile) => tile.x >= 1)).toBe(true);
+					expect(room.y).toBe(index < 3 ? 1 : Math.floor(index / 3) * 8);
+					expect(room.height).toBe(index < 3 ? 6 : 7);
+					expect(room.mazeTiles.length).toBeGreaterThan(0);
+				},
+			);
 		}
 	});
 });

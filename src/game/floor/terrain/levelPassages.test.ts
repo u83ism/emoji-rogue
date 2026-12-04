@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import type { Position } from "../../state.ts";
 import { drawLevelPassages } from "./levelPassages.ts";
 import { drawLevelRooms, type PlannedRoom } from "./levelRooms.ts";
@@ -16,7 +16,7 @@ const drawLevel = (
 	readonly rooms: readonly PlannedRoom[];
 	readonly passages: readonly Position[];
 } => {
-	const rng = createRng(seed);
+	const rng = toRng(toRngState(seed));
 	const rooms = drawLevelRooms(rng, WIDTH, HEIGHT, floor);
 	return { rooms, passages: drawLevelPassages(rng, rooms) };
 };

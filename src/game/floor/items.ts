@@ -36,11 +36,11 @@ export const drawItemKind = (rng: Rng, floorsWithoutFood: number): ItemKind => {
 			? "food"
 			: pickByWeight(
 					ITEM_CATEGORY_WEIGHTS,
-					rng.getUniformInt(0, ITEM_CATEGORY_TOTAL_WEIGHT - 1),
+					rng.drawInt(0, ITEM_CATEGORY_TOTAL_WEIGHT - 1),
 				).category;
 	return pickByWeight(
 		ITEM_KIND_WEIGHTS[category],
-		rng.getUniformInt(0, calculateCategoryTotalWeight(category) - 1),
+		rng.drawInt(0, calculateCategoryTotalWeight(category) - 1),
 	).kind;
 };
 
@@ -72,7 +72,7 @@ export const drawFloorItems = (
 		placesItems && attempt < ITEM_DRAW_ATTEMPTS_PER_FLOOR;
 		attempt++
 	) {
-		if (rng.getUniformInt(0, 99) >= ITEM_DRAW_CHANCE_PERCENT) {
+		if (rng.drawInt(0, 99) >= ITEM_DRAW_CHANCE_PERCENT) {
 			continue;
 		}
 		const kind = drawItemKind(rng, floorsWithoutFood);

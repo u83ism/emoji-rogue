@@ -27,7 +27,7 @@ export interface RoomContents {
 
 /** One pile of gold's worth on `floor` — original Rogue's GOLDCALC. */
 export const drawGoldAmount = (rng: Rng, floor: number): number =>
-	rng.getUniformInt(GOLD_AMOUNT_MIN, calculateGoldAmountMax(floor));
+	rng.drawInt(GOLD_AMOUNT_MIN, calculateGoldAmountMax(floor));
 
 /**
  * The gold and the enemies of a fresh floor, room by room as original
@@ -63,7 +63,7 @@ export const drawRoomContents = (
 	for (const room of rooms) {
 		const isInThisRoom = (tile: Position): boolean => isInsideRoom(room, tile);
 		const goldRollLanded =
-			rng.getUniformInt(0, 99) < ROOM_GOLD_CHANCE_PERCENT && placesGold;
+			rng.drawInt(0, 99) < ROOM_GOLD_CHANCE_PERCENT && placesGold;
 		const goldTile = goldRollLanded
 			? drawSpawnTileWhere(pool, rng, isInThisRoom)
 			: undefined;
@@ -75,7 +75,7 @@ export const drawRoomContents = (
 			goldTile !== undefined
 				? ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD
 				: ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD;
-		if (rng.getUniformInt(0, 99) >= enemyChancePercent) {
+		if (rng.drawInt(0, 99) >= enemyChancePercent) {
 			continue;
 		}
 		const enemyTile = drawSpawnTileWhere(pool, rng, isInThisRoom);

@@ -1,5 +1,5 @@
 import { encodePointKey } from "../../pointkey.ts";
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import { deriveEnemyHitState } from "../combat/combat.ts";
 import { buildEventLog } from "../events.ts";
 import type { Enemy, GameState } from "../state.ts";
@@ -117,14 +117,14 @@ export const deriveEnemyTurnState = (state: GameState): GameState => {
 			keep(enemy, moved);
 			continue;
 		}
-		const rng = createRng(1).setState(progress.rng);
+		const rng = toRng(progress.rng);
 		const { goal: _old, ...headingForPlayer } = moved;
 		const goal = findItemGoal(
 			{ ...state, enemies: nextEnemies },
 			headingForPlayer,
 			rng,
 		);
-		progress = { ...progress, rng: rng.getState() };
+		progress = { ...progress, rng: rng.toState() };
 		keep(
 			enemy,
 			goal === undefined ? headingForPlayer : { ...headingForPlayer, goal },

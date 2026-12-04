@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../indexing.ts";
-import { createRng, stepUniform } from "../rng.ts";
+import { stepUniform, toRng, toRngState } from "../rng.ts";
 import { AMULET_FLOOR, PLAYER_MAX_HP, PLAYER_START_FOOD } from "./balance.ts";
 import { buildFrameGrid } from "./emoji/frame.ts";
 import { buildArenaGameState, buildDungeonGameState } from "./initialState.ts";
@@ -191,12 +191,9 @@ describe("deriveNextTurnState", () => {
 		];
 		for (let seed = 1; seed <= 5; seed++) {
 			let state = buildDungeonGameState(40, 20, seed);
-			const actionPicker = createRng(seed + 100);
+			const actionPicker = toRng(toRngState(seed + 100));
 			for (let turn = 0; turn < 300 && state.status === "playing"; turn++) {
-				const picked = at(
-					actions,
-					actionPicker.getUniformInt(0, actions.length - 1),
-				);
+				const picked = at(actions, actionPicker.drawInt(0, actions.length - 1));
 				state = deriveNextTurnState(state, picked);
 
 				expect(state.terrain[state.player.x]?.[state.player.y]).toBe(0);

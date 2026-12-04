@@ -1,12 +1,12 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 81b4751 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 6946df7 時点。
 
 ## 判定の仕方
 
 | 判定 | 意味 |
 |---|---|
-| 副作用 | 本体で外の世界に触れる: `Math.random`・`Date.now`・`new Date()`・引数なしの`createRng()`・`node:fs`など・`process`・`console`・タイマー・`window`など |
+| 副作用 | 本体で外の世界に触れる: `Math.random`・`Date.now`・`new Date()`・`node:fs`など・`process`・`console`・タイマー・`window`など |
 | 副作用(間接) | 自分では触れないが、副作用の関数を名前で呼んでいる |
 | フック | Reactのフック(`use*`)を呼ぶ。画面の状態を持つ |
 | 画面の状態 | Reactの状態を更新する(`setX`)だけ。外の世界には触れないので、副作用の動詞は要らない(2026-12-04本人決定) |
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全640個。純粋602・外側を書き換え3・副作用16・フック6・画面の状態3・副作用(間接)10。
+全639個。純粋603・外側を書き換え2・フック6・画面の状態3・副作用15・副作用(間接)10。
 
 ## 規約との食い違い(0)
 
@@ -39,8 +39,8 @@
 | `format` | 39 | 純粋39 |
 | `find` | 38 | 純粋38 |
 | `calculate` | 36 | 純粋36 |
-| `to` | 33 | 純粋33 |
-| `draw` | 30 | 純粋29・外側を書き換え1 |
+| `to` | 35 | 純粋35 |
+| `draw` | 31 | 純粋29・外側を書き換え2 |
 | `(コンポーネント名)` | 22 | 純粋20・フック2 |
 | `roll` | 16 | 純粋16 |
 | `count` | 9 | 純粋9 |
@@ -61,13 +61,11 @@
 | `append` | 2 | 純粋2 |
 | `center` | 2 | 純粋2 |
 | `check` | 2 | 純粋2 |
-| `create` | 2 | 副作用2 |
 | `delete` | 2 | 副作用1・副作用(間接)1 |
 | `dice` | 2 | 純粋2 |
 | `dig` | 2 | 純粋2 |
 | `edit` | 2 | 純粋2 |
 | `encode` | 2 | 純粋2 |
-| `get` | 2 | 外側を書き換え1・純粋1 |
 | `move` | 2 | 純粋2 |
 | `normalize` | 2 | 純粋2 |
 | `pad` | 2 | 純粋2 |
@@ -87,6 +85,7 @@
 | `clamp` | 1 | 純粋1 |
 | `close` | 1 | 画面の状態1 |
 | `compute` | 1 | 純粋1 |
+| `create` | 1 | 副作用1 |
 | `decode` | 1 | 純粋1 |
 | `drain` | 1 | 純粋1 |
 | `empty` | 1 | 純粋1 |
@@ -119,7 +118,6 @@
 | `replace` | 1 | 純粋1 |
 | `scramble` | 1 | 純粋1 |
 | `sensed` | 1 | 純粋1 |
-| `set` | 1 | 外側を書き換え1 |
 | `should` | 1 | 純粋1 |
 | `steal` | 1 | 純粋1 |
 | `step` | 1 | 純粋1 |
@@ -156,7 +154,7 @@
 | `deriveAscentState` | 純粋 |  | `GameState` | 公開 | [src/game/floor/transitions.ts:112](../src/game/floor/transitions.ts#L112) |
 | `deriveBlindnessCuredState` | 純粋 |  | `GameState` | ファイル内 | [src/game/items/potions/healing.ts:10](../src/game/items/potions/healing.ts#L10) |
 | `deriveBoltState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/boltWands.ts:47](../src/game/items/wands/boltWands.ts#L47) |
-| `deriveCarriedItemsDropState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemyPack.ts:80](../src/game/enemies/enemyPack.ts#L80) |
+| `deriveCarriedItemsDropState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemyPack.ts:78](../src/game/enemies/enemyPack.ts#L78) |
 | `deriveChaseMovementResult` | 純粋 |  | `EnemyMovementResult` | 公開 | [src/game/enemies/turn/enemyMovement.ts:86](../src/game/enemies/turn/enemyMovement.ts#L86) |
 | `deriveChaseOrBiteResult` | 純粋 |  | `EnemyActionResult` | ファイル内 | [src/game/enemies/turn/action.ts:132](../src/game/enemies/turn/action.ts#L132) |
 | `deriveCountdownTickState` | 純粋 |  | `GameState` | ファイル内 | [src/game/turnEnd/statusCountdowns.ts:47](../src/game/turnEnd/statusCountdowns.ts#L47) |
@@ -169,7 +167,7 @@
 | `deriveEnemyAttackResult` | 純粋 |  | `EnemyAttackResult` | 公開 | [src/game/enemies/enemyAttack.ts:125](../src/game/enemies/enemyAttack.ts#L125) |
 | `deriveEnemyHitState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/combat.ts:75](../src/game/combat/combat.ts#L75) |
 | `deriveEnemyMovementResult` | 純粋 |  | `EnemyMovementResult` | 公開 | [src/game/enemies/turn/enemyMovement.ts:183](../src/game/enemies/turn/enemyMovement.ts#L183) |
-| `deriveEnemyPickupsState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemyPack.ts:146](../src/game/enemies/enemyPack.ts#L146) |
+| `deriveEnemyPickupsState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemyPack.ts:144](../src/game/enemies/enemyPack.ts#L144) |
 | `deriveEnemyTeleportState` | 純粋 |  | `GameState` | 公開 | [src/game/teleport.ts:76](../src/game/teleport.ts#L76) |
 | `deriveEnemyTurnResult` | 純粋 |  | `EnemyTurnResult` | 公開 | [src/game/enemies/turn/enemySpeed.ts:42](../src/game/enemies/turn/enemySpeed.ts#L42) |
 | `deriveEnemyTurnState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/enemies.ts:31](../src/game/enemies/enemies.ts#L31) |
@@ -227,16 +225,16 @@
 | `deriveToggleWeaponEquipState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipment.ts:49](../src/game/items/equipment/equipment.ts#L49) |
 | `deriveTrapTriggerState` | 純粋 |  | `GameState` | 公開 | [src/game/traps/trapTrigger.ts:58](../src/game/traps/trapTrigger.ts#L58) |
 | `deriveTurnEndTicksState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:194](../src/game/nextTurnState.ts#L194) |
-| `deriveUseAggravateMonstersScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:156](../src/game/items/scrolls/scrolls.ts#L156) |
+| `deriveUseAggravateMonstersScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:153](../src/game/items/scrolls/scrolls.ts#L153) |
 | `deriveUseCancellationWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/teleportWands.ts:90](../src/game/items/wands/teleportWands.ts#L90) |
 | `deriveUseColdWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/boltWands.ts:155](../src/game/items/wands/boltWands.ts#L155) |
 | `deriveUseConfuseMonsterScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:50](../src/game/items/scrolls/scrolls.ts#L50) |
-| `deriveUseCreateMonsterScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:117](../src/game/items/scrolls/scrolls.ts#L117) |
+| `deriveUseCreateMonsterScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:114](../src/game/items/scrolls/scrolls.ts#L114) |
 | `deriveUseDrainLifeWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/drainWand.ts:45](../src/game/items/wands/drainWand.ts#L45) |
 | `deriveUseEnchantArmorScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipmentScrolls.ts:73](../src/game/items/equipment/equipmentScrolls.ts#L73) |
 | `deriveUseEnchantWeaponScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipmentScrolls.ts:44](../src/game/items/equipment/equipmentScrolls.ts#L44) |
 | `deriveUseFireWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/boltWands.ts:146](../src/game/items/wands/boltWands.ts#L146) |
-| `deriveUseFoodDetectionScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:175](../src/game/items/scrolls/scrolls.ts#L175) |
+| `deriveUseFoodDetectionScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:172](../src/game/items/scrolls/scrolls.ts#L172) |
 | `deriveUseFoodState` | 純粋 |  | `GameState` | 公開 | [src/game/items/food.ts:22](../src/game/items/food.ts#L22) |
 | `deriveUseHasteMonsterWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/wands.ts:136](../src/game/items/wands/wands.ts#L136) |
 | `deriveUseHoldMonsterScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:65](../src/game/items/scrolls/scrolls.ts#L65) |
@@ -252,7 +250,7 @@
 | `deriveUsePotionState` | 純粋 |  | `GameState` | 公開 | [src/game/items/potions/potions.ts:74](../src/game/items/potions/potions.ts#L74) |
 | `deriveUseProtectArmorScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipmentScrolls.ts:98](../src/game/items/equipment/equipmentScrolls.ts#L98) |
 | `deriveUseRemoveCurseScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipmentScrolls.ts:122](../src/game/items/equipment/equipmentScrolls.ts#L122) |
-| `deriveUseScareMonsterScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:189](../src/game/items/scrolls/scrolls.ts#L189) |
+| `deriveUseScareMonsterScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:186](../src/game/items/scrolls/scrolls.ts#L186) |
 | `deriveUseSleepScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:93](../src/game/items/scrolls/scrolls.ts#L93) |
 | `deriveUseSlowWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/wands.ts:27](../src/game/items/wands/wands.ts#L27) |
 | `deriveUseTeleportScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:23](../src/game/items/scrolls/scrolls.ts#L23) |
@@ -462,7 +460,7 @@
 | `findDirection` | 純粋 |  | `Direction \| undefined` | ファイル内 | [src/bot/policy.ts:27](../src/bot/policy.ts#L27) |
 | `findDoorCorridor` | 純粋 |  | `number \| undefined` | 公開 | [src/game/floor/passages.ts:162](../src/game/floor/passages.ts#L162) |
 | `findDrainees` | 純粋 |  | `readonly Enemy[]` | ファイル内 | [src/game/items/wands/drainWand.ts:19](../src/game/items/wands/drainWand.ts#L19) |
-| `findDropTile` | 純粋 |  | `Position \| undefined` | ファイル内 | [src/game/enemies/enemyPack.ts:59](../src/game/enemies/enemyPack.ts#L59) |
+| `findDropTile` | 純粋 |  | `Position \| undefined` | ファイル内 | [src/game/enemies/enemyPack.ts:57](../src/game/enemies/enemyPack.ts#L57) |
 | `findEnemyAt` | 純粋 |  | `Enemy \| undefined` | ファイル内 | [src/game/nextTurnState.ts:38](../src/game/nextTurnState.ts#L38) |
 | `findEquippedArmor` | 純粋 |  | `ArmorItem \| undefined` | ファイル内 | [src/game/items/equipment/equipmentScrolls.ts:23](../src/game/items/equipment/equipmentScrolls.ts#L23) |
 | `findEquippedArmor` | 純粋 |  | `ArmorItem \| undefined` | 公開 | [src/game/items/equipment/equipmentStats.ts:15](../src/game/items/equipment/equipmentStats.ts#L15) |
@@ -470,7 +468,7 @@
 | `findEquippedWeapon` | 純粋 |  | `WeaponItem \| undefined` | 公開 | [src/game/items/equipment/equipmentStats.ts:22](../src/game/items/equipment/equipmentStats.ts#L22) |
 | `findHeld` | 純粋 |  | `HeldItem \| undefined` | ファイル内 | [src/bot/itemUsePolicy.ts:30](../src/bot/itemUsePolicy.ts#L30) |
 | `findHoldingFlytrap` | 純粋 |  | `Enemy \| undefined` | ファイル内 | [src/game/nextTurnState.ts:54](../src/game/nextTurnState.ts#L54) |
-| `findItemGoal` | 純粋 |  | `Position \| undefined` | 公開 | [src/game/enemies/enemyPack.ts:105](../src/game/enemies/enemyPack.ts#L105) |
+| `findItemGoal` | 純粋 |  | `Position \| undefined` | 公開 | [src/game/enemies/enemyPack.ts:103](../src/game/enemies/enemyPack.ts#L103) |
 | `findLevelAfterDrain` | 純粋 |  | `{ readonly level: number; readonly experience: number } \| undefined` | ファイル内 | [src/game/enemies/abilities/vitalityDrain.ts:37](../src/game/enemies/abilities/vitalityDrain.ts#L37) |
 | `findMisplacedField` | 純粋 |  | `string \| undefined` | 公開 | [src/game/format/crossFieldChecks.ts:8](../src/game/format/crossFieldChecks.ts#L8) |
 | `findNearestReachableTarget` | 純粋 |  | `ReachableTarget \| undefined` | 公開 | [src/bot/pathfinding.ts:36](../src/bot/pathfinding.ts#L36) |
@@ -530,7 +528,7 @@
 | `calculateThrowHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:53](../src/game/combat/hitChance.ts#L53) |
 | `calculateWeaponScore` | 純粋 |  | `number` | ファイル内 | [src/bot/equipmentPolicy.ts:37](../src/bot/equipmentPolicy.ts#L37) |
 
-### `to` (33)
+### `to` (35)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -561,17 +559,20 @@
 | `toPulseColor` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/titleScreen.tsx:70](../src/shell/screens/titleScreen.tsx#L70) |
 | `toResumedSession` | 純粋 |  | `Session` | 公開 | [src/shell/session.ts:46](../src/shell/session.ts#L46) |
 | `toReturnStep` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/screen.ts:49](../src/shell/screens/screen.ts#L49) |
+| `toRng` | 純粋 |  | `Rng` | 公開 | [src/rng.ts:72](../src/rng.ts#L72) |
 | `toRngState` | 純粋 |  | `RngState` | 公開 | [src/rng.ts:36](../src/rng.ts#L36) |
 | `toScreenStep` | 純粋 |  | `ScreenStep \| undefined` | 公開 | [src/shell/screens/screen.ts:86](../src/shell/screens/screen.ts#L86) |
 | `toSelectedHeldItem` | 純粋 |  | `HeldItem \| undefined` | 公開 | [src/game/inventoryKeymap.ts:29](../src/game/inventoryKeymap.ts#L29) |
 | `toSetupStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/setupSteps.ts:101](../src/shell/screens/setupSteps.ts#L101) |
+| `toState` | 純粋 |  | `-` | メソッド | [src/rng.ts:82](../src/rng.ts#L82) |
 | `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:96](../src/game/inventoryKeymap.ts#L96) |
 | `toTitleStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/titleSteps.ts:28](../src/shell/screens/titleSteps.ts#L28) |
 
-### `draw` (30)
+### `draw` (31)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
+| `drawInt` | 外側を書き換え | current | `-` | メソッド | [src/rng.ts:75](../src/rng.ts#L75) |
 | `drawItem` | 外側を書き換え | floorsWithoutFood, nextItemId | `Item` | 内側(drawTreasureRoom) | [src/game/floor/treasureRoom.ts:73](../src/game/floor/treasureRoom.ts#L73) |
 | `drawDistinct` | 純粋 |  | `Record<Kind, number>` | ファイル内 | [src/game/items/appearances.ts:47](../src/game/items/appearances.ts#L47) |
 | `drawEnemyKindForFloor` | 純粋 |  | `EnemyKind` | 公開 | [src/game/floor/enemies.ts:51](../src/game/floor/enemies.ts#L51) |
@@ -833,13 +834,6 @@
 | `checkFloorItem` | 純粋 |  | `-` | 公開 | [src/game/format/itemChecks.ts:176](../src/game/format/itemChecks.ts#L176) |
 | `checkHeldItem` | 純粋 |  | `-` | 公開 | [src/game/format/itemChecks.ts:88](../src/game/format/itemChecks.ts#L88) |
 
-### `create` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `createNewSession` | 副作用 | 外部: Date.now | `Session` | 公開 | [src/shell/session.ts:26](../src/shell/session.ts#L26) |
-| `createRng` | 副作用 | 引数を省いたとき: Date.now | `Rng` | 公開 | [src/rng.ts:72](../src/rng.ts#L72) |
-
 ### `delete` (2)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -874,13 +868,6 @@
 |---|---|---|---|---|---|
 | `encodePairKey` | 純粋 |  | `string` | 内側(drawLevelPassages) | [src/game/floor/terrain/levelPassages.ts:143](../src/game/floor/terrain/levelPassages.ts#L143) |
 | `encodePointKey` | 純粋 |  | `string` | 公開 | [src/pointkey.ts:7](../src/pointkey.ts#L7) |
-
-### `get` (2)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `getUniformInt` | 外側を書き換え | state | `-` | メソッド | [src/rng.ts:75](../src/rng.ts#L75) |
-| `getState` | 純粋 |  | `-` | メソッド | [src/rng.ts:82](../src/rng.ts#L82) |
 
 ### `move` (2)
 
@@ -1004,6 +991,12 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `computePlayerVisiblePoints` | 純粋 |  | `ReadonlySet<string>` | 公開 | [src/game/vision.ts:30](../src/game/vision.ts#L30) |
+
+### `create` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `createNewSession` | 副作用 | 外部: Date.now | `Session` | 公開 | [src/shell/session.ts:26](../src/shell/session.ts#L26) |
 
 ### `decode` (1)
 
@@ -1196,12 +1189,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `sensedItems` | 純粋 |  | `-` | ファイル内 | [src/game/format/validateGameState.ts:77](../src/game/format/validateGameState.ts#L77) |
-
-### `set` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `setState` | 外側を書き換え | state | `-` | メソッド | [src/rng.ts:83](../src/rng.ts#L83) |
 
 ### `should` (1)
 

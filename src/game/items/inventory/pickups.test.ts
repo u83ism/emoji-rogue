@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../../indexing.ts";
-import { createRng } from "../../../rng.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import { INVENTORY_CAPACITY } from "../../balance.ts";
 import {
 	ITEM_KIND_VALUES,
@@ -213,7 +213,7 @@ describe("pickups", () => {
 			at(ITEM_KIND_VALUES, INVENTORY_CAPACITY),
 			0,
 			{ x: 5, y: 1 },
-			createRng(1),
+			toRng(toRngState(1)),
 		);
 		const state = {
 			...buildArenaGameState(9, 3, 1),
@@ -231,7 +231,12 @@ describe("pickups", () => {
 	it("refuses to pick up even an already-held kind once at capacity — every slot costs one", () => {
 		const heldKind = at(ITEM_KIND_VALUES, 0);
 		const fullInventory = buildFullInventory();
-		const floorItem = buildFloorItem(heldKind, 0, { x: 5, y: 1 }, createRng(1));
+		const floorItem = buildFloorItem(
+			heldKind,
+			0,
+			{ x: 5, y: 1 },
+			toRng(toRngState(1)),
+		);
 		const state = {
 			...buildArenaGameState(9, 3, 1),
 			items: [floorItem],

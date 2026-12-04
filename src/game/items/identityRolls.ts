@@ -21,7 +21,7 @@ export const drawWeightedKind = <Kind extends string>(
 		(sum, kind) => sum + stats[kind].spawnWeight,
 		0,
 	);
-	let remaining = rng.getUniformInt(0, totalWeight - 1);
+	let remaining = rng.drawInt(0, totalWeight - 1);
 	for (const kind of kinds) {
 		remaining -= stats[kind].spawnWeight;
 		if (remaining < 0) {
@@ -42,11 +42,11 @@ export const rollFoundBonus = (
 	curseChancePercent: number,
 	enchantedChancePercent: number,
 ): { readonly cursed: boolean; readonly bonus: number } => {
-	const roll = rng.getUniformInt(0, 99);
+	const roll = rng.drawInt(0, 99);
 	if (roll >= curseChancePercent + enchantedChancePercent) {
 		return { cursed: false, bonus: 0 };
 	}
-	const adjustment = rng.getUniformInt(
+	const adjustment = rng.drawInt(
 		FOUND_BONUS_ADJUSTMENT_MIN,
 		FOUND_BONUS_ADJUSTMENT_MAX,
 	);
@@ -68,7 +68,7 @@ export const buildFloorRing = (
 	rng: Rng,
 ): Item => {
 	if (isValuedRingKind(kind)) {
-		const roll = rng.getUniformInt(0, 2);
+		const roll = rng.drawInt(0, 2);
 		return {
 			...position,
 			kind,

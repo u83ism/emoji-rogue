@@ -98,7 +98,7 @@ const formatDocument = (
 		"",
 		"| 判定 | 意味 |",
 		"|---|---|",
-		"| 副作用 | 本体で外の世界に触れる: `Math.random`・`Date.now`・`new Date()`・引数なしの`createRng()`・`node:fs`など・`process`・`console`・タイマー・`window`など |",
+		"| 副作用 | 本体で外の世界に触れる: `Math.random`・`Date.now`・`new Date()`・`node:fs`など・`process`・`console`・タイマー・`window`など |",
 		"| 副作用(間接) | 自分では触れないが、副作用の関数を名前で呼んでいる |",
 		"| フック | Reactのフック(`use*`)を呼ぶ。画面の状態を持つ |",
 		"| 画面の状態 | Reactの状態を更新する(`setX`)だけ。外の世界には触れないので、副作用の動詞は要らない(2026-12-04本人決定) |",

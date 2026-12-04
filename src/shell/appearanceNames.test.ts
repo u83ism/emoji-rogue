@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { POTION_KIND_VALUES, SCROLL_KIND_VALUES } from "../game/events.ts";
 import { rollItemAppearances } from "../game/items/appearances.ts";
-import { createRng } from "../rng.ts";
+import { toRng, toRngState } from "../rng.ts";
 import {
 	formatAppearanceName,
 	formatUnidentifiedName,
 } from "./appearanceNames.ts";
 
-const appearances = rollItemAppearances(createRng(7));
+const appearances = rollItemAppearances(toRng(toRngState(7)));
 
 describe("formatAppearanceName", () => {
 	it("names each identifiable family by its look", () => {

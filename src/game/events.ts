@@ -5,6 +5,8 @@
 // adding a kind is one entry — never a union member plus a hand-kept
 // validator list drifting apart.
 
+import type { GameState } from "./state.ts";
+
 export const ENEMY_KIND_VALUES = [
 	"zombie",
 	"bat",
@@ -959,3 +961,12 @@ export const buildEventLog = (
 	}
 	return [...log, ...appended].slice(-EVENT_LOG_LIMIT);
 };
+
+/** The state with `appended` added to its event log (see buildEventLog). */
+export const deriveStateWithEvents = (
+	state: GameState,
+	appended: readonly GameEvent[],
+): GameState => ({
+	...state,
+	events: buildEventLog(state.events, appended),
+});

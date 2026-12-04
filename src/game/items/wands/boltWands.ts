@@ -8,7 +8,7 @@ import { applyEnemyHit } from "../../combat/combat.ts";
 import { calculateStrengthDamageBonus } from "../../combat/strength.ts";
 import { DIRECTION_VECTORS } from "../../directions.ts";
 import { ENEMY_STATS } from "../../enemies/enemyStats.ts";
-import { type BoltKind, buildEventLog, type GameEvent } from "../../events.ts";
+import { type BoltKind, deriveStateWithEvents } from "../../events.ts";
 import type { Direction, GameState, Position } from "../../state.ts";
 import { nameEnemy } from "../../vision.ts";
 import { sumRingBonus } from "../equipment/equipmentStats.ts";
@@ -32,11 +32,6 @@ const rollBoltDamage = (
 	}
 	return { damage, state: { ...state, rng } };
 };
-
-const withEvent = (state: GameState, event: GameEvent): GameState => ({
-	...state,
-	events: buildEventLog(state.events, [event]),
-});
 
 /**
  * A bolt zapped by the player, as original Rogue's fire_bolt() from the
@@ -84,7 +79,7 @@ export const applyBolt = (
 				ENEMY_STATS[monster.kind].level + calculateEnemyLevelBonus(state.floor);
 			const name = nameEnemy(state, monster);
 			if (save.value * 100 < calculateMagicSaveChancePercent(level)) {
-				state = withEvent(
+				state = deriveStateWithEvents(
 					{
 						...state,
 						enemies: state.enemies.map((enemy) =>
@@ -93,12 +88,14 @@ export const applyBolt = (
 								: enemy,
 						),
 					},
-					{ type: "bolt-missed", payload: { kind, target: name } },
+					[{ type: "bolt-missed", payload: { kind, target: name } }],
 				);
 				continue;
 			}
 			if (monster.kind === "dragon" && kind === "flame") {
-				return withEvent(state, { type: "bolt-deflected", payload: {} });
+				return deriveStateWithEvents(state, [
+					{ type: "bolt-deflected", payload: {} },
+				]);
 			}
 			const roll = rollBoltDamage(state);
 			const damage =
@@ -124,21 +121,22 @@ export const applyBolt = (
 					sumRingBonus(state.inventory, "protection-ring"),
 				);
 			if (dodges) {
-				state = withEvent(state, { type: "bolt-dodged", payload: { kind } });
+				state = deriveStateWithEvents(state, [
+					{ type: "bolt-dodged", payload: { kind } },
+				]);
 				continue;
 			}
 			const roll = rollBoltDamage(state);
 			const playerHp = roll.state.playerHp - roll.damage;
-			const struck = withEvent(
+			const struck = deriveStateWithEvents(
 				{ ...roll.state, playerHp: Math.max(0, playerHp) },
-				{ type: "player-bolted", payload: { kind, damage: roll.damage } },
+				[{ type: "player-bolted", payload: { kind, damage: roll.damage } }],
 			);
 			return playerHp > 0
 				? struck
-				: withEvent(
-						{ ...struck, status: "dead" },
+				: deriveStateWithEvents({ ...struck, status: "dead" }, [
 						{ type: "player-died", payload: { by: "bolt" } },
-					);
+					]);
 		}
 	}
 	return state;

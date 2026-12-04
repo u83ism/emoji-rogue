@@ -1,5 +1,9 @@
 import { applyStrengthChange } from "../../combat/strength.ts";
-import { buildEventLog, type GameEvent, type RingKind } from "../../events.ts";
+import {
+	deriveStateWithEvents,
+	type GameEvent,
+	type RingKind,
+} from "../../events.ts";
 import type { GameState, HeldItem } from "../../state.ts";
 import { replaceHeldItem } from "../inventory/inventory.ts";
 
@@ -25,11 +29,6 @@ export const hasEquippedRing = (
 	kind: RingKind,
 ): boolean => findWornRings(inventory).some((ring) => ring.kind === kind);
 
-const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
-	...state,
-	events: buildEventLog(state.events, events),
-});
-
 /**
  * Taking off a worn ring — refused while it is cursed (same lock as
  * weapons/armor). An add strength ring takes its value back off strength
@@ -37,7 +36,7 @@ const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
  */
 const applyRingRemoval = (state: GameState, item: RingItem): GameState => {
 	if (item.cursed) {
-		return withEvents(state, [
+		return deriveStateWithEvents(state, [
 			{ type: "equip-blocked-cursed", payload: { kind: item.kind } },
 		]);
 	}
@@ -52,7 +51,7 @@ const applyRingRemoval = (state: GameState, item: RingItem): GameState => {
 		item.kind === "add-strength-ring" && "bonus" in item
 			? applyStrengthChange(removed, -item.bonus)
 			: removed;
-	return withEvents(restored, [
+	return deriveStateWithEvents(restored, [
 		{ type: "item-unequipped", payload: { kind: item.kind } },
 	]);
 };
@@ -74,7 +73,9 @@ export const applyToggleRingEquip = (
 		return applyRingRemoval(state, item);
 	}
 	if (findWornRings(state.inventory).length >= MAX_WORN_RINGS) {
-		return withEvents(state, [{ type: "ring-hands-full", payload: {} }]);
+		return deriveStateWithEvents(state, [
+			{ type: "ring-hands-full", payload: {} },
+		]);
 	}
 	const worn = {
 		...state,
@@ -93,7 +94,7 @@ export const applyToggleRingEquip = (
 	if (item.cursed) {
 		events.push({ type: "curse-revealed", payload: { kind: item.kind } });
 	}
-	const next = withEvents(strengthened, events);
+	const next = deriveStateWithEvents(strengthened, events);
 	return item.kind === "aggravate-monster-ring"
 		? {
 				...next,

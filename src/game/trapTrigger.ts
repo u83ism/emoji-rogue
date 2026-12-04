@@ -11,7 +11,11 @@ import {
 	calculateDartTrapHitChancePercent,
 } from "./combat/hitChance.ts";
 import { isStrengthSustained, resolvePoisonDrain } from "./combat/strength.ts";
-import { buildEventLog, type GameEvent, type TrapKind } from "./events.ts";
+import {
+	deriveStateWithEvents,
+	type GameEvent,
+	type TrapKind,
+} from "./events.ts";
 import { descendStairs } from "./floor/transitions.ts";
 import { resolveArmorRust } from "./items/equipment/armorRust.ts";
 import type { GameState, Item } from "./state.ts";
@@ -19,11 +23,6 @@ import { applyRandomTeleport } from "./teleport.ts";
 
 /** How many different sensations a mysterious trap can give (original Rogue's T_MYST: \`rnd(11)\`). */
 const MYSTERY_VARIANTS = 11;
-
-const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
-	...state,
-	events: buildEventLog(state.events, events),
-});
 
 /** An arrow that missed: one plain arrow left on the player's tile — unless something already lies there (original Rogue's fall() finding no spot). */
 const dropMissedArrow = (state: GameState): GameState => {
@@ -80,7 +79,9 @@ const TRAP_SIDE_EFFECTS: Readonly<
 		const rust = resolveArmorRust(state.inventory);
 		return rust.event === undefined
 			? state
-			: withEvents({ ...state, inventory: rust.inventory }, [rust.event]);
+			: deriveStateWithEvents({ ...state, inventory: rust.inventory }, [
+					rust.event,
+				]);
 	},
 	/* a dart that hit is poisoned: it may cost a point of strength */
 	dart: (state, damage) => (damage > 0 ? applyDartPoison(state) : state),
@@ -88,7 +89,7 @@ const TRAP_SIDE_EFFECTS: Readonly<
 	mysterious: (state) => {
 		const rng = createRng(1).setState(state.rng);
 		const variant = rng.getUniformInt(0, MYSTERY_VARIANTS - 1);
-		return withEvents({ ...state, rng: rng.getState() }, [
+		return deriveStateWithEvents({ ...state, rng: rng.getState() }, [
 			{ type: "trap-mystery", payload: { variant } },
 		]);
 	},
@@ -136,7 +137,7 @@ const applyDartPoison = (state: GameState): GameState => {
 		rng: drain.rng,
 	};
 	return drain.strengthLost > 0
-		? withEvents(drained, [
+		? deriveStateWithEvents(drained, [
 				{
 					type: "player-strength-drained",
 					payload: { strengthLost: drain.strengthLost },
@@ -178,7 +179,7 @@ export const applyTrapTrigger = (state: GameState): GameState => {
 	if (playerHp <= 0) {
 		events.push({ type: "player-died", payload: { by: "trap" } });
 	}
-	const afterTrap: GameState = withEvents(
+	const afterTrap: GameState = deriveStateWithEvents(
 		{
 			...state,
 			playerHp: Math.max(0, playerHp),

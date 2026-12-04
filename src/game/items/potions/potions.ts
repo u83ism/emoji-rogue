@@ -12,20 +12,11 @@ import {
 	calculateRestoredStrength,
 	isStrengthSustained,
 } from "../../combat/strength.ts";
-import {
-	buildEventLog,
-	type GameEvent,
-	type PotionKind,
-} from "../../events.ts";
+import { deriveStateWithEvents, type PotionKind } from "../../events.ts";
 import type { GameState } from "../../state.ts";
 import { applyTimedPotion } from "../../turnEnd/statusCountdowns.ts";
 import { applyHealingPotion } from "./healing.ts";
 import { applyMagicDetectionPotion } from "./magicDetection.ts";
-
-const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
-	...state,
-	events: buildEventLog(state.events, events),
-});
 
 /**
  * Original Rogue's add_haste(): hasted for HASTE_POTION_TURNS_MIN..MAX
@@ -48,7 +39,7 @@ const applyHastePotion = (state: GameState): GameState => {
 	);
 	if (state.hasteTurnsRemaining > 0) {
 		const turns = roll.damage - 1;
-		return withEvents(
+		return deriveStateWithEvents(
 			{
 				...state,
 				hasteTurnsRemaining: 0,
@@ -63,7 +54,7 @@ const applyHastePotion = (state: GameState): GameState => {
 	}
 	const turns = HASTE_POTION_TURNS_MIN + roll.damage - 1;
 	/* the haste starts with the next turn: this one already had its single move */
-	return withEvents(
+	return deriveStateWithEvents(
 		{
 			...state,
 			hasteTurnsRemaining: turns,
@@ -100,7 +91,7 @@ export const applyUsePotion = (
 			const weakened = isStrengthSustained(state.inventory)
 				? state
 				: applyStrengthChange(state, -lossRoll.damage);
-			return withEvents(
+			return deriveStateWithEvents(
 				{ ...weakened, hallucinatingTurnsRemaining: 0, rng: lossRoll.rng },
 				[
 					{
@@ -117,7 +108,7 @@ export const applyUsePotion = (
 				state,
 				STRENGTH_POTION_STRENGTH_GAIN,
 			);
-			return withEvents(stronger, [
+			return deriveStateWithEvents(stronger, [
 				{
 					type: "player-strengthened",
 					payload: { strength: stronger.playerStrength },
@@ -125,7 +116,7 @@ export const applyUsePotion = (
 			]);
 		}
 		case "restore-strength-potion":
-			return withEvents(
+			return deriveStateWithEvents(
 				{ ...state, playerStrength: calculateRestoredStrength(state) },
 				[
 					{

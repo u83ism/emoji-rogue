@@ -3,18 +3,13 @@ import {
 	HEAL_POTION_DICE_SIDES,
 } from "../../balance.ts";
 import { rollDamageDice } from "../../combat/damage.ts";
-import { buildEventLog, type GameEvent } from "../../events.ts";
+import { deriveStateWithEvents } from "../../events.ts";
 import type { GameState } from "../../state.ts";
-
-const withEvents = (state: GameState, events: readonly GameEvent[]) => ({
-	...state,
-	events: buildEventLog(state.events, events),
-});
 
 /** Blindness cured by a healing potion (original Rogue's sight()) — logged only if the player was blind. */
 const cureBlindness = (state: GameState): GameState =>
 	state.blindTurnsRemaining > 0
-		? withEvents({ ...state, blindTurnsRemaining: 0 }, [
+		? deriveStateWithEvents({ ...state, blindTurnsRemaining: 0 }, [
 				{ type: "blindness-faded", payload: {} },
 			])
 		: state;
@@ -46,7 +41,7 @@ export const applyHealingPotion = (
 	const playerMaxHp =
 		state.playerMaxHp + (overheals ? 1 : 0) + (bigOverheal ? 1 : 0);
 	const playerHp = overheals ? playerMaxHp : healed;
-	const drunk = withEvents(
+	const drunk = deriveStateWithEvents(
 		{
 			...state,
 			playerHp,

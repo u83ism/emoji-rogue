@@ -54,6 +54,7 @@ const WORLD_GLOBALS = new Set([
 
 interface BodyFacts {
 	readonly world: ReadonlySet<string>;
+	readonly defaultWorld: ReadonlySet<string>;
 	readonly hooks: ReadonlySet<string>;
 	readonly calls: ReadonlySet<string>;
 	readonly outerWrites: ReadonlySet<string>;
@@ -67,61 +68,74 @@ const scanBody = (found: Found, nested: ReadonlySet<AstNode>): BodyFacts => {
 	const outerWrites = new Set<string>();
 	const locals = new Set(bindingNames(found.functionNode.params));
 	let jsx = false;
-	walk(
-		child(found.functionNode, "body"),
-		(node) => {
-			if (node.type === "VariableDeclarator")
-				for (const name of bindingNames(child(node, "id"))) locals.add(name);
-			if (node.type === "JSXElement" || node.type === "JSXFragment") jsx = true;
-			if (node.type === "MemberExpression") {
-				const objectName = nameOf(child(node, "object"));
-				const property = nameOf(child(node, "property"));
-				if (objectName === "Math" && property === "random")
-					world.add("Math.random");
-				if (objectName === "Date" && property === "now") world.add("Date.now");
+	const scanInto = (root: unknown, sink: Set<string>): void =>
+		walk(
+			root,
+			(node) => {
+				if (node.type === "VariableDeclarator")
+					for (const name of bindingNames(child(node, "id"))) locals.add(name);
+				if (node.type === "JSXElement" || node.type === "JSXFragment")
+					jsx = true;
+				if (node.type === "MemberExpression") {
+					const objectName = nameOf(child(node, "object"));
+					const property = nameOf(child(node, "property"));
+					if (objectName === "Math" && property === "random")
+						sink.add("Math.random");
+					if (objectName === "Date" && property === "now") sink.add("Date.now");
+					if (
+						objectName !== undefined &&
+						(WORLD_GLOBALS.has(objectName) ||
+							found.worldImports.has(objectName))
+					)
+						sink.add(objectName);
+				}
 				if (
-					objectName !== undefined &&
-					(WORLD_GLOBALS.has(objectName) || found.worldImports.has(objectName))
+					node.type === "NewExpression" &&
+					nameOf(child(node, "callee")) === "Date" &&
+					Array.isArray(node.arguments) &&
+					node.arguments.length === 0
 				)
-					world.add(objectName);
-			}
-			if (
-				node.type === "NewExpression" &&
-				nameOf(child(node, "callee")) === "Date" &&
-				Array.isArray(node.arguments) &&
-				node.arguments.length === 0
-			)
-				world.add("new Date()");
-			if (node.type === "CallExpression") {
-				const callee = nameOf(child(node, "callee"));
-				const argumentCount = Array.isArray(node.arguments)
-					? node.arguments.length
-					: 0;
-				if (callee === undefined) return;
-				if (/^use[A-Z]/.test(callee)) hooks.add(callee);
-				else if (WORLD_GLOBALS.has(callee) || found.worldImports.has(callee))
-					world.add(callee);
-				else if (callee === "createRng" && argumentCount === 0)
-					world.add("createRng()");
-				else calls.add(callee);
-			}
-			if (
-				node.type === "AssignmentExpression" ||
-				node.type === "UpdateExpression"
-			) {
-				let target = child(
-					node,
-					node.type === "AssignmentExpression" ? "left" : "argument",
-				);
-				while (target?.type === "MemberExpression")
-					target = child(target, "object");
-				const root = nameOf(target);
-				if (root !== undefined && !locals.has(root)) outerWrites.add(root);
-			}
-		},
-		nested,
-	);
-	return { world, hooks, calls, outerWrites, jsx };
+					sink.add("new Date()");
+				if (node.type === "CallExpression") {
+					const callee = nameOf(child(node, "callee"));
+					const argumentCount = Array.isArray(node.arguments)
+						? node.arguments.length
+						: 0;
+					if (callee === undefined) return;
+					if (/^use[A-Z]/.test(callee)) hooks.add(callee);
+					/* a React state setter from an enclosing component or hook */ else if (
+						/^set[A-Z]/.test(callee) &&
+						!locals.has(callee)
+					)
+						sink.add(`Reactの状態(${callee})`);
+					else if (WORLD_GLOBALS.has(callee) || found.worldImports.has(callee))
+						sink.add(callee);
+					else if (callee === "createRng" && argumentCount === 0)
+						sink.add("createRng()");
+					else calls.add(callee);
+				}
+				if (
+					node.type === "AssignmentExpression" ||
+					node.type === "UpdateExpression"
+				) {
+					let target = child(
+						node,
+						node.type === "AssignmentExpression" ? "left" : "argument",
+					);
+					while (target?.type === "MemberExpression")
+						target = child(target, "object");
+					const root = nameOf(target);
+					if (root !== undefined && !locals.has(root)) outerWrites.add(root);
+				}
+			},
+			nested,
+		);
+	/* a parameter's default value reaches the world only when the argument is left out
+	   (createRng's `seed = Date.now()`): recorded, but not spread to every caller */
+	const defaultWorld = new Set<string>();
+	scanInto(found.functionNode.params, defaultWorld);
+	scanInto(child(found.functionNode, "body"), world);
+	return { world, defaultWorld, hooks, calls, outerWrites, jsx };
 };
 
 /** Classifies every named function under `<repo>/src`, spreading effects to callers by name. */
@@ -166,13 +180,18 @@ export const collectFunctionInventory = (repo: string): FunctionEntry[] => {
 				? ["純粋", ""]
 				: fact.world.size > 0
 					? ["副作用", `外部: ${[...fact.world].join(", ")}`]
-					: fact.hooks.size > 0
-						? ["フック", [...fact.hooks].join(", ")]
-						: via.size > 0
-							? ["副作用(間接)", `呼ぶ: ${[...via].join(", ")}`]
-							: fact.outerWrites.size > 0
-								? ["外側を書き換え", [...fact.outerWrites].join(", ")]
-								: ["純粋", fact.jsx ? "JSXを返す" : ""];
+					: fact.defaultWorld.size > 0
+						? [
+								"副作用",
+								`引数を省いたとき: ${[...fact.defaultWorld].join(", ")}`,
+							]
+						: fact.hooks.size > 0
+							? ["フック", [...fact.hooks].join(", ")]
+							: via.size > 0
+								? ["副作用(間接)", `呼ぶ: ${[...via].join(", ")}`]
+								: fact.outerWrites.size > 0
+									? ["外側を書き換え", [...fact.outerWrites].join(", ")]
+									: ["純粋", fact.jsx ? "JSXを返す" : ""];
 		return {
 			name: entry.name,
 			file: entry.file,

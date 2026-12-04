@@ -38,6 +38,8 @@ const findMismatch = (entry: FunctionEntry): string => {
 	const verb = verbOf(entry.name);
 	if (RETIRED_VERBS.includes(verb))
 		return `${verb}は使わない(戻り値が分からない)`;
+	/* React requires hooks to be named use*, whatever they touch */
+	if (verb === "use") return "";
 	const effectVerb = EFFECT_VERBS.includes(verb);
 	if (effectVerb && entry.verdict === "純粋") return "副作用の動詞なのに純粋";
 	if (!effectVerb && EFFECT_VERDICTS.has(entry.verdict))

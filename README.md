@@ -94,6 +94,7 @@ npx vite preview --config web/vite.config.ts
 - [docs/architecture.md](docs/architecture.md) — コードベースの読み方
 - [docs/design.md](docs/design.md) — 製品コンセプトと絵文字方針
 - [docs/catalog.md](docs/catalog.md) — 敵・アイテム・罠の全一覧(ゲームのデータから生成。`npm run docs:catalog`でWeb版の`web/catalog.html`と一緒に更新)
+- [docs/function-inventory.md](docs/function-inventory.md) — 関数を中身で純粋/副作用に分けた全一覧と、名前の規約との食い違い(`npm run docs:functions`で生成。`review-function-names`スキルで使う)
 - [docs/emoji-policy.md](docs/emoji-policy.md) — 絵文字選定の技術基準(ADR含む)
 - [docs/emoji-registry.md](docs/emoji-registry.md) — 現在の絵文字割り当て・却下候補の台帳(手動更新)
 - [docs/tasks/game.md](docs/tasks/game.md) — ゲーム開発タスクトラッカー(やること・判断待ち)

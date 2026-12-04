@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット f67a64b 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット e59ec73 時点。
 
 ## 判定の仕方
 
@@ -27,7 +27,7 @@
 
 | 名前 | 食い違い | 判定 | 戻り値 | 場所 |
 |---|---|---|---|---|
-| `leave` | 副作用なのに副作用の動詞でない | 副作用 | `void` | [src/shell/screens/app.tsx:65](../src/shell/screens/app.tsx#L65) |
+| `leavePage` | 副作用の動詞なのに純粋 | 純粋 | `ScreenStep` | [src/shell/screens/screen.ts:49](../src/shell/screens/screen.ts#L49) |
 | `readTerminalSize` | 副作用の動詞なのに純粋 | 純粋 | `TerminalSize \| undefined` | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
 
 ## 動詞ごとの数

@@ -24,6 +24,7 @@ const EFFECT_VERBS = [
 	"send",
 	"emit",
 	"perform",
+	"leave",
 ];
 /** Verbs retired on 2026-12-04 (functional-style.md): they say nothing about what comes back. */
 const RETIRED_VERBS = ["apply", "resolve"];

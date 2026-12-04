@@ -18,7 +18,8 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
 - Naming signals purity — by marking the effects, and by naming what a function returns:
   - Effect (I/O, wall-clock time, generating randomness, env vars): must be named with one of `fetch*`,
     `load*`, `read*`, `query*`, `save*`, `create*` (persistence-implying), `update*`, `delete*`, `write*`,
-    `send*`, `emit*`.
+    `send*`, `emit*`, `perform*` (carries out effects of several kinds — `performScreenEffect`; added
+    2026-12-04, when no verb above fitted it).
   - Pure (same input → same output, no I/O, no `Date.now()`/`Math.random()`, no external state read): must
     never use those verbs. Beyond that no fixed verb list is required — `calculate*`, `format*`, `parse*`,
     `toX`, `is*`, `find*` are examples, not a whitelist. (An earlier whitelist was used by only 16% of the

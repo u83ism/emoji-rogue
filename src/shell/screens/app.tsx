@@ -23,7 +23,7 @@ import {
 import { ScreenView } from "./screenView.tsx";
 import { normalizePlayerName } from "./setupSteps.ts";
 import {
-	calculateFits,
+	isTerminalLargeEnough,
 	TerminalTooSmall,
 	useTerminalSize,
 } from "./terminalFit.tsx";
@@ -60,7 +60,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	const inventory = useInventoryInteraction();
 	const rankingHold = useRanking(platform);
 	const terminalSize = useTerminalSize();
-	const fits = calculateFits(terminalSize);
+	const fits = isTerminalLargeEnough(terminalSize);
 
 	const leave = (): void => {
 		if (platform.leaveTo === "exit") {

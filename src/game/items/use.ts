@@ -6,7 +6,7 @@ import {
 	isWandKind,
 } from "../events.ts";
 import type { Direction, GameState } from "../state.ts";
-import { revealsItemKind } from "./identification.ts";
+import { isKindRevealedByUse } from "./identification.ts";
 import { removeHeldItem, replaceHeldItem } from "./inventory/inventory.ts";
 import { deriveItemEffectState } from "./itemEffect.ts";
 
@@ -31,7 +31,7 @@ const identifyItemKind = (
  * (same reference, no turn spent, nothing consumed). A use that takes
  * effect identifies the item's kind for the rest of the run (see
  * GameState.identifiedItemKinds) — unless it is a potion or scroll whose
- * effect did not show (identification.ts's revealsItemKind).
+ * effect did not show (identification.ts's isKindRevealedByUse).
  */
 export const deriveUseItemState = (
 	state: GameState,
@@ -61,7 +61,7 @@ export const deriveUseItemState = (
 	if (afterEffect === state) {
 		return state;
 	}
-	const identified = revealsItemKind(item.kind, state, afterEffect)
+	const identified = isKindRevealedByUse(item.kind, state, afterEffect)
 		? {
 				...afterEffect,
 				identifiedItemKinds: identifyItemKind(

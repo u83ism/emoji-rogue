@@ -1,8 +1,8 @@
 import { useState } from "react";
 import {
-	asksZapDirection,
 	canThrowItem,
 	filterScrollTargets,
+	hasDirectionPrompt,
 	toDirectedAction,
 	toItemVerbAction,
 	toSelectedHeldItem,
@@ -107,7 +107,7 @@ export const useInventoryInteraction = (): InventoryInteraction => {
 			}
 			if (
 				(input === "t" && canThrowItem(selectedItem)) ||
-				(input === "u" && asksZapDirection(selectedItem))
+				(input === "u" && hasDirectionPrompt(selectedItem))
 			) {
 				setPendingDirectionFor(selectedItem);
 				return undefined;

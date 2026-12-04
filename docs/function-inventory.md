@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 38b5942 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット dbe283f 時点。
 
 ## 判定の仕方
 
@@ -34,11 +34,11 @@
 | 動詞 | 個数 | 内訳 |
 |---|---|---|
 | `derive` | 110 | 純粋110 |
-| `is` | 80 | 純粋80 |
+| `is` | 86 | 純粋86 |
 | `build` | 39 | 純粋39 |
 | `find` | 36 | 純粋36 |
 | `format` | 36 | 純粋36 |
-| `calculate` | 34 | 純粋34 |
+| `calculate` | 33 | 純粋33 |
 | `draw` | 30 | 純粋29・外側を書き換え1 |
 | `to` | 23 | 純粋23 |
 | `(コンポーネント名)` | 22 | 純粋20・フック2 |
@@ -48,6 +48,7 @@
 | `pick` | 9 | 純粋9 |
 | `save` | 9 | 副作用5・副作用(間接)4 |
 | `parse` | 8 | 純粋8 |
+| `has` | 7 | 純粋7 |
 | `load` | 7 | 副作用4・副作用(間接)3 |
 | `list` | 6 | 純粋6 |
 | `advance` | 5 | 純粋5 |
@@ -57,7 +58,6 @@
 | `add` | 4 | 純粋4 |
 | `collect` | 4 | 純粋4 |
 | `decide` | 4 | 純粋4 |
-| `has` | 4 | 純粋4 |
 | `render` | 3 | 純粋3 |
 | `step` | 3 | 純粋3 |
 | `append` | 2 | 純粋2 |
@@ -85,7 +85,6 @@
 | `act` | 1 | 純粋1 |
 | `always` | 1 | 純粋1 |
 | `array` | 1 | 純粋1 |
-| `asks` | 1 | 純粋1 |
 | `at` | 1 | 純粋1 |
 | `attack` | 1 | 純粋1 |
 | `blanks` | 1 | 純粋1 |
@@ -107,14 +106,12 @@
 | `escape` | 1 | 純粋1 |
 | `filter` | 1 | 純粋1 |
 | `fly` | 1 | 純粋1 |
-| `forgets` | 1 | 純粋1 |
 | `grid` | 1 | 純粋1 |
 | `group` | 1 | 純粋1 |
 | `guard` | 1 | 純粋1 |
 | `guarded` | 1 | 純粋1 |
 | `handle` | 1 | 画面の状態1 |
 | `identify` | 1 | 純粋1 |
-| `in` | 1 | 純粋1 |
 | `insert` | 1 | 純粋1 |
 | `integer` | 1 | 純粋1 |
 | `item` | 1 | 純粋1 |
@@ -122,7 +119,6 @@
 | `jump` | 1 | 純粋1 |
 | `keep` | 1 | 純粋1 |
 | `kind` | 1 | 純粋1 |
-| `leads` | 1 | 純粋1 |
 | `leave` | 1 | 副作用1 |
 | `literal` | 1 | 純粋1 |
 | `merge` | 1 | 純粋1 |
@@ -130,21 +126,17 @@
 | `normalize` | 1 | 純粋1 |
 | `object` | 1 | 純粋1 |
 | `ok` | 1 | 純粋1 |
-| `on` | 1 | 純粋1 |
 | `open` | 1 | 画面の状態1 |
 | `optional` | 1 | 純粋1 |
 | `or` | 1 | 純粋1 |
 | `paginate` | 1 | 純粋1 |
 | `pair` | 1 | 純粋1 |
-| `passable` | 1 | 純粋1 |
 | `perform` | 1 | 副作用(間接)1 |
 | `picked` | 1 | 純粋1 |
 | `put` | 1 | 純粋1 |
 | `record` | 1 | 純粋1 |
 | `refine` | 1 | 純粋1 |
 | `replace` | 1 | 純粋1 |
-| `reveals` | 1 | 純粋1 |
-| `same` | 1 | 純粋1 |
 | `seed` | 1 | 純粋1 |
 | `sensed` | 1 | 純粋1 |
 | `shape` | 1 | 純粋1 |
@@ -289,7 +281,7 @@
 | `deriveWearArmorState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:253](../src/game/nextTurnState.ts#L253) |
 | `deriveXerocUnmaskingResult` | 純粋 |  | `XerocUnmaskingResult` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:62](../src/game/enemies/abilities/xerocDisguise.ts#L62) |
 
-### `is` (80)
+### `is` (86)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -321,6 +313,7 @@
 | `isFloorTile` | 純粋 |  | `boolean` | ファイル内 | [src/bot/pathfinding.ts:12](../src/bot/pathfinding.ts#L12) |
 | `isFoodKind` | 純粋 |  | `kind is FoodKind` | 公開 | [src/game/events.ts:150](../src/game/events.ts#L150) |
 | `isFoodTile` | 純粋 |  | `boolean` | ファイル内 | [src/bot/goals.ts:38](../src/bot/goals.ts#L38) |
+| `isForgotten` | 純粋 |  | `boolean` | 内側(deriveExploredState) | [src/game/vision.ts:64](../src/game/vision.ts#L64) |
 | `isFullWidthInput` | 純粋 |  | `boolean` | 公開 | [src/game/keymap.ts:106](../src/game/keymap.ts#L106) |
 | `isGameEvent` | 純粋 |  | `value is GameEvent` | 公開 | [src/game/format/eventPayloads.ts:144](../src/game/format/eventPayloads.ts#L144) |
 | `isGoalStillValid` | 純粋 |  | `boolean` | 公開 | [src/bot/goals.ts:101](../src/bot/goals.ts#L101) |
@@ -334,8 +327,10 @@
 | `isInsideRoom` | 純粋 |  | `boolean` | ファイル内 | [src/game/floor/terrain/hiddenTiles.ts:7](../src/game/floor/terrain/hiddenTiles.ts#L7) |
 | `isInteger` | 純粋 |  | `value is number` | 公開 | [src/game/format/primitives.ts:19](../src/game/format/primitives.ts#L19) |
 | `isInThisRoom` | 純粋 |  | `boolean` | 内側(drawRoomContents) | [src/game/floor/rooms.ts:64](../src/game/floor/rooms.ts#L64) |
+| `isInTreasureRoom` | 純粋 |  | `boolean` | 内側(drawTreasureRoom) | [src/game/floor/treasureRoom.ts:64](../src/game/floor/treasureRoom.ts#L64) |
 | `isItemEventPayload` | 純粋 |  | `boolean` | 公開 | [src/game/format/itemEventPayloads.ts:28](../src/game/format/itemEventPayloads.ts#L28) |
 | `isItemKind` | 純粋 |  | `value is ItemKind` | 公開 | [src/game/format/primitives.ts:46](../src/game/format/primitives.ts#L46) |
+| `isKindRevealedByUse` | 純粋 |  | `boolean` | 公開 | [src/game/items/identification.ts:103](../src/game/items/identification.ts#L103) |
 | `isLootTile` | 純粋 |  | `boolean` | ファイル内 | [src/bot/goals.ts:23](../src/bot/goals.ts#L23) |
 | `isMagicFloorItem` | 純粋 |  | `boolean` | ファイル内 | [src/game/items/potions/magicDetection.ts:8](../src/game/items/potions/magicDetection.ts#L8) |
 | `isMagicItem` | 純粋 |  | `boolean` | ファイル内 | [src/game/enemies/abilities/enemyFlee.ts:33](../src/game/enemies/abilities/enemyFlee.ts#L33) |
@@ -346,7 +341,9 @@
 | `isNotBlacklisted` | 純粋 |  | `boolean` | 内側(chooseGoal) | [src/bot/goals.ts:73](../src/bot/goals.ts#L73) |
 | `isOf` | 純粋 |  | `kind is Kind` | ファイル内 | [src/shell/appearanceNames.ts:67](../src/shell/appearanceNames.ts#L67) |
 | `isOneOf` | 純粋 |  | `value is Member` | 公開 | [src/game/format/primitives.ts:35](../src/game/format/primitives.ts#L35) |
+| `isOnFloor` | 純粋 |  | `boolean` | 内側(findMisplacedField) | [src/game/format/crossFieldChecks.ts:12](../src/game/format/crossFieldChecks.ts#L12) |
 | `isOutside` | 純粋 |  | `boolean` | 内側(findRoomExits) | [src/game/floor/passages.ts:35](../src/game/floor/passages.ts#L35) |
+| `isPassable` | 純粋 |  | `boolean` | 内側(findNearestReachableTarget) | [src/bot/pathfinding.ts:35](../src/bot/pathfinding.ts#L35) |
 | `isPassage` | 純粋 |  | `boolean` | 内側(rollPassageEnd) | [src/game/floor/terrain/levelPassages.ts:42](../src/game/floor/terrain/levelPassages.ts#L42) |
 | `isPlainRingFloorItem` | 純粋 |  | `item is FloorItemOf<PlainRingKind>` | ファイル内 | [src/game/items/itemShape.ts:102](../src/game/items/itemShape.ts#L102) |
 | `isPlainRingHeldItem` | 純粋 |  | `item is HeldItemOf<PlainRingKind>` | ファイル内 | [src/game/items/itemShape.ts:82](../src/game/items/itemShape.ts#L82) |
@@ -361,6 +358,7 @@
 | `isSized` | 純粋 |  | `boolean` | 内側(findMisplacedField) | [src/game/format/crossFieldChecks.ts:9](../src/game/format/crossFieldChecks.ts#L9) |
 | `isStackableWeaponKind` | 純粋 |  | `boolean` | 公開 | [src/game/items/equipment/equipmentKinds.ts:95](../src/game/items/equipment/equipmentKinds.ts#L95) |
 | `isStrengthSustained` | 純粋 |  | `boolean` | 公開 | [src/game/combat/strength.ts:75](../src/game/combat/strength.ts#L75) |
+| `isTerminalLargeEnough` | 純粋 |  | `boolean` | 公開 | [src/shell/screens/terminalFit.tsx:22](../src/shell/screens/terminalFit.tsx#L22) |
 | `isTrapKind` | 純粋 |  | `value is TrapKind` | 公開 | [src/game/format/primitives.ts:53](../src/game/format/primitives.ts#L53) |
 | `isTurnOver` | 純粋 |  | `boolean` | ファイル内 | [src/game/enemies/turn/enemySpeed.ts:11](../src/game/enemies/turn/enemySpeed.ts#L11) |
 | `isValuedRingFloorItem` | 純粋 |  | `item is FloorItemOf<ValuedRingKind>` | ファイル内 | [src/game/items/itemShape.ts:99](../src/game/items/itemShape.ts#L99) |
@@ -500,7 +498,7 @@
 | `formatTasteText` | 純粋 |  | `string` | ファイル内 | [src/shell/itemEventMessages.ts:37](../src/shell/itemEventMessages.ts#L37) |
 | `formatUnidentifiedName` | 純粋 |  | `string` | 公開 | [src/shell/appearanceNames.ts:110](../src/shell/appearanceNames.ts#L110) |
 
-### `calculate` (34)
+### `calculate` (33)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -514,7 +512,6 @@
 | `calculateEnemyFloorRange` | 純粋 |  | `{ readonly firstFloor: number; readonly lastFloor: number \| undefined }` | 公開 | [src/game/floor/enemies.ts:70](../src/game/floor/enemies.ts#L70) |
 | `calculateEnemyHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:93](../src/game/combat/hitChance.ts#L93) |
 | `calculateEnemyLevelBonus` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:196](../src/game/balance.ts#L196) |
-| `calculateFits` | 純粋 |  | `boolean` | 公開 | [src/shell/screens/terminalFit.tsx:22](../src/shell/screens/terminalFit.tsx#L22) |
 | `calculateFlatWorth` | 純粋 |  | `number` | ファイル内 | [src/game/items/itemWorth.ts:108](../src/game/items/itemWorth.ts#L108) |
 | `calculateGoldAmountMax` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:259](../src/game/balance.ts#L259) |
 | `calculateHitChancePercent` | 純粋 |  | `number` | ファイル内 | [src/game/combat/hitChance.ts:26](../src/game/combat/hitChance.ts#L26) |
@@ -543,7 +540,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `drawItem` | 外側を書き換え | floorsWithoutFood, nextItemId | `Item` | 内側(drawTreasureRoom) | [src/game/floor/treasureRoom.ts:72](../src/game/floor/treasureRoom.ts#L72) |
+| `drawItem` | 外側を書き換え | floorsWithoutFood, nextItemId | `Item` | 内側(drawTreasureRoom) | [src/game/floor/treasureRoom.ts:73](../src/game/floor/treasureRoom.ts#L73) |
 | `drawDistinct` | 純粋 |  | `Record<Kind, number>` | ファイル内 | [src/game/items/appearances.ts:47](../src/game/items/appearances.ts#L47) |
 | `drawEnemyKindForFloor` | 純粋 |  | `EnemyKind` | 公開 | [src/game/floor/enemies.ts:51](../src/game/floor/enemies.ts#L51) |
 | `drawEnemyKindOnce` | 純粋 |  | `EnemyKind` | ファイル内 | [src/game/floor/enemies.ts:28](../src/game/floor/enemies.ts#L28) |
@@ -624,7 +621,7 @@
 | `ScreenView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/screenView.tsx:73](../src/shell/screens/screenView.tsx#L73) |
 | `SetupScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/setupScreen.tsx:46](../src/shell/screens/setupScreen.tsx#L46) |
 | `StatusBar` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/statusBar.tsx:125](../src/shell/statusBar.tsx#L125) |
-| `TerminalTooSmall` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/terminalFit.tsx:47](../src/shell/screens/terminalFit.tsx#L47) |
+| `TerminalTooSmall` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/terminalFit.tsx:49](../src/shell/screens/terminalFit.tsx#L49) |
 | `TextPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:39](../src/shell/screens/textPages/textPage.tsx#L39) |
 | `Tombstone` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:41](../src/shell/screens/gameEnd/gameEndView.tsx#L41) |
 | `VictoryPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:40](../src/shell/screens/gameEnd/victoryPages.tsx#L40) |
@@ -718,6 +715,18 @@
 | `parseSeedText` | 純粋 |  | `number \| undefined \| null` | 公開 | [src/shell/screens/setupSteps.ts:58](../src/shell/screens/setupSteps.ts#L58) |
 | `parseTerminalProfile` | 純粋 |  | `TerminalProfile` | 公開 | [src/renderer/terminalProfile.ts:54](../src/renderer/terminalProfile.ts#L54) |
 
+### `has` (7)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `hasCursedEquipped` | 純粋 |  | `boolean` | ファイル内 | [src/bot/itemUsePolicy.ts:39](../src/bot/itemUsePolicy.ts#L39) |
+| `hasDirectionPrompt` | 純粋 |  | `boolean` | 公開 | [src/game/inventoryKeymap.ts:83](../src/game/inventoryKeymap.ts#L83) |
+| `hasEquippedRing` | 純粋 |  | `boolean` | 公開 | [src/game/items/rings/rings.ts:27](../src/game/items/rings/rings.ts#L27) |
+| `hasInventorySpace` | 純粋 |  | `boolean` | ファイル内 | [src/bot/goals.ts:20](../src/bot/goals.ts#L20) |
+| `hasItemIdentity` | 純粋 |  | `kind is EquipmentItemKind \| WandKind` | 公開 | [src/game/events.ts:221](../src/game/events.ts#L221) |
+| `hasSameStyle` | 純粋 |  | `boolean` | ファイル内 | [src/renderer/runs.ts:18](../src/renderer/runs.ts#L18) |
+| `hasWayOut` | 純粋 |  | `boolean` | 内側(findRoomExits) | [src/game/floor/passages.ts:37](../src/game/floor/passages.ts#L37) |
+
 ### `load` (7)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -778,7 +787,7 @@
 | `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventoryInteraction.ts:45](../src/shell/inventoryInteraction.ts#L45) |
 | `useRanking` | フック | useState | `RankingHold` | 公開 | [src/shell/ranking/useRanking.ts:28](../src/shell/ranking/useRanking.ts#L28) |
 | `useSkippedOnInput` | フック | useState, useEffect | `boolean` | ファイル内 | [src/shell/screens/titleScreen.tsx:58](../src/shell/screens/titleScreen.tsx#L58) |
-| `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:34](../src/shell/screens/terminalFit.tsx#L34) |
+| `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:36](../src/shell/screens/terminalFit.tsx#L36) |
 | `useFrameCount` | 副作用 | 外部: clearInterval | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:45](../src/shell/screens/titleScreen.tsx#L45) |
 
 ### `add` (4)
@@ -807,15 +816,6 @@
 | `decideEquipmentScrollUse` | 純粋 |  | `ItemUseDecision \| undefined` | ファイル内 | [src/bot/itemUsePolicy.ts:50](../src/bot/itemUsePolicy.ts#L50) |
 | `decideItemToUse` | 純粋 |  | `ItemUseDecision \| undefined` | 公開 | [src/bot/itemUsePolicy.ts:76](../src/bot/itemUsePolicy.ts#L76) |
 | `decideWeaponToThrow` | 純粋 |  | `ThrowDecision \| undefined` | 公開 | [src/bot/combatPolicy.ts:71](../src/bot/combatPolicy.ts#L71) |
-
-### `has` (4)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `hasCursedEquipped` | 純粋 |  | `boolean` | ファイル内 | [src/bot/itemUsePolicy.ts:39](../src/bot/itemUsePolicy.ts#L39) |
-| `hasEquippedRing` | 純粋 |  | `boolean` | 公開 | [src/game/items/rings/rings.ts:27](../src/game/items/rings/rings.ts#L27) |
-| `hasInventorySpace` | 純粋 |  | `boolean` | ファイル内 | [src/bot/goals.ts:20](../src/bot/goals.ts#L20) |
-| `hasItemIdentity` | 純粋 |  | `kind is EquipmentItemKind \| WandKind` | 公開 | [src/game/events.ts:221](../src/game/events.ts#L221) |
 
 ### `render` (3)
 
@@ -922,7 +922,7 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `readLicenseText` | 副作用 | 外部: readFileSync | `-` | メソッド | [src/shell/screens/cliPlatform.ts:40](../src/shell/screens/cliPlatform.ts#L40) |
-| `readTerminalSize` | 副作用 | 外部: stdout(外の資源) | `TerminalSize \| undefined` | ファイル内 | [src/shell/screens/terminalFit.tsx:26](../src/shell/screens/terminalFit.tsx#L26) |
+| `readTerminalSize` | 副作用 | 外部: stdout(外の資源) | `TerminalSize \| undefined` | ファイル内 | [src/shell/screens/terminalFit.tsx:28](../src/shell/screens/terminalFit.tsx#L28) |
 
 ### `rolls` (2)
 
@@ -1004,12 +1004,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `arrayOf` | 純粋 |  | `Check<readonly T[]>` | 公開 | [src/game/format/schema.ts:52](../src/game/format/schema.ts#L52) |
-
-### `asks` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `asksZapDirection` | 純粋 |  | `boolean` | 公開 | [src/game/inventoryKeymap.ts:83](../src/game/inventoryKeymap.ts#L83) |
 
 ### `at` (1)
 
@@ -1137,12 +1131,6 @@
 |---|---|---|---|---|---|
 | `flyFlame` | 純粋 |  | `EnemyTurnProgress` | ファイル内 | [src/game/enemies/abilities/dragonFlame.ts:58](../src/game/enemies/abilities/dragonFlame.ts#L58) |
 
-### `forgets` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `forgets` | 純粋 |  | `boolean` | 内側(deriveExploredState) | [src/game/vision.ts:64](../src/game/vision.ts#L64) |
-
 ### `grid` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1178,12 +1166,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `identifyItemKind` | 純粋 |  | `readonly ItemKind[]` | ファイル内 | [src/game/items/use.ts:14](../src/game/items/use.ts#L14) |
-
-### `in` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `inRoom` | 純粋 |  | `boolean` | 内側(drawTreasureRoom) | [src/game/floor/treasureRoom.ts:64](../src/game/floor/treasureRoom.ts#L64) |
 
 ### `insert` (1)
 
@@ -1227,12 +1209,6 @@
 |---|---|---|---|---|---|
 | `kindOf` | 純粋 |  | `Check<Kind>` | ファイル内 | [src/game/format/itemChecks.ts:31](../src/game/format/itemChecks.ts#L31) |
 
-### `leads` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `leadsOut` | 純粋 |  | `boolean` | 内側(findRoomExits) | [src/game/floor/passages.ts:37](../src/game/floor/passages.ts#L37) |
-
 ### `leave` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1275,12 +1251,6 @@
 |---|---|---|---|---|---|
 | `ok` | 純粋 |  | `Result<T, never>` | 公開 | [src/result.ts:12](../src/result.ts#L12) |
 
-### `on` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `onFloor` | 純粋 |  | `boolean` | 内側(findMisplacedField) | [src/game/format/crossFieldChecks.ts:12](../src/game/format/crossFieldChecks.ts#L12) |
-
 ### `open` (1)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -1310,12 +1280,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `pairKey` | 純粋 |  | `string` | 内側(drawLevelPassages) | [src/game/floor/terrain/levelPassages.ts:143](../src/game/floor/terrain/levelPassages.ts#L143) |
-
-### `passable` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `passable` | 純粋 |  | `boolean` | 内側(findNearestReachableTarget) | [src/bot/pathfinding.ts:35](../src/bot/pathfinding.ts#L35) |
 
 ### `perform` (1)
 
@@ -1352,18 +1316,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `replaceHeldItem` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/inventory/inventory.ts:48](../src/game/items/inventory/inventory.ts#L48) |
-
-### `reveals` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `revealsItemKind` | 純粋 |  | `boolean` | 公開 | [src/game/items/identification.ts:103](../src/game/items/identification.ts#L103) |
-
-### `same` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `sameStyle` | 純粋 |  | `boolean` | ファイル内 | [src/renderer/runs.ts:18](../src/renderer/runs.ts#L18) |
 
 ### `seed` (1)
 
@@ -1423,4 +1375,4 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `update` | 副作用(間接) | 呼ぶ: readTerminalSize | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:38](../src/shell/screens/terminalFit.tsx#L38) |
+| `update` | 副作用(間接) | 呼ぶ: readTerminalSize | `void` | 内側(useTerminalSize) | [src/shell/screens/terminalFit.tsx:40](../src/shell/screens/terminalFit.tsx#L40) |

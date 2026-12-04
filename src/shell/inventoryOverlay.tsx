@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import {
-	asksZapDirection,
 	filterScrollTargets,
+	hasDirectionPrompt,
 	toInventoryLetter,
 } from "../game/inventoryKeymap.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
@@ -107,7 +107,7 @@ export const InventoryOverlay = ({
 					)}
 				</Text>
 				<Text>
-					{asksZapDirection(pendingDirectionFor)
+					{hasDirectionPrompt(pendingDirectionFor)
 						? ZAP_DIRECTION_PROMPT
 						: THROW_DIRECTION_PROMPT}
 				</Text>

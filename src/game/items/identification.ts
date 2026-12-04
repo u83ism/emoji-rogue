@@ -100,7 +100,7 @@ const isPotionOrScrollKind = (
  * it for the rest of the run. A ring never does — original Rogue's
  * ring_on() leaves it unknown; kinds without a hidden name always do.
  */
-export const revealsItemKind = (
+export const isKindRevealedByUse = (
 	kind: ItemKind,
 	before: GameState,
 	after: GameState,

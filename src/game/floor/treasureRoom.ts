@@ -61,7 +61,8 @@ export const drawTreasureRoom = (
 	if (room === undefined) {
 		return none;
 	}
-	const inRoom = (tile: Position): boolean => isInsideRoom(room, tile);
+	const isInTreasureRoom = (tile: Position): boolean =>
+		isInsideRoom(room, tile);
 	const interior = (room.x2 - room.x1 + 1) * (room.y2 - room.y1 + 1);
 	const spots = Math.min(
 		interior - TREASURE_ROOM_MIN,
@@ -84,7 +85,7 @@ export const drawTreasureRoom = (
 	const items: Item[] = [];
 	const itemCount = rollBelow(rng, spots) + TREASURE_ROOM_MIN;
 	for (let i = 0; i < itemCount; i++) {
-		const tile = drawSpawnTileWhere(pool, rng, inRoom);
+		const tile = drawSpawnTileWhere(pool, rng, isInTreasureRoom);
 		if (tile !== undefined) {
 			items.push(drawItem(tile));
 		}
@@ -96,7 +97,7 @@ export const drawTreasureRoom = (
 		Math.max(rollBelow(rng, spots) + TREASURE_ROOM_MIN, itemCount + 2),
 	);
 	for (let i = 0; i < monsterCount; i++) {
-		const tile = drawSpawnTileWhere(pool, rng, inRoom);
+		const tile = drawSpawnTileWhere(pool, rng, isInTreasureRoom);
 		if (tile === undefined) {
 			break;
 		}

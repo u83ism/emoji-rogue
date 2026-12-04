@@ -55,9 +55,9 @@ export {
 	DUNGEON_WIDTH,
 } from "./initialState.ts";
 export {
-	asksZapDirection,
 	canThrowItem,
 	filterScrollTargets,
+	hasDirectionPrompt,
 	toDirectedAction,
 	toInventoryLetter,
 	toItemVerbAction,

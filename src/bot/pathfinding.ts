@@ -32,7 +32,7 @@ export const findNearestReachableTarget = (
 	isTarget: (x: number, y: number) => boolean,
 ): ReachableTarget | undefined => {
 	const directionVectors = getPathDirs(4);
-	const passable = (x: number, y: number): boolean =>
+	const isPassable = (x: number, y: number): boolean =>
 		isFloorTile(terrain, x, y);
 
 	const startKey = encodePointKey(start.x, start.y);
@@ -60,7 +60,7 @@ export const findNearestReachableTarget = (
 
 		for (const [neighborX, neighborY] of getNeighbors(
 			directionVectors,
-			passable,
+			isPassable,
 			current.x,
 			current.y,
 		)) {

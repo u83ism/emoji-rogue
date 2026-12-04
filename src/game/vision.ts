@@ -61,7 +61,7 @@ export const computePlayerVisiblePoints = (
 export const deriveExploredState = (state: GameState): GameState => {
 	const visiblePoints = computePlayerVisiblePoints(state);
 	const here = findPlayerRoom(state);
-	const forgets = (x: number, y: number): boolean =>
+	const isForgotten = (x: number, y: number): boolean =>
 		!(x === state.stairs.x && y === state.stairs.y) &&
 		state.rooms.some(
 			(room) =>
@@ -79,7 +79,7 @@ export const deriveExploredState = (state: GameState): GameState => {
 				if (visiblePoints.has(encodePointKey(x, y))) {
 					return true;
 				}
-				return wasExplored && !forgets(x, y);
+				return wasExplored && !isForgotten(x, y);
 			}),
 		),
 	};

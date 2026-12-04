@@ -15,7 +15,7 @@ export interface CellRun {
 	readonly bg?: string | undefined;
 }
 
-const sameStyle = (run: CellRun, cell: Cell): boolean => {
+const hasSameStyle = (run: CellRun, cell: Cell): boolean => {
 	return run.fg === cell.fg && run.bg === cell.bg;
 };
 
@@ -33,7 +33,7 @@ export const groupIntoRuns = (
 	for (const cell of cells) {
 		const glyph = formatGlyphForTerminal(cell.glyph, profile);
 		const last = runs[runs.length - 1];
-		if (last !== undefined && sameStyle(last, cell)) {
+		if (last !== undefined && hasSameStyle(last, cell)) {
 			runs[runs.length - 1] = { ...last, text: last.text + glyph };
 		} else {
 			runs.push({ text: glyph, fg: cell.fg, bg: cell.bg });

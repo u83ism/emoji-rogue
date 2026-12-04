@@ -34,7 +34,7 @@ export const findRoomExits = (
 ): readonly Position[] => {
 	const isOutside = (x: number, y: number): boolean =>
 		x < room.x1 - 1 || x > room.x2 + 1 || y < room.y1 - 1 || y > room.y2 + 1;
-	const leadsOut = (x: number, y: number): boolean =>
+	const hasWayOut = (x: number, y: number): boolean =>
 		!room.maze ||
 		[
 			[x + 1, y],
@@ -53,7 +53,7 @@ export const findRoomExits = (
 				x === room.x2 + 1 ||
 				y === room.y1 - 1 ||
 				y === room.y2 + 1;
-			if (onRing && isFloor(state, x, y) && leadsOut(x, y)) {
+			if (onRing && isFloor(state, x, y) && hasWayOut(x, y)) {
 				exits.push({ x, y });
 			}
 		}

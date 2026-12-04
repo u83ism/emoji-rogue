@@ -23,12 +23,23 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
     never use those verbs. Beyond that no fixed verb list is required — `calculate*`, `format*`, `parse*`,
     `toX`, `is*`, `find*` are examples, not a whitelist. (An earlier whitelist was used by only 16% of the
     pure functions and did not tell purity apart — docs/review-2026-12-04-architecture.md, 2.⑥.)
-  - The name tells what comes back. A function that takes the game state and returns the next `GameState`
-    is `derive…State` (`deriveLevelUpState`, `deriveNextTurnState` — never `applyX`, which reads as
-    mutating its argument); one that builds a fresh `GameState` from scratch is `build…GameState`
-    (`buildDungeonGameState`). Decided 2026-12-04 by the human: a name that shows its return value reads
-    better than one that hides it. Functions returning the state bundled with a result (`applyMove` →
-    `MoveOutcome`, `resolve*` → `…Result`) are not yet decided — don't invent a scheme for them alone.
+  - The name tells what comes back. Decided 2026-12-04 by the human: a name that shows its return value
+    reads better than one that hides it.
+    - A function that works out what the game comes to from the current state is `derive` + the name of
+      what it returns: the next `GameState` → `derive…State` (`deriveLevelUpState`, `deriveNextTurnState`);
+      the state bundled with a result → `derive` + the result type's name (`deriveEnemyAttackResult` →
+      `EnemyAttackResult`, `deriveMoveOutcome` → `MoveOutcome`, `derivePoisonDrain` → `PoisonDrain`). Give
+      an anonymous result shape a type name first. Never `applyX` (reads as mutating its argument) or
+      `resolveX` (says nothing about what comes back).
+    - One that builds a fresh `GameState` from scratch is `build…GameState` (`buildDungeonGameState`);
+      `build` + the thing built for any other value assembled from parts (`buildEventLog`, `buildFrameGrid`).
+    - Smaller values, by what the function does to get them: `format*` makes a string; `to*` converts a
+      value into another shape (`toEnemyCell`, `toPageStep`); `find*` looks something up and may return
+      `undefined` (`findStairsRefusal`, `findArmorWearOutcome`); `pick*` chooses one out of a set of
+      candidates, usually by rng (`pickByWeight`); `calculate*` / `count*` give a number; `normalize*` tidies
+      a value; `is*` / `has*` / `can*` answer yes or no.
+    - Still open: the bot's `decide*` (it chooses the bot's next move; the name doesn't say what comes
+      back) — decide with the human before renaming.
   - Randomness: *generating* it (`Math.random()`, a time-based seed, `createRng()` without a seed) is an
     effect. Taking an `RngState` and returning the value together with the next `RngState` is pure — the
     same state in gives the same roll out, which is what makes seeds and replays work. Such functions are

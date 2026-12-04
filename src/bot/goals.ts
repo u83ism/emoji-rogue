@@ -115,7 +115,7 @@ export const isGoalStillValid = (state: GameState, goal: BotGoal): boolean => {
  * directly — it is a measuring tool, and already knows where the stairs
  * are (chooseGoal).
  */
-export const decideSecretSearch = (
+export const findSecretSearchStep = (
 	state: GameState,
 ): "search" | Position | undefined => {
 	const isNextToSecret = (x: number, y: number): boolean =>

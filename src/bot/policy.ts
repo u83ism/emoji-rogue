@@ -6,7 +6,7 @@ import {
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
 } from "./combatPolicy.ts";
-import { chooseGoal, decideSecretSearch, isGoalStillValid } from "./goals.ts";
+import { chooseGoal, findSecretSearchStep, isGoalStillValid } from "./goals.ts";
 import { decideItemToUse } from "./itemUsePolicy.ts";
 import {
 	type BotMemory,
@@ -148,7 +148,7 @@ export const decideAction = (
 
 	if (step === undefined && goal.kind === "stairs") {
 		/* a secret door or passage stands between the bot and the stairs */
-		const secret = decideSecretSearch(state);
+		const secret = findSecretSearchStep(state);
 		const toward =
 			secret === undefined || secret === "search"
 				? undefined

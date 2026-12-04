@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../game/initialState.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
 import {
-	decideArmorToEquip,
-	decideRingToEquip,
-	decideWeaponToEquip,
+	pickArmorToEquip,
+	pickRingToEquip,
+	pickWeaponToEquip,
 } from "./equipmentPolicy.ts";
 
 const baseState = (): GameState => buildArenaGameState(5, 5, 1);
@@ -50,15 +50,15 @@ const ring = (
 
 const noDisabled = new Set<never>();
 
-describe("decideWeaponToEquip", () => {
+describe("pickWeaponToEquip", () => {
 	it("equips the only held weapon when none is equipped", () => {
 		const state = { ...baseState(), inventory: [weapon(1, 1)] };
-		expect(decideWeaponToEquip(state, noDisabled)).toBe(1);
+		expect(pickWeaponToEquip(state, noDisabled)).toBe(1);
 	});
 
 	it("does not re-equip the weapon already worn", () => {
 		const state = { ...baseState(), inventory: [weapon(1, 1, true)] };
-		expect(decideWeaponToEquip(state, noDisabled)).toBeUndefined();
+		expect(pickWeaponToEquip(state, noDisabled)).toBeUndefined();
 	});
 
 	it("swaps to a strictly better held weapon", () => {
@@ -66,7 +66,7 @@ describe("decideWeaponToEquip", () => {
 			...baseState(),
 			inventory: [weapon(1, 1, true), weapon(2, 3)],
 		};
-		expect(decideWeaponToEquip(state, noDisabled)).toBe(2);
+		expect(pickWeaponToEquip(state, noDisabled)).toBe(2);
 	});
 
 	it("does not swap to a worse or equal weapon", () => {
@@ -74,19 +74,19 @@ describe("decideWeaponToEquip", () => {
 			...baseState(),
 			inventory: [weapon(1, 3, true), weapon(2, 1)],
 		};
-		expect(decideWeaponToEquip(state, noDisabled)).toBeUndefined();
+		expect(pickWeaponToEquip(state, noDisabled)).toBeUndefined();
 	});
 
 	it("is disabled by the balance-experiment knob", () => {
 		const state = { ...baseState(), inventory: [weapon(1, 1)] };
-		expect(decideWeaponToEquip(state, new Set(["weapon"]))).toBeUndefined();
+		expect(pickWeaponToEquip(state, new Set(["weapon"]))).toBeUndefined();
 	});
 });
 
-describe("decideArmorToEquip", () => {
+describe("pickArmorToEquip", () => {
 	it("equips the only held armor when none is equipped", () => {
 		const state = { ...baseState(), inventory: [armor(1, 1)] };
-		expect(decideArmorToEquip(state, noDisabled)).toBe(1);
+		expect(pickArmorToEquip(state, noDisabled)).toBe(1);
 	});
 
 	it("takes the worn armor off first when strictly better armor is held — armor cannot go on over armor", () => {
@@ -94,19 +94,19 @@ describe("decideArmorToEquip", () => {
 			...baseState(),
 			inventory: [armor(1, 1, true), armor(2, 2)],
 		};
-		expect(decideArmorToEquip(state, noDisabled)).toBe(1);
+		expect(pickArmorToEquip(state, noDisabled)).toBe(1);
 		const takenOff = { ...state, inventory: [armor(1, 1), armor(2, 2)] };
-		expect(decideArmorToEquip(takenOff, noDisabled)).toBe(2);
+		expect(pickArmorToEquip(takenOff, noDisabled)).toBe(2);
 	});
 });
 
-describe("decideRingToEquip", () => {
+describe("pickRingToEquip", () => {
 	it("equips the only held ring when none is equipped", () => {
 		const state = {
 			...baseState(),
 			inventory: [ring(1, "regeneration-ring")],
 		};
-		expect(decideRingToEquip(state, noDisabled)).toBe(1);
+		expect(pickRingToEquip(state, noDisabled)).toBe(1);
 	});
 
 	it("never equips a ring of aggravate monster", () => {
@@ -114,7 +114,7 @@ describe("decideRingToEquip", () => {
 			...baseState(),
 			inventory: [ring(1, "aggravate-monster-ring")],
 		};
-		expect(decideRingToEquip(state, noDisabled)).toBeUndefined();
+		expect(pickRingToEquip(state, noDisabled)).toBeUndefined();
 	});
 
 	it("prefers sustenance over regeneration", () => {
@@ -125,7 +125,7 @@ describe("decideRingToEquip", () => {
 				ring(2, "sustenance-ring"),
 			],
 		};
-		expect(decideRingToEquip(state, noDisabled)).toBe(2);
+		expect(pickRingToEquip(state, noDisabled)).toBe(2);
 	});
 
 	it("puts a second ring on the free hand", () => {
@@ -136,7 +136,7 @@ describe("decideRingToEquip", () => {
 				ring(2, "regeneration-ring"),
 			],
 		};
-		expect(decideRingToEquip(state, noDisabled)).toBe(2);
+		expect(pickRingToEquip(state, noDisabled)).toBe(2);
 	});
 
 	it("stops at two rings, one per hand", () => {
@@ -148,6 +148,6 @@ describe("decideRingToEquip", () => {
 				ring(3, "stealth-ring"),
 			],
 		};
-		expect(decideRingToEquip(state, noDisabled)).toBeUndefined();
+		expect(pickRingToEquip(state, noDisabled)).toBeUndefined();
 	});
 });

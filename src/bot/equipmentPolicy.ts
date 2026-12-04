@@ -51,7 +51,7 @@ const scoreArmor = (armor: ArmorItem): number => -calculateArmorClass(armor);
  * than being consumed (see items/equipment/equipment.ts), so blindly re-using an
  * already-equipped one would unequip it instead of helping.
  */
-export const decideWeaponToEquip = (
+export const pickWeaponToEquip = (
 	state: GameState,
 	disabledKinds: ReadonlySet<ItemKind>,
 ): number | undefined => {
@@ -81,12 +81,12 @@ export const decideWeaponToEquip = (
 };
 
 /**
- * Same idea as decideWeaponToEquip, ranking by the armor class each armor
+ * Same idea as pickWeaponToEquip, ranking by the armor class each armor
  * gives — except that armor cannot be put on over armor (original Rogue's
  * wear()), so a better one first takes the worn one off: this returns the
  * worn armor's itemId, and the next turn's call the better one's.
  */
-export const decideArmorToEquip = (
+export const pickArmorToEquip = (
 	state: GameState,
 	disabledKinds: ReadonlySet<ItemKind>,
 ): number | undefined => {
@@ -121,7 +121,7 @@ export const decideArmorToEquip = (
  * kind already worn. The bot reads the real kind and curse off the state,
  * so it never risks an unknown ring.
  */
-export const decideRingToEquip = (
+export const pickRingToEquip = (
 	state: GameState,
 	disabledKinds: ReadonlySet<ItemKind>,
 ): number | undefined => {

@@ -56,6 +56,12 @@ const findClearThrowDirection = (
 	return direction;
 };
 
+/** Which held weapon to throw, and in which direction. */
+export interface ThrowDecision {
+	readonly itemId: number;
+	readonly direction: Direction;
+}
+
 /**
  * A missile worth throwing this turn and where: the nearest visible awake
  * enemy two or more tiles away, straight in line with a clear flight
@@ -64,7 +70,7 @@ const findClearThrowDirection = (
  */
 export const decideWeaponToThrow = (
 	state: GameState,
-): { readonly itemId: number; readonly direction: Direction } | undefined => {
+): ThrowDecision | undefined => {
 	const target = findNearestVisibleEnemy(state);
 	if (target === undefined || !target.awake) {
 		return undefined;

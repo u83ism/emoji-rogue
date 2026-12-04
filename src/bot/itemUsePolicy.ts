@@ -2,9 +2,9 @@ import { PLAYER_HUNGER_WARNING_THRESHOLD } from "../game/balance.ts";
 import type { ItemKind } from "../game/events.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
 import {
-	decideArmorToEquip,
-	decideRingToEquip,
-	decideWeaponToEquip,
+	pickArmorToEquip,
+	pickRingToEquip,
+	pickWeaponToEquip,
 } from "./equipmentPolicy.ts";
 
 /** What to send as the "use-item" action's payload this turn. */
@@ -136,17 +136,17 @@ export const decideItemToUse = (
 		return protectArmor;
 	}
 
-	const weaponToEquip = decideWeaponToEquip(state, disabledKinds);
+	const weaponToEquip = pickWeaponToEquip(state, disabledKinds);
 	if (weaponToEquip !== undefined) {
 		return { itemId: weaponToEquip };
 	}
 
-	const armorToEquip = decideArmorToEquip(state, disabledKinds);
+	const armorToEquip = pickArmorToEquip(state, disabledKinds);
 	if (armorToEquip !== undefined) {
 		return { itemId: armorToEquip };
 	}
 
-	const ringToEquip = decideRingToEquip(state, disabledKinds);
+	const ringToEquip = pickRingToEquip(state, disabledKinds);
 	if (ringToEquip !== undefined) {
 		return { itemId: ringToEquip };
 	}

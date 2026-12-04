@@ -10,8 +10,8 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
 - No shared mutable module-level state. If a factory needs internal mutable state, keep it inside a closure
   returned by the factory (e.g. `createMinHeap()` closing over an internal array) — that is fine, it's not
   global. What is forbidden is a value like the old `rng.ts` singleton (`export default new RNG()...`) that
-  every importer mutates directly. See `src/rng.ts`'s `createRng(seed)` for the canonical example this rule
-  exists to prevent recurring.
+  every importer mutates directly. See `src/rng.ts`'s `toRng(state)` (a stream closed over its own state) for
+  the canonical example this rule exists to prevent recurring.
 - Prefer `const` + arrow functions over `function` declarations.
 - Minimize variable scope. Prefer `const` over `let`; avoid reassignment unless the value is genuinely a
   running accumulator inside a tightly-scoped loop.
@@ -52,7 +52,7 @@ Functional Core, Imperative Shell: pure computation in the core, a thin effectfu
       A bot function that returns a plain value is named by that value like any other: `pickWeaponToEquip`
       picks an item id out of the pack, `findSecretSearchStep` may find none (decided 2026-12-04 by
       the human).
-  - Randomness: *generating* it (`Math.random()`, a time-based seed, `createRng()` without a seed) is an
+  - Randomness: *generating* it (`Math.random()`, a time-based seed such as `Date.now()`) is an
     effect. Taking an `RngState` and returning the value together with the next `RngState` is pure — the
     same state in gives the same roll out, which is what makes seeds and replays work. Such functions are
     `roll*` / `draw*` (`rollDamageDice`, `drawItemKind`). One that rolls a yes/no — a die checked

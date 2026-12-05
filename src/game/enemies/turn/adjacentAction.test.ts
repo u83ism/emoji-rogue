@@ -76,6 +76,20 @@ describe("deriveAdjacentActionResult", () => {
 		expect(frozen?.playerHp).toBe(50);
 	});
 
+	it("never freezes nor logs a hit or miss for a cancelled ice monster, as original Rogue prints none for 'I'", () => {
+		for (const seed of SEEDS) {
+			const { progress } = actAs("ice-monster", seed, true);
+			expect(progress.playerParalyzedTurnsRemaining).toBe(0);
+			expect(progress.playerHp).toBe(50);
+			expect(
+				progress.events.filter(
+					(event) =>
+						event.type === "player-hit" || event.type === "enemy-attack-missed",
+				),
+			).toEqual([]);
+		}
+	});
+
 	it("lets a thief that lands a hit steal gold and vanish, but not a cancelled one", () => {
 		const fled = SEEDS.map((seed) => actAs("thief", seed)).filter(
 			(result) => result.actor.fled,

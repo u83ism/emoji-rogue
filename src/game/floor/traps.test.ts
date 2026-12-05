@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.ts";
+import { type Rng, toRng, toRngState } from "../../rng.ts";
 import { MAX_TRAPS_PER_FLOOR } from "../balance.ts";
 import { TRAP_KIND_VALUES } from "../events.ts";
 import type { Position } from "../state.ts";
 import { drawFloorTraps } from "./traps.ts";
 
-/** Every roll lands: getUniformInt returns its lower bound. */
+/** Every roll lands: drawInt returns its lower bound. */
 const createAlwaysLowRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (lowerBound, _upperBound) => lowerBound,
+	...toRng(toRngState(1)),
+	drawInt: (lowerBound, _upperBound) => lowerBound,
 });
 
 /** Every roll is as high as it goes. */
 const createAlwaysHighRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (_lowerBound, upperBound) => upperBound,
+	...toRng(toRngState(1)),
+	drawInt: (_lowerBound, upperBound) => upperBound,
 });
 
 /** A tile drawer handing out a row of free tiles in order (stands in for drawRoomFloorTile). */
@@ -52,7 +52,7 @@ describe("drawFloorTraps", () => {
 	});
 
 	it("over many floors, every one of the eight kinds turns up", () => {
-		const rng = createRng(3);
+		const rng = toRng(toRngState(3));
 		const seen = new Set<string>();
 		for (let attempt = 0; attempt < 200; attempt++) {
 			for (const trap of drawFloorTraps(rng, 20, drawFromRow(100))) {

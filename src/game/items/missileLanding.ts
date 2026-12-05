@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.ts";
+import { type Rng, toRng } from "../../rng.ts";
 import { buildEventLog } from "../events.ts";
 import type { Enemy, GameState, Item, Position } from "../state.ts";
 import { toEnemyName } from "../vision.ts";
@@ -17,7 +17,7 @@ import type { WeaponItem } from "./equipment/equipmentStats.ts";
 const drawLandingTile = (
 	state: GameState,
 	target: Position,
-	rng: ReturnType<typeof createRng>,
+	rng: Rng,
 ): Position | undefined => {
 	const candidates: Position[] = [];
 	for (let x = target.x - 1; x <= target.x + 1; x++) {
@@ -34,7 +34,7 @@ const drawLandingTile = (
 	}
 	return candidates.length === 0
 		? undefined
-		: candidates[rng.getUniformInt(0, candidates.length - 1)];
+		: candidates[rng.drawInt(0, candidates.length - 1)];
 };
 
 /**
@@ -50,7 +50,7 @@ export const deriveMissileLandingState = (
 	rngState: GameState["rng"],
 	target: Enemy | undefined,
 ): GameState => {
-	const rng = createRng(1).setState(rngState);
+	const rng = toRng(rngState);
 	const landing = drawLandingTile(thrown, at, rng);
 	/* the last of a stack keeps its own id; one split off a stack needs a fresh one */
 	const splitsStack = item.quantity > 1;
@@ -71,7 +71,7 @@ export const deriveMissileLandingState = (
 				};
 	return {
 		...thrown,
-		rng: rng.getState(),
+		rng: rng.toState(),
 		nextItemId:
 			landed !== undefined && splitsStack
 				? thrown.nextItemId + 1

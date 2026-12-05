@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.ts";
+import { type Rng, toRng, toRngState } from "../../rng.ts";
 import { TREASURE_ROOM_MIN } from "../balance.ts";
 import type { Position } from "../state.ts";
 import type { Room } from "./terrain/roomShape.ts";
@@ -7,8 +7,8 @@ import { drawTreasureRoom } from "./treasureRoom.ts";
 
 /** Every roll at its lowest: the 1-in-20 treasure roll lands. */
 const createLowestRollRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (lowerBound, _upperBound) => lowerBound,
+	...toRng(toRngState(1)),
+	drawInt: (lowerBound, _upperBound) => lowerBound,
 });
 
 const ROOM: Room = {
@@ -52,7 +52,7 @@ describe("drawTreasureRoom", () => {
 	});
 
 	it("is rare — about 1 floor in 20 — and never while climbing back with the amulet", () => {
-		const rng = createRng(11);
+		const rng = toRng(toRngState(11));
 		let rooms = 0;
 		for (let floor = 0; floor < 1000; floor++) {
 			if (

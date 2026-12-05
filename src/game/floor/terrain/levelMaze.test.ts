@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import { carveMaze, type MazeBox } from "./levelMaze.ts";
 import { rollRogue } from "./levelRooms.ts";
 
@@ -7,7 +7,7 @@ import { rollRogue } from "./levelRooms.ts";
 const BOX: MazeBox = { x: 27, y: 8, width: 25, height: 7 };
 
 const carve = (seed: number, box: MazeBox = BOX) => {
-	const rng = createRng(seed);
+	const rng = toRng(toRngState(seed));
 	return carveMaze((range) => rollRogue(rng, range), box);
 };
 

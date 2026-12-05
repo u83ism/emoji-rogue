@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../../rng.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import { AMULET_FLOOR } from "../../balance.ts";
 import { buildSpawnedEnemy } from "../../floor/enemies.ts";
 import { buildArenaGameState } from "../../initialState.ts";
@@ -14,7 +14,7 @@ const buildXerocState = (overrides: Partial<GameState> = {}): GameState => {
 		...buildSpawnedEnemy(
 			"xeroc",
 			{ x: base.player.x + 1, y: base.player.y },
-			createRng(1),
+			toRng(toRngState(1)),
 		),
 		disguise: "gold",
 	};
@@ -25,7 +25,7 @@ describe("drawXerocDisguise", () => {
 	it("draws any of rnd_thing()'s things, the amulet only from AMULET_FLOOR down", () => {
 		const shallow = new Set<string>();
 		const deep = new Set<string>();
-		const rng = createRng(7);
+		const rng = toRng(toRngState(7));
 		for (let i = 0; i < 400; i++) {
 			shallow.add(drawXerocDisguise(rng, AMULET_FLOOR - 1));
 			deep.add(drawXerocDisguise(rng, AMULET_FLOOR));
@@ -37,7 +37,7 @@ describe("drawXerocDisguise", () => {
 	});
 
 	it("is drawn for every newborn xeroc and no other kind", () => {
-		const rng = createRng(3);
+		const rng = toRng(toRngState(3));
 		expect(
 			buildSpawnedEnemy("xeroc", { x: 1, y: 1 }, rng).disguise,
 		).toBeDefined();

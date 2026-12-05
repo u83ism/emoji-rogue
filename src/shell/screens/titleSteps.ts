@@ -16,23 +16,34 @@ export type TitleMenuItem =
 	| "manual"
 	| "catalog"
 	| "ranking"
+	| "replay"
 	| "license"
 	| "exit";
 
-/** The title's menu, top to bottom — つづきから only while a save exists. */
-export const listTitleMenu = (hasSave: boolean): readonly TitleMenuItem[] =>
-	hasSave
-		? ["new", "continue", "manual", "catalog", "ranking", "license", "exit"]
-		: ["new", "manual", "catalog", "ranking", "license", "exit"];
+/** The title's menu, top to bottom — つづきから only while a save exists, リプレイ while a replay does. */
+export const listTitleMenu = (
+	hasSave: boolean,
+	hasReplay: boolean,
+): readonly TitleMenuItem[] => [
+	"new",
+	...(hasSave ? (["continue"] as const) : []),
+	"manual",
+	"catalog",
+	"ranking",
+	...(hasReplay ? (["replay"] as const) : []),
+	"license",
+	"exit",
+];
 
 export const toTitleStep = (
 	cursor: number,
 	input: string,
 	key: ScreenKey,
 	hasSave: boolean,
+	hasReplay: boolean,
 	lastPlayerName: string | undefined,
 ): ScreenStep => {
-	const menu = listTitleMenu(hasSave);
+	const menu = listTitleMenu(hasSave, hasReplay);
 	if (key.upArrow || input === "k") {
 		return {
 			screen: { kind: "title", cursor: clampIndex(cursor - 1, menu.length) },
@@ -60,6 +71,8 @@ export const toTitleStep = (
 			};
 		case "ranking":
 			return { screen: { kind: "ranking", afterRun: false } };
+		case "replay":
+			return { screen: { kind: "replay" } };
 		case "license":
 			return { screen: { kind: "license", page: 0 } };
 		case "exit":

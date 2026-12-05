@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { encodePointKey } from "../../pointkey.ts";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import type { Position } from "../state.ts";
 import { drawRoomFloorTile, drawSpawnTileWhere } from "./spawnPool.ts";
 import type { Room } from "./terrain/roomShape.ts";
@@ -25,7 +25,7 @@ describe("drawRoomFloorTile", () => {
 
 	it("only ever hands out tiles inside a room, taking each out of the pool", () => {
 		const pool = buildFreeTiles();
-		const rng = createRng(4);
+		const rng = toRng(toRngState(4));
 		const drawn: Position[] = [];
 		for (let i = 0; i < 6; i++) {
 			const tile = drawRoomFloorTile([room], pool, rng);
@@ -46,9 +46,11 @@ describe("drawRoomFloorTile", () => {
 
 	it("is undefined once no room tile is free, or with no rooms at all", () => {
 		const pool: Position[] = [{ x: 5, y: 5 }];
-		expect(drawRoomFloorTile([room], pool, createRng(1))).toBeUndefined();
 		expect(
-			drawRoomFloorTile([], buildFreeTiles(), createRng(1)),
+			drawRoomFloorTile([room], pool, toRng(toRngState(1))),
+		).toBeUndefined();
+		expect(
+			drawRoomFloorTile([], buildFreeTiles(), toRng(toRngState(1))),
 		).toBeUndefined();
 		expect(pool).toEqual([{ x: 5, y: 5 }]);
 	});
@@ -63,7 +65,7 @@ describe("drawSpawnTileWhere", () => {
 		];
 		const picked = drawSpawnTileWhere(
 			pool,
-			createRng(1),
+			toRng(toRngState(1)),
 			(position) => position.x === 2,
 		);
 		expect(picked).toEqual({ x: 2, y: 0 });
@@ -75,7 +77,9 @@ describe("drawSpawnTileWhere", () => {
 
 	it("returns undefined and leaves the pool untouched when nothing qualifies", () => {
 		const pool: Position[] = [{ x: 1, y: 0 }];
-		expect(drawSpawnTileWhere(pool, createRng(1), () => false)).toBe(undefined);
+		expect(drawSpawnTileWhere(pool, toRng(toRngState(1)), () => false)).toBe(
+			undefined,
+		);
 		expect(pool.length).toBe(1);
 	});
 });

@@ -2,9 +2,9 @@ import { Box, Text } from "ink";
 import type { ReactNode } from "react";
 import type { GameState } from "../../../game/state.ts";
 import type { TerminalProfile } from "../../../renderer/index.ts";
+import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
 import type { RankingEntry } from "../../ranking/ranking.ts";
 import { formatRunEnd } from "../../ranking/rankingText.ts";
-import { formatSeedNotice } from "../../systemMessages.ts";
 import type { GameEndPage } from "./gameEndSteps.ts";
 import {
 	buildGroundRow,

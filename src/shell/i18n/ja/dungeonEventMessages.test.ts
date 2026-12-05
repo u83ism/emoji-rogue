@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GameEvent } from "../game/events.ts";
+import type { GameEvent } from "../../../game/events.ts";
 import {
 	formatDungeonEvent,
 	isDungeonEvent,

@@ -16,6 +16,7 @@ const buildKey = (overrides: Partial<ScreenKey> = {}): ScreenKey => ({
 
 const context: ScreenContext = {
 	hasSave: false,
+	hasReplay: false,
 	lastPlayerName: undefined,
 	manualPageCount: 2,
 	catalogPageCount: 6,
@@ -23,6 +24,25 @@ const context: ScreenContext = {
 	gameEndPageCount: 2,
 	catalogSectionStarts: [0, 2, 5],
 };
+
+describe("toScreenStep while watching a replay", () => {
+	const replay = { kind: "replay" } as const;
+
+	it("goes back to the title on Esc or q", () => {
+		expect(
+			toScreenStep(replay, "", buildKey({ escape: true }), context),
+		).toEqual({ screen: { kind: "title", cursor: 0 } });
+		expect(toScreenStep(replay, "q", buildKey(), context)).toEqual({
+			screen: { kind: "title", cursor: 0 },
+		});
+	});
+
+	it("keeps any other key from reaching the game", () => {
+		expect(toScreenStep(replay, " ", buildKey(), context)).toEqual({
+			screen: replay,
+		});
+	});
+});
 
 describe("toScreenStep while playing", () => {
 	const playing = { kind: "playing" } as const;
@@ -69,93 +89,6 @@ describe("toScreenStep on the quit confirmation", () => {
 	});
 });
 
-describe("toScreenStep on the text pages", () => {
-	it("pages with ←→ and h/l, stopping at the ends", () => {
-		const manual = { kind: "manual", page: 0, returnTo: "title" } as const;
-		expect(
-			toScreenStep(manual, "", buildKey({ rightArrow: true }), context)?.screen,
-		).toMatchObject({ page: 1 });
-		expect(
-			toScreenStep({ ...manual, page: 1 }, "l", buildKey(), context)?.screen,
-		).toMatchObject({ page: 1 });
-		expect(
-			toScreenStep(manual, "h", buildKey(), context)?.screen,
-		).toMatchObject({ page: 0 });
-	});
-
-	it("jumps between catalog sections with ↑↓ and j/k", () => {
-		const catalog = { kind: "catalog", page: 3, returnTo: "playing" } as const;
-		expect(
-			toScreenStep(catalog, "j", buildKey(), context)?.screen,
-		).toMatchObject({ page: 5 });
-		expect(
-			toScreenStep(catalog, "", buildKey({ upArrow: true }), context)?.screen,
-		).toMatchObject({ page: 0 });
-		expect(
-			toScreenStep({ ...catalog, page: 5 }, "j", buildKey(), context)?.screen,
-		).toMatchObject({ page: 5 });
-	});
-
-	it("picks a section on the 図鑑's cover and opens its first page", () => {
-		const cover = {
-			kind: "catalog-cover",
-			cursor: 1,
-			returnTo: "title",
-		} as const;
-		expect(
-			toScreenStep(cover, "", buildKey({ downArrow: true }), context)?.screen,
-		).toEqual({ ...cover, cursor: 2 });
-		expect(
-			toScreenStep({ ...cover, cursor: 2 }, "j", buildKey(), context)?.screen,
-		).toEqual({ ...cover, cursor: 2 });
-		expect(toScreenStep(cover, "k", buildKey(), context)?.screen).toEqual({
-			...cover,
-			cursor: 0,
-		});
-		expect(
-			toScreenStep(cover, "", buildKey({ return: true }), context)?.screen,
-		).toEqual({ kind: "catalog", page: 2, returnTo: "title" });
-	});
-
-	it("goes back from a 図鑑 page to the cover on Esc, at that page's section", () => {
-		expect(
-			toScreenStep(
-				{ kind: "catalog", page: 4, returnTo: "playing" },
-				"",
-				buildKey({ escape: true }),
-				context,
-			)?.screen,
-		).toEqual({ kind: "catalog-cover", cursor: 1, returnTo: "playing" });
-		expect(
-			toScreenStep(
-				{ kind: "catalog-cover", cursor: 1, returnTo: "playing" },
-				"",
-				buildKey({ escape: true }),
-				context,
-			)?.screen,
-		).toEqual({ kind: "playing" });
-	});
-
-	it("closes on Esc or its own key, back to where it was opened", () => {
-		expect(
-			toScreenStep(
-				{ kind: "catalog", page: 3, returnTo: "playing" },
-				"/",
-				buildKey(),
-				context,
-			)?.screen,
-		).toEqual({ kind: "playing" });
-		expect(
-			toScreenStep(
-				{ kind: "manual", page: 1, returnTo: "title" },
-				"",
-				buildKey({ escape: true }),
-				context,
-			)?.screen,
-		).toEqual({ kind: "title", cursor: 0 });
-	});
-});
-
 describe("toScreenStep after the run ended", () => {
 	it("moves on through the ending's pages to the ranking, and from there to the title", () => {
 		expect(
@@ -178,20 +111,15 @@ describe("toScreenStep after the run ended", () => {
 	});
 });
 
-describe("toScreenStep on the license", () => {
-	const license = { kind: "license", page: 1 } as const;
-
-	it("pages with ←→ inside the page count and goes back to the title on Esc", () => {
+describe("toScreenStep on a text screen", () => {
+	it("hands the key to the text screens' own steps (textPageSteps.ts)", () => {
 		expect(
-			toScreenStep(license, "", buildKey({ rightArrow: true }), context)
-				?.screen,
-		).toEqual({ kind: "license", page: 2 });
-		expect(
-			toScreenStep({ kind: "license", page: 2 }, "l", buildKey(), context)
-				?.screen,
-		).toEqual({ kind: "license", page: 2 });
-		expect(
-			toScreenStep(license, "", buildKey({ escape: true }), context)?.screen,
-		).toEqual({ kind: "title", cursor: 0 });
+			toScreenStep(
+				{ kind: "manual", page: 1, returnTo: "playing" },
+				"",
+				buildKey({ escape: true }),
+				context,
+			),
+		).toEqual({ screen: { kind: "playing" } });
 	});
 });

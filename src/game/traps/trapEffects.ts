@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import {
 	BEAR_TRAP_STUCK_TURNS,
 	SLEEPING_GAS_TRAP_PARALYSIS_DURATION,
@@ -100,9 +100,9 @@ export const TRAP_SIDE_EFFECTS: Readonly<
 	arrow: (state, damage) =>
 		damage > 0 ? state : deriveMissedArrowDropState(state),
 	mysterious: (state) => {
-		const rng = createRng(1).setState(state.rng);
-		const variant = rng.getUniformInt(0, MYSTERY_VARIANTS - 1);
-		return deriveStateWithEvents({ ...state, rng: rng.getState() }, [
+		const rng = toRng(state.rng);
+		const variant = rng.drawInt(0, MYSTERY_VARIANTS - 1);
+		return deriveStateWithEvents({ ...state, rng: rng.toState() }, [
 			{ type: "trap-mystery", payload: { variant } },
 		]);
 	},

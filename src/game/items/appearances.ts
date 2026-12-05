@@ -14,7 +14,7 @@ import {
  * How many appearances original Rogue's init.c draws from: the colors of
  * rainbow[], the syllables of sylls[], the stones of stones[] and the woods
  * and metals of wood[]/metal[]. The words themselves are the shell's
- * (shell/appearanceNames.ts) — the core keeps only indices, no text.
+ * (shell/i18n/ja/appearanceNames.ts) — the core keeps only indices, no text.
  */
 export const POTION_COLOR_COUNT = 27;
 export const SCROLL_SYLLABLE_COUNT = 147;
@@ -52,9 +52,9 @@ const drawDistinct = <Kind extends string>(
 	const used = new Set<number>();
 	const picks: Partial<Record<Kind, number>> = {};
 	for (const kind of kinds) {
-		let pick = rng.getUniformInt(0, count - 1);
+		let pick = rng.drawInt(0, count - 1);
 		while (used.has(pick)) {
-			pick = rng.getUniformInt(0, count - 1);
+			pick = rng.drawInt(0, count - 1);
 		}
 		used.add(pick);
 		picks[kind] = pick;
@@ -64,9 +64,9 @@ const drawDistinct = <Kind extends string>(
 
 /** A scroll title: 2..4 words of 1..3 syllables each (init_names()). */
 const drawTitle = (rng: Rng): readonly (readonly number[])[] =>
-	Array.from({ length: rng.getUniformInt(2, 4) }, () =>
-		Array.from({ length: rng.getUniformInt(1, 3) }, () =>
-			rng.getUniformInt(0, SCROLL_SYLLABLE_COUNT - 1),
+	Array.from({ length: rng.drawInt(2, 4) }, () =>
+		Array.from({ length: rng.drawInt(1, 3) }, () =>
+			rng.drawInt(0, SCROLL_SYLLABLE_COUNT - 1),
 		),
 	);
 
@@ -77,9 +77,9 @@ const drawMaterials = (rng: Rng): Record<WandKind, number> => {
 	for (const kind of WAND_KIND_VALUES) {
 		for (;;) {
 			const pick =
-				rng.getUniformInt(0, 1) === 0
-					? WAND_WOOD_COUNT + rng.getUniformInt(0, WAND_METAL_COUNT - 1)
-					: rng.getUniformInt(0, WAND_WOOD_COUNT - 1);
+				rng.drawInt(0, 1) === 0
+					? WAND_WOOD_COUNT + rng.drawInt(0, WAND_METAL_COUNT - 1)
+					: rng.drawInt(0, WAND_WOOD_COUNT - 1);
 			if (!used.has(pick)) {
 				used.add(pick);
 				picks[kind] = pick;

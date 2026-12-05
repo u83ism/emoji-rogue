@@ -1,5 +1,5 @@
 import { encodePointKey } from "../../pointkey.ts";
-import { createRng, type Rng } from "../../rng.ts";
+import { type Rng, toRng } from "../../rng.ts";
 import {
 	WANDERER_DELAY_TURNS,
 	WANDERER_ROLL_DIE_SIDES,
@@ -17,7 +17,7 @@ import { findPlayerRoom } from "../vision.ts";
 export const drawWandererDelay = (rng: Rng): number =>
 	WANDERER_DELAY_TURNS -
 	Math.floor(WANDERER_DELAY_TURNS / 20) +
-	rng.getUniformInt(0, Math.floor(WANDERER_DELAY_TURNS / 10) - 1);
+	rng.drawInt(0, Math.floor(WANDERER_DELAY_TURNS / 10) - 1);
 
 /** How many tiles original Rogue's wanderer() tries before giving up (its endless-loop guard). */
 const WANDERER_PLACEMENT_TRIES = 500;
@@ -38,13 +38,13 @@ const pickWandererTile = (state: GameState, rng: Rng): Position | undefined => {
 		state.enemies.map((enemy) => encodePointKey(enemy.x, enemy.y)),
 	);
 	for (let i = 0; i < WANDERER_PLACEMENT_TRIES; i++) {
-		const room = state.rooms[rng.getUniformInt(0, state.rooms.length - 1)];
+		const room = state.rooms[rng.drawInt(0, state.rooms.length - 1)];
 		if (room === undefined) {
 			throw new Error("unreachable: the index is within the room list");
 		}
 		const tile = {
-			x: rng.getUniformInt(room.x1, room.x2),
-			y: rng.getUniformInt(room.y1, room.y2),
+			x: rng.drawInt(room.x1, room.x2),
+			y: rng.drawInt(room.y1, room.y2),
 		};
 		if (
 			room !== playerRoom &&
@@ -82,11 +82,11 @@ export const deriveWandererTickState = (state: GameState): GameState => {
 		return { ...state, wandererRollTurns };
 	}
 
-	const rng = createRng(1).setState(state.rng);
-	const arrives = rng.getUniformInt(1, WANDERER_ROLL_DIE_SIDES) === 1;
+	const rng = toRng(state.rng);
+	const arrives = rng.drawInt(1, WANDERER_ROLL_DIE_SIDES) === 1;
 	const position = arrives ? pickWandererTile(state, rng) : undefined;
 	if (position === undefined) {
-		return { ...state, wandererRollTurns: 0, rng: rng.getState() };
+		return { ...state, wandererRollTurns: 0, rng: rng.toState() };
 	}
 	const kind = drawEnemyKindForFloor(rng, state.floor, "wanderer");
 	const spawned = {
@@ -101,6 +101,6 @@ export const deriveWandererTickState = (state: GameState): GameState => {
 		enemies: [...state.enemies, wanderer],
 		wandererRollTurns: 0,
 		wandererDelayTurns: drawWandererDelay(rng),
-		rng: rng.getState(),
+		rng: rng.toState(),
 	};
 };

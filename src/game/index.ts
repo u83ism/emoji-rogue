@@ -1,27 +1,27 @@
-// Public API for the game layer, separate from src/index.ts (the modernized
-// rot.js toolbox barrel) — for tools that drive the game outside the CLI
-// shell (scripts/: the bot runner, replay checks, the catalog generator). Re-exports the shell's wording (src/shell/) too, so an
+// Public API for the game layer — for tools that drive the game outside the
+// CLI shell (scripts/: the bot runner, replay checks, the catalog
+// generator). Re-exports the shell's wording (src/shell/i18n/) too, so an
 // embedder has a single import source instead of reaching into src/game/'s
-// internals or past it into the shell-facing i18n module.
+// internals or past it into the shell.
 
 export type { Cell } from "../renderer/index.ts";
 export { buildCatalogMarkdown } from "../shell/catalog/catalog.ts";
 export { buildCatalogHtml } from "../shell/catalog/catalogHtml.ts";
-export { formatEvent } from "../shell/eventMessages.ts";
-export { formatItemDisplayName } from "../shell/gameNames.ts";
-export {
-	formatHeldItemLabel,
-	formatInventoryTitle,
-	formatItemVerbPrompt,
-	formatPlayerStrength,
-} from "../shell/inventoryLabels.ts";
+export { formatEvent } from "../shell/i18n/ja/eventMessages.ts";
+export { formatItemDisplayName } from "../shell/i18n/ja/gameNames.ts";
 export {
 	formatStairsHint,
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
-} from "../shell/systemMessages.ts";
+} from "../shell/i18n/ja/systemMessages.ts";
+export {
+	formatHeldItemLabel,
+	formatInventoryTitle,
+	formatItemVerbPrompt,
+	formatPlayerStrength,
+} from "../shell/inventoryLabels.ts";
 export {
 	AMULET_FLOOR,
 	PLAYER_HUNGER_WARNING_THRESHOLD,

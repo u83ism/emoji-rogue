@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import { TELEPORTATION_RING_CHANCE_DENOMINATOR } from "../balance.ts";
 import { findWornRings } from "../items/rings/rings.ts";
 import type { GameState } from "../state.ts";
@@ -20,10 +20,10 @@ export const deriveTeleportationRingTickState = (
 	return findWornRings(state.inventory)
 		.filter((ring) => ring.kind === "teleportation-ring")
 		.reduce((current) => {
-			const rng = createRng(1).setState(current.rng);
+			const rng = toRng(current.rng);
 			const jumps =
-				rng.getUniformInt(0, TELEPORTATION_RING_CHANCE_DENOMINATOR - 1) === 0;
-			const rolled = { ...current, rng: rng.getState() };
+				rng.drawInt(0, TELEPORTATION_RING_CHANCE_DENOMINATOR - 1) === 0;
+			const rolled = { ...current, rng: rng.toState() };
 			return jumps
 				? deriveRandomTeleportState(rolled, "teleportation-ring")
 				: rolled;

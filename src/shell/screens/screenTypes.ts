@@ -6,6 +6,11 @@
 
 export type ReturnTarget = "title" | "playing";
 
+/** Original Rogue's keys: `?` help, `/` identify a symbol, `Q` quit (command.c). */
+export const MANUAL_KEY = "?";
+export const CATALOG_KEY = "/";
+export const QUIT_KEY = "Q";
+
 export type Screen =
 	| { readonly kind: "title"; readonly cursor: number }
 	/** 冒険の準備: the name and seed being typed, which of the two has the cursor, and whether the last Enter rejected the seed. */
@@ -42,7 +47,9 @@ export type Screen =
 	/** The finished run's ending — the tombstone, the quit notice, or a win's two pages (gameEnd/). */
 	| { readonly kind: "game-end"; readonly page: number }
 	/** The top ten — `afterRun` marks the run that just ended (opened from the title, nothing is marked). */
-	| { readonly kind: "ranking"; readonly afterRun: boolean };
+	| { readonly kind: "ranking"; readonly afterRun: boolean }
+	/** Watching the last replay (replayPlayback.ts holds where it is). */
+	| { readonly kind: "replay" };
 
 export type ScreenEffect =
 	| {
@@ -76,6 +83,7 @@ export interface ScreenKey {
 
 export interface ScreenContext {
 	readonly hasSave: boolean;
+	readonly hasReplay: boolean;
 	/** The name typed last time, offered again on 冒険の準備. */
 	readonly lastPlayerName: string | undefined;
 	readonly manualPageCount: number;

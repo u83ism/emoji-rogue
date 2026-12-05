@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.ts";
+import { type Rng, toRng, toRngState } from "../../rng.ts";
 import { ITEM_DRAW_ATTEMPTS_PER_FLOOR } from "../balance.ts";
 import type { Position } from "../state.ts";
 import { drawFloorItems } from "./items.ts";
@@ -8,16 +8,16 @@ import { ITEM_KIND_WEIGHTS } from "./spawnTable.ts";
 // Scripted rngs: every roll either always lands (the lower bound) or never
 // does (the upper bound), so no test hunts for seeds.
 
-/** Every roll lands: getUniformInt returns its lower bound (0 < any chance, the first table entry). */
+/** Every roll lands: drawInt returns its lower bound (0 < any chance, the first table entry). */
 const createAlwaysHitRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (lowerBound, _upperBound) => lowerBound,
+	...toRng(toRngState(1)),
+	drawInt: (lowerBound, _upperBound) => lowerBound,
 });
 
-/** Every roll misses: getUniformInt returns its upper bound (99 is no chance). */
+/** Every roll misses: drawInt returns its upper bound (99 is no chance). */
 const createAlwaysMissRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (_lowerBound, upperBound) => upperBound,
+	...toRng(toRngState(1)),
+	drawInt: (_lowerBound, upperBound) => upperBound,
 });
 
 /** A tile drawer handing out a row of free tiles in order (stands in for drawRoomFloorTile). */
@@ -85,7 +85,7 @@ describe("drawFloorItems", () => {
 	});
 
 	it("over many floors, the categories come out at about original Rogue's weights", () => {
-		const rng = createRng(7);
+		const rng = toRng(toRngState(7));
 		const counts = new Map<string, number>();
 		let total = 0;
 		for (let floor = 0; floor < 600; floor++) {

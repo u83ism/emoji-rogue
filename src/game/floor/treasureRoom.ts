@@ -23,7 +23,7 @@ export interface TreasureRoom {
 
 /** original Rogue's rnd(n): 0..n-1, and 0 for n of 0 or less. */
 const rollBelow = (rng: Rng, bound: number): number =>
-	bound > 0 ? rng.getUniformInt(0, bound - 1) : 0;
+	bound > 0 ? rng.drawInt(0, bound - 1) : 0;
 
 /**
  * Original Rogue's treas_room(), rolled once a floor with a 1 in
@@ -53,11 +53,11 @@ export const drawTreasureRoom = (
 	if (
 		!restocks ||
 		rooms.length === 0 ||
-		rng.getUniformInt(0, TREASURE_ROOM_CHANCE_DENOMINATOR - 1) !== 0
+		rng.drawInt(0, TREASURE_ROOM_CHANCE_DENOMINATOR - 1) !== 0
 	) {
 		return none;
 	}
-	const room = rooms[rng.getUniformInt(0, rooms.length - 1)];
+	const room = rooms[rng.drawInt(0, rooms.length - 1)];
 	if (room === undefined) {
 		return none;
 	}

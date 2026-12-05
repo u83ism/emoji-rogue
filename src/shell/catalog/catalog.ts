@@ -17,8 +17,8 @@ import {
 	TRAP_KIND_VALUES,
 } from "../../game/events.ts";
 import { calculateEnemyFloorRange } from "../../game/floor/enemies.ts";
-import { TRAP_NAMES } from "../dungeonEventMessages.ts";
-import { ENEMY_NAMES, formatItemDisplayName } from "../gameNames.ts";
+import { TRAP_NAMES } from "../i18n/ja/dungeonEventMessages.ts";
+import { ENEMY_NAMES, formatItemDisplayName } from "../i18n/ja/gameNames.ts";
 import {
 	type ItemCategory,
 	type SpawnInfo,

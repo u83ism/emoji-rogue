@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDungeonGameState } from "../initialState.ts";
+import { REPLAY_FORMAT_VERSION } from "./replayFormat.ts";
 import { buildSaveFileContent, parseSaveFileContent } from "./saveFormat.ts";
 
 /**
@@ -29,8 +30,16 @@ describe("save file shape guard", () => {
 		const dungeon = buildDungeonGameState(40, 20, 42);
 		/* floor 1 is usually trap-free (a 1-in-10 roll), so one is put in to pin its shape */
 		const written = buildSaveFileContent({
-			...dungeon,
-			traps: [{ ...dungeon.player, kind: "dart", seen: false }],
+			state: {
+				...dungeon,
+				traps: [{ ...dungeon.player, kind: "dart", seen: false }],
+			},
+			replay: {
+				width: 40,
+				height: 20,
+				seed: 42,
+				actions: [{ type: "move", payload: { direction: "west" } }],
+			},
 		});
 		/* hiddenTiles comes out empty on floor 1 (never hidden there), so its element shape is pinned by validateGameState's tests */
 		expect(describeShape(JSON.parse(written))).toEqual({
@@ -136,6 +145,14 @@ describe("save file shape guard", () => {
 				rng: { s0: "number", s1: "number", s2: "number", c: "number" },
 				status: "string",
 			},
+			/* optional — a save without them still resumes, so adding them needed no bump */
+			replayFormatVersion: "number",
+			replay: {
+				width: "number",
+				height: "number",
+				seed: "number",
+				actions: [{ type: "string", payload: { direction: "string" } }],
+			},
 		});
 	});
 });
@@ -143,11 +160,53 @@ describe("save file shape guard", () => {
 describe("save file round trip", () => {
 	it("parses back exactly what was written", () => {
 		const state = buildDungeonGameState(40, 20, 12345);
-		const result = parseSaveFileContent(buildSaveFileContent(state));
-		expect(result.ok).toBe(true);
-		if (result.ok) {
-			expect(result.value).toEqual(state);
-		}
+		const result = parseSaveFileContent(
+			buildSaveFileContent({ state, replay: undefined }),
+		);
+		expect(result).toEqual({ ok: true, value: { state, replay: undefined } });
+	});
+
+	it("carries the run's replay so far", () => {
+		const state = buildDungeonGameState(40, 20, 12345);
+		const replay = {
+			width: 40,
+			height: 20,
+			seed: 12345,
+			actions: [{ type: "wait" }, { type: "search" }] as const,
+		};
+		const result = parseSaveFileContent(
+			buildSaveFileContent({ state, replay }),
+		);
+		expect(result).toEqual({ ok: true, value: { state, replay } });
+	});
+
+	it("drops a replay written under another REPLAY_FORMAT_VERSION, but keeps the run", () => {
+		const state = buildDungeonGameState(40, 20, 12345);
+		const replay = { width: 40, height: 20, seed: 12345, actions: [] };
+		const stale = JSON.stringify({
+			...JSON.parse(buildSaveFileContent({ state, replay })),
+			replayFormatVersion: REPLAY_FORMAT_VERSION - 1,
+		});
+		expect(parseSaveFileContent(stale)).toEqual({
+			ok: true,
+			value: { state, replay: undefined },
+		});
+	});
+
+	it("drops a malformed replay, or one from another seed, but keeps the run", () => {
+		const state = buildDungeonGameState(40, 20, 12345);
+		const otherSeed = { width: 40, height: 20, seed: 999, actions: [] };
+		expect(
+			parseSaveFileContent(buildSaveFileContent({ state, replay: otherSeed })),
+		).toEqual({ ok: true, value: { state, replay: undefined } });
+		const malformed = JSON.stringify({
+			...JSON.parse(buildSaveFileContent({ state, replay: otherSeed })),
+			replay: { actions: "nope" },
+		});
+		expect(parseSaveFileContent(malformed)).toEqual({
+			ok: true,
+			value: { state, replay: undefined },
+		});
 	});
 
 	it("rejects malformed json", () => {
@@ -167,7 +226,7 @@ describe("save file round trip", () => {
 
 	it("rejects a tampered state and names the field", () => {
 		const state = buildDungeonGameState(40, 20, 1);
-		const tampered = buildSaveFileContent(state).replace(
+		const tampered = buildSaveFileContent({ state, replay: undefined }).replace(
 			`"playerHp":${state.playerHp}`,
 			'"playerHp":9999',
 		);

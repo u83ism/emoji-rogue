@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import {
 	POTION_COLOR_COUNT,
 	RING_STONE_VALUES,
@@ -24,14 +24,14 @@ const expectDistinctWithin = (
 
 describe("rollItemAppearances", () => {
 	it("is deterministic for the same seed", () => {
-		expect(rollItemAppearances(createRng(5))).toEqual(
-			rollItemAppearances(createRng(5)),
+		expect(rollItemAppearances(toRng(toRngState(5)))).toEqual(
+			rollItemAppearances(toRng(toRngState(5))),
 		);
 	});
 
 	it("gives every potion, ring and wand kind its own color, stone or material", () => {
 		for (const seed of SEEDS) {
-			const appearances = rollItemAppearances(createRng(seed));
+			const appearances = rollItemAppearances(toRng(toRngState(seed)));
 			expectDistinctWithin(
 				Object.values(appearances.potionColors),
 				POTION_COLOR_COUNT,
@@ -50,7 +50,7 @@ describe("rollItemAppearances", () => {
 	it("titles every scroll with 2-4 words of 1-3 known syllables", () => {
 		for (const seed of SEEDS) {
 			for (const title of Object.values(
-				rollItemAppearances(createRng(seed)).scrollTitles,
+				rollItemAppearances(toRng(toRngState(seed))).scrollTitles,
 			)) {
 				expect(title.length).toBeGreaterThanOrEqual(2);
 				expect(title.length).toBeLessThanOrEqual(4);

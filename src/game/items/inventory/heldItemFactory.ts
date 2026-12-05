@@ -72,8 +72,8 @@ export const buildFloorItem = (
 				itemId,
 				charges:
 					kind === "light-wand"
-						? rng.getUniformInt(LIGHT_WAND_CHARGES_MIN, LIGHT_WAND_CHARGES_MAX)
-						: rng.getUniformInt(WAND_CHARGES_MIN, WAND_CHARGES_MAX),
+						? rng.drawInt(LIGHT_WAND_CHARGES_MIN, LIGHT_WAND_CHARGES_MAX)
+						: rng.drawInt(WAND_CHARGES_MIN, WAND_CHARGES_MAX),
 			},
 		};
 	}
@@ -86,7 +86,7 @@ export const buildFloorItem = (
 			);
 			const { stackMin, stackMax } = WEAPON_STATS[weaponKind];
 			const quantity =
-				stackMax > stackMin ? rng.getUniformInt(stackMin, stackMax) : stackMin;
+				stackMax > stackMin ? rng.drawInt(stackMin, stackMax) : stackMin;
 			const found = rollFoundBonus(
 				rng,
 				WEAPON_CURSE_CHANCE_PERCENT,

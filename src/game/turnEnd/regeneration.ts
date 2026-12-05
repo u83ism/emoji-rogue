@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import {
 	NATURAL_HEALING_FAST_INTERVAL,
 	NATURAL_HEALING_FAST_LEVEL,
@@ -56,8 +56,8 @@ export const deriveRegenerationTickState = (state: GameState): GameState => {
 					quietTurns: 0,
 				};
 	}
-	const rng = createRng(1).setState(state.rng);
-	const naturalHealing = rng.getUniformInt(
+	const rng = toRng(state.rng);
+	const naturalHealing = rng.drawInt(
 		1,
 		state.playerLevel - NATURAL_HEALING_FAST_LEVEL + 1,
 	);
@@ -68,6 +68,6 @@ export const deriveRegenerationTickState = (state: GameState): GameState => {
 			state.playerHp + naturalHealing + ringHealing,
 		),
 		quietTurns: 0,
-		rng: rng.getState(),
+		rng: rng.toState(),
 	};
 };

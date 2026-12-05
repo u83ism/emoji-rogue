@@ -5,7 +5,7 @@
  *
  * Two ways to draw: pure (toRngState / stepUniform — a state in, a value and
  * the next state out) and a small mutable stream for loops that draw many
- * times (createRng — getState / setState hand its state back and forth).
+ * times (toRng — toState hands its state back).
  */
 
 const TWO_TO_MINUS_32 = 2 ** -32;
@@ -56,34 +56,29 @@ export const stepUniform = (state: RngState): UniformStep => {
 	};
 };
 
-/** A stream of draws that keeps its own state. */
+/** A stream of draws that keeps its own state, for code that draws many times in a row. */
 export interface Rng {
-	/** An integer in [lowerBound, upperBound], both included, whichever order they come in. */
-	getUniformInt(lowerBound: number, upperBound: number): number;
-	getState(): RngState;
-	setState(state: RngState): Rng;
+	/** Draws an integer in [lowerBound, upperBound], both included, whichever order they come in. */
+	drawInt(lowerBound: number, upperBound: number): number;
+	/** The state the stream has reached — to hand on, or to put back into GameState. */
+	toState(): RngState;
 }
 
 /**
- * A new stream from `seed` — the current time when left out, which makes it
- * an effect. Each call makes an independent stream; nothing is shared unless
- * the same one is passed around.
+ * A stream that draws on from `state` (a seed's: `toRng(toRngState(seed))`).
+ * Each call makes an independent stream; nothing is shared unless the same
+ * one is passed around.
  */
-export const createRng = (seed: number = Date.now()): Rng => {
-	let state = toRngState(seed);
-	const rng: Rng = {
-		getUniformInt: (lowerBound, upperBound) => {
+export const toRng = (state: RngState): Rng => {
+	let current = state;
+	return {
+		drawInt: (lowerBound, upperBound) => {
 			const low = Math.min(lowerBound, upperBound);
 			const high = Math.max(lowerBound, upperBound);
-			const step = stepUniform(state);
-			state = step.state;
+			const step = stepUniform(current);
+			current = step.state;
 			return Math.floor(step.value * (high - low + 1)) + low;
 		},
-		getState: () => state,
-		setState: (next) => {
-			state = next;
-			return rng;
-		},
+		toState: () => current,
 	};
-	return rng;
 };

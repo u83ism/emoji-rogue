@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import {
 	FAINT_CHANCE_PERCENT,
 	FAINT_TURNS_MAX,
@@ -46,11 +46,11 @@ const deriveStarvationTurnState = (state: GameState): GameState => {
 	if (state.paralyzedTurnsRemaining > 0) {
 		return { ...state, playerFood };
 	}
-	const rng = createRng(1).setState(state.rng);
-	if (rng.getUniformInt(0, 99) >= FAINT_CHANCE_PERCENT) {
-		return { ...state, playerFood, rng: rng.getState() };
+	const rng = toRng(state.rng);
+	if (rng.drawInt(0, 99) >= FAINT_CHANCE_PERCENT) {
+		return { ...state, playerFood, rng: rng.toState() };
 	}
-	const turns = rng.getUniformInt(FAINT_TURNS_MIN, FAINT_TURNS_MAX);
+	const turns = rng.drawInt(FAINT_TURNS_MIN, FAINT_TURNS_MAX);
 	return {
 		...state,
 		playerFood,
@@ -59,7 +59,7 @@ const deriveStarvationTurnState = (state: GameState): GameState => {
 		hungerStage: "faint",
 		/* stomach(): only a change of hunger stage takes the run flag away */
 		playerRunFlag: state.hungerStage === "faint" ? state.playerRunFlag : false,
-		rng: rng.getState(),
+		rng: rng.toState(),
 		events: buildEventLog(state.events, [
 			{ type: "player-fainted", payload: { turns } },
 		]),
@@ -90,7 +90,7 @@ export const deriveHungerTickState = (state: GameState): GameState => {
 		return deriveStarvationTurnState(state);
 	}
 
-	const rng = createRng(1).setState(state.rng);
+	const rng = toRng(state.rng);
 	let rolled = false;
 	/* original Rogue's stomach(): ring_eat(LEFT) + ring_eat(RIGHT) + 1 - amulet */
 	let cost = state.hasAmulet ? 0 : 1;
@@ -98,12 +98,12 @@ export const deriveHungerTickState = (state: GameState): GameState => {
 		const use = RING_FOOD_USE[ring.kind];
 		let eat = use;
 		if (use < 0) {
-			eat = rng.getUniformInt(0, -use - 1) === 0 ? 1 : 0;
+			eat = rng.drawInt(0, -use - 1) === 0 ? 1 : 0;
 			rolled = true;
 		}
 		cost += ring.kind === "sustenance-ring" ? -eat : eat;
 	}
-	const rngState = rolled ? rng.getState() : state.rng;
+	const rngState = rolled ? rng.toState() : state.rng;
 
 	const playerFood = state.playerFood - cost;
 	const events: GameEvent[] = [];

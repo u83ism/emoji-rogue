@@ -1,4 +1,4 @@
-import { CATALOG_KEY, MANUAL_KEY, QUIT_KEY } from "../screen.ts";
+import { CATALOG_KEY, MANUAL_KEY, QUIT_KEY } from "../screenTypes.ts";
 import {
 	BLANK_PAGE_LINE,
 	calculateTextWidth,

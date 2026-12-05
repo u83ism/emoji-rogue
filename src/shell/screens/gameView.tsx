@@ -5,9 +5,9 @@ import type { GameEvent } from "../../game/events.ts";
 import { calculateScore } from "../../game/score.ts";
 import type { GameState, HeldItem } from "../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
-import { formatEvent } from "../eventMessages.ts";
+import { formatEvent } from "../i18n/ja/eventMessages.ts";
+import { formatScoreSummary } from "../i18n/ja/messages.ts";
 import { InventoryOverlay } from "../inventoryOverlay.tsx";
-import { formatScoreSummary } from "../messages.ts";
 import { StatusBar } from "../statusBar.tsx";
 
 // The in-run screen: status bar, map (or the inventory overlay in its

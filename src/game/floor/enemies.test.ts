@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng, type Rng } from "../../rng.ts";
+import { type Rng, toRng, toRngState } from "../../rng.ts";
 import {
 	ENEMY_DEPTH_ORDER,
 	ENEMY_HP_DICE_SIDES,
@@ -17,19 +17,19 @@ import {
 
 /** Every roll returns its lower bound: percent rolls land, dice roll 1, the kind window draws its weakest entry. */
 const createLowestRollRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (lowerBound, _upperBound) => lowerBound,
+	...toRng(toRngState(1)),
+	drawInt: (lowerBound, _upperBound) => lowerBound,
 });
 
 /** Every roll returns its upper bound: percent rolls miss, dice roll their maximum, the kind window draws its strongest entry. */
 const createHighestRollRng = (): Rng => ({
-	...createRng(1),
-	getUniformInt: (_lowerBound, upperBound) => upperBound,
+	...toRng(toRngState(1)),
+	drawInt: (_lowerBound, upperBound) => upperBound,
 });
 
 describe("drawEnemyKindForFloor", () => {
 	it("on floor 1 only ever draws one of the five weakest kinds", () => {
-		const rng = createRng(1);
+		const rng = toRng(toRngState(1));
 		const drawn = new Set(
 			Array.from({ length: 300 }, () => drawEnemyKindForFloor(rng, 1)),
 		);
@@ -39,7 +39,7 @@ describe("drawEnemyKindForFloor", () => {
 	});
 
 	it("on the deepest floor only ever draws from the last ten kinds", () => {
-		const rng = createRng(1);
+		const rng = toRng(toRngState(1));
 		const lastTen = new Set(ENEMY_DEPTH_ORDER.slice(-10));
 		for (let draw = 0; draw < 300; draw++) {
 			expect(lastTen.has(drawEnemyKindForFloor(rng, 26))).toBe(true);
@@ -62,7 +62,7 @@ describe("drawEnemyKindForFloor", () => {
 
 describe("calculateEnemyFloorRange", () => {
 	it("agrees with what drawEnemyKindForFloor can actually draw", () => {
-		const rng = createRng(1);
+		const rng = toRng(toRngState(1));
 		const seenFloors = new Map<string, Set<number>>();
 		for (let floor = 1; floor <= 26; floor++) {
 			for (let draw = 0; draw < 400; draw++) {

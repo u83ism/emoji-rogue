@@ -15,6 +15,7 @@ describe("TitleScreen", () => {
 				<TitleScreen
 					cursor={1}
 					hasSave
+					hasReplay={false}
 					notice={undefined}
 					width={80}
 					terminalProfile="standard"
@@ -26,6 +27,7 @@ describe("TitleScreen", () => {
 				<TitleScreen
 					cursor={0}
 					hasSave={false}
+					hasReplay={false}
 					notice={undefined}
 					width={80}
 					terminalProfile="standard"
@@ -45,6 +47,7 @@ describe("TitleScreen", () => {
 			<TitleScreen
 				cursor={0}
 				hasSave={false}
+				hasReplay={false}
 				notice={undefined}
 				width={80}
 				terminalProfile="standard"
@@ -70,6 +73,7 @@ describe("TitleScreen", () => {
 	it("shows the whole logo at once when the cursor moves", async () => {
 		const props = {
 			hasSave: false,
+			hasReplay: false,
 			notice: undefined,
 			width: 80,
 			terminalProfile: "standard" as const,
@@ -86,6 +90,7 @@ describe("TitleScreen", () => {
 				<TitleScreen
 					cursor={0}
 					hasSave={false}
+					hasReplay={false}
 					notice="読み込めませんでした"
 					width={80}
 					terminalProfile="standard"

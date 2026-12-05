@@ -1,4 +1,4 @@
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import {
 	BLIND_POTION_DURATION,
 	CONFUSION_POTION_DURATION,
@@ -139,18 +139,18 @@ export const deriveTimedPotionState = (
 	kind: keyof typeof TIMED_POTIONS,
 ): GameState => {
 	const { field, turns: base, event } = TIMED_POTIONS[kind];
-	const rng = createRng(1).setState(state.rng);
+	const rng = toRng(state.rng);
 	const turns = SPREAD_POTIONS.has(kind)
 		? base -
 			Math.floor(base / 20) +
 			(Math.floor(base / 10) > 0
-				? rng.getUniformInt(0, Math.floor(base / 10) - 1)
+				? rng.drawInt(0, Math.floor(base / 10) - 1)
 				: 0)
 		: base;
 	return {
 		...state,
 		[field]: state[field] + turns,
-		rng: rng.getState(),
+		rng: rng.toState(),
 		events: buildEventLog(state.events, [{ type: event, payload: { turns } }]),
 	};
 };

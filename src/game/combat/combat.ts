@@ -1,5 +1,5 @@
 import type { RngState } from "../../rng.ts";
-import { createRng } from "../../rng.ts";
+import { toRng } from "../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculatePlayerMagicSaveChancePercent,
@@ -37,9 +37,9 @@ const deriveThiefGoldDropState = (state: GameState): GameState => {
 	if (state.floor < state.deepestFloor) {
 		return state;
 	}
-	const rng = createRng(1).setState(state.rng);
+	const rng = toRng(state.rng);
 	const savedAgainstMagic =
-		rng.getUniformInt(0, 99) <
+		rng.drawInt(0, 99) <
 		calculatePlayerMagicSaveChancePercent(
 			state.playerLevel,
 			sumRingBonus(state.inventory, "protection-ring"),
@@ -52,7 +52,7 @@ const deriveThiefGoldDropState = (state: GameState): GameState => {
 	return {
 		...state,
 		goldCollected: state.goldCollected + amount,
-		rng: rng.getState(),
+		rng: rng.toState(),
 		events: buildEventLog(state.events, [
 			{ type: "enemy-gold-drop", payload: { by: "thief", amount } },
 		]),

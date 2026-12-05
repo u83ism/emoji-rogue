@@ -1,4 +1,4 @@
-import { createRng } from "../rng.ts";
+import { toRng } from "../rng.ts";
 import {
 	SEARCH_BLIND_PENALTY,
 	SEARCH_DOOR_FIND_DENOMINATOR,
@@ -33,13 +33,13 @@ export const deriveSearchState = (state: GameState): GameState => {
 		(state.hallucinatingTurnsRemaining > 0 ? SEARCH_HALLUCINATING_PENALTY : 0) +
 		(state.blindTurnsRemaining > 0 ? SEARCH_BLIND_PENALTY : 0);
 	const denominator = SEARCH_TRAP_FIND_DENOMINATOR + penalty;
-	const rng = createRng(1).setState(state.rng);
+	const rng = toRng(state.rng);
 	const events: GameEvent[] = [];
 	const traps = state.traps.map((trap) => {
 		if (!isAround(state, trap) || trap.seen) {
 			return trap;
 		}
-		if (rng.getUniformInt(0, denominator - 1) !== 0) {
+		if (rng.drawInt(0, denominator - 1) !== 0) {
 			return trap;
 		}
 		events.push({ type: "trap-found", payload: { kind: trap.kind } });
@@ -54,7 +54,7 @@ export const deriveSearchState = (state: GameState): GameState => {
 			tile.kind === "door"
 				? SEARCH_DOOR_FIND_DENOMINATOR
 				: SEARCH_PASSAGE_FIND_DENOMINATOR;
-		if (rng.getUniformInt(0, base + penalty - 1) === 0) {
+		if (rng.drawInt(0, base + penalty - 1) === 0) {
 			found.push(tile);
 			if (tile.kind === "door") {
 				events.push({ type: "secret-door-found", payload: {} });
@@ -78,7 +78,7 @@ export const deriveSearchState = (state: GameState): GameState => {
 	const searched = {
 		...opened,
 		traps,
-		rng: rng.getState(),
+		rng: rng.toState(),
 		events: buildEventLog(state.events, events),
 	};
 	return found.length === 0 ? searched : deriveExploredState(searched);

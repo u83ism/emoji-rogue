@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng } from "../../rng.ts";
+import { toRng, toRngState } from "../../rng.ts";
 import {
 	POTION_COLOR_COUNT,
 	rollItemAppearances,
@@ -7,7 +7,7 @@ import {
 import { isAppearances } from "./appearanceCheck.ts";
 
 const rolled = (): Record<string, unknown> =>
-	JSON.parse(JSON.stringify(rollItemAppearances(createRng(7))));
+	JSON.parse(JSON.stringify(rollItemAppearances(toRng(toRngState(7)))));
 
 describe("isAppearances", () => {
 	it("accepts a rolled set of appearances after a JSON round-trip", () => {

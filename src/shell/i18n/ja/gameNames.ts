@@ -6,8 +6,8 @@ import {
 	type EquipmentVariant,
 	IDENTIFIABLE_ITEM_KINDS,
 	type ItemKind,
-} from "../game/events.ts";
-import type { ItemAppearances } from "../game/items/appearances.ts";
+} from "../../../game/events.ts";
+import type { ItemAppearances } from "../../../game/items/appearances.ts";
 import { formatUnidentifiedName } from "./appearanceNames.ts";
 
 // The name dictionaries behind eventMessages.ts / messages.ts — same i18n discipline: the

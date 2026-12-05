@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { encodePointKey } from "../pointkey.ts";
-import { createRng as createAppearanceRng, toRngState } from "../rng.ts";
+import { toRng, toRngState } from "../rng.ts";
 import { PLAYER_MAX_HP, PLAYER_START_STRENGTH } from "./balance.ts";
 import { buildArenaGameState } from "./initialState.ts";
 import { rollItemAppearances } from "./items/appearances.ts";
@@ -118,7 +118,7 @@ describe("deriveExploredState", () => {
 			seeInvisibleTurnsRemaining: 0,
 			stuckTurnsRemaining: 0,
 			rooms: [],
-			appearances: rollItemAppearances(createAppearanceRng(1)),
+			appearances: rollItemAppearances(toRng(toRngState(1))),
 			detectMonstersTurnsRemaining: 0,
 			hallucinatingTurnsRemaining: 0,
 			enemies: [],
@@ -185,7 +185,7 @@ describe("deriveExploredState", () => {
 			seeInvisibleTurnsRemaining: 0,
 			stuckTurnsRemaining: 0,
 			rooms: [],
-			appearances: rollItemAppearances(createAppearanceRng(1)),
+			appearances: rollItemAppearances(toRng(toRngState(1))),
 			detectMonstersTurnsRemaining: 0,
 			hallucinatingTurnsRemaining: 0,
 			enemies: [],

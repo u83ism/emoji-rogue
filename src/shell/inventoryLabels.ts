@@ -5,8 +5,8 @@ import { canThrowItem } from "../game/inventoryKeymap.ts";
 import type { ItemAppearances } from "../game/items/appearances.ts";
 import { calculateArmorClass } from "../game/items/equipment/equipmentStats.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
-import { EQUIPMENT_NAMES, formatItemDisplayName } from "./gameNames.ts";
-import { INVENTORY_TITLE } from "./systemMessages.ts";
+import { EQUIPMENT_NAMES, formatItemDisplayName } from "./i18n/ja/gameNames.ts";
+import { INVENTORY_TITLE } from "./i18n/ja/systemMessages.ts";
 
 // Inventory-row display wording, split out of messages.ts (which stays
 // focused on formatEvent's log-line switch) once the two grew past the

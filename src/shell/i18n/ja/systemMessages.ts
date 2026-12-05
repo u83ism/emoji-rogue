@@ -1,4 +1,4 @@
-import type { GameState } from "../game/state.ts";
+import type { GameState } from "../../../game/state.ts";
 // System notices (app/session concerns, never part of GameState). They speak
 // in polite style to contrast with the plain style of in-world log lines —
 // see the log/notice distinction in docs/tasks/game.md.
@@ -21,6 +21,17 @@ export const QUIT_CONFIRM_PROMPT =
 
 /** Shown under the map once the run has ended (dead or won); a key goes on to the tombstone or the congratulations. */
 export const RUN_ENDED_PROMPT = "何かキーを押すと次へ";
+
+/** Under the map while watching a replay: where it is, and the keys. */
+export const formatReplayNotice = (
+	step: number,
+	total: number,
+	actionsPerSecond: number,
+	paused: boolean,
+): string =>
+	step >= total
+		? `リプレイの終わりです(${total}手)。Escでタイトルに戻ります`
+		: `リプレイ ${step}/${total}手 ${paused ? "一時停止中(→で1手進む)" : `毎秒${actionsPerSecond}手`} — Spaceで一時停止、↑↓で速さ、Escでやめる`;
 
 /** The run's seed (GameState.seed), on the manual's last page and the run's ending pages — the same seed rebuilds the same dungeon. */
 export const formatSeedNotice = (seed: number): string =>

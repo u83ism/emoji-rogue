@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	createRng as createAppearanceRng,
-	type RngState,
-	stepUniform,
-	toRngState,
-} from "../../rng.ts";
+import { type RngState, stepUniform, toRng, toRngState } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
@@ -237,7 +232,7 @@ describe("deriveEnemyTurnState", () => {
 			seeInvisibleTurnsRemaining: 0,
 			stuckTurnsRemaining: 0,
 			rooms: [],
-			appearances: rollItemAppearances(createAppearanceRng(1)),
+			appearances: rollItemAppearances(toRng(toRngState(1))),
 			detectMonstersTurnsRemaining: 0,
 			hallucinatingTurnsRemaining: 0,
 			enemies: [zombie(5, 1)],
@@ -761,7 +756,7 @@ describe("deriveEnemyTurnState", () => {
 			seeInvisibleTurnsRemaining: 0,
 			stuckTurnsRemaining: 0,
 			rooms: [],
-			appearances: rollItemAppearances(createAppearanceRng(1)),
+			appearances: rollItemAppearances(toRng(toRngState(1))),
 			detectMonstersTurnsRemaining: 0,
 			hallucinatingTurnsRemaining: 0,
 			enemies: [zombie(5, 1, false)],

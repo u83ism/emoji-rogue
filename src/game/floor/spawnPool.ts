@@ -6,7 +6,7 @@ import type { Room } from "./terrain/roomShape.ts";
 
 /** One random tile out of the pool, removed from it (no tile spawns twice). */
 export const drawSpawnTile = (pool: Position[], rng: Rng): Position => {
-	const index = rng.getUniformInt(0, pool.length - 1);
+	const index = rng.drawInt(0, pool.length - 1);
 	const picked = at(pool, index);
 	pool.splice(index, 1);
 	return picked;
@@ -30,7 +30,7 @@ export const drawSpawnTileWhere = (
 	}
 	const pickedIndex = at(
 		eligibleIndexes,
-		rng.getUniformInt(0, eligibleIndexes.length - 1),
+		rng.drawInt(0, eligibleIndexes.length - 1),
 	);
 	const picked = at(pool, pickedIndex);
 	pool.splice(pickedIndex, 1);
@@ -64,9 +64,9 @@ export const drawRoomFloorTile = (
 		return undefined;
 	}
 	for (let attempt = 0; attempt < ROOM_FLOOR_ATTEMPTS; attempt++) {
-		const room = at(rooms, rng.getUniformInt(0, rooms.length - 1));
-		const x = rng.getUniformInt(room.x1, room.x2);
-		const y = rng.getUniformInt(room.y1, room.y2);
+		const room = at(rooms, rng.drawInt(0, rooms.length - 1));
+		const x = rng.drawInt(room.x1, room.x2);
+		const y = rng.drawInt(room.y1, room.y2);
 		const index = pool.findIndex((tile) => tile.x === x && tile.y === y);
 		if (index !== -1) {
 			const picked = at(pool, index);
@@ -114,10 +114,10 @@ export const drawPlayerStart = (
 	terrain: readonly (readonly number[])[],
 ): Position => {
 	for (let attempt = 0; attempt < PLAYER_START_ATTEMPTS; attempt++) {
-		const room = at(rooms, rng.getUniformInt(0, rooms.length - 1));
+		const room = at(rooms, rng.drawInt(0, rooms.length - 1));
 		const position = {
-			x: rng.getUniformInt(room.x1, room.x2),
-			y: rng.getUniformInt(room.y1, room.y2),
+			x: rng.drawInt(room.x1, room.x2),
+			y: rng.drawInt(room.y1, room.y2),
 		};
 		/* a maze box holds rock between its passages */
 		const isFloor = terrain[position.x]?.[position.y] === 0;

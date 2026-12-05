@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng, stepUniform, toRngState } from "./rng.ts";
+import { stepUniform, toRng, toRngState } from "./rng.ts";
 
 const drawValues = (seed: number, count: number): number[] => {
 	let state = toRngState(seed);
@@ -46,44 +46,44 @@ describe("stepUniform", () => {
 	});
 });
 
-describe("createRng", () => {
+describe("toRng", () => {
 	it("draws the same integers as stepUniform does from the same seed", () => {
-		const rng = createRng(7);
+		const rng = toRng(toRngState(7));
 		const expected = drawValues(7, 50).map(
 			(value) => Math.floor(value * 6) + 1,
 		);
-		expect(Array.from({ length: 50 }, () => rng.getUniformInt(1, 6))).toEqual(
+		expect(Array.from({ length: 50 }, () => rng.drawInt(1, 6))).toEqual(
 			expected,
 		);
 	});
 
 	it("keeps every integer in range, whichever bound comes first", () => {
-		const rng = createRng(999);
+		const rng = toRng(toRngState(999));
 		for (let index = 0; index < 500; index++) {
-			const value = rng.getUniformInt(10, 5);
+			const value = rng.drawInt(10, 5);
 			expect(value).toBeGreaterThanOrEqual(5);
 			expect(value).toBeLessThanOrEqual(10);
 		}
-		expect(createRng(123456).getUniformInt(5, 10)).toBe(
-			createRng(123456).getUniformInt(10, 5),
+		expect(toRng(toRngState(123456)).drawInt(5, 10)).toBe(
+			toRng(toRngState(123456)).drawInt(10, 5),
 		);
 	});
 
 	it("goes on from a state it is handed, as its own stream did", () => {
-		const rng = createRng(3);
-		rng.getUniformInt(0, 99);
-		const saved = rng.getState();
-		const next = Array.from({ length: 10 }, () => rng.getUniformInt(0, 99));
-		const resumed = createRng(1).setState(saved);
-		expect(
-			Array.from({ length: 10 }, () => resumed.getUniformInt(0, 99)),
-		).toEqual(next);
+		const rng = toRng(toRngState(3));
+		rng.drawInt(0, 99);
+		const saved = rng.toState();
+		const next = Array.from({ length: 10 }, () => rng.drawInt(0, 99));
+		const resumed = toRng(saved);
+		expect(Array.from({ length: 10 }, () => resumed.drawInt(0, 99))).toEqual(
+			next,
+		);
 	});
 
 	it("keeps separate streams apart", () => {
-		const first = createRng(7);
-		const second = createRng(7);
-		first.getUniformInt(0, 99);
-		expect(second.getState()).toEqual(toRngState(7));
+		const first = toRng(toRngState(7));
+		const second = toRng(toRngState(7));
+		first.drawInt(0, 99);
+		expect(second.toState()).toEqual(toRngState(7));
 	});
 });

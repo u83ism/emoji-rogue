@@ -1,4 +1,4 @@
-import { createRng } from "../../../rng.ts";
+import { toRng } from "../../../rng.ts";
 import {
 	HOLD_MONSTER_SCROLL_RANGE,
 	SLEEP_SCROLL_TURNS_MAX,
@@ -91,17 +91,14 @@ export const deriveUseHoldMonsterScrollState = (
 
 /** Original Rogue's sleep scroll: asleep for SLEEP_SCROLL_TURNS_MIN..MAX turns, the run flag gone. */
 export const deriveUseSleepScrollState = (state: GameState): GameState => {
-	const rng = createRng(1).setState(state.rng);
-	const turns = rng.getUniformInt(
-		SLEEP_SCROLL_TURNS_MIN,
-		SLEEP_SCROLL_TURNS_MAX,
-	);
+	const rng = toRng(state.rng);
+	const turns = rng.drawInt(SLEEP_SCROLL_TURNS_MIN, SLEEP_SCROLL_TURNS_MAX);
 	return {
 		...state,
 		paralyzedTurnsRemaining: state.paralyzedTurnsRemaining + turns,
 		frozen: false,
 		playerRunFlag: false,
-		rng: rng.getState(),
+		rng: rng.toState(),
 		events: buildEventLog(state.events, [
 			{ type: "player-fell-asleep", payload: { turns } },
 		]),
@@ -129,9 +126,9 @@ export const deriveUseCreateMonsterScrollState = (
 			}
 		}
 	}
-	const rng = createRng(1).setState(state.rng);
+	const rng = toRng(state.rng);
 	const tile =
-		free.length > 0 ? free[rng.getUniformInt(0, free.length - 1)] : undefined;
+		free.length > 0 ? free[rng.drawInt(0, free.length - 1)] : undefined;
 	if (tile === undefined) {
 		return {
 			...state,
@@ -145,7 +142,7 @@ export const deriveUseCreateMonsterScrollState = (
 	return {
 		...state,
 		enemies: [...state.enemies, enemy],
-		rng: rng.getState(),
+		rng: rng.toState(),
 		events: buildEventLog(state.events, [
 			{ type: "monster-created", payload: { target: kind } },
 		]),

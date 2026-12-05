@@ -19,7 +19,7 @@ import { StatusBar } from "../statusBar.tsx";
 const LOG_LINE_COUNT = 3;
 
 /** Death and victory get their own color to stand out from ordinary log lines. */
-const toLogLineStyle = (
+export const toLogLineStyle = (
 	event: GameEvent,
 ): { readonly color?: string; readonly bold?: boolean } => {
 	if (event.type === "player-died") {

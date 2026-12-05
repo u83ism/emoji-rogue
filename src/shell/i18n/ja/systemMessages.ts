@@ -44,6 +44,12 @@ export const formatSeedNotice = (seed: number): string =>
 /** Title line atop the inventory overlay while it's open. */
 export const INVENTORY_TITLE = "持ち物(Enterで選ぶ・Escで閉じる)";
 
+/** Title line atop the log overlay (LOG_KEY). */
+export const EVENT_LOG_TITLE = "ログ(古い順。Escで戻る)";
+
+/** Shown inside the log overlay before anything has happened. */
+export const EVENT_LOG_EMPTY_MESSAGE = "まだ何も起きていません";
+
 /** Shown inside the inventory overlay when nothing is held. */
 export const INVENTORY_EMPTY_MESSAGE = "何も持っていません";
 

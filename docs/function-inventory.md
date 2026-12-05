@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット e8156ac9 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット a656435f 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全668個。純粋627・外側を書き換え2・フック6・画面の状態4・副作用18・副作用(間接)11。
+全669個。純粋628・外側を書き換え2・フック6・画面の状態4・副作用18・副作用(間接)11。
 
 ## 規約との食い違い(1)
 
@@ -42,7 +42,7 @@
 | `find` | 39 | 純粋39 |
 | `calculate` | 38 | 純粋38 |
 | `draw` | 31 | 純粋29・外側を書き換え2 |
-| `(コンポーネント名)` | 23 | 純粋21・フック2 |
+| `(コンポーネント名)` | 24 | 純粋22・フック2 |
 | `roll` | 16 | 純粋16 |
 | `save` | 10 | 副作用5・副作用(間接)4・画面の状態1 |
 | `count` | 9 | 純粋9 |
@@ -392,7 +392,7 @@
 | `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:57](../src/game/inventoryKeymap.ts#L57) |
 | `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/titleLogo.ts:51](../src/shell/screens/titleLogo.ts#L51) |
 | `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:88](../src/shell/inventory/inventorySteps.ts#L88) |
-| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | ファイル内 | [src/shell/screens/gameView.tsx:22](../src/shell/screens/gameView.tsx#L22) |
+| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | 公開 | [src/shell/screens/gameView.tsx:22](../src/shell/screens/gameView.tsx#L22) |
 | `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
 | `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:26](../src/shell/screens/textPages/textPageSteps.ts#L26) |
 | `toParagraphs` | 純粋 |  | `readonly (readonly string[])[]` | ファイル内 | [src/shell/screens/textPages/licensePages.ts:17](../src/shell/screens/textPages/licensePages.ts#L17) |
@@ -402,7 +402,7 @@
 | `toReturnStep` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:52](../src/shell/screens/textPages/textPageSteps.ts#L52) |
 | `toRng` | 純粋 |  | `Rng` | 公開 | [src/rng.ts:72](../src/rng.ts#L72) |
 | `toRngState` | 純粋 |  | `RngState` | 公開 | [src/rng.ts:36](../src/rng.ts#L36) |
-| `toScreenStep` | 純粋 |  | `ScreenStep \| undefined` | 公開 | [src/shell/screens/screen.ts:27](../src/shell/screens/screen.ts#L27) |
+| `toScreenStep` | 純粋 |  | `ScreenStep \| undefined` | 公開 | [src/shell/screens/screen.ts:28](../src/shell/screens/screen.ts#L28) |
 | `toSetupStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/setupSteps.ts:101](../src/shell/screens/setupSteps.ts#L101) |
 | `toState` | 純粋 |  | `-` | メソッド | [src/rng.ts:82](../src/rng.ts#L82) |
 | `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:79](../src/game/inventoryKeymap.ts#L79) |
@@ -437,7 +437,7 @@
 | `buildInitialBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:22](../src/bot/memory.ts#L22) |
 | `buildItemSection` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:90](../src/shell/catalog/catalog.ts#L90) |
 | `buildLicensePages` | 純粋 |  | `readonly (readonly PageLine[])[]` | 公開 | [src/shell/screens/textPages/licensePages.ts:26](../src/shell/screens/textPages/licensePages.ts#L26) |
-| `buildManualPages` | 純粋 |  | `readonly (readonly PageLine[])[]` | 公開 | [src/shell/screens/textPages/manualPages.ts:68](../src/shell/screens/textPages/manualPages.ts#L68) |
+| `buildManualPages` | 純粋 |  | `readonly (readonly PageLine[])[]` | 公開 | [src/shell/screens/textPages/manualPages.ts:69](../src/shell/screens/textPages/manualPages.ts#L69) |
 | `buildPassageMap` | 純粋 |  | `PassageMap` | 公開 | [src/game/floor/passages.ts:75](../src/game/floor/passages.ts#L75) |
 | `buildProgressSignature` | 純粋 |  | `string` | ファイル内 | [src/bot/memory.ts:45](../src/bot/memory.ts#L45) |
 | `buildRankingContent` | 純粋 |  | `string` | 公開 | [src/shell/ranking/rankingFormat.ts:25](../src/shell/ranking/rankingFormat.ts#L25) |
@@ -475,30 +475,30 @@
 | `formatEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/eventMessages.ts:23](../src/shell/i18n/ja/eventMessages.ts#L23) |
 | `formatFloorRange` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:65](../src/shell/catalog/catalog.ts#L65) |
 | `formatGlyphForTerminal` | 純粋 |  | `string` | 公開 | [src/renderer/terminalProfile.ts:45](../src/renderer/terminalProfile.ts#L45) |
-| `formatHeldItemLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:34](../src/shell/inventory/inventoryLabels.ts#L34) |
+| `formatHeldItemLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:40](../src/shell/inventory/inventoryLabels.ts#L40) |
 | `formatInline` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:18](../src/shell/catalog/catalogHtml.ts#L18) |
-| `formatInventoryTitle` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:16](../src/shell/inventory/inventoryLabels.ts#L16) |
+| `formatInventoryTitle` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:22](../src/shell/inventory/inventoryLabels.ts#L22) |
 | `formatItemDisplayName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/gameNames.ts:176](../src/shell/i18n/ja/gameNames.ts#L176) |
 | `formatItemLabel` | 純粋 |  | `string` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:38](../src/shell/inventory/inventoryOverlay.tsx#L38) |
 | `formatItemUseEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/itemEventMessages.ts:93](../src/shell/i18n/ja/itemEventMessages.ts#L93) |
-| `formatItemVerbLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:86](../src/shell/inventory/inventoryLabels.ts#L86) |
+| `formatItemVerbLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:92](../src/shell/inventory/inventoryLabels.ts#L92) |
 | `formatKnownItemName` | 純粋 |  | `string` | 内側(formatItemUseEvent) | [src/shell/i18n/ja/itemEventMessages.ts:99](../src/shell/i18n/ja/itemEventMessages.ts#L99) |
 | `formatNavigation` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:63](../src/shell/catalog/catalogHtml.ts#L63) |
 | `formatPageLabel` | 純粋 |  | `string \| undefined` | ファイル内 | [src/shell/screens/textPages/textPageView.tsx:29](../src/shell/screens/textPages/textPageView.tsx#L29) |
-| `formatPlayerStrength` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:24](../src/shell/inventory/inventoryLabels.ts#L24) |
+| `formatPlayerStrength` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:30](../src/shell/inventory/inventoryLabels.ts#L30) |
 | `formatRankingHeader` | 純粋 |  | `string` | 公開 | [src/shell/ranking/rankingText.ts:61](../src/shell/ranking/rankingText.ts#L61) |
 | `formatRankingLine` | 純粋 |  | `string` | 公開 | [src/shell/ranking/rankingText.ts:70](../src/shell/ranking/rankingText.ts#L70) |
 | `formatReplayNotice` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/systemMessages.ts:30](../src/shell/i18n/ja/systemMessages.ts#L30) |
-| `formatRow` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/textPages/manualPages.ts:64](../src/shell/screens/textPages/manualPages.ts#L64) |
+| `formatRow` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/textPages/manualPages.ts:65](../src/shell/screens/textPages/manualPages.ts#L65) |
 | `formatRunEnd` | 純粋 |  | `string` | 公開 | [src/shell/ranking/rankingText.ts:37](../src/shell/ranking/rankingText.ts#L37) |
 | `formatSaleLine` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/gameEnd/victoryPages.tsx:62](../src/shell/screens/gameEnd/victoryPages.tsx#L62) |
 | `formatScoreSummary` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/messages.ts:6](../src/shell/i18n/ja/messages.ts#L6) |
 | `formatSectionLine` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/textPages/textPage.tsx:80](../src/shell/screens/textPages/textPage.tsx#L80) |
 | `formatSeedNotice` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/systemMessages.ts:41](../src/shell/i18n/ja/systemMessages.ts#L41) |
-| `formatSignedBonus` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:20](../src/shell/inventory/inventoryLabels.ts#L20) |
+| `formatSignedBonus` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:26](../src/shell/inventory/inventoryLabels.ts#L26) |
 | `formatSpawn` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:46](../src/shell/catalog/catalog.ts#L46) |
 | `formatSpawnShare` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/equipmentSection.ts:22](../src/shell/catalog/equipmentSection.ts#L22) |
-| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/ja/systemMessages.ts:70](../src/shell/i18n/ja/systemMessages.ts#L70) |
+| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/ja/systemMessages.ts:76](../src/shell/i18n/ja/systemMessages.ts#L76) |
 | `formatStones` | 純粋 |  | `string` | 内側(buildTombstoneRows) | [src/shell/screens/gameEnd/tombstone.ts:71](../src/shell/screens/gameEnd/tombstone.ts#L71) |
 | `formatTable` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:27](../src/shell/catalog/catalogHtml.ts#L27) |
 | `formatTasteText` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/ja/itemEventMessages.ts:37](../src/shell/i18n/ja/itemEventMessages.ts#L37) |
@@ -627,7 +627,7 @@
 | `drawWeightedKind` | 純粋 |  | `Kind` | 公開 | [src/game/items/identityRolls.ts:15](../src/game/items/identityRolls.ts#L15) |
 | `drawXerocDisguise` | 純粋 |  | `XerocDisguise` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:28](../src/game/enemies/abilities/xerocDisguise.ts#L28) |
 
-### `(コンポーネント名)` (23)
+### `(コンポーネント名)` (24)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -635,6 +635,7 @@
 | `TitleScreen` | フック | useFrameCount, useSkippedOnInput | `-` | 公開 | [src/shell/screens/titleScreen.tsx:82](../src/shell/screens/titleScreen.tsx#L82) |
 | `CatalogCover` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:86](../src/shell/screens/textPages/textPage.tsx#L86) |
 | `CursorRow` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:25](../src/shell/inventory/inventoryOverlay.tsx#L25) |
+| `EventLogOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/eventLogOverlay.tsx:19](../src/shell/eventLogOverlay.tsx#L19) |
 | `GameEndView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/gameEndView.tsx:102](../src/shell/screens/gameEnd/gameEndView.tsx#L102) |
 | `GameScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/GameScreen.tsx:15](../src/renderer/GameScreen.tsx#L15) |
 | `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:55](../src/shell/screens/gameView.tsx#L55) |
@@ -647,7 +648,7 @@
 | `RankingScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/ranking/rankingScreen.tsx:22](../src/shell/ranking/rankingScreen.tsx#L22) |
 | `ReplayView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/replay/replayView.tsx:34](../src/shell/screens/replay/replayView.tsx#L34) |
 | `SalesPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:95](../src/shell/screens/gameEnd/victoryPages.tsx#L95) |
-| `ScreenView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/screenView.tsx:84](../src/shell/screens/screenView.tsx#L84) |
+| `ScreenView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/screenView.tsx:48](../src/shell/screens/screenView.tsx#L48) |
 | `SetupScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/setupScreen.tsx:46](../src/shell/screens/setupScreen.tsx#L46) |
 | `StatusBar` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/statusBar.tsx:125](../src/shell/statusBar.tsx#L125) |
 | `TerminalTooSmall` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/terminalFit.tsx:49](../src/shell/screens/terminalFit.tsx#L49) |
@@ -806,7 +807,7 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `collectDoors` | 純粋 |  | `ReadonlySet<string>` | ファイル内 | [src/game/emoji/frame.ts:70](../src/game/emoji/frame.ts#L70) |
-| `collectNotices` | 純粋 |  | `readonly GameNotice[]` | ファイル内 | [src/shell/screens/screenView.tsx:55](../src/shell/screens/screenView.tsx#L55) |
+| `collectNotices` | 純粋 |  | `readonly GameNotice[]` | 公開 | [src/shell/screens/gameNotices.ts:18](../src/shell/screens/gameNotices.ts#L18) |
 | `collectSpawnPool` | 純粋 |  | `Position[]` | 公開 | [src/game/floor/spawnPool.ts:86](../src/game/floor/spawnPool.ts#L86) |
 | `collectTeleportTargets` | 純粋 |  | `readonly Position[]` | ファイル内 | [src/game/teleport.ts:15](../src/game/teleport.ts#L15) |
 
@@ -824,7 +825,7 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `renderPage` | 純粋 | JSXを返す | `ReactNode` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:79](../src/shell/screens/gameEnd/gameEndView.tsx#L79) |
-| `renderRun` | 純粋 | JSXを返す | `-` | 内側(ScreenView) | [src/shell/screens/screenView.tsx:109](../src/shell/screens/screenView.tsx#L109) |
+| `renderRun` | 純粋 | JSXを返す | `-` | 内側(ScreenView) | [src/shell/screens/screenView.tsx:73](../src/shell/screens/screenView.tsx#L73) |
 | `renderTextPage` | 純粋 | JSXを返す | `ReactNode` | 公開 | [src/shell/screens/textPages/textPageView.tsx:49](../src/shell/screens/textPages/textPageView.tsx#L49) |
 
 ### `with` (3)
@@ -1014,7 +1015,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `clampIndex` | 純粋 |  | `number` | 公開 | [src/shell/screens/screenTypes.ts:102](../src/shell/screens/screenTypes.ts#L102) |
+| `clampIndex` | 純粋 |  | `number` | 公開 | [src/shell/screens/screenTypes.ts:106](../src/shell/screens/screenTypes.ts#L106) |
 
 ### `closed` (1)
 

@@ -10,6 +10,8 @@ export type ReturnTarget = "title" | "playing";
 export const MANUAL_KEY = "?";
 export const CATALOG_KEY = "/";
 export const QUIT_KEY = "Q";
+/** Looking back over the log — not original Rogue's ^P, which terminals such as VS Code's take for themselves (本人, 2026-12-06). */
+export const LOG_KEY = "L";
 
 export type Screen =
 	| { readonly kind: "title"; readonly cursor: number }
@@ -40,6 +42,8 @@ export type Screen =
 	/** The license notices, opened from the title only. */
 	| { readonly kind: "license"; readonly page: number }
 	| { readonly kind: "playing" }
+	/** The retained log (GameState.events) in the map's place, opened with LOG_KEY mid-run. */
+	| { readonly kind: "log" }
 	/** Original Rogue's `Q`: "really quit?" over the map, `y` to confirm. */
 	| { readonly kind: "confirming-quit" }
 	/** Dead or won: the last frame stays up until a key moves on to the ending. */

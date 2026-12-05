@@ -1,6 +1,7 @@
 import { toGameEndStep } from "./gameEnd/gameEndSteps.ts";
 import {
 	CATALOG_KEY,
+	LOG_KEY,
 	MANUAL_KEY,
 	PLAYING_SCREEN,
 	QUIT_KEY,
@@ -21,7 +22,7 @@ import { toTitleStep } from "./titleSteps.ts";
 
 /**
  * One keypress on `screen`. Undefined only while playing and the key isn't
- * one of the screen keys (`?`, `/`, `Q`) — the shell then hands it to the
+ * one of the screen keys (`?`, `/`, `L`, `Q`) — the shell then hands it to the
  * game as usual.
  */
 export const toScreenStep = (
@@ -56,9 +57,17 @@ export const toScreenStep = (
 					screen: { kind: "catalog-cover", cursor: 0, returnTo: "playing" },
 				};
 			}
+			if (input === LOG_KEY) {
+				return { screen: { kind: "log" } };
+			}
 			return input === QUIT_KEY
 				? { screen: { kind: "confirming-quit" } }
 				: undefined;
+		case "log":
+			/* any other key stays here: it must not play a turn unseen */
+			return key.escape || input === LOG_KEY
+				? { screen: PLAYING_SCREEN }
+				: { screen };
 		case "confirming-quit":
 			return input === "y" || input === "Y"
 				? {

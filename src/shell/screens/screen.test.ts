@@ -123,3 +123,32 @@ describe("toScreenStep on a text screen", () => {
 		).toEqual({ screen: { kind: "playing" } });
 	});
 });
+
+describe("toScreenStep and the log", () => {
+	const playing = { kind: "playing" } as const;
+	const log = { kind: "log" } as const;
+
+	it("opens the log on L mid-run", () => {
+		expect(toScreenStep(playing, "L", buildKey(), context)).toEqual({
+			screen: log,
+		});
+	});
+
+	it("goes back to the run on Esc or L", () => {
+		expect(toScreenStep(log, "", buildKey({ escape: true }), context)).toEqual({
+			screen: playing,
+		});
+		expect(toScreenStep(log, "L", buildKey(), context)).toEqual({
+			screen: playing,
+		});
+	});
+
+	it("keeps any other key from playing a turn while the log is open", () => {
+		expect(toScreenStep(log, "h", buildKey(), context)).toEqual({
+			screen: log,
+		});
+		expect(toScreenStep(log, " ", buildKey(), context)).toEqual({
+			screen: log,
+		});
+	});
+});

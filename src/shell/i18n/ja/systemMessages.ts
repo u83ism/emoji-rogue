@@ -7,9 +7,9 @@ import type { GameState } from "../../../game/state.ts";
 export const FULL_WIDTH_INPUT_WARNING =
 	"全角入力モードになっています。半角入力に切り替えてください";
 
-/** Shown while a held rest or search, stopped by an enemy coming into view or a hit, ignores the key's repeats. */
+/** Shown while a held rest or search is stopped — an enemy in sight, or a hit — and the key's repeats are ignored. */
 export const REST_INTERRUPTED_NOTICE =
-	"敵が近くにいるので休むのをやめました。続けるときはキーを押し直してください";
+	"敵がいるので、押しっぱなしでは休めません。休むときは1回ずつ押してください";
 
 /** Shown once the shell is writing the suspend save and about to exit. */
 export const GAME_SAVED_MESSAGE =

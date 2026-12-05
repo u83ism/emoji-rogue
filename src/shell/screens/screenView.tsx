@@ -42,7 +42,7 @@ export interface ScreenViewProps {
 	readonly replay: ReplayHold;
 	readonly titleNotice: string | undefined;
 	readonly showFullWidthWarning: boolean;
-	/** A held rest was stopped by an enemy coming into view (restInterruption.ts). */
+	/** A held rest is stopped: an enemy in sight, or a hit (restInterruption.ts). */
 	readonly restInterrupted: boolean;
 	readonly pages: TextPages;
 	readonly ranking: readonly RankingEntry[];

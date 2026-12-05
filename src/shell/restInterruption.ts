@@ -4,10 +4,11 @@ import { deriveNextSession, type Session } from "./session.ts";
 
 // Holding space (or `s`) down rests (or searches) at the keyboard's repeat
 // rate, some thirty turns a second: an enemy walking in was on the player
-// before they could let go. So a rest that brings an enemy into view — or
-// costs hit points, as original Rogue's attack() clears a repeat count —
-// stops the held key: its repeats are dropped until the key is pressed
-// afresh. Input handling only: every turn played is the same `.` or `s`.
+// before they could let go. So a held rest only goes on while no enemy is
+// in sight: once one is — or a turn costs hit points, as original Rogue's
+// attack() clears a repeat count — the held key's repeats are dropped, and
+// each rest takes a fresh press. Input handling only: every turn played is
+// the same `.` or `s`.
 
 /**
  * Keypresses closer together than this are one key held down: the
@@ -16,7 +17,7 @@ import { deriveNextSession, type Session } from "./session.ts";
  */
 export const HELD_KEY_INTERVAL_MS = 100;
 
-/** The run, and whether its last rest was stopped and the held key is being ignored. */
+/** The run, and whether a held rest is being stopped (the shell shows why). */
 export type GatedSession = {
 	readonly session: Session;
 	readonly restInterrupted: boolean;
@@ -25,33 +26,38 @@ export type GatedSession = {
 const isRestAction = (action: Action): boolean =>
 	action.type === "wait" || action.type === "search";
 
-const countSeenEnemies = (state: GameState): number =>
-	state.enemies.filter((enemy) => canSeeEnemy(state, enemy)).length;
+/**
+ * Whether the player sees an enemy: anywhere in the lit room they are in,
+ * or next to them in a corridor or dark room.
+ */
+const isEnemyInSight = (state: GameState): boolean =>
+	state.enemies.some((enemy) => canSeeEnemy(state, enemy));
 
 /**
- * Whether a turn from `before` to `after` should stop a held rest: an enemy
- * came into view (into the lit room the player is in, or next to them in a
- * corridor or dark room), or the player lost hit points.
+ * Whether a rest from `before` to `after` should stop a held key: an enemy
+ * is in sight once it is done, or the player lost hit points.
  */
 export const isRestInterrupted = (
 	before: GameState,
 	after: GameState,
-): boolean =>
-	countSeenEnemies(after) > countSeenEnemies(before) ||
-	after.playerHp < before.playerHp;
+): boolean => isEnemyInSight(after) || after.playerHp < before.playerHp;
 
 /**
  * The run after `action`: a rest or search from a held key is dropped while
- * the last rest was stopped; anything else plays, and a rest that gets
- * stopped marks the run for the held key's next repeats.
+ * a rest was stopped or an enemy is in sight; anything else plays, and a
+ * rest that gets stopped marks the run for the held key's next repeats.
  */
 export const deriveGatedSession = (
 	gated: GatedSession,
 	action: Action,
 	isHeldKey: boolean,
 ): GatedSession => {
-	if (isRestAction(action) && isHeldKey && gated.restInterrupted) {
-		return gated;
+	if (
+		isRestAction(action) &&
+		isHeldKey &&
+		(gated.restInterrupted || isEnemyInSight(gated.session.state))
+	) {
+		return gated.restInterrupted ? gated : { ...gated, restInterrupted: true };
 	}
 	const session = deriveNextSession(gated.session, action);
 	return {

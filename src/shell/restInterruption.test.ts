@@ -33,10 +33,10 @@ describe("isRestInterrupted", () => {
 		expect(isRestInterrupted(arena([]), arena([zombie(6, 4)]))).toBe(true);
 	});
 
-	it("keeps going while the same enemies stay in view", () => {
+	it("stops while an enemy stays in view, even one already seen", () => {
 		expect(
 			isRestInterrupted(arena([zombie(6, 4)]), arena([zombie(5, 4)])),
-		).toBe(false);
+		).toBe(true);
 	});
 
 	it("keeps going for an enemy still out of view", () => {
@@ -81,6 +81,28 @@ describe("deriveGatedSession", () => {
 		);
 		expect(next.session.state.player.x).toBe(5);
 		expect(next.restInterrupted).toBe(false);
+	});
+
+	it("drops a held rest while an enemy is in sight, and tells why", () => {
+		const inSight = {
+			session: { state: arena([zombie(6, 4)]), replay: undefined },
+			restInterrupted: false,
+		};
+		const next = deriveGatedSession(inSight, { type: "wait" }, true);
+		expect(next.session).toBe(inSight.session);
+		expect(next.restInterrupted).toBe(true);
+	});
+
+	it("plays one fresh press while an enemy is in sight", () => {
+		const inSight = {
+			session: { state: arena([zombie(6, 4)]), replay: undefined },
+			restInterrupted: true,
+		};
+		const next = deriveGatedSession(inSight, { type: "wait" }, false);
+		expect(next.session.state.turnsOnCurrentFloor).toBe(
+			inSight.session.state.turnsOnCurrentFloor + 1,
+		);
+		expect(next.restInterrupted).toBe(true);
 	});
 
 	it("lets a held rest go on while nothing comes", () => {

@@ -1,6 +1,6 @@
 // Event-to-text formatting lives in eventMessages.ts (split out at milestone
 // 98 once this file passed the 200-line structure-lint limit) — this file
-// keeps the two other small text formatters that don't belong there.
+// keeps the run's score summary, which is not an event.
 
 /** The one-line run summary shown once the game ends — see calculateScore in game/score.ts. */
 export const formatScoreSummary = (

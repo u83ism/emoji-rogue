@@ -1,8 +1,8 @@
-// Public API for the game layer, separate from src/index.ts (the modernized
-// rot.js toolbox barrel) — for tools that drive the game outside the CLI
-// shell (scripts/: the bot runner, replay checks, the catalog generator). Re-exports the shell's wording (src/shell/) too, so an
+// Public API for the game layer — for tools that drive the game outside the
+// CLI shell (scripts/: the bot runner, replay checks, the catalog
+// generator). Re-exports the shell's wording (src/shell/i18n/) too, so an
 // embedder has a single import source instead of reaching into src/game/'s
-// internals or past it into the shell-facing i18n module.
+// internals or past it into the shell.
 
 export type { Cell } from "../renderer/index.ts";
 export { buildCatalogMarkdown } from "../shell/catalog/catalog.ts";

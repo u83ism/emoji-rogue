@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ENEMY_KIND_VALUES } from "../game/events.ts";
+import { ENEMY_KIND_VALUES } from "../../../game/events.ts";
 import {
 	ENEMY_NAMES,
 	EQUIPMENT_NAMES,

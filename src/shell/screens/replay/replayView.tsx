@@ -1,6 +1,6 @@
 import { Text } from "ink";
 import type { TerminalProfile } from "../../../renderer/index.ts";
-import { formatReplayNotice } from "../../systemMessages.ts";
+import { formatReplayNotice } from "../../i18n/ja/systemMessages.ts";
 import { type GameNotice, GameView, type InventoryView } from "../gameView.tsx";
 import {
 	calculatePlaybackInterval,

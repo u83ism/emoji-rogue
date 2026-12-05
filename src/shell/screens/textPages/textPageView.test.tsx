@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { formatSeedNotice } from "../../systemMessages.ts";
+import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
 import type { Screen } from "../screenTypes.ts";
 import { buildTextPages } from "./textPages.ts";
 import { type PageFrame, renderTextPage } from "./textPageView.tsx";

@@ -1,4 +1,4 @@
-import type { GameEvent, TrapKind } from "../game/events.ts";
+import type { GameEvent, TrapKind } from "../../../game/events.ts";
 
 /** The eight traps as the log and the catalog name them. */
 export const TRAP_NAMES: Readonly<Record<TrapKind, string>> = {

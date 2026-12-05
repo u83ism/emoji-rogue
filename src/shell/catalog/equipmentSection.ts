@@ -11,7 +11,7 @@ import {
 	WEAPON_STATS,
 } from "../../game/items/equipment/equipmentKinds.ts";
 import { ARMOR_WORTH } from "../../game/items/itemWorth.ts";
-import { EQUIPMENT_NAMES } from "../gameNames.ts";
+import { EQUIPMENT_NAMES } from "../i18n/ja/gameNames.ts";
 
 // The catalog's weapon and armor sections (catalog.ts assembles the whole
 // page) — split out once catalog.ts reached the 200-line structure limit.

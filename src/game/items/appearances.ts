@@ -14,7 +14,7 @@ import {
  * How many appearances original Rogue's init.c draws from: the colors of
  * rainbow[], the syllables of sylls[], the stones of stones[] and the woods
  * and metals of wood[]/metal[]. The words themselves are the shell's
- * (shell/appearanceNames.ts) — the core keeps only indices, no text.
+ * (shell/i18n/ja/appearanceNames.ts) — the core keeps only indices, no text.
  */
 export const POTION_COLOR_COUNT = 27;
 export const SCROLL_SYLLABLE_COUNT = 147;

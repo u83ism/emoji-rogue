@@ -352,7 +352,7 @@ export type BoltKind = "bolt" | "flame" | "ice";
  * app/session concerns like "saved" or input warnings are shell notices,
  * never events), as plain data. No human-readable strings live here —
  * turning events into prose is the shell's job, concentrated in one module
- * (src/shell/eventMessages.ts) so a future locale swap touches a single file.
+ * (src/shell/i18n/ja/eventMessages.ts) so a future locale swap touches a single file.
  * See the i18n discipline in docs/tasks/game.md.
  */
 /** What relocated the player in a player-teleported event. */

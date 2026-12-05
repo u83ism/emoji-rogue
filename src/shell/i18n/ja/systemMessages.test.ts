@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
+import { buildArenaGameState } from "../../../game/initialState.ts";
 import { formatStairsHint } from "./systemMessages.ts";
 
 describe("formatStairsHint", () => {

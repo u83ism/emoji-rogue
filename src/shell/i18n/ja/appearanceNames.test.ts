@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { POTION_KIND_VALUES, SCROLL_KIND_VALUES } from "../game/events.ts";
-import { rollItemAppearances } from "../game/items/appearances.ts";
-import { toRng, toRngState } from "../rng.ts";
+import {
+	POTION_KIND_VALUES,
+	SCROLL_KIND_VALUES,
+} from "../../../game/events.ts";
+import { rollItemAppearances } from "../../../game/items/appearances.ts";
+import { toRng, toRngState } from "../../../rng.ts";
 import {
 	formatAppearanceName,
 	formatUnidentifiedName,

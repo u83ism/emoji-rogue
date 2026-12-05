@@ -1,5 +1,5 @@
-import type { GameEvent, ItemKind } from "../game/events.ts";
-import type { ItemAppearances } from "../game/items/appearances.ts";
+import type { GameEvent, ItemKind } from "../../../game/events.ts";
+import type { ItemAppearances } from "../../../game/items/appearances.ts";
 import { formatDungeonEvent, isDungeonEvent } from "./dungeonEventMessages.ts";
 import {
 	BOLT_NAMES,

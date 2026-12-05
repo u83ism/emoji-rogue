@@ -1,6 +1,7 @@
 import { useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
+import { SAVE_DISCARDED_NOTICE } from "../i18n/ja/systemMessages.ts";
 import { useInventoryInteraction } from "../inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import {
@@ -8,7 +9,6 @@ import {
 	deriveNextSession,
 	type Session,
 } from "../session.ts";
-import { SAVE_DISCARDED_NOTICE } from "../systemMessages.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import type { Platform } from "./platform.ts";
 import { useReplayPlayback } from "./replay/useReplayPlayback.ts";

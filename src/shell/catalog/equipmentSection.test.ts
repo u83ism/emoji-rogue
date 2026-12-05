@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARMOR_KIND_VALUES, WEAPON_KIND_VALUES } from "../../game/events.ts";
-import { EQUIPMENT_NAMES } from "../gameNames.ts";
+import { EQUIPMENT_NAMES } from "../i18n/ja/gameNames.ts";
 import { buildEquipmentSection } from "./equipmentSection.ts";
 
 const section = buildEquipmentSection();

@@ -16,7 +16,7 @@ import {
 } from "./primitives.ts";
 
 // The payload checks of the events about the player's own items — the same
-// events src/shell/itemEventMessages.ts words (ItemUseEvent). The rest, and
+// events src/shell/i18n/ja/itemEventMessages.ts words (ItemUseEvent). The rest, and
 // the table over every event type, are eventPayloads.ts.
 
 export type PayloadValidator = (payload: Record<string, unknown>) => boolean;

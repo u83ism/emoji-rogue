@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type GameEvent, IDENTIFIABLE_ITEM_KINDS } from "../game/events.ts";
+import {
+	type GameEvent,
+	IDENTIFIABLE_ITEM_KINDS,
+} from "../../../game/events.ts";
 import { formatEvent } from "./eventMessages.ts";
 
 describe("formatEvent", () => {

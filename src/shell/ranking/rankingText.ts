@@ -1,5 +1,5 @@
 import type { DeathCause, EnemyKind } from "../../game/events.ts";
-import { ENEMY_NAMES } from "../gameNames.ts";
+import { ENEMY_NAMES } from "../i18n/ja/gameNames.ts";
 import { PLAYER_NAME_MAX_COLUMNS } from "../screens/setupSteps.ts";
 import { calculateTextWidth } from "../screens/textPages/pagination.ts";
 import type { RankingEntry } from "./ranking.ts";

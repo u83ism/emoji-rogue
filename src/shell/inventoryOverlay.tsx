@@ -6,16 +6,16 @@ import {
 } from "../game/inventoryKeymap.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
 import {
-	formatHeldItemLabel,
-	formatInventoryTitle,
-	formatItemVerbPrompt,
-} from "./inventoryLabels.ts";
-import {
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
-} from "./systemMessages.ts";
+} from "./i18n/ja/systemMessages.ts";
+import {
+	formatHeldItemLabel,
+	formatInventoryTitle,
+	formatItemVerbPrompt,
+} from "./inventoryLabels.ts";
 
 /** One lettered row — shared by the main list and the target-selection list. */
 const HeldItemRow = ({

@@ -2,16 +2,16 @@ import { Text } from "ink";
 import type { ReactNode } from "react";
 import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
 import type { TerminalProfile } from "../../renderer/index.ts";
-import type { RankingEntry } from "../ranking/ranking.ts";
-import { RankingScreen } from "../ranking/rankingScreen.tsx";
-import type { Session } from "../session.ts";
 import {
 	FULL_WIDTH_INPUT_WARNING,
 	formatStairsHint,
 	GAME_SAVED_MESSAGE,
 	QUIT_CONFIRM_PROMPT,
 	RUN_ENDED_PROMPT,
-} from "../systemMessages.ts";
+} from "../i18n/ja/systemMessages.ts";
+import type { RankingEntry } from "../ranking/ranking.ts";
+import { RankingScreen } from "../ranking/rankingScreen.tsx";
+import type { Session } from "../session.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { buildDungeonGameState } from "../../game/initialState.ts";
 import type { GameState } from "../../game/state.ts";
 import { at } from "../../indexing.ts";
-import { formatEvent } from "../eventMessages.ts";
+import { formatEvent } from "../i18n/ja/eventMessages.ts";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";
 
 const state = buildDungeonGameState(80, 24, 1);

@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 21251ba9 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット d51cf8eb 時点。
 
 ## 判定の仕方
 
@@ -393,7 +393,7 @@
 | `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:57](../src/game/inventoryKeymap.ts#L57) |
 | `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/titleLogo.ts:51](../src/shell/screens/titleLogo.ts#L51) |
 | `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:88](../src/shell/inventory/inventorySteps.ts#L88) |
-| `toLogLineStyle` | 純粋 |  | `LogLineStyle` | 公開 | [src/shell/logLineStyles.ts:153](../src/shell/logLineStyles.ts#L153) |
+| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | 公開 | [src/shell/screens/gameView.tsx:22](../src/shell/screens/gameView.tsx#L22) |
 | `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
 | `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:26](../src/shell/screens/textPages/textPageSteps.ts#L26) |
 | `toParagraphs` | 純粋 |  | `readonly (readonly string[])[]` | ファイル内 | [src/shell/screens/textPages/licensePages.ts:17](../src/shell/screens/textPages/licensePages.ts#L17) |
@@ -640,7 +640,7 @@
 | `EventLogOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/eventLogOverlay.tsx:19](../src/shell/eventLogOverlay.tsx#L19) |
 | `GameEndView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/gameEndView.tsx:102](../src/shell/screens/gameEnd/gameEndView.tsx#L102) |
 | `GameScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/GameScreen.tsx:15](../src/renderer/GameScreen.tsx#L15) |
-| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:42](../src/shell/screens/gameView.tsx#L42) |
+| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:55](../src/shell/screens/gameView.tsx#L55) |
 | `HeldItemRowList` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:51](../src/shell/inventory/inventoryOverlay.tsx#L51) |
 | `HpGauge` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/hpGauge.tsx:30](../src/shell/hpGauge.tsx#L30) |
 | `HungerStageLabel` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/statusBar.tsx:36](../src/shell/statusBar.tsx#L36) |

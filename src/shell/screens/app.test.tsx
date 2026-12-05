@@ -1,19 +1,19 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import type { GameState } from "../../game/state.ts";
+import type { SavedRun } from "../../game/format/saveFormat.ts";
 import { App } from "./app.tsx";
 import type { Platform } from "./platform.ts";
 
 const ENTER = "\r";
 
 const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
-	const saves: GameState[] = [];
+	const saves: SavedRun[] = [];
 	const platform: Platform = {
 		terminalProfile: "standard",
 		seed: 42,
 		loadSave: () => ({ kind: "none" }),
-		saveGame: (state) => {
-			saves.push(state);
+		saveGame: (run) => {
+			saves.push(run);
 		},
 		deleteSave: () => {},
 		saveReplay: () => {},
@@ -49,7 +49,14 @@ describe("App", () => {
 		const view = render(<App platform={platform} />);
 		await press(view.stdin, "S");
 		expect(saves).toHaveLength(1);
-		expect(saves[0]?.status).toBe("playing");
+		expect(saves[0]?.state.status).toBe("playing");
+		/* the replay rides along, without the save itself */
+		expect(saves[0]?.replay).toEqual({
+			width: 80,
+			height: 24,
+			seed: 42,
+			actions: [],
+		});
 		await vi.waitFor(() => expect(view.lastFrame()).toContain("つづきから"));
 		await press(view.stdin, "\u001B[B");
 		await press(view.stdin, ENTER);

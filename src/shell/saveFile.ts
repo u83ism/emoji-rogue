@@ -4,21 +4,21 @@ import { dirname, join } from "node:path";
 import {
 	buildSaveFileContent,
 	parseSaveFileContent,
+	type SavedRun,
 } from "../game/format/saveFormat.ts";
-import type { GameState } from "../game/state.ts";
 
 // Shell-side file effects around the pure save format (src/game/format/saveFormat.ts).
 // The path parameter exists for tests; the game always uses the default.
 
 const SAVE_FILE_PATH = join(homedir(), ".emoji-rogue", "save.json");
 
-/** Write the single suspend-save slot, overwriting any previous one. */
+/** Write the single suspend-save slot (the run and its replay so far), overwriting any previous one. */
 export const saveGameState = (
-	state: GameState,
+	run: SavedRun,
 	filePath: string = SAVE_FILE_PATH,
 ): void => {
 	mkdirSync(dirname(filePath), { recursive: true });
-	writeFileSync(filePath, buildSaveFileContent(state), "utf8");
+	writeFileSync(filePath, buildSaveFileContent(run), "utf8");
 };
 
 /**
@@ -29,7 +29,7 @@ export const saveGameState = (
  */
 export type LoadSaveOutcome =
 	| { readonly kind: "none" }
-	| { readonly kind: "loaded"; readonly state: GameState }
+	| { readonly kind: "loaded"; readonly run: SavedRun }
 	| { readonly kind: "corrupted" };
 
 /**
@@ -54,7 +54,7 @@ export const loadSavedGameState = (
 		rmSync(filePath, { force: true });
 		return { kind: "corrupted" };
 	}
-	return { kind: "loaded", state: parsed.value };
+	return { kind: "loaded", run: parsed.value };
 };
 
 /**

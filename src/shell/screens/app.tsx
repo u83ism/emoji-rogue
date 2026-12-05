@@ -1,14 +1,12 @@
 import { useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
-import type { GameState } from "../../game/state.ts";
 import { useInventoryInteraction } from "../inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import {
 	createNewSession,
 	deriveNextSession,
 	type Session,
-	toResumedSession,
 } from "../session.ts";
 import { SAVE_DISCARDED_NOTICE } from "../systemMessages.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
@@ -51,8 +49,8 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	);
 	const [boot] = useState(platform.loadSave);
 	const [pages] = useState(() => buildTextPages(platform.readLicenseText()));
-	const [savedState, setSavedState] = useState<GameState | undefined>(() =>
-		boot.kind === "loaded" ? boot.state : undefined,
+	const [savedRun, setSavedRun] = useState<Session | undefined>(() =>
+		boot.kind === "loaded" ? boot.run : undefined,
 	);
 	const [showFullWidthWarning, setShowFullWidthWarning] = useState(false);
 	/* The inventory overlay's open/selected-row/pending-target state machine —
@@ -79,10 +77,10 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				setSession(createNewSession(effect.seed, effect.playerName));
 				return;
 			case "resume-run":
-				if (savedState !== undefined) {
+				if (savedRun !== undefined) {
 					platform.deleteSave();
-					setSession(toResumedSession(savedState));
-					setSavedState(undefined);
+					setSession(savedRun);
+					setSavedRun(undefined);
 				}
 				return;
 			case "quit-run":
@@ -120,7 +118,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			return;
 		}
 		const step = toScreenStep(screen, input, key, {
-			hasSave: savedState !== undefined,
+			hasSave: savedRun !== undefined,
 			lastPlayerName,
 			manualPageCount: pages.manual.length,
 			catalogPageCount: pages.catalog.length,
@@ -153,9 +151,12 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		}
 		if (status === "suspended") {
 			/* the save must record an in-progress run, ready to resume */
-			const resumable: GameState = { ...session.state, status: "playing" };
+			const resumable: Session = {
+				...session,
+				state: { ...session.state, status: "playing" },
+			};
 			platform.saveGame(resumable);
-			setSavedState(resumable);
+			setSavedRun(resumable);
 			leave();
 			return;
 		}
@@ -177,7 +178,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			screen={screen}
 			session={session}
 			inventory={inventory}
-			hasSave={savedState !== undefined}
+			hasSave={savedRun !== undefined}
 			titleNotice={
 				boot.kind === "corrupted" ? SAVE_DISCARDED_NOTICE : undefined
 			}

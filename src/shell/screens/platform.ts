@@ -1,5 +1,5 @@
 import type { Replay } from "../../game/format/replay.ts";
-import type { GameState } from "../../game/state.ts";
+import type { SavedRun } from "../../game/format/saveFormat.ts";
 import type { TerminalProfile } from "../../renderer/index.ts";
 import type { RankingStore } from "../ranking/useRanking.ts";
 import type { LoadSaveOutcome } from "../saveFile.ts";
@@ -14,7 +14,7 @@ export interface Platform extends RankingStore {
 	/** A seed that skips the title and starts that dungeon (CLI `--seed=`, browser `?seed=`). */
 	readonly seed: number | undefined;
 	readonly loadSave: () => LoadSaveOutcome;
-	readonly saveGame: (state: GameState) => void;
+	readonly saveGame: (run: SavedRun) => void;
 	readonly deleteSave: () => void;
 	readonly saveReplay: (replay: Replay) => void;
 	/**

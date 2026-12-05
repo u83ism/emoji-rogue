@@ -33,7 +33,7 @@ export const buildCliPlatform = (
 	terminalProfile: parseTerminalProfile(termProgram),
 	seed: parseSeedArgument(argv),
 	loadSave: () => loadSavedGameState(),
-	saveGame: (state) => saveGameState(state),
+	saveGame: (run) => saveGameState(run),
 	deleteSave: () => deleteSavedGame(),
 	saveReplay: (replay) => saveReplay(replay),
 	leaveTo: "exit",

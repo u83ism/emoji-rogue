@@ -51,10 +51,10 @@ export const createBrowserPlatform = (): Platform => ({
 			window.localStorage.removeItem(SAVE_STORAGE_KEY);
 			return { kind: "corrupted" };
 		}
-		return { kind: "loaded", state: parsed.value };
+		return { kind: "loaded", run: parsed.value };
 	},
-	saveGame: (state) =>
-		window.localStorage.setItem(SAVE_STORAGE_KEY, buildSaveFileContent(state)),
+	saveGame: (run) =>
+		window.localStorage.setItem(SAVE_STORAGE_KEY, buildSaveFileContent(run)),
 	deleteSave: () => window.localStorage.removeItem(SAVE_STORAGE_KEY),
 	saveReplay: (replay) =>
 		window.localStorage.setItem(

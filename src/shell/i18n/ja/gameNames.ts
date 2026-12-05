@@ -39,7 +39,7 @@ export const ENEMY_NAMES: Readonly<Record<EnemyKind, string>> = {
 	"venus-flytrap": "ハエトリソウ",
 	medusa: "メデューサ",
 	phantom: "ファントム",
-	wraith: "レイス",
+	wraith: "ヒル",
 	xeroc: "ゼロック",
 };
 

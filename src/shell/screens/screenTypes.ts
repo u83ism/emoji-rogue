@@ -6,6 +6,11 @@
 
 export type ReturnTarget = "title" | "playing";
 
+/** Original Rogue's keys: `?` help, `/` identify a symbol, `Q` quit (command.c). */
+export const MANUAL_KEY = "?";
+export const CATALOG_KEY = "/";
+export const QUIT_KEY = "Q";
+
 export type Screen =
 	| { readonly kind: "title"; readonly cursor: number }
 	/** 冒険の準備: the name and seed being typed, which of the two has the cursor, and whether the last Enter rejected the seed. */

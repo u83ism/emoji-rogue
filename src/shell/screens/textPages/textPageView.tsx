@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import type { TerminalProfile } from "../../../renderer/index.ts";
 import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
-import { CATALOG_KEY, MANUAL_KEY } from "../screen.ts";
 import type { Screen } from "../screenTypes.ts";
+import { CATALOG_KEY, MANUAL_KEY } from "../screenTypes.ts";
 import { BLANK_PAGE_LINE, type PageLine } from "./pagination.ts";
 import { CatalogCover, TextPage } from "./textPage.tsx";
 import type { TextPages } from "./textPages.ts";

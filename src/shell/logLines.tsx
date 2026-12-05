@@ -14,8 +14,8 @@ import { formatEvent } from "./i18n/ja/eventMessages.ts";
 /** Lines shown under the map. */
 export const LOG_LINE_COUNT = 3;
 
-/** How long each new line takes to scroll in. A first guess, to tune by feel. */
-export const LOG_SCROLL_INTERVAL_MS = 70;
+/** How long each new line takes to scroll in — 70 at first, slowed on the human's "too fast" (2026-12-06). */
+export const LOG_SCROLL_INTERVAL_MS = 150;
 
 /** Death and victory get their own color to stand out from ordinary log lines. */
 export const toLogLineStyle = (

@@ -20,6 +20,9 @@ export type TerminalProfile = "standard" | "vscode";
  */
 const UNICODE_13_PLUS_GLYPHS: ReadonlySet<string> = new Set([
 	"🦤", // dodo, 13.0
+	"🪱", // worm, 13.0 — the leech (wraith)
+	"🪲", // beetle, 13.0 — the aquator
+	"🪼", // jellyfish, 15.0 — the medusa
 	"🪙", // coin, 13.0
 	"🪄", // magic wand, 13.0
 	"🪤", // mouse trap, 13.0

@@ -1,3 +1,4 @@
+import { toDirection } from "../../../game/keymap.ts";
 import {
 	CATALOG_KEY,
 	clampIndex,
@@ -21,25 +22,27 @@ export type TextPageScreen = Extract<
 	{ readonly kind: "manual" | "catalog-cover" | "catalog" | "license" }
 >;
 
-/** ← / h back a page, → / l / space forward; 0 for any other key. */
+/** ← / h / numpad 4 back a page, → / l / numpad 6 / space forward; 0 for any other key. */
 const toPageStep = (input: string, key: ScreenKey): number => {
-	if (key.leftArrow || input === "h") {
+	const direction = toDirection(input, key);
+	if (direction === "west") {
 		return -1;
 	}
-	return key.rightArrow || input === "l" || input === " " ? 1 : 0;
+	return direction === "east" || input === " " ? 1 : 0;
 };
 
-/** ↑ / k to the previous section's first page, ↓ / j to the next one's. */
+/** ↑ / k / numpad 8 to the previous section's first page, ↓ / j / numpad 2 to the next one's. */
 const jumpCatalogSection = (
 	page: number,
 	input: string,
 	key: ScreenKey,
 	starts: readonly number[],
 ): number | undefined => {
-	if (key.downArrow || input === "j") {
+	const direction = toDirection(input, key);
+	if (direction === "south") {
 		return starts.find((start) => start > page);
 	}
-	if (key.upArrow || input === "k") {
+	if (direction === "north") {
 		const current = starts.filter((start) => start <= page).length - 1;
 		return starts[Math.max(current - 1, 0)];
 	}
@@ -54,7 +57,7 @@ const toReturnStep = (returnTo: ReturnTarget): ScreenStep => ({
 const findSectionIndex = (page: number, starts: readonly number[]): number =>
 	Math.max(starts.filter((start) => start <= page).length - 1, 0);
 
-/** The cover: ↑↓ / j k pick a section, Enter opens its first page. */
+/** The cover: ↑↓ / j k / numpad 8 2 pick a section, Enter opens its first page. */
 const toCatalogCoverStep = (
 	cursor: number,
 	returnTo: ReturnTarget,
@@ -70,9 +73,10 @@ const toCatalogCoverStep = (
 			screen: { kind: "catalog", page: starts[cursor] ?? 0, returnTo },
 		};
 	}
-	const step = key.upArrow || input === "k" ? -1 : 0;
+	const direction = toDirection(input, key);
+	const step = direction === "north" ? -1 : 0;
 	const next = clampIndex(
-		cursor + (key.downArrow || input === "j" ? 1 : step),
+		cursor + (direction === "south" ? 1 : step),
 		starts.length,
 	);
 	return { screen: { kind: "catalog-cover", cursor: next, returnTo } };

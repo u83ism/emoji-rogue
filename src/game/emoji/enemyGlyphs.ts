@@ -13,12 +13,14 @@ export const ENEMY_GLYPHS: Readonly<Record<EnemyKind, Cell>> = {
 	bat: { glyph: "🦇" },
 	/* Goblin mask: single-codepoint, Unicode 6.0. */
 	thief: { glyph: "👺" },
-	/* Ghost: single-codepoint, Unicode 6.0 — fits "appears, steals, vanishes"
-	 * better than the newer (Unicode 10) fairy emoji, which this project's
-	 * stability rule (docs/design.md) avoids. */
-	nymph: { glyph: "👻" },
-	/* Octopus: single-codepoint, Unicode 6.0. */
-	aquator: { glyph: "🐙" },
+	/* Fairy (Unicode 10.0): a nymph is a nature spirit, the kind of fairy
+	 * that makes off with things (chosen 2026-12-06 over the ghost, which
+	 * carried no sense of stealing). */
+	nymph: { glyph: "🧚" },
+	/* Beetle (Unicode 13.0): the aquator began as the rust monster, an
+	 * insect-like beast with antennae — the nearest of the emoji to it
+	 * (chosen 2026-12-06 over the octopus). */
+	aquator: { glyph: "🪲" },
 	/* Ogre: single-codepoint, Unicode 6.0. */
 	orc: { glyph: "👹" },
 	/* Dragon: single-codepoint, Unicode 6.0. */
@@ -77,17 +79,17 @@ export const ENEMY_GLYPHS: Readonly<Record<EnemyKind, Cell>> = {
 	/* No carnivorous-plant emoji exists — herb (Unicode 6.0) stands in as a
 	 * generic "dangerous plant", the weakest match in this batch. */
 	"venus-flytrap": { glyph: "🌿" },
-	/* No stable single-codepoint medusa emoji exists — moai (Unicode 6.0)
-	 * evokes the petrify/stone-gaze effect rather than depicting the monster
-	 * itself. */
-	medusa: { glyph: "🗿" },
+	/* Jellyfish (Unicode 15.0): a jellyfish's swimming form is a "medusa" —
+	 * the name fits as is, and a sting that stuns fits the confusing gaze
+	 * (chosen 2026-12-06 over the moai). */
+	medusa: { glyph: "🪼" },
 	/* Dotted line face: literally designed to depict fading/invisibility
 	 * (Unicode 14.0) — a direct semantic match rather than a stand-in. */
 	phantom: { glyph: "🫥" },
-	/* No stable single-codepoint wraith emoji exists — cold face
-	 * (Unicode 9.0) leans on the "wraiths drain warmth/life" fantasy trope
-	 * instead of depicting the monster itself. */
-	wraith: { glyph: "🥶" },
+	/* Worm (Unicode 13.0), named a leech (ヒル): draining levels and maximum
+	 * hit points is a leech's sucking (chosen 2026-12-06 over the cold face;
+	 * the kind stays "wraith", as rankings record it). */
+	wraith: { glyph: "🪱" },
 	/* Coin (Unicode 13.0) — Xeroc disguises itself as gold, so its revealed
 	 * form (drawn only once awake; see frame.ts) is a direct match rather
 	 * than a stand-in. While still asleep it draws as GOLD_CELL instead. */

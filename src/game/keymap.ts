@@ -30,9 +30,20 @@ const DIRECTION_KEYS: Readonly<Record<string, Direction>> = {
  * The direction a keypress means, or undefined: the arrow keys, hjkl and
  * yubn, and the number pad — its digits with NumLock on, and with it off
  * the Home/PageUp/End/PageDown its 7/9/1/3 send for the diagonals. Shared
- * by moving and by the throw/zap direction prompt.
+ * by moving, the throw/zap direction prompt, and the menus' cursors and
+ * page turns (title, 操作方法, 図鑑, license, replay).
  */
-export const toDirection = (input: string, key: Key): Direction | undefined => {
+/** The fields of Ink's `Key` toDirection reads — the menus' own key type (screenTypes.ts's ScreenKey) passes too, without the keys only the map uses. */
+export type DirectionKey = Pick<
+	Key,
+	"upArrow" | "downArrow" | "leftArrow" | "rightArrow"
+> &
+	Partial<Pick<Key, "home" | "pageUp" | "end" | "pageDown">>;
+
+export const toDirection = (
+	input: string,
+	key: DirectionKey,
+): Direction | undefined => {
 	if (key.upArrow) {
 		return "north";
 	}

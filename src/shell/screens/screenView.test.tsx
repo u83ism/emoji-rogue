@@ -12,7 +12,7 @@ const closedInventory = {
 	pendingDirectionFor: undefined,
 };
 
-const renderScreen = (screen: Screen): string =>
+const renderScreen = (screen: Screen, restInterrupted = false): string =>
 	render(
 		<ScreenView
 			screen={screen}
@@ -26,6 +26,7 @@ const renderScreen = (screen: Screen): string =>
 			}}
 			titleNotice={undefined}
 			showFullWidthWarning={false}
+			restInterrupted={restInterrupted}
 			ranking={[
 				{
 					score: 1234,
@@ -67,6 +68,12 @@ const renderScreen = (screen: Screen): string =>
 	).lastFrame() ?? "";
 
 describe("ScreenView", () => {
+	it("tells under the map that a held rest was stopped, and how to go on", () => {
+		const notice = "休むときは1回ずつ押してください";
+		expect(renderScreen({ kind: "playing" }, true)).toContain(notice);
+		expect(renderScreen({ kind: "playing" })).not.toContain(notice);
+	});
+
 	it("draws the title on its own", () => {
 		const frame = renderScreen({ kind: "title", cursor: 0 });
 		expect(frame).toContain("はじめから");

@@ -22,7 +22,7 @@ export const ENEMY_NAMES: Readonly<Record<EnemyKind, string>> = {
 	aquator: "アクエーター",
 	orc: "オーク",
 	dragon: "ドラゴン",
-	yeti: "雪男",
+	yeti: "クマ",
 	snake: "蛇",
 	vampire: "ヴァンパイア",
 	scorpion: "サソリ",
@@ -39,7 +39,7 @@ export const ENEMY_NAMES: Readonly<Record<EnemyKind, string>> = {
 	"venus-flytrap": "ハエトリソウ",
 	medusa: "メデューサ",
 	phantom: "ファントム",
-	wraith: "レイス",
+	wraith: "ヒル",
 	xeroc: "ゼロック",
 };
 

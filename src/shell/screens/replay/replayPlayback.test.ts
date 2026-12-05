@@ -77,6 +77,17 @@ describe("deriveReplayPlayback", () => {
 		expect(deriveReplayPlayback(paused, "l", buildKey()).step).toBe(1);
 	});
 
+	it("takes the number pad's 6, 8 and 2 like →, ↑ and ↓", () => {
+		const paused = { ...playback, paused: true };
+		expect(deriveReplayPlayback(paused, "6", buildKey()).step).toBe(1);
+		expect(deriveReplayPlayback(playback, "8", buildKey()).speed).toBe(
+			playback.speed + 1,
+		);
+		expect(deriveReplayPlayback(playback, "2", buildKey()).speed).toBe(
+			playback.speed - 1,
+		);
+	});
+
 	it("speeds up on ↑ and slows down on ↓, within the speeds there are", () => {
 		const faster = deriveReplayPlayback(playback, "k", buildKey());
 		expect(calculatePlaybackInterval(faster)).toBeLessThan(

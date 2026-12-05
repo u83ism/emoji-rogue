@@ -11,9 +11,8 @@ import {
 import { calculatePlayerDefense } from "../game/items/equipment/equipmentStats.ts";
 import type { GameState } from "../game/state.ts";
 import type { HungerStage } from "../game/turnEnd/hunger.ts";
+import { HpGauge } from "./hpGauge.tsx";
 import { formatPlayerStrength } from "./inventory/inventoryLabels.ts";
-
-const LOW_HP_THRESHOLD = 3;
 
 /**
  * The hunger stage by name, as original Rogue's status() shows "Hungry" /
@@ -110,7 +109,7 @@ const STATUS_CHIPS: readonly {
 
 /**
  * The one-line chrome row ABOVE the map (the 不思議のダンジョン layout):
- * floor, level, HP, the hunger stage (only once hungry), strength and armor, gold, and a chip per active
+ * floor, level, HP and its bar (hpGauge.tsx), the hunger stage (only once hungry), strength and armor, gold, and a chip per active
  * temporary status. Chrome emoji are allowed under the same stability bar as
  * map tiles — single codepoint, no variation selector, East Asian Width
  * Wide, verified on a real terminal (milestone 68 amended milestone 5's
@@ -126,9 +125,7 @@ export const StatusBar = ({ state }: { readonly state: GameState }) => (
 	<Box>
 		<Text>{state.floor}F </Text>
 		<Text color="blueBright">Lv.{state.playerLevel} </Text>
-		<Text color={state.playerHp <= LOW_HP_THRESHOLD ? "red" : "green"}>
-			💓 {state.playerHp}/{state.playerMaxHp}
-		</Text>
+		<HpGauge hp={state.playerHp} maxHp={state.playerMaxHp} />
 		<Text> </Text>
 		<HungerStageLabel stage={state.hungerStage} />
 		<Text>

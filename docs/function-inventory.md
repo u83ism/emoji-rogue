@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット a656435f 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 21251ba9 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全669個。純粋628・外側を書き換え2・フック6・画面の状態4・副作用18・副作用(間接)11。
+全672個。純粋631・外側を書き換え2・フック6・画面の状態4・副作用18・副作用(間接)11。
 
 ## 規約との食い違い(1)
 
@@ -36,13 +36,13 @@
 |---|---|---|
 | `derive` | 119 | 純粋119 |
 | `is` | 91 | 純粋91 |
-| `to` | 42 | 純粋42 |
+| `to` | 43 | 純粋43 |
 | `build` | 41 | 純粋41 |
 | `format` | 41 | 純粋41 |
+| `calculate` | 39 | 純粋39 |
 | `find` | 39 | 純粋39 |
-| `calculate` | 38 | 純粋38 |
 | `draw` | 31 | 純粋29・外側を書き換え2 |
-| `(コンポーネント名)` | 24 | 純粋22・フック2 |
+| `(コンポーネント名)` | 25 | 純粋23・フック2 |
 | `roll` | 16 | 純粋16 |
 | `save` | 10 | 副作用5・副作用(間接)4・画面の状態1 |
 | `count` | 9 | 純粋9 |
@@ -365,7 +365,7 @@
 | `isWornRing` | 純粋 |  | `item is RingItem` | ファイル内 | [src/game/items/rings/rings.ts:15](../src/game/items/rings/rings.ts#L15) |
 | `isXerocUnmasked` | 純粋 |  | `boolean` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:39](../src/game/enemies/abilities/xerocDisguise.ts#L39) |
 
-### `to` (42)
+### `to` (43)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -384,6 +384,7 @@
 | `toGameEndStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/gameEnd/gameEndSteps.ts:23](../src/shell/screens/gameEnd/gameEndSteps.ts#L23) |
 | `toGated` | 純粋 |  | `GatedSession \| undefined` | ファイル内 | [src/shell/useGameSession.ts:25](../src/shell/useGameSession.ts#L25) |
 | `toHeldItem` | 純粋 |  | `HeldItem` | 公開 | [src/game/items/inventory/heldItemFactory.ts:137](../src/game/items/inventory/heldItemFactory.ts#L137) |
+| `toHpColor` | 純粋 |  | `string` | 公開 | [src/shell/hpGauge.tsx:23](../src/shell/hpGauge.tsx#L23) |
 | `toInventoryLetter` | 純粋 |  | `string` | 公開 | [src/game/inventoryKeymap.ts:18](../src/game/inventoryKeymap.ts#L18) |
 | `toInventoryStep` | 純粋 |  | `InventoryStep` | 公開 | [src/shell/inventory/inventorySteps.ts:181](../src/shell/inventory/inventorySteps.ts#L181) |
 | `toItemDrawShare` | 純粋 |  | `SpawnInfo` | 公開 | [src/shell/catalog/catalogData.ts:31](../src/shell/catalog/catalogData.ts#L31) |
@@ -392,7 +393,7 @@
 | `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:57](../src/game/inventoryKeymap.ts#L57) |
 | `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/titleLogo.ts:51](../src/shell/screens/titleLogo.ts#L51) |
 | `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:88](../src/shell/inventory/inventorySteps.ts#L88) |
-| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | 公開 | [src/shell/screens/gameView.tsx:22](../src/shell/screens/gameView.tsx#L22) |
+| `toLogLineStyle` | 純粋 |  | `LogLineStyle` | 公開 | [src/shell/logLineStyles.ts:153](../src/shell/logLineStyles.ts#L153) |
 | `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
 | `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:26](../src/shell/screens/textPages/textPageSteps.ts#L26) |
 | `toParagraphs` | 純粋 |  | `readonly (readonly string[])[]` | ファイル内 | [src/shell/screens/textPages/licensePages.ts:17](../src/shell/screens/textPages/licensePages.ts#L17) |
@@ -504,6 +505,50 @@
 | `formatTasteText` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/ja/itemEventMessages.ts:37](../src/shell/i18n/ja/itemEventMessages.ts#L37) |
 | `formatUnidentifiedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/appearanceNames.ts:110](../src/shell/i18n/ja/appearanceNames.ts#L110) |
 
+### `calculate` (39)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `calculateArmorClass` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:91](../src/game/items/equipment/equipmentStats.ts#L91) |
+| `calculateArmorScore` | 純粋 |  | `number` | ファイル内 | [src/bot/equipmentPolicy.ts:45](../src/bot/equipmentPolicy.ts#L45) |
+| `calculateArrowTrapHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:65](../src/game/combat/hitChance.ts#L65) |
+| `calculateCategoryTotalWeight` | 純粋 |  | `number` | 公開 | [src/game/floor/spawnTable.ts:149](../src/game/floor/spawnTable.ts#L149) |
+| `calculateCellSize` | 純粋 |  | `CellSize` | ファイル内 | [src/game/floor/terrain/levelRooms.ts:49](../src/game/floor/terrain/levelRooms.ts#L49) |
+| `calculateCharacterWidth` | 純粋 |  | `number` | 公開 | [src/shell/screens/textPages/pagination.ts:32](../src/shell/screens/textPages/pagination.ts#L32) |
+| `calculateDartTrapHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:76](../src/game/combat/hitChance.ts#L76) |
+| `calculateDistanceSquared` | 純粋 |  | `number` | ファイル内 | [src/game/enemies/turn/enemyMovement.ts:30](../src/game/enemies/turn/enemyMovement.ts#L30) |
+| `calculateEnemyExperienceReward` | 純粋 |  | `number` | 公開 | [src/game/enemies/enemyStats.ts:134](../src/game/enemies/enemyStats.ts#L134) |
+| `calculateEnemyFloorRange` | 純粋 |  | `{ readonly firstFloor: number; readonly lastFloor: number \| undefined }` | 公開 | [src/game/floor/enemies.ts:70](../src/game/floor/enemies.ts#L70) |
+| `calculateEnemyHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:93](../src/game/combat/hitChance.ts#L93) |
+| `calculateEnemyLevelBonus` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:196](../src/game/balance.ts#L196) |
+| `calculateFlatWorth` | 純粋 |  | `number` | ファイル内 | [src/game/items/itemWorth.ts:108](../src/game/items/itemWorth.ts#L108) |
+| `calculateGoldAmountMax` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:259](../src/game/balance.ts#L259) |
+| `calculateHitChancePercent` | 純粋 |  | `number` | ファイル内 | [src/game/combat/hitChance.ts:26](../src/game/combat/hitChance.ts#L26) |
+| `calculateHpGaugeFill` | 純粋 |  | `number` | 公開 | [src/shell/hpGauge.tsx:15](../src/shell/hpGauge.tsx#L15) |
+| `calculateItemDrawSharePercent` | 純粋 |  | `number` | 公開 | [src/game/floor/spawnTable.ts:117](../src/game/floor/spawnTable.ts#L117) |
+| `calculateItemWorth` | 純粋 |  | `number` | 公開 | [src/game/items/itemWorth.ts:135](../src/game/items/itemWorth.ts#L135) |
+| `calculateMagicSaveChancePercent` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:72](../src/game/balance.ts#L72) |
+| `calculatePlaybackInterval` | 純粋 |  | `number` | 公開 | [src/shell/screens/replay/replayPlayback.ts:55](../src/shell/screens/replay/replayPlayback.ts#L55) |
+| `calculatePlayerArmorClass` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:95](../src/game/items/equipment/equipmentStats.ts#L95) |
+| `calculatePlayerDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:44](../src/game/items/equipment/equipmentStats.ts#L44) |
+| `calculatePlayerDamageDice` | 純粋 |  | `DamageDice` | 公開 | [src/game/items/equipment/equipmentStats.ts:30](../src/game/items/equipment/equipmentStats.ts#L30) |
+| `calculatePlayerDefense` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:107](../src/game/items/equipment/equipmentStats.ts#L107) |
+| `calculatePlayerHitBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:73](../src/game/items/equipment/equipmentStats.ts#L73) |
+| `calculatePlayerHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:41](../src/game/combat/hitChance.ts#L41) |
+| `calculatePlayerMagicSaveChancePercent` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:76](../src/game/balance.ts#L76) |
+| `calculatePlayerStrengthBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:49](../src/game/items/equipment/equipmentStats.ts#L49) |
+| `calculatePoisonSaveChancePercent` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:82](../src/game/balance.ts#L82) |
+| `calculateRestoredStrength` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:120](../src/game/combat/strength.ts#L120) |
+| `calculateRingMeleeDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:83](../src/game/items/equipment/equipmentStats.ts#L83) |
+| `calculateRowCursor` | 純粋 |  | `number` | 公開 | [src/shell/inventory/inventorySteps.ts:33](../src/shell/inventory/inventorySteps.ts#L33) |
+| `calculateSaveChancePercent` | 純粋 |  | `number` | ファイル内 | [src/game/balance.ts:65](../src/game/balance.ts#L65) |
+| `calculateScore` | 純粋 |  | `number` | 公開 | [src/game/score.ts:38](../src/game/score.ts#L38) |
+| `calculateStrengthDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:31](../src/game/combat/strength.ts#L31) |
+| `calculateStrengthHitBonus` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:27](../src/game/combat/strength.ts#L27) |
+| `calculateTextWidth` | 純粋 |  | `number` | 公開 | [src/shell/screens/textPages/pagination.ts:35](../src/shell/screens/textPages/pagination.ts#L35) |
+| `calculateThrowHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:53](../src/game/combat/hitChance.ts#L53) |
+| `calculateWeaponScore` | 純粋 |  | `number` | ファイル内 | [src/bot/equipmentPolicy.ts:37](../src/bot/equipmentPolicy.ts#L37) |
+
 ### `find` (39)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -548,49 +593,6 @@
 | `findWornAddStrengthBonuses` | 純粋 |  | `readonly number[]` | 公開 | [src/game/combat/strength.ts:81](../src/game/combat/strength.ts#L81) |
 | `findWornRings` | 純粋 |  | `readonly RingItem[]` | 公開 | [src/game/items/rings/rings.ts:22](../src/game/items/rings/rings.ts#L22) |
 
-### `calculate` (38)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `calculateArmorClass` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:91](../src/game/items/equipment/equipmentStats.ts#L91) |
-| `calculateArmorScore` | 純粋 |  | `number` | ファイル内 | [src/bot/equipmentPolicy.ts:45](../src/bot/equipmentPolicy.ts#L45) |
-| `calculateArrowTrapHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:65](../src/game/combat/hitChance.ts#L65) |
-| `calculateCategoryTotalWeight` | 純粋 |  | `number` | 公開 | [src/game/floor/spawnTable.ts:149](../src/game/floor/spawnTable.ts#L149) |
-| `calculateCellSize` | 純粋 |  | `CellSize` | ファイル内 | [src/game/floor/terrain/levelRooms.ts:49](../src/game/floor/terrain/levelRooms.ts#L49) |
-| `calculateCharacterWidth` | 純粋 |  | `number` | 公開 | [src/shell/screens/textPages/pagination.ts:32](../src/shell/screens/textPages/pagination.ts#L32) |
-| `calculateDartTrapHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:76](../src/game/combat/hitChance.ts#L76) |
-| `calculateDistanceSquared` | 純粋 |  | `number` | ファイル内 | [src/game/enemies/turn/enemyMovement.ts:30](../src/game/enemies/turn/enemyMovement.ts#L30) |
-| `calculateEnemyExperienceReward` | 純粋 |  | `number` | 公開 | [src/game/enemies/enemyStats.ts:134](../src/game/enemies/enemyStats.ts#L134) |
-| `calculateEnemyFloorRange` | 純粋 |  | `{ readonly firstFloor: number; readonly lastFloor: number \| undefined }` | 公開 | [src/game/floor/enemies.ts:70](../src/game/floor/enemies.ts#L70) |
-| `calculateEnemyHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:93](../src/game/combat/hitChance.ts#L93) |
-| `calculateEnemyLevelBonus` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:196](../src/game/balance.ts#L196) |
-| `calculateFlatWorth` | 純粋 |  | `number` | ファイル内 | [src/game/items/itemWorth.ts:108](../src/game/items/itemWorth.ts#L108) |
-| `calculateGoldAmountMax` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:259](../src/game/balance.ts#L259) |
-| `calculateHitChancePercent` | 純粋 |  | `number` | ファイル内 | [src/game/combat/hitChance.ts:26](../src/game/combat/hitChance.ts#L26) |
-| `calculateItemDrawSharePercent` | 純粋 |  | `number` | 公開 | [src/game/floor/spawnTable.ts:117](../src/game/floor/spawnTable.ts#L117) |
-| `calculateItemWorth` | 純粋 |  | `number` | 公開 | [src/game/items/itemWorth.ts:135](../src/game/items/itemWorth.ts#L135) |
-| `calculateMagicSaveChancePercent` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:72](../src/game/balance.ts#L72) |
-| `calculatePlaybackInterval` | 純粋 |  | `number` | 公開 | [src/shell/screens/replay/replayPlayback.ts:55](../src/shell/screens/replay/replayPlayback.ts#L55) |
-| `calculatePlayerArmorClass` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:95](../src/game/items/equipment/equipmentStats.ts#L95) |
-| `calculatePlayerDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:44](../src/game/items/equipment/equipmentStats.ts#L44) |
-| `calculatePlayerDamageDice` | 純粋 |  | `DamageDice` | 公開 | [src/game/items/equipment/equipmentStats.ts:30](../src/game/items/equipment/equipmentStats.ts#L30) |
-| `calculatePlayerDefense` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:107](../src/game/items/equipment/equipmentStats.ts#L107) |
-| `calculatePlayerHitBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:73](../src/game/items/equipment/equipmentStats.ts#L73) |
-| `calculatePlayerHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:41](../src/game/combat/hitChance.ts#L41) |
-| `calculatePlayerMagicSaveChancePercent` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:76](../src/game/balance.ts#L76) |
-| `calculatePlayerStrengthBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:49](../src/game/items/equipment/equipmentStats.ts#L49) |
-| `calculatePoisonSaveChancePercent` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:82](../src/game/balance.ts#L82) |
-| `calculateRestoredStrength` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:120](../src/game/combat/strength.ts#L120) |
-| `calculateRingMeleeDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:83](../src/game/items/equipment/equipmentStats.ts#L83) |
-| `calculateRowCursor` | 純粋 |  | `number` | 公開 | [src/shell/inventory/inventorySteps.ts:33](../src/shell/inventory/inventorySteps.ts#L33) |
-| `calculateSaveChancePercent` | 純粋 |  | `number` | ファイル内 | [src/game/balance.ts:65](../src/game/balance.ts#L65) |
-| `calculateScore` | 純粋 |  | `number` | 公開 | [src/game/score.ts:38](../src/game/score.ts#L38) |
-| `calculateStrengthDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:31](../src/game/combat/strength.ts#L31) |
-| `calculateStrengthHitBonus` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:27](../src/game/combat/strength.ts#L27) |
-| `calculateTextWidth` | 純粋 |  | `number` | 公開 | [src/shell/screens/textPages/pagination.ts:35](../src/shell/screens/textPages/pagination.ts#L35) |
-| `calculateThrowHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:53](../src/game/combat/hitChance.ts#L53) |
-| `calculateWeaponScore` | 純粋 |  | `number` | ファイル内 | [src/bot/equipmentPolicy.ts:37](../src/bot/equipmentPolicy.ts#L37) |
-
 ### `draw` (31)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -627,7 +629,7 @@
 | `drawWeightedKind` | 純粋 |  | `Kind` | 公開 | [src/game/items/identityRolls.ts:15](../src/game/items/identityRolls.ts#L15) |
 | `drawXerocDisguise` | 純粋 |  | `XerocDisguise` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:28](../src/game/enemies/abilities/xerocDisguise.ts#L28) |
 
-### `(コンポーネント名)` (24)
+### `(コンポーネント名)` (25)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -638,9 +640,10 @@
 | `EventLogOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/eventLogOverlay.tsx:19](../src/shell/eventLogOverlay.tsx#L19) |
 | `GameEndView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/gameEndView.tsx:102](../src/shell/screens/gameEnd/gameEndView.tsx#L102) |
 | `GameScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/GameScreen.tsx:15](../src/renderer/GameScreen.tsx#L15) |
-| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:55](../src/shell/screens/gameView.tsx#L55) |
+| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:42](../src/shell/screens/gameView.tsx#L42) |
 | `HeldItemRowList` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:51](../src/shell/inventory/inventoryOverlay.tsx#L51) |
-| `HungerStageLabel` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/statusBar.tsx:37](../src/shell/statusBar.tsx#L37) |
+| `HpGauge` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/hpGauge.tsx:30](../src/shell/hpGauge.tsx#L30) |
+| `HungerStageLabel` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/statusBar.tsx:36](../src/shell/statusBar.tsx#L36) |
 | `InputLine` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/setupScreen.tsx:30](../src/shell/screens/setupScreen.tsx#L30) |
 | `InventoryOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventory/inventoryOverlay.tsx:85](../src/shell/inventory/inventoryOverlay.tsx#L85) |
 | `MapRow` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/MapRow.tsx:28](../src/renderer/MapRow.tsx#L28) |
@@ -650,7 +653,7 @@
 | `SalesPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:95](../src/shell/screens/gameEnd/victoryPages.tsx#L95) |
 | `ScreenView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/screenView.tsx:48](../src/shell/screens/screenView.tsx#L48) |
 | `SetupScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/setupScreen.tsx:46](../src/shell/screens/setupScreen.tsx#L46) |
-| `StatusBar` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/statusBar.tsx:125](../src/shell/statusBar.tsx#L125) |
+| `StatusBar` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/statusBar.tsx:124](../src/shell/statusBar.tsx#L124) |
 | `TerminalTooSmall` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/terminalFit.tsx:49](../src/shell/screens/terminalFit.tsx#L49) |
 | `TextPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:39](../src/shell/screens/textPages/textPage.tsx#L39) |
 | `Tombstone` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:41](../src/shell/screens/gameEnd/gameEndView.tsx#L41) |
@@ -698,13 +701,13 @@
 |---|---|---|---|---|---|
 | `countExploredCells` | 純粋 |  | `number` | ファイル内 | [src/bot/memory.ts:31](../src/bot/memory.ts#L31) |
 | `countHeld` | 純粋 |  | `number` | ファイル内 | [src/game/items/identification.ts:20](../src/game/items/identification.ts#L20) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:68](../src/shell/statusBar.tsx#L68) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:74](../src/shell/statusBar.tsx#L74) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:80](../src/shell/statusBar.tsx#L80) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:86](../src/shell/statusBar.tsx#L86) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:94](../src/shell/statusBar.tsx#L94) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:101](../src/shell/statusBar.tsx#L101) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:107](../src/shell/statusBar.tsx#L107) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:67](../src/shell/statusBar.tsx#L67) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:73](../src/shell/statusBar.tsx#L73) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:79](../src/shell/statusBar.tsx#L79) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:85](../src/shell/statusBar.tsx#L85) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:93](../src/shell/statusBar.tsx#L93) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:100](../src/shell/statusBar.tsx#L100) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:106](../src/shell/statusBar.tsx#L106) |
 
 ### `pick` (9)
 

@@ -2316,7 +2316,7 @@ idea側の議論・経緯は`idea`リポジトリ`ideas/ai-program-skill-rules-s
 - Escは1段ずつ戻る: 方向・対象→動詞→一覧(カーソルの位置はそのまま)→閉じる。前は動詞の段のEscで全部閉じていたが、案内には「Escで戻る」と書いてあった。文字で選ばなくなったので、一覧では`i`でも閉じる
 - 文字の補助は併用しない(`game-notes.md`の決定どおり)。a〜zの文字は勝ったときの売値の一覧にだけ残る(本家の`total_winner()`)
 - `Action`は今までどおり持ち物のidで指すので、セーブ・リプレイの形は変わらない。カーソルの位置はシェルの表示の状態で、`GameState`に入れない
-- 作り: 段ごとの状態は判別可能union`src/shell/inventoryPhase.ts`、キー1つで次の段へ移る純粋関数`src/shell/inventorySteps.ts`(`toInventoryStep`)、Reactの状態に持つだけの`inventoryInteraction.ts`。動詞の一覧`listItemVerbs`はゲーム層の`inventoryKeymap.ts`(投げられるかの`canThrowItem`と同じ所)。文字で選ぶ`toSelectedHeldItem`と、キーで動詞を選ぶ`toItemVerbAction`の旧版は消した
+- 作り: 段ごとの状態は判別可能union`inventoryPhase.ts`、キー1つで次の段へ移る純粋関数`inventorySteps.ts`(`toInventoryStep`)、Reactの状態に持つだけの`inventoryInteraction.ts`。持ち物の欄の5ファイルは、`src/shell/`が12ファイルになったので同日`src/shell/inventory/`に分けた(本人裁可。名前は`game/items/inventory/`で裁可済みの語)。動詞の一覧`listItemVerbs`はゲーム層の`inventoryKeymap.ts`(投げられるかの`canThrowItem`と同じ所)。文字で選ぶ`toSelectedHeldItem`と、キーで動詞を選ぶ`toItemVerbAction`の旧版は消した
 - 確認: テストを足して全部通過。実際のアプリ(`ink-testing-library`)で、開く→↓とjで3行目→Enterで動詞→↓→Escで一覧(3行目のまま)→Escで閉じる→開き直すと先頭、まで画面の文字で確かめた。実機(Windows Terminal・ブラウザ版)での見え方と押し心地は未確認
 
 **マイルストーン141完了(2026-12-06)。**

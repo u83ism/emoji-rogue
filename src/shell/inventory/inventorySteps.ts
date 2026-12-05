@@ -6,9 +6,10 @@ import {
 	toDirectedAction,
 	toItemVerbAction,
 	toTargetedUseAction,
-} from "../game/inventoryKeymap.ts";
-import type { Action, Direction, HeldItem } from "../game/state.ts";
-import { at } from "../indexing.ts";
+} from "../../game/inventoryKeymap.ts";
+import type { Action, Direction, HeldItem } from "../../game/state.ts";
+import { at } from "../../indexing.ts";
+import { clampIndex } from "../screens/screenTypes.ts";
 import {
 	CLOSED_INVENTORY,
 	type DirectionPhase,
@@ -20,7 +21,6 @@ import {
 	type TargetsPhase,
 	type VerbsPhase,
 } from "./inventoryPhase.ts";
-import { clampIndex } from "./screens/screenTypes.ts";
 
 // What one keypress does to the inventory overlay (inventoryPhase.ts):
 // moves a cursor, goes one menu deeper or back, or completes an Action.

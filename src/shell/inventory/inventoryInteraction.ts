@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Action, HeldItem } from "../game/state.ts";
+import type { Action, HeldItem } from "../../game/state.ts";
 import {
 	CLOSED_INVENTORY,
 	type InventoryKeypress,

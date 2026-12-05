@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット e701e34 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット e8156ac9 時点。
 
 ## 判定の仕方
 
@@ -375,7 +375,7 @@
 | `toColorProps` | 純粋 |  | `{ color?: string; backgroundColor?: string }` | ファイル内 | [src/renderer/MapRow.tsx:13](../src/renderer/MapRow.tsx#L13) |
 | `toDirectedAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:70](../src/game/inventoryKeymap.ts#L70) |
 | `toDirection` | 純粋 |  | `Direction \| undefined` | 公開 | [src/game/keymap.ts:43](../src/game/keymap.ts#L43) |
-| `toDirectionStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventorySteps.ts:167](../src/shell/inventorySteps.ts#L167) |
+| `toDirectionStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:167](../src/shell/inventory/inventorySteps.ts#L167) |
 | `toEnemyCell` | 純粋 |  | `Cell` | 公開 | [src/game/emoji/enemyCells.ts:76](../src/game/emoji/enemyCells.ts#L76) |
 | `toEnemyName` | 純粋 |  | `EnemyName` | 公開 | [src/game/vision.ts:158](../src/game/vision.ts#L158) |
 | `toEntry` | 純粋 |  | `CatalogEntry` | ファイル内 | [src/shell/catalog/catalogEntries.ts:38](../src/shell/catalog/catalogEntries.ts#L38) |
@@ -385,13 +385,13 @@
 | `toGated` | 純粋 |  | `GatedSession \| undefined` | ファイル内 | [src/shell/useGameSession.ts:25](../src/shell/useGameSession.ts#L25) |
 | `toHeldItem` | 純粋 |  | `HeldItem` | 公開 | [src/game/items/inventory/heldItemFactory.ts:137](../src/game/items/inventory/heldItemFactory.ts#L137) |
 | `toInventoryLetter` | 純粋 |  | `string` | 公開 | [src/game/inventoryKeymap.ts:18](../src/game/inventoryKeymap.ts#L18) |
-| `toInventoryStep` | 純粋 |  | `InventoryStep` | 公開 | [src/shell/inventorySteps.ts:181](../src/shell/inventorySteps.ts#L181) |
+| `toInventoryStep` | 純粋 |  | `InventoryStep` | 公開 | [src/shell/inventory/inventorySteps.ts:181](../src/shell/inventory/inventorySteps.ts#L181) |
 | `toItemDrawShare` | 純粋 |  | `SpawnInfo` | 公開 | [src/shell/catalog/catalogData.ts:31](../src/shell/catalog/catalogData.ts#L31) |
 | `toItemEventPayload` | 純粋 |  | `{ readonly kind: ItemKind; readonly variant?: EquipmentVariant }` | 公開 | [src/game/items/equipment/equipmentKinds.ts:125](../src/game/items/equipment/equipmentKinds.ts#L125) |
 | `toItemShape` | 純粋 |  | `FloorItemView["shape"]` | 公開 | [src/game/items/itemShape.ts:31](../src/game/items/itemShape.ts#L31) |
 | `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:57](../src/game/inventoryKeymap.ts#L57) |
 | `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/titleLogo.ts:51](../src/shell/screens/titleLogo.ts#L51) |
-| `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventorySteps.ts:88](../src/shell/inventorySteps.ts#L88) |
+| `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:88](../src/shell/inventory/inventorySteps.ts#L88) |
 | `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | ファイル内 | [src/shell/screens/gameView.tsx:22](../src/shell/screens/gameView.tsx#L22) |
 | `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
 | `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:26](../src/shell/screens/textPages/textPageSteps.ts#L26) |
@@ -406,11 +406,11 @@
 | `toSetupStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/setupSteps.ts:101](../src/shell/screens/setupSteps.ts#L101) |
 | `toState` | 純粋 |  | `-` | メソッド | [src/rng.ts:82](../src/rng.ts#L82) |
 | `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:79](../src/game/inventoryKeymap.ts#L79) |
-| `toTargetsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventorySteps.ts:141](../src/shell/inventorySteps.ts#L141) |
+| `toTargetsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:141](../src/shell/inventory/inventorySteps.ts#L141) |
 | `toTextPageStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/textPages/textPageSteps.ts:86](../src/shell/screens/textPages/textPageSteps.ts#L86) |
 | `toTitleStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/titleSteps.ts:39](../src/shell/screens/titleSteps.ts#L39) |
-| `toVerbsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventorySteps.ts:116](../src/shell/inventorySteps.ts#L116) |
-| `toVerbStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventorySteps.ts:65](../src/shell/inventorySteps.ts#L65) |
+| `toVerbsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:116](../src/shell/inventory/inventorySteps.ts#L116) |
+| `toVerbStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:65](../src/shell/inventory/inventorySteps.ts#L65) |
 
 ### `build` (41)
 
@@ -475,17 +475,17 @@
 | `formatEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/eventMessages.ts:23](../src/shell/i18n/ja/eventMessages.ts#L23) |
 | `formatFloorRange` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:65](../src/shell/catalog/catalog.ts#L65) |
 | `formatGlyphForTerminal` | 純粋 |  | `string` | 公開 | [src/renderer/terminalProfile.ts:45](../src/renderer/terminalProfile.ts#L45) |
-| `formatHeldItemLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventoryLabels.ts:34](../src/shell/inventoryLabels.ts#L34) |
+| `formatHeldItemLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:34](../src/shell/inventory/inventoryLabels.ts#L34) |
 | `formatInline` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:18](../src/shell/catalog/catalogHtml.ts#L18) |
-| `formatInventoryTitle` | 純粋 |  | `string` | 公開 | [src/shell/inventoryLabels.ts:16](../src/shell/inventoryLabels.ts#L16) |
+| `formatInventoryTitle` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:16](../src/shell/inventory/inventoryLabels.ts#L16) |
 | `formatItemDisplayName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/gameNames.ts:176](../src/shell/i18n/ja/gameNames.ts#L176) |
-| `formatItemLabel` | 純粋 |  | `string` | ファイル内 | [src/shell/inventoryOverlay.tsx:38](../src/shell/inventoryOverlay.tsx#L38) |
+| `formatItemLabel` | 純粋 |  | `string` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:38](../src/shell/inventory/inventoryOverlay.tsx#L38) |
 | `formatItemUseEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/itemEventMessages.ts:93](../src/shell/i18n/ja/itemEventMessages.ts#L93) |
-| `formatItemVerbLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventoryLabels.ts:86](../src/shell/inventoryLabels.ts#L86) |
+| `formatItemVerbLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:86](../src/shell/inventory/inventoryLabels.ts#L86) |
 | `formatKnownItemName` | 純粋 |  | `string` | 内側(formatItemUseEvent) | [src/shell/i18n/ja/itemEventMessages.ts:99](../src/shell/i18n/ja/itemEventMessages.ts#L99) |
 | `formatNavigation` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:63](../src/shell/catalog/catalogHtml.ts#L63) |
 | `formatPageLabel` | 純粋 |  | `string \| undefined` | ファイル内 | [src/shell/screens/textPages/textPageView.tsx:29](../src/shell/screens/textPages/textPageView.tsx#L29) |
-| `formatPlayerStrength` | 純粋 |  | `string` | 公開 | [src/shell/inventoryLabels.ts:24](../src/shell/inventoryLabels.ts#L24) |
+| `formatPlayerStrength` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:24](../src/shell/inventory/inventoryLabels.ts#L24) |
 | `formatRankingHeader` | 純粋 |  | `string` | 公開 | [src/shell/ranking/rankingText.ts:61](../src/shell/ranking/rankingText.ts#L61) |
 | `formatRankingLine` | 純粋 |  | `string` | 公開 | [src/shell/ranking/rankingText.ts:70](../src/shell/ranking/rankingText.ts#L70) |
 | `formatReplayNotice` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/systemMessages.ts:30](../src/shell/i18n/ja/systemMessages.ts#L30) |
@@ -495,7 +495,7 @@
 | `formatScoreSummary` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/messages.ts:6](../src/shell/i18n/ja/messages.ts#L6) |
 | `formatSectionLine` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/textPages/textPage.tsx:80](../src/shell/screens/textPages/textPage.tsx#L80) |
 | `formatSeedNotice` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/systemMessages.ts:41](../src/shell/i18n/ja/systemMessages.ts#L41) |
-| `formatSignedBonus` | 純粋 |  | `string` | 公開 | [src/shell/inventoryLabels.ts:20](../src/shell/inventoryLabels.ts#L20) |
+| `formatSignedBonus` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryLabels.ts:20](../src/shell/inventory/inventoryLabels.ts#L20) |
 | `formatSpawn` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:46](../src/shell/catalog/catalog.ts#L46) |
 | `formatSpawnShare` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/equipmentSection.ts:22](../src/shell/catalog/equipmentSection.ts#L22) |
 | `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/ja/systemMessages.ts:70](../src/shell/i18n/ja/systemMessages.ts#L70) |
@@ -582,7 +582,7 @@
 | `calculatePoisonSaveChancePercent` | 純粋 |  | `number` | 公開 | [src/game/balance.ts:82](../src/game/balance.ts#L82) |
 | `calculateRestoredStrength` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:120](../src/game/combat/strength.ts#L120) |
 | `calculateRingMeleeDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/items/equipment/equipmentStats.ts:83](../src/game/items/equipment/equipmentStats.ts#L83) |
-| `calculateRowCursor` | 純粋 |  | `number` | 公開 | [src/shell/inventorySteps.ts:33](../src/shell/inventorySteps.ts#L33) |
+| `calculateRowCursor` | 純粋 |  | `number` | 公開 | [src/shell/inventory/inventorySteps.ts:33](../src/shell/inventory/inventorySteps.ts#L33) |
 | `calculateSaveChancePercent` | 純粋 |  | `number` | ファイル内 | [src/game/balance.ts:65](../src/game/balance.ts#L65) |
 | `calculateScore` | 純粋 |  | `number` | 公開 | [src/game/score.ts:38](../src/game/score.ts#L38) |
 | `calculateStrengthDamageBonus` | 純粋 |  | `number` | 公開 | [src/game/combat/strength.ts:31](../src/game/combat/strength.ts#L31) |
@@ -634,14 +634,14 @@
 | `App` | フック | useApp, useState, useGameSession, useInventoryInteraction, useRanking, useReplayPlayback, useTerminalSize, useInput, useEffect | `-` | 公開 | [src/shell/screens/app.tsx:34](../src/shell/screens/app.tsx#L34) |
 | `TitleScreen` | フック | useFrameCount, useSkippedOnInput | `-` | 公開 | [src/shell/screens/titleScreen.tsx:82](../src/shell/screens/titleScreen.tsx#L82) |
 | `CatalogCover` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:86](../src/shell/screens/textPages/textPage.tsx#L86) |
-| `CursorRow` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventoryOverlay.tsx:25](../src/shell/inventoryOverlay.tsx#L25) |
+| `CursorRow` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:25](../src/shell/inventory/inventoryOverlay.tsx#L25) |
 | `GameEndView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/gameEndView.tsx:102](../src/shell/screens/gameEnd/gameEndView.tsx#L102) |
 | `GameScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/GameScreen.tsx:15](../src/renderer/GameScreen.tsx#L15) |
 | `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:55](../src/shell/screens/gameView.tsx#L55) |
-| `HeldItemRowList` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventoryOverlay.tsx:51](../src/shell/inventoryOverlay.tsx#L51) |
+| `HeldItemRowList` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:51](../src/shell/inventory/inventoryOverlay.tsx#L51) |
 | `HungerStageLabel` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/statusBar.tsx:37](../src/shell/statusBar.tsx#L37) |
 | `InputLine` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/setupScreen.tsx:30](../src/shell/screens/setupScreen.tsx#L30) |
-| `InventoryOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventoryOverlay.tsx:85](../src/shell/inventoryOverlay.tsx#L85) |
+| `InventoryOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventory/inventoryOverlay.tsx:85](../src/shell/inventory/inventoryOverlay.tsx#L85) |
 | `MapRow` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/MapRow.tsx:28](../src/renderer/MapRow.tsx#L28) |
 | `QuitNotice` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:72](../src/shell/screens/gameEnd/gameEndView.tsx#L72) |
 | `RankingScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/ranking/rankingScreen.tsx:22](../src/shell/ranking/rankingScreen.tsx#L22) |
@@ -773,7 +773,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventoryInteraction.ts:32](../src/shell/inventoryInteraction.ts#L32) |
+| `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventory/inventoryInteraction.ts:32](../src/shell/inventory/inventoryInteraction.ts#L32) |
 | `useRanking` | フック | useState | `RankingHold` | 公開 | [src/shell/ranking/useRanking.ts:28](../src/shell/ranking/useRanking.ts#L28) |
 | `useSkippedOnInput` | フック | useState, useEffect | `boolean` | ファイル内 | [src/shell/screens/titleScreen.tsx:60](../src/shell/screens/titleScreen.tsx#L60) |
 | `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:36](../src/shell/screens/terminalFit.tsx#L36) |
@@ -1020,7 +1020,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `closedWith` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventorySteps.ts:59](../src/shell/inventorySteps.ts#L59) |
+| `closedWith` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:59](../src/shell/inventory/inventorySteps.ts#L59) |
 
 ### `compute` (1)
 
@@ -1092,7 +1092,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `handleInput` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventoryInteraction.ts:38](../src/shell/inventoryInteraction.ts#L38) |
+| `handleInput` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventory/inventoryInteraction.ts:38](../src/shell/inventory/inventoryInteraction.ts#L38) |
 
 ### `insert` (1)
 
@@ -1164,7 +1164,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `open` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventoryInteraction.ts:37](../src/shell/inventoryInteraction.ts#L37) |
+| `open` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventory/inventoryInteraction.ts:37](../src/shell/inventory/inventoryInteraction.ts#L37) |
 
 ### `optional` (1)
 

@@ -11,7 +11,7 @@ import {
 import { calculatePlayerDefense } from "../game/items/equipment/equipmentStats.ts";
 import type { GameState } from "../game/state.ts";
 import type { HungerStage } from "../game/turnEnd/hunger.ts";
-import { formatPlayerStrength } from "./inventoryLabels.ts";
+import { formatPlayerStrength } from "./inventory/inventoryLabels.ts";
 
 const LOW_HP_THRESHOLD = 3;
 

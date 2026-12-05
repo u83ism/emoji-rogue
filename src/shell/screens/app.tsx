@@ -2,7 +2,7 @@ import { useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
 import { SAVE_DISCARDED_NOTICE } from "../i18n/ja/systemMessages.ts";
-import { useInventoryInteraction } from "../inventoryInteraction.ts";
+import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import { createNewSession, type Session } from "../session.ts";
 import { useGameSession } from "../useGameSession.ts";
@@ -53,7 +53,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	);
 	const [showFullWidthWarning, setShowFullWidthWarning] = useState(false);
 	/* The inventory overlay's open/selected-row/pending-target state machine —
-	 * display state, not part of the run (see inventoryInteraction.ts). */
+	 * display state, not part of the run (see inventory/inventoryInteraction.ts). */
 	const inventory = useInventoryInteraction();
 	const rankingHold = useRanking(platform);
 	const replayHold = useReplayPlayback(platform, screen.kind === "replay");

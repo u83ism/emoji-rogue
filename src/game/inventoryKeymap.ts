@@ -8,7 +8,7 @@ import type { Action, Direction, HeldItem } from "./state.ts";
 /**
  * Pack letters, in slot order: all of a-z, one per INVENTORY_CAPACITY slot
  * — original Rogue's MAXPACK = 26 pairing. The inventory overlay picks rows
- * with a cursor since 2026-12-06 (shell/inventorySteps.ts); the letters
+ * with a cursor since 2026-12-06 (shell/inventory/inventorySteps.ts); the letters
  * live on in the victory screen's sale list, as in original Rogue's
  * total_winner().
  */

@@ -7,8 +7,8 @@ import type { GameState } from "../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
 import { formatEvent } from "../i18n/ja/eventMessages.ts";
 import { formatScoreSummary } from "../i18n/ja/messages.ts";
-import { InventoryOverlay } from "../inventoryOverlay.tsx";
-import type { InventoryPhase } from "../inventoryPhase.ts";
+import { InventoryOverlay } from "../inventory/inventoryOverlay.tsx";
+import type { InventoryPhase } from "../inventory/inventoryPhase.ts";
 import { StatusBar } from "../statusBar.tsx";
 
 // The in-run screen: status bar, map (or the inventory overlay in its

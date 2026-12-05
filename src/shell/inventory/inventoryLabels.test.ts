@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { HeldItem } from "../game/state.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { HeldItem } from "../../game/state.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,

@@ -1,4 +1,4 @@
-import type { Action, Direction, HeldItem } from "../game/state.ts";
+import type { Action, Direction, HeldItem } from "../../game/state.ts";
 
 // The inventory overlay's phases: which cursor menu is on screen and where
 // its cursor is. Shell display state only — never part of GameState, never

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Direction, HeldItem } from "../game/state.ts";
+import type { Direction, HeldItem } from "../../game/state.ts";
 import {
 	CLOSED_INVENTORY,
 	type InventoryKeypress,

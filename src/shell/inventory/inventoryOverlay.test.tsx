@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { INVENTORY_CAPACITY } from "../game/balance.ts";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { HeldItem } from "../game/state.ts";
+import { INVENTORY_CAPACITY } from "../../game/balance.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { HeldItem } from "../../game/state.ts";
 import { InventoryOverlay } from "./inventoryOverlay.tsx";
 import type { InventoryPhase, VerbsPhase } from "./inventoryPhase.ts";
 

@@ -16,6 +16,7 @@ const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
 			saves.push(run);
 		},
 		deleteSave: () => {},
+		loadReplay: () => undefined,
 		saveReplay: () => {},
 		leaveTo,
 		readLicenseText: () => "Copyright (c) 2026",
@@ -91,6 +92,31 @@ describe("App", () => {
 		await press(view.stdin, "この冒険のシード: 1764729600000\r\n");
 		expect(view.lastFrame()).toContain("冒険の準備");
 		expect(view.lastFrame()).toContain("シード: 1764729600000");
+		view.unmount();
+	});
+
+	it("plays the last replay from the title's リプレイ, and Esc leaves it", async () => {
+		const platform: Platform = {
+			...buildPlatform("title").platform,
+			seed: undefined,
+			loadReplay: () => ({
+				width: 80,
+				height: 24,
+				seed: 42,
+				actions: [{ type: "wait" }, { type: "search" }],
+			}),
+		};
+		const view = render(<App platform={platform} />);
+		expect(view.lastFrame()).toContain("リプレイ");
+		for (let i = 0; i < 4; i++) {
+			await press(view.stdin, "[B");
+		}
+		await press(view.stdin, ENTER);
+		await vi.waitFor(() =>
+			expect(view.lastFrame()).toContain("リプレイの終わりです(2手)"),
+		);
+		await press(view.stdin, "");
+		await vi.waitFor(() => expect(view.lastFrame()).toContain("はじめから"));
 		view.unmount();
 	});
 

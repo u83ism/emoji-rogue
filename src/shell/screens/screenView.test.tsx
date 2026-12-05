@@ -19,6 +19,11 @@ const renderScreen = (screen: Screen): string =>
 			session={session}
 			inventory={closedInventory}
 			hasSave={false}
+			replay={{
+				hasReplay: false,
+				playback: undefined,
+				saveReplay: () => {},
+			}}
 			titleNotice={undefined}
 			showFullWidthWarning={false}
 			ranking={[

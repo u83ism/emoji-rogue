@@ -16,7 +16,7 @@ const buildKey = (overrides: Partial<ScreenKey> = {}): ScreenKey => ({
 
 describe("listTitleMenu", () => {
 	it("offers つづきから only while a save exists", () => {
-		expect(listTitleMenu(false)).toEqual([
+		expect(listTitleMenu(false, false)).toEqual([
 			"new",
 			"manual",
 			"catalog",
@@ -24,7 +24,7 @@ describe("listTitleMenu", () => {
 			"license",
 			"exit",
 		]);
-		expect(listTitleMenu(true)).toEqual([
+		expect(listTitleMenu(true, false)).toEqual([
 			"new",
 			"continue",
 			"manual",
@@ -34,23 +34,41 @@ describe("listTitleMenu", () => {
 			"exit",
 		]);
 	});
+
+	it("offers リプレイ only while a replay exists, after the ranking", () => {
+		expect(listTitleMenu(false, true)).toEqual([
+			"new",
+			"manual",
+			"catalog",
+			"ranking",
+			"replay",
+			"license",
+			"exit",
+		]);
+	});
 });
 
 describe("toTitleStep", () => {
 	it("moves the cursor with ↑↓ and j/k, stopping at the ends", () => {
 		expect(
-			toTitleStep(0, "", buildKey({ downArrow: true }), false, undefined)
+			toTitleStep(0, "", buildKey({ downArrow: true }), false, false, undefined)
 				.screen,
 		).toEqual({ kind: "title", cursor: 1 });
-		expect(toTitleStep(1, "k", buildKey(), false, undefined).screen).toEqual({
+		expect(
+			toTitleStep(1, "k", buildKey(), false, false, undefined).screen,
+		).toEqual({
 			kind: "title",
 			cursor: 0,
 		});
-		expect(toTitleStep(0, "k", buildKey(), false, undefined).screen).toEqual({
+		expect(
+			toTitleStep(0, "k", buildKey(), false, false, undefined).screen,
+		).toEqual({
 			kind: "title",
 			cursor: 0,
 		});
-		expect(toTitleStep(5, "j", buildKey(), false, undefined).screen).toEqual({
+		expect(
+			toTitleStep(5, "j", buildKey(), false, false, undefined).screen,
+		).toEqual({
 			kind: "title",
 			cursor: 5,
 		});
@@ -58,37 +76,40 @@ describe("toTitleStep", () => {
 
 	it("opens what Enter selects", () => {
 		const enter = buildKey({ return: true });
-		expect(toTitleStep(0, "", enter, false, "ゆうやみ").screen).toEqual({
+		expect(toTitleStep(0, "", enter, false, false, "ゆうやみ").screen).toEqual({
 			kind: "setup",
 			nameText: "ゆうやみ",
 			seedText: "",
 			field: "name",
 			showsSeedError: false,
 		});
-		expect(toTitleStep(1, "", enter, true, undefined)).toEqual({
+		expect(toTitleStep(1, "", enter, true, false, undefined)).toEqual({
 			screen: { kind: "playing" },
 			effect: { type: "resume-run" },
 		});
-		expect(toTitleStep(1, "", enter, false, undefined).screen).toEqual({
+		expect(toTitleStep(1, "", enter, false, false, undefined).screen).toEqual({
 			kind: "manual",
 			page: 0,
 			returnTo: "title",
 		});
-		expect(toTitleStep(2, "", enter, false, undefined).screen).toEqual({
+		expect(toTitleStep(2, "", enter, false, false, undefined).screen).toEqual({
 			kind: "catalog-cover",
 			cursor: 0,
 			returnTo: "title",
 		});
-		expect(toTitleStep(3, "", enter, false, undefined).screen).toEqual({
+		expect(toTitleStep(3, "", enter, false, false, undefined).screen).toEqual({
 			kind: "ranking",
 			afterRun: false,
 		});
-		expect(toTitleStep(4, "", enter, false, undefined).screen).toEqual({
+		expect(toTitleStep(4, "", enter, false, false, undefined).screen).toEqual({
 			kind: "license",
 			page: 0,
 		});
-		expect(toTitleStep(5, "", enter, false, undefined).effect).toEqual({
+		expect(toTitleStep(5, "", enter, false, false, undefined).effect).toEqual({
 			type: "exit-app",
+		});
+		expect(toTitleStep(4, "", enter, false, true, undefined)).toEqual({
+			screen: { kind: "replay" },
 		});
 	});
 });

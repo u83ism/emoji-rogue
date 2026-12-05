@@ -42,7 +42,9 @@ export type Screen =
 	/** The finished run's ending — the tombstone, the quit notice, or a win's two pages (gameEnd/). */
 	| { readonly kind: "game-end"; readonly page: number }
 	/** The top ten — `afterRun` marks the run that just ended (opened from the title, nothing is marked). */
-	| { readonly kind: "ranking"; readonly afterRun: boolean };
+	| { readonly kind: "ranking"; readonly afterRun: boolean }
+	/** Watching the last replay (replayPlayback.ts holds where it is). */
+	| { readonly kind: "replay" };
 
 export type ScreenEffect =
 	| {
@@ -76,6 +78,7 @@ export interface ScreenKey {
 
 export interface ScreenContext {
 	readonly hasSave: boolean;
+	readonly hasReplay: boolean;
 	/** The name typed last time, offered again on 冒険の準備. */
 	readonly lastPlayerName: string | undefined;
 	readonly manualPageCount: number;

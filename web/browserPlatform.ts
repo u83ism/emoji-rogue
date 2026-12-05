@@ -1,5 +1,8 @@
 import licenseText from "../license.txt?raw";
-import { buildReplayFileContent } from "../src/game/format/replayFormat.ts";
+import {
+	buildReplayFileContent,
+	parseReplayFileContent,
+} from "../src/game/format/replayFormat.ts";
 import {
 	buildSaveFileContent,
 	parseSaveFileContent,
@@ -56,6 +59,12 @@ export const createBrowserPlatform = (): Platform => ({
 	saveGame: (run) =>
 		window.localStorage.setItem(SAVE_STORAGE_KEY, buildSaveFileContent(run)),
 	deleteSave: () => window.localStorage.removeItem(SAVE_STORAGE_KEY),
+	loadReplay: () => {
+		const content = window.localStorage.getItem(REPLAY_STORAGE_KEY);
+		const parsed =
+			content === null ? undefined : parseReplayFileContent(content);
+		return parsed?.ok ? parsed.value : undefined;
+	},
 	saveReplay: (replay) =>
 		window.localStorage.setItem(
 			REPLAY_STORAGE_KEY,

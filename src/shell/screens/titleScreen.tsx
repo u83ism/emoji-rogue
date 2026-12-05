@@ -20,6 +20,7 @@ const TITLE_MENU_LABELS: Readonly<Record<TitleMenuItem, string>> = {
 	manual: "操作方法",
 	catalog: "図鑑",
 	ranking: "ランキング",
+	replay: "リプレイ",
 	license: "ライセンス",
 	exit: "やめる",
 };
@@ -36,6 +37,7 @@ export interface TitleScreenProps {
 	readonly width: number;
 	readonly cursor: number;
 	readonly hasSave: boolean;
+	readonly hasReplay: boolean;
 	/** A system notice under the menu (e.g. an unreadable save), if any. */
 	readonly notice: string | undefined;
 	readonly terminalProfile: TerminalProfile;
@@ -80,6 +82,7 @@ const centerPadding = (width: number, contentWidth: number): number =>
 export const TitleScreen = ({
 	cursor,
 	hasSave,
+	hasReplay,
 	notice,
 	width,
 	terminalProfile,
@@ -111,7 +114,7 @@ export const TitleScreen = ({
 				borderColor={BORDER_COLOR}
 				paddingLeft={3}
 			>
-				{listTitleMenu(hasSave).map((item, index) =>
+				{listTitleMenu(hasSave, hasReplay).map((item, index) =>
 					index === cursor ? (
 						<Text key={item} bold color={toPulseColor(frameCount)}>
 							{`» ${TITLE_MENU_LABELS[item]} «`}

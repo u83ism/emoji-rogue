@@ -11,6 +11,7 @@ import {
 import { SAVE_DISCARDED_NOTICE } from "../systemMessages.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import type { Platform } from "./platform.ts";
+import { useReplayPlayback } from "./replay/useReplayPlayback.ts";
 import { toScreenStep } from "./screen.ts";
 import {
 	PLAYING_SCREEN,
@@ -57,6 +58,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	 * display state, not part of the run (see inventoryInteraction.ts). */
 	const inventory = useInventoryInteraction();
 	const rankingHold = useRanking(platform);
+	const replayHold = useReplayPlayback(platform, screen.kind === "replay");
 	const terminalSize = useTerminalSize();
 	const fits = isTerminalLargeEnough(terminalSize);
 
@@ -119,6 +121,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		}
 		const step = toScreenStep(screen, input, key, {
 			hasSave: savedRun !== undefined,
+			hasReplay: replayHold.hasReplay,
 			lastPlayerName,
 			manualPageCount: pages.manual.length,
 			catalogPageCount: pages.catalog.length,
@@ -161,7 +164,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			return;
 		}
 		if (session.replay !== undefined) {
-			platform.saveReplay(session.replay);
+			replayHold.saveReplay(session.replay);
 		}
 		rankingHold.saveRunToRanking(session.state);
 		/* a quit has already moved on to the ranking (screen.ts) */
@@ -179,6 +182,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			session={session}
 			inventory={inventory}
 			hasSave={savedRun !== undefined}
+			replay={replayHold}
 			titleNotice={
 				boot.kind === "corrupted" ? SAVE_DISCARDED_NOTICE : undefined
 			}

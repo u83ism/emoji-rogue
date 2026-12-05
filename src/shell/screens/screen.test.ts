@@ -16,6 +16,7 @@ const buildKey = (overrides: Partial<ScreenKey> = {}): ScreenKey => ({
 
 const context: ScreenContext = {
 	hasSave: false,
+	hasReplay: false,
 	lastPlayerName: undefined,
 	manualPageCount: 2,
 	catalogPageCount: 6,
@@ -23,6 +24,25 @@ const context: ScreenContext = {
 	gameEndPageCount: 2,
 	catalogSectionStarts: [0, 2, 5],
 };
+
+describe("toScreenStep while watching a replay", () => {
+	const replay = { kind: "replay" } as const;
+
+	it("goes back to the title on Esc or q", () => {
+		expect(
+			toScreenStep(replay, "", buildKey({ escape: true }), context),
+		).toEqual({ screen: { kind: "title", cursor: 0 } });
+		expect(toScreenStep(replay, "q", buildKey(), context)).toEqual({
+			screen: { kind: "title", cursor: 0 },
+		});
+	});
+
+	it("keeps any other key from reaching the game", () => {
+		expect(toScreenStep(replay, " ", buildKey(), context)).toEqual({
+			screen: replay,
+		});
+	});
+});
 
 describe("toScreenStep while playing", () => {
 	const playing = { kind: "playing" } as const;

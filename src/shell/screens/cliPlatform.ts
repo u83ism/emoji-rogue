@@ -7,7 +7,7 @@ import {
 	savePlayerName,
 	saveRanking,
 } from "../ranking/rankingFile.ts";
-import { saveReplay } from "../replayFile.ts";
+import { loadReplay, saveReplay } from "../replayFile.ts";
 import {
 	deleteSavedGame,
 	loadSavedGameState,
@@ -35,6 +35,7 @@ export const buildCliPlatform = (
 	loadSave: () => loadSavedGameState(),
 	saveGame: (run) => saveGameState(run),
 	deleteSave: () => deleteSavedGame(),
+	loadReplay: () => loadReplay(),
 	saveReplay: (replay) => saveReplay(replay),
 	leaveTo: "exit",
 	readLicenseText: () => readFileSync(licenseUrl, "utf8"),

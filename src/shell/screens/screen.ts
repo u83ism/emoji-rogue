@@ -96,6 +96,7 @@ export const toScreenStep = (
 				input,
 				key,
 				context.hasSave,
+				context.hasReplay,
 				context.lastPlayerName,
 			);
 		case "setup":
@@ -178,5 +179,10 @@ export const toScreenStep = (
 			return toGameEndStep(screen.page, context.gameEndPageCount);
 		case "ranking":
 			return { screen: TITLE_SCREEN };
+		case "replay":
+			/* any other key is the playback's (useReplayPlayback.ts), never the game's */
+			return key.escape || input === "q"
+				? { screen: TITLE_SCREEN }
+				: { screen };
 	}
 };

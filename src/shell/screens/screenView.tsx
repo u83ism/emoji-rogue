@@ -15,6 +15,8 @@ import {
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";
+import { ReplayView } from "./replay/replayView.tsx";
+import type { ReplayHold } from "./replay/useReplayPlayback.ts";
 import type { Screen } from "./screenTypes.ts";
 import { SetupScreen } from "./setupScreen.tsx";
 import type { TextPages } from "./textPages/textPages.ts";
@@ -35,6 +37,8 @@ export interface ScreenViewProps {
 	readonly session: Session | undefined;
 	readonly inventory: InventoryView;
 	readonly hasSave: boolean;
+	/** The last replay, and the playback of it on the リプレイ screen. */
+	readonly replay: ReplayHold;
 	readonly titleNotice: string | undefined;
 	readonly showFullWidthWarning: boolean;
 	readonly pages: TextPages;
@@ -75,6 +79,7 @@ export const ScreenView = ({
 	session,
 	inventory,
 	hasSave,
+	replay,
 	titleNotice,
 	showFullWidthWarning,
 	pages,
@@ -116,6 +121,7 @@ export const ScreenView = ({
 					terminalProfile={terminalProfile}
 					cursor={screen.cursor}
 					hasSave={hasSave}
+					hasReplay={replay.hasReplay}
 					notice={titleNotice}
 				/>
 			);
@@ -166,5 +172,14 @@ export const ScreenView = ({
 		case "confirming-quit":
 		case "run-ended":
 			return renderRun(undefined);
+		case "replay":
+			return (
+				<ReplayView
+					playback={replay.playback}
+					mapWidth={MAP_WIDTH}
+					mapHeight={MAP_HEIGHT}
+					terminalProfile={terminalProfile}
+				/>
+			);
 	}
 };

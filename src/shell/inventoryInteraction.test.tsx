@@ -5,19 +5,23 @@ import {
 	type InventoryInteraction,
 	useInventoryInteraction,
 } from "./inventoryInteraction.ts";
+import type { InventoryKeypress } from "./inventoryPhase.ts";
 
 const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
-const arrows: HeldItem = {
-	itemId: 2,
-	kind: "weapon",
-	weaponKind: "arrow",
-	cursed: false,
-	hitBonus: 0,
-	damageBonus: 0,
-	quantity: 20,
-	equipped: false,
+const inventory = [potion];
+
+const ENTER: InventoryKeypress = {
+	input: "\r",
+	isReturn: true,
+	isEscape: false,
+	direction: undefined,
 };
-const inventory = [potion, arrows];
+const SOUTH: InventoryKeypress = {
+	input: "j",
+	isReturn: false,
+	isEscape: false,
+	direction: "south",
+};
 
 /** Mounts the hook in a throwaway component and hands back its latest value. */
 const mountHook = () => {
@@ -41,58 +45,31 @@ const settle = (): Promise<void> =>
 	new Promise((resolve) => setTimeout(resolve, 20));
 
 describe("useInventoryInteraction", () => {
-	it("opens and closes", async () => {
+	it("opens on the first row", async () => {
 		const hook = mountHook();
 		expect(hook.current().isOpen).toBe(false);
 		hook.current().open();
 		await settle();
 		expect(hook.current().isOpen).toBe(true);
-		hook.current().close();
-		await settle();
-		expect(hook.current().isOpen).toBe(false);
+		expect(hook.current().phase).toEqual({ kind: "list", cursor: 0 });
 		hook.unmount();
 	});
 
-	it("selects a row by its letter, then drops it with d", async () => {
+	it("keeps each keypress's phase and hands back the action that closes it", async () => {
 		const hook = mountHook();
 		hook.current().open();
-		expect(hook.current().handleInput("a", false, inventory, undefined)).toBe(
-			undefined,
-		);
 		await settle();
-		expect(hook.current().selectedItem).toBe(potion);
-		expect(
-			hook.current().handleInput("d", false, inventory, undefined),
-		).toEqual({ type: "drop-item", payload: { itemId: 1 } });
+		expect(hook.current().handleInput(ENTER, inventory)).toBeUndefined();
 		await settle();
-		expect(hook.current().isOpen).toBe(false);
-		hook.unmount();
-	});
-
-	it("asks a direction before throwing a weapon", async () => {
-		const hook = mountHook();
-		hook.current().open();
-		hook.current().handleInput("b", false, inventory, undefined);
+		expect(hook.current().phase.kind).toBe("verbs");
+		hook.current().handleInput(SOUTH, inventory);
 		await settle();
-		hook.current().handleInput("t", false, inventory, undefined);
-		await settle();
-		expect(hook.current().pendingDirectionFor).toBe(arrows);
-		expect(hook.current().handleInput("", false, inventory, "east")).toEqual({
-			type: "throw-item",
-			payload: { itemId: 2, direction: "east" },
+		expect(hook.current().handleInput(ENTER, inventory)).toEqual({
+			type: "drop-item",
+			payload: { itemId: 1 },
 		});
-		hook.unmount();
-	});
-
-	it("closes on Escape from a selection", async () => {
-		const hook = mountHook();
-		hook.current().open();
-		hook.current().handleInput("a", false, inventory, undefined);
-		await settle();
-		hook.current().handleInput("", true, inventory, undefined);
 		await settle();
 		expect(hook.current().isOpen).toBe(false);
-		expect(hook.current().selectedItem).toBeUndefined();
 		hook.unmount();
 	});
 });

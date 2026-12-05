@@ -11,12 +11,7 @@ import {
 // line under the map saying where the replay is and which keys work.
 
 /** Watching a replay draws no inventory: only the actions were recorded. */
-const CLOSED_INVENTORY: InventoryView = {
-	isOpen: false,
-	selectedItem: undefined,
-	pendingTargetFor: undefined,
-	pendingDirectionFor: undefined,
-};
+const CLOSED_INVENTORY: InventoryView = { phase: { kind: "closed" } };
 
 const toReplayNotice = (playback: ReplayPlayback): GameNotice => ({
 	text: formatReplayNotice(

@@ -5,12 +5,7 @@ import type { Screen } from "./screenTypes.ts";
 import { ScreenView } from "./screenView.tsx";
 
 const session = { state: buildArenaGameState(9, 3, 1), replay: undefined };
-const closedInventory = {
-	isOpen: false,
-	selectedItem: undefined,
-	pendingTargetFor: undefined,
-	pendingDirectionFor: undefined,
-};
+const closedInventory = { phase: { kind: "closed" } } as const;
 
 const renderScreen = (screen: Screen, restInterrupted = false): string =>
 	render(

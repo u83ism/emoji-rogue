@@ -42,21 +42,25 @@ export const formatSeedNotice = (seed: number): string =>
 	`この冒険のシード: ${seed}`;
 
 /** Title line atop the inventory overlay while it's open. */
-export const INVENTORY_TITLE = "持ち物(Escで閉じる)";
+export const INVENTORY_TITLE = "持ち物(Enterで選ぶ・Escで閉じる)";
 
 /** Shown inside the inventory overlay when nothing is held. */
 export const INVENTORY_EMPTY_MESSAGE = "何も持っていません";
 
 /** Shown after choosing to throw a weapon, until a direction is pressed. */
 export const THROW_DIRECTION_PROMPT =
-	"どの方向に投げますか(矢印キー・hjkl・テンキー、斜めはyubnか7913。Escでやめる)";
+	"どの方向に投げますか(矢印キー・hjkl・テンキー、斜めはyubnか7913。Escで戻る)";
 
 /** Shown after choosing to zap a wand, until a direction is pressed. */
 export const ZAP_DIRECTION_PROMPT =
-	"どの方向に振りますか(矢印キー・hjkl・テンキー、斜めはyubnか7913。Escでやめる)";
+	"どの方向に振りますか(矢印キー・hjkl・テンキー、斜めはyubnか7913。Escで戻る)";
 
 /** Shown while picking which held item a targeted scroll (the identify scroll) applies to. */
-export const ITEM_TARGET_PROMPT = "対象を選んでください(Escで閉じる)";
+export const ITEM_TARGET_PROMPT =
+	"対象を選んでください(Enterで決める・Escで戻る)";
+
+/** Under the verb menu shown after choosing an item. */
+export const ITEM_VERB_HINT = "Enterで決める・Escで戻る";
 
 /**
  * Shown while the player stands on the staircase, which only `>` (down) or

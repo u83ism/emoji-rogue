@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import { buildFrameGrid } from "../../game/emoji/frame.ts";
 import type { GameEvent } from "../../game/events.ts";
 import { calculateScore } from "../../game/score.ts";
-import type { GameState, HeldItem } from "../../game/state.ts";
+import type { GameState } from "../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
 import { formatEvent } from "../i18n/ja/eventMessages.ts";
 import { formatScoreSummary } from "../i18n/ja/messages.ts";
 import { InventoryOverlay } from "../inventoryOverlay.tsx";
+import type { InventoryPhase } from "../inventoryPhase.ts";
 import { StatusBar } from "../statusBar.tsx";
 
 // The in-run screen: status bar, map (or the inventory overlay in its
@@ -37,10 +38,7 @@ export interface GameNotice {
 }
 
 export interface InventoryView {
-	readonly isOpen: boolean;
-	readonly selectedItem: HeldItem | undefined;
-	readonly pendingTargetFor: HeldItem | undefined;
-	readonly pendingDirectionFor: HeldItem | undefined;
+	readonly phase: InventoryPhase;
 }
 
 export interface GameViewProps {
@@ -74,18 +72,13 @@ export const GameView = ({
 			 * while open (milestone 70), pinned to the map's height so the
 			 * status bar and log lines never shift. */}
 			<StatusBar state={state} />
-			{inventory.isOpen ? (
+			{inventory.phase.kind !== "closed" ? (
 				/* Pinned to the map's exact footprint (width AND height): a
 				 * full-terminal-width border row is exactly as wide as the
 				 * viewport, and one mis-measured column there wraps the line
 				 * and scrolls the status bar off the top. */
 				<Box height={mapHeight} width={mapWidth * 2} flexDirection="column">
-					<InventoryOverlay
-						state={state}
-						selectedItem={inventory.selectedItem}
-						pendingTargetFor={inventory.pendingTargetFor}
-						pendingDirectionFor={inventory.pendingDirectionFor}
-					/>
+					<InventoryOverlay state={state} phase={inventory.phase} />
 				</Box>
 			) : mapOverlay !== undefined ? (
 				mapOverlay

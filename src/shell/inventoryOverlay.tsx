@@ -2,59 +2,60 @@ import { Box, Text } from "ink";
 import {
 	filterScrollTargets,
 	hasDirectionPrompt,
-	toInventoryLetter,
+	listItemVerbs,
 } from "../game/inventoryKeymap.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
 import {
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
+	ITEM_VERB_HINT,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "./i18n/ja/systemMessages.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,
-	formatItemVerbPrompt,
+	formatItemVerbLabel,
 } from "./inventoryLabels.ts";
+import { type InventoryPhase, ROWS_PER_COLUMN } from "./inventoryPhase.ts";
 
-/** One lettered row — shared by the main list and the target-selection list. */
-const HeldItemRow = ({
-	index,
-	item,
-	identifiedItemKinds,
-	appearances,
-	knownItemIds,
+const CURSOR_COLOR = "cyanBright";
+
+/** One menu row: the cursor's row is marked and bright, the title menu's » convention. */
+const CursorRow = ({
+	text,
+	isSelected,
 }: {
-	readonly index: number;
-	readonly item: HeldItem;
-	readonly identifiedItemKinds: GameState["identifiedItemKinds"];
-	readonly appearances: GameState["appearances"];
-	readonly knownItemIds: GameState["knownItemIds"];
-}) => (
-	<Text>
-		{toInventoryLetter(index)}){" "}
-		{formatHeldItemLabel(item, identifiedItemKinds, appearances, knownItemIds)}
-	</Text>
-);
+	readonly text: string;
+	readonly isSelected: boolean;
+}) =>
+	isSelected ? (
+		<Text bold color={CURSOR_COLOR}>{`» ${text}`}</Text>
+	) : (
+		<Text>{`  ${text}`}</Text>
+	);
 
-/** Rows per column in a row list — two columns of this hold all INVENTORY_CAPACITY (26) rows inside the map-height box main.tsx pins the overlay to. */
-const ROWS_PER_COLUMN = 13;
+const formatItemLabel = (item: HeldItem, state: GameState): string =>
+	formatHeldItemLabel(
+		item,
+		state.identifiedItemKinds,
+		state.appearances,
+		state.knownItemIds,
+	);
 
 /**
- * A lettered row list, column-major: rows past ROWS_PER_COLUMN flow into a
- * second column so a full pack never outgrows the overlay's fixed height.
- * Letters follow the position in `items`, matching toSelectedHeldItem.
+ * A row list of held items, column-major: rows past ROWS_PER_COLUMN flow
+ * into a second column so a full pack never outgrows the overlay's fixed
+ * height. `cursor` indexes `items` (inventorySteps.ts's calculateRowCursor).
  */
 const HeldItemRowList = ({
 	items,
-	identifiedItemKinds,
-	appearances,
-	knownItemIds,
+	cursor,
+	state,
 }: {
 	readonly items: readonly HeldItem[];
-	readonly identifiedItemKinds: GameState["identifiedItemKinds"];
-	readonly appearances: GameState["appearances"];
-	readonly knownItemIds: GameState["knownItemIds"];
+	readonly cursor: number;
+	readonly state: GameState;
 }) => (
 	<Box flexDirection="row">
 		{[0, ROWS_PER_COLUMN].map((columnStart) => (
@@ -62,13 +63,10 @@ const HeldItemRowList = ({
 				{items
 					.slice(columnStart, columnStart + ROWS_PER_COLUMN)
 					.map((item, rowIndex) => (
-						<HeldItemRow
+						<CursorRow
 							key={item.itemId}
-							index={columnStart + rowIndex}
-							item={item}
-							identifiedItemKinds={identifiedItemKinds}
-							appearances={appearances}
-							knownItemIds={knownItemIds}
+							text={formatItemLabel(item, state)}
+							isSelected={columnStart + rowIndex === cursor}
 						/>
 					))}
 			</Box>
@@ -78,83 +76,74 @@ const HeldItemRowList = ({
 
 /**
  * The held-items panel opened with `i`. Shown INSTEAD of the map (milestone
- * 70, 不思議のダンジョン style). Whether it is open, which row was picked
- * (`selectedItem`), and — only for a targeted scroll (the identify
- * scroll) — which item is awaiting a target (`pendingTargetFor`) all live
- * in the shell (main.tsx), never in GameState. Three phases: row list →
- * verb prompt (u/d) → target row list (filterScrollTargets).
+ * 70, 不思議のダンジョン style). Every choice is a cursor menu (2026-12-06,
+ * replacing the a-z letters): the pack → what to do with the chosen item →
+ * for the identify scroll, which potion; a throw or a wand then asks a
+ * direction. Which phase is showing lives in the shell (inventoryPhase.ts),
+ * never in GameState.
  */
 export const InventoryOverlay = ({
 	state,
-	selectedItem,
-	pendingTargetFor,
-	pendingDirectionFor,
+	phase,
 }: {
 	readonly state: GameState;
-	readonly selectedItem: HeldItem | undefined;
-	readonly pendingTargetFor: HeldItem | undefined;
-	readonly pendingDirectionFor?: HeldItem | undefined;
+	readonly phase: InventoryPhase;
 }) => {
-	if (pendingDirectionFor !== undefined) {
-		return (
-			<Box flexDirection="column" borderStyle="round">
-				<Text>
-					{formatHeldItemLabel(
-						pendingDirectionFor,
-						state.identifiedItemKinds,
-						state.appearances,
-						state.knownItemIds,
+	switch (phase.kind) {
+		case "closed":
+			return null;
+		case "list":
+			return (
+				<Box flexDirection="column" borderStyle="round">
+					<Text>{formatInventoryTitle(state.inventory.length)}</Text>
+					{state.inventory.length === 0 ? (
+						<Text>{INVENTORY_EMPTY_MESSAGE}</Text>
+					) : (
+						<HeldItemRowList
+							items={state.inventory}
+							cursor={phase.cursor}
+							state={state}
+						/>
 					)}
-				</Text>
-				<Text>
-					{hasDirectionPrompt(pendingDirectionFor)
-						? ZAP_DIRECTION_PROMPT
-						: THROW_DIRECTION_PROMPT}
-				</Text>
-			</Box>
-		);
-	}
-	if (pendingTargetFor !== undefined) {
-		const candidates =
-			filterScrollTargets(pendingTargetFor.kind, state.inventory) ?? [];
-		return (
-			<Box flexDirection="column" borderStyle="round">
-				<Text>{ITEM_TARGET_PROMPT}</Text>
-				<HeldItemRowList
-					items={candidates}
-					identifiedItemKinds={state.identifiedItemKinds}
-					appearances={state.appearances}
-					knownItemIds={state.knownItemIds}
-				/>
-			</Box>
-		);
-	}
-
-	return (
-		<Box flexDirection="column" borderStyle="round">
-			<Text>{formatInventoryTitle(state.inventory.length)}</Text>
-			{selectedItem !== undefined ? (
-				<>
+				</Box>
+			);
+		case "verbs":
+			return (
+				<Box flexDirection="column" borderStyle="round">
+					<Text>{formatItemLabel(phase.item, state)}</Text>
+					{listItemVerbs(phase.item).map((verb, index) => (
+						<CursorRow
+							key={verb}
+							text={formatItemVerbLabel(verb, phase.item)}
+							isSelected={index === phase.cursor}
+						/>
+					))}
+					<Text dimColor>{ITEM_VERB_HINT}</Text>
+				</Box>
+			);
+		case "targets":
+			return (
+				<Box flexDirection="column" borderStyle="round">
+					<Text>{ITEM_TARGET_PROMPT}</Text>
+					<HeldItemRowList
+						items={
+							filterScrollTargets(phase.verbs.item.kind, state.inventory) ?? []
+						}
+						cursor={phase.cursor}
+						state={state}
+					/>
+				</Box>
+			);
+		case "direction":
+			return (
+				<Box flexDirection="column" borderStyle="round">
+					<Text>{formatItemLabel(phase.verbs.item, state)}</Text>
 					<Text>
-						{formatHeldItemLabel(
-							selectedItem,
-							state.identifiedItemKinds,
-							state.appearances,
-							state.knownItemIds,
-						)}
+						{hasDirectionPrompt(phase.verbs.item)
+							? ZAP_DIRECTION_PROMPT
+							: THROW_DIRECTION_PROMPT}
 					</Text>
-					<Text>{formatItemVerbPrompt(selectedItem)}</Text>
-				</>
-			) : state.inventory.length === 0 ? (
-				<Text>{INVENTORY_EMPTY_MESSAGE}</Text>
-			) : (
-				<HeldItemRowList
-					items={state.inventory}
-					identifiedItemKinds={state.identifiedItemKinds}
-					appearances={state.appearances}
-					knownItemIds={state.knownItemIds}
-				/>
-			)}
-		</Box>
-	);
+				</Box>
+			);
+	}
 };

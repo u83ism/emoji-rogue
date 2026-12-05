@@ -101,10 +101,13 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		const isPlaying = screen.kind === "playing" && state !== undefined;
 		if (isPlaying && inventory.isOpen) {
 			const action = inventory.handleInput(
-				input,
-				key.escape,
+				{
+					input,
+					isReturn: key.return,
+					isEscape: key.escape,
+					direction: toDirection(input, key),
+				},
 				state.inventory,
-				toDirection(input, key),
 			);
 			if (action !== undefined) {
 				performPlayerAction(action);

@@ -4,19 +4,19 @@ import {
 	canThrowItem,
 	filterScrollTargets,
 	hasDirectionPrompt,
+	listItemVerbs,
 	toDirectedAction,
 	toInventoryLetter,
 	toItemVerbAction,
-	toSelectedHeldItem,
 	toTargetedUseAction,
 } from "./inventoryKeymap.ts";
 import type { HeldItem } from "./state.ts";
 
 const potion = (itemId: number): HeldItem => ({ itemId, kind: "heal-potion" });
-const weapon = (itemId: number): HeldItem => ({
+const weapon = (itemId: number, equipped = false): HeldItem => ({
 	itemId,
 	kind: "weapon",
-	equipped: false,
+	equipped,
 	cursed: false,
 	weaponKind: "long-sword" as const,
 	hitBonus: 1,
@@ -36,43 +36,6 @@ describe("toInventoryLetter", () => {
 		expect(toInventoryLetter(8)).toBe("i");
 		expect(toInventoryLetter(9)).toBe("j");
 		expect(toInventoryLetter(INVENTORY_CAPACITY - 1)).toBe("z");
-	});
-});
-
-describe("toSelectedHeldItem", () => {
-	const inventory: readonly HeldItem[] = [potion(1), potion(2)];
-
-	it("maps the row's letter to the held item", () => {
-		expect(toSelectedHeldItem("a", inventory)).toEqual(potion(1));
-	});
-
-	it("returns undefined for a letter with no matching row", () => {
-		expect(toSelectedHeldItem("c", inventory)).toBeUndefined();
-		expect(toSelectedHeldItem("a", [])).toBeUndefined();
-	});
-
-	it("maps i to the 9th row like any other letter", () => {
-		const nineItems: readonly HeldItem[] = [
-			potion(1),
-			{ itemId: 2, kind: "poison-potion" },
-			{ itemId: 3, kind: "food-ration" },
-			weapon(4),
-			{
-				itemId: 5,
-				kind: "armor",
-				equipped: false,
-				cursed: false,
-				armorKind: "ring-mail" as const,
-				defenseBonus: 1,
-				rustProtected: false,
-			},
-			{ itemId: 6, kind: "teleport-scroll" },
-			{ itemId: 7, kind: "mapping-scroll" },
-			{ itemId: 8, kind: "identify-potion-scroll" },
-			{ itemId: 9, kind: "slow-wand", charges: 5 },
-		];
-		expect(toSelectedHeldItem("i", nineItems)?.kind).toBe("slow-wand");
-		expect(toSelectedHeldItem("j", nineItems)).toBeUndefined();
 	});
 });
 
@@ -106,23 +69,27 @@ describe("filterScrollTargets", () => {
 	});
 });
 
+describe("listItemVerbs", () => {
+	it("offers use and drop for anything, throw only for an unwielded weapon", () => {
+		expect(listItemVerbs(potion(1))).toEqual(["use", "drop"]);
+		expect(listItemVerbs(weapon(2))).toEqual(["use", "throw", "drop"]);
+		expect(listItemVerbs(weapon(2, true))).toEqual(["use", "drop"]);
+	});
+});
+
 describe("toItemVerbAction", () => {
-	it("maps u to a targetless use-item action for the selected item's id", () => {
-		expect(toItemVerbAction("u", potion(1))).toEqual({
+	it("builds a targetless use-item action for the item's id", () => {
+		expect(toItemVerbAction("use", potion(1))).toEqual({
 			type: "use-item",
 			payload: { itemId: 1 },
 		});
 	});
 
-	it("maps d to a drop-item action for the selected item's id", () => {
-		expect(toItemVerbAction("d", potion(1))).toEqual({
+	it("builds a drop-item action for the item's id", () => {
+		expect(toItemVerbAction("drop", potion(1))).toEqual({
 			type: "drop-item",
 			payload: { itemId: 1 },
 		});
-	});
-
-	it("returns undefined for any other key", () => {
-		expect(toItemVerbAction("x", potion(1))).toBeUndefined();
 	});
 });
 
@@ -148,22 +115,17 @@ describe("throwing from the verb prompt", () => {
 		quantity: 9,
 	};
 
-	it("t on an unwielded weapon asks for a direction, which then throws it", () => {
+	it("an unwielded weapon can be thrown, toward the direction asked next", () => {
 		expect(canThrowItem(dart)).toBe(true);
-		/* t itself builds nothing: the shell opens the direction prompt */
-		expect(toItemVerbAction("t", dart)).toBeUndefined();
 		expect(toDirectedAction(dart, "west")).toEqual({
 			type: "throw-item",
 			payload: { itemId: 3, direction: "west" },
 		});
 	});
 
-	it("t does nothing for the wielded weapon or for anything that is not a weapon", () => {
-		const wielded = { ...dart, equipped: true };
-		expect(canThrowItem(wielded)).toBe(false);
-		expect(toItemVerbAction("t", wielded)).toBeUndefined();
+	it("the wielded weapon and anything that is not a weapon cannot be thrown", () => {
+		expect(canThrowItem({ ...dart, equipped: true })).toBe(false);
 		expect(canThrowItem(potion(1))).toBe(false);
-		expect(toItemVerbAction("t", potion(1))).toBeUndefined();
 	});
 });
 

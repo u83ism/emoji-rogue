@@ -7,6 +7,7 @@ import {
 	formatStairsHint,
 	GAME_SAVED_MESSAGE,
 	QUIT_CONFIRM_PROMPT,
+	REST_INTERRUPTED_NOTICE,
 	RUN_ENDED_PROMPT,
 } from "../i18n/ja/systemMessages.ts";
 import type { RankingEntry } from "../ranking/ranking.ts";
@@ -41,6 +42,8 @@ export interface ScreenViewProps {
 	readonly replay: ReplayHold;
 	readonly titleNotice: string | undefined;
 	readonly showFullWidthWarning: boolean;
+	/** A held rest was stopped by an enemy coming into view (restInterruption.ts). */
+	readonly restInterrupted: boolean;
 	readonly pages: TextPages;
 	readonly ranking: readonly RankingEntry[];
 	/** The run that just ended, and where it placed (useRanking). */
@@ -53,6 +56,7 @@ const collectNotices = (
 	screen: Screen,
 	session: Session,
 	showFullWidthWarning: boolean,
+	restInterrupted: boolean,
 ): readonly GameNotice[] => {
 	const stairsHint = formatStairsHint(session.state);
 	return [
@@ -61,6 +65,9 @@ const collectNotices = (
 			: [{ text: stairsHint, color: "cyan" as const }]),
 		...(showFullWidthWarning
 			? [{ text: FULL_WIDTH_INPUT_WARNING, color: "yellow" as const }]
+			: []),
+		...(restInterrupted
+			? [{ text: REST_INTERRUPTED_NOTICE, color: "yellow" as const }]
 			: []),
 		...(session.state.status === "suspended"
 			? [{ text: GAME_SAVED_MESSAGE, color: "cyan" as const }]
@@ -82,6 +89,7 @@ export const ScreenView = ({
 	replay,
 	titleNotice,
 	showFullWidthWarning,
+	restInterrupted,
 	pages,
 	ranking,
 	lastEntry,
@@ -106,7 +114,12 @@ export const ScreenView = ({
 			<GameView
 				state={session.state}
 				inventory={inventory}
-				notices={collectNotices(screen, session, showFullWidthWarning)}
+				notices={collectNotices(
+					screen,
+					session,
+					showFullWidthWarning,
+					restInterrupted,
+				)}
 				mapOverlay={mapOverlay}
 				mapWidth={MAP_WIDTH}
 				mapHeight={MAP_HEIGHT}

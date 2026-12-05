@@ -4,11 +4,8 @@ import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
 import { SAVE_DISCARDED_NOTICE } from "../i18n/ja/systemMessages.ts";
 import { useInventoryInteraction } from "../inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
-import {
-	createNewSession,
-	deriveNextSession,
-	type Session,
-} from "../session.ts";
+import { createNewSession, type Session } from "../session.ts";
+import { useGameSession } from "../useGameSession.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import type { Platform } from "./platform.ts";
 import { useReplayPlayback } from "./replay/useReplayPlayback.ts";
@@ -37,14 +34,15 @@ import { buildTextPages } from "./textPages/textPages.ts";
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { exit } = useApp();
 	const [lastPlayerName, setLastPlayerName] = useState(platform.loadPlayerName);
-	const [session, setSession] = useState<Session | undefined>(() =>
-		platform.seed === undefined
-			? undefined
-			: createNewSession(
-					platform.seed,
-					normalizePlayerName(lastPlayerName ?? ""),
-				),
-	);
+	const { session, restInterrupted, setSession, performPlayerAction } =
+		useGameSession(() =>
+			platform.seed === undefined
+				? undefined
+				: createNewSession(
+						platform.seed,
+						normalizePlayerName(lastPlayerName ?? ""),
+					),
+		);
 	const [screen, setScreen] = useState<Screen>(() =>
 		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
 	);
@@ -86,9 +84,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				}
 				return;
 			case "quit-run":
-				setSession(
-					(current) => current && deriveNextSession(current, { type: "quit" }),
-				);
+				performPlayerAction({ type: "quit" });
 				return;
 			case "exit-app":
 				leave();
@@ -111,7 +107,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				toDirection(input, key),
 			);
 			if (action !== undefined) {
-				setSession((current) => current && deriveNextSession(current, action));
+				performPlayerAction(action);
 			}
 			return;
 		}
@@ -143,7 +139,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			return;
 		}
 		setShowFullWidthWarning(false);
-		setSession((current) => current && deriveNextSession(current, action));
+		performPlayerAction(action);
 	});
 
 	const status = session?.state.status;
@@ -187,6 +183,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				boot.kind === "corrupted" ? SAVE_DISCARDED_NOTICE : undefined
 			}
 			showFullWidthWarning={showFullWidthWarning}
+			restInterrupted={restInterrupted}
 			pages={pages}
 			ranking={rankingHold.ranking}
 			lastEntry={rankingHold.lastEntry}

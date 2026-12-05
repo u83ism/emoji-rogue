@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット d51cf8eb 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット ba65d9de 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全672個。純粋631・外側を書き換え2・フック6・画面の状態4・副作用18・副作用(間接)11。
+全676個。純粋633・外側を書き換え2・フック7・画面の状態4・副作用19・副作用(間接)11。
 
 ## 規約との食い違い(1)
 
@@ -42,16 +42,16 @@
 | `calculate` | 39 | 純粋39 |
 | `find` | 39 | 純粋39 |
 | `draw` | 31 | 純粋29・外側を書き換え2 |
-| `(コンポーネント名)` | 25 | 純粋23・フック2 |
+| `(コンポーネント名)` | 26 | 純粋23・フック3 |
 | `roll` | 16 | 純粋16 |
+| `count` | 10 | 純粋10 |
 | `save` | 10 | 副作用5・副作用(間接)4・画面の状態1 |
-| `count` | 9 | 純粋9 |
 | `pick` | 9 | 純粋9 |
+| `list` | 8 | 純粋8 |
 | `load` | 8 | 副作用4・副作用(間接)4 |
 | `parse` | 8 | 純粋8 |
+| `use` | 8 | フック4・副作用4 |
 | `has` | 7 | 純粋7 |
-| `list` | 7 | 純粋7 |
-| `use` | 7 | フック4・副作用3 |
 | `can` | 5 | 純粋5 |
 | `remove` | 5 | 純粋5 |
 | `collect` | 4 | 純粋4 |
@@ -393,7 +393,7 @@
 | `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:57](../src/game/inventoryKeymap.ts#L57) |
 | `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/titleLogo.ts:51](../src/shell/screens/titleLogo.ts#L51) |
 | `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:88](../src/shell/inventory/inventorySteps.ts#L88) |
-| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | 公開 | [src/shell/screens/gameView.tsx:22](../src/shell/screens/gameView.tsx#L22) |
+| `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | 公開 | [src/shell/logLines.tsx:21](../src/shell/logLines.tsx#L21) |
 | `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
 | `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:26](../src/shell/screens/textPages/textPageSteps.ts#L26) |
 | `toParagraphs` | 純粋 |  | `readonly (readonly string[])[]` | ファイル内 | [src/shell/screens/textPages/licensePages.ts:17](../src/shell/screens/textPages/licensePages.ts#L17) |
@@ -629,18 +629,19 @@
 | `drawWeightedKind` | 純粋 |  | `Kind` | 公開 | [src/game/items/identityRolls.ts:15](../src/game/items/identityRolls.ts#L15) |
 | `drawXerocDisguise` | 純粋 |  | `XerocDisguise` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:28](../src/game/enemies/abilities/xerocDisguise.ts#L28) |
 
-### `(コンポーネント名)` (25)
+### `(コンポーネント名)` (26)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `App` | フック | useApp, useState, useGameSession, useInventoryInteraction, useRanking, useReplayPlayback, useTerminalSize, useInput, useEffect | `-` | 公開 | [src/shell/screens/app.tsx:34](../src/shell/screens/app.tsx#L34) |
+| `LogLines` | フック | useLogScroll | `-` | 公開 | [src/shell/logLines.tsx:122](../src/shell/logLines.tsx#L122) |
 | `TitleScreen` | フック | useFrameCount, useSkippedOnInput | `-` | 公開 | [src/shell/screens/titleScreen.tsx:82](../src/shell/screens/titleScreen.tsx#L82) |
 | `CatalogCover` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:86](../src/shell/screens/textPages/textPage.tsx#L86) |
 | `CursorRow` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:25](../src/shell/inventory/inventoryOverlay.tsx#L25) |
 | `EventLogOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/eventLogOverlay.tsx:19](../src/shell/eventLogOverlay.tsx#L19) |
 | `GameEndView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/gameEndView.tsx:102](../src/shell/screens/gameEnd/gameEndView.tsx#L102) |
 | `GameScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/GameScreen.tsx:15](../src/renderer/GameScreen.tsx#L15) |
-| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:55](../src/shell/screens/gameView.tsx#L55) |
+| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameView.tsx:39](../src/shell/screens/gameView.tsx#L39) |
 | `HeldItemRowList` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:51](../src/shell/inventory/inventoryOverlay.tsx#L51) |
 | `HpGauge` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/hpGauge.tsx:30](../src/shell/hpGauge.tsx#L30) |
 | `HungerStageLabel` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/statusBar.tsx:36](../src/shell/statusBar.tsx#L36) |
@@ -680,6 +681,21 @@
 | `rollTrapDamage` | 純粋 |  | `{ readonly damage: number; readonly rng: RngState }` | ファイル内 | [src/game/traps/trapTrigger.ts:21](../src/game/traps/trapTrigger.ts#L21) |
 | `rollWake` | 純粋 |  | `WakeRoll` | ファイル内 | [src/game/enemies/wakeMonster.ts:56](../src/game/enemies/wakeMonster.ts#L56) |
 
+### `count` (10)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `countExploredCells` | 純粋 |  | `number` | ファイル内 | [src/bot/memory.ts:31](../src/bot/memory.ts#L31) |
+| `countHeld` | 純粋 |  | `number` | ファイル内 | [src/game/items/identification.ts:20](../src/game/items/identification.ts#L20) |
+| `countNewEvents` | 純粋 |  | `number` | 公開 | [src/shell/logLines.tsx:39](../src/shell/logLines.tsx#L39) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:67](../src/shell/statusBar.tsx#L67) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:73](../src/shell/statusBar.tsx#L73) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:79](../src/shell/statusBar.tsx#L79) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:85](../src/shell/statusBar.tsx#L85) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:93](../src/shell/statusBar.tsx#L93) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:100](../src/shell/statusBar.tsx#L100) |
+| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:106](../src/shell/statusBar.tsx#L106) |
+
 ### `save` (10)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -695,20 +711,6 @@
 | `saveRanking` | 副作用(間接) | 呼ぶ: saveRanking | `-` | メソッド | [src/shell/screens/cliPlatform.ts:45](../src/shell/screens/cliPlatform.ts#L45) |
 | `saveReplay` | 副作用(間接) | 呼ぶ: saveReplay | `-` | メソッド | [src/shell/screens/cliPlatform.ts:39](../src/shell/screens/cliPlatform.ts#L39) |
 
-### `count` (9)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `countExploredCells` | 純粋 |  | `number` | ファイル内 | [src/bot/memory.ts:31](../src/bot/memory.ts#L31) |
-| `countHeld` | 純粋 |  | `number` | ファイル内 | [src/game/items/identification.ts:20](../src/game/items/identification.ts#L20) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:67](../src/shell/statusBar.tsx#L67) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:73](../src/shell/statusBar.tsx#L73) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:79](../src/shell/statusBar.tsx#L79) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:85](../src/shell/statusBar.tsx#L85) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:93](../src/shell/statusBar.tsx#L93) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:100](../src/shell/statusBar.tsx#L100) |
-| `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/statusBar.tsx:106](../src/shell/statusBar.tsx#L106) |
-
 ### `pick` (9)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -722,6 +724,19 @@
 | `pickRingToEquip` | 純粋 |  | `number \| undefined` | 公開 | [src/bot/equipmentPolicy.ts:129](../src/bot/equipmentPolicy.ts#L129) |
 | `pickWandererTile` | 純粋 |  | `Position \| undefined` | ファイル内 | [src/game/turnEnd/wanderer.ts:32](../src/game/turnEnd/wanderer.ts#L32) |
 | `pickWeaponToEquip` | 純粋 |  | `number \| undefined` | 公開 | [src/bot/equipmentPolicy.ts:55](../src/bot/equipmentPolicy.ts#L55) |
+
+### `list` (8)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `listDisguisesOn` | 純粋 |  | `readonly XerocDisguise[]` | ファイル内 | [src/game/emoji/enemyCells.ts:41](../src/game/emoji/enemyCells.ts#L41) |
+| `listGameEndPages` | 純粋 |  | `readonly GameEndPage[]` | 公開 | [src/shell/screens/gameEnd/gameEndSteps.ts:18](../src/shell/screens/gameEnd/gameEndSteps.ts#L18) |
+| `listInscription` | 純粋 |  | `readonly string[]` | ファイル内 | [src/shell/screens/gameEnd/tombstone.ts:52](../src/shell/screens/gameEnd/tombstone.ts#L52) |
+| `listItemSales` | 純粋 |  | `readonly ItemSale[]` | 公開 | [src/game/score.ts:22](../src/game/score.ts#L22) |
+| `listItemVerbs` | 純粋 |  | `readonly ItemVerb[]` | 公開 | [src/game/inventoryKeymap.ts:45](../src/game/inventoryKeymap.ts#L45) |
+| `listLogLines` | 純粋 |  | `readonly LogLine[]` | 公開 | [src/shell/logLines.tsx:63](../src/shell/logLines.tsx#L63) |
+| `listSaleLines` | 純粋 |  | `readonly string[]` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:66](../src/shell/screens/gameEnd/victoryPages.tsx#L66) |
+| `listTitleMenu` | 純粋 |  | `readonly TitleMenuItem[]` | 公開 | [src/shell/screens/titleSteps.ts:25](../src/shell/screens/titleSteps.ts#L25) |
 
 ### `load` (8)
 
@@ -749,6 +764,19 @@
 | `parseSeedText` | 純粋 |  | `number \| undefined \| null` | 公開 | [src/shell/screens/setupSteps.ts:58](../src/shell/screens/setupSteps.ts#L58) |
 | `parseTerminalProfile` | 純粋 |  | `TerminalProfile` | 公開 | [src/renderer/terminalProfile.ts:57](../src/renderer/terminalProfile.ts#L57) |
 
+### `use` (8)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventory/inventoryInteraction.ts:32](../src/shell/inventory/inventoryInteraction.ts#L32) |
+| `useRanking` | フック | useState | `RankingHold` | 公開 | [src/shell/ranking/useRanking.ts:28](../src/shell/ranking/useRanking.ts#L28) |
+| `useSkippedOnInput` | フック | useState, useEffect | `boolean` | ファイル内 | [src/shell/screens/titleScreen.tsx:60](../src/shell/screens/titleScreen.tsx#L60) |
+| `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:36](../src/shell/screens/terminalFit.tsx#L36) |
+| `useFrameCount` | 副作用 | 外部: clearInterval | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:47](../src/shell/screens/titleScreen.tsx#L47) |
+| `useGameSession` | 副作用 | 引数を省いたとき: Date.now | `GameSessionHold` | 公開 | [src/shell/useGameSession.ts:33](../src/shell/useGameSession.ts#L33) |
+| `useLogScroll` | 副作用 | 外部: clearTimeout | `LogScroll` | ファイル内 | [src/shell/logLines.tsx:89](../src/shell/logLines.tsx#L89) |
+| `useReplayPlayback` | 副作用 | 外部: clearTimeout | `ReplayHold` | 公開 | [src/shell/screens/replay/useReplayPlayback.ts:38](../src/shell/screens/replay/useReplayPlayback.ts#L38) |
+
 ### `has` (7)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
@@ -760,30 +788,6 @@
 | `hasItemIdentity` | 純粋 |  | `kind is EquipmentItemKind \| WandKind` | 公開 | [src/game/events.ts:221](../src/game/events.ts#L221) |
 | `hasSameStyle` | 純粋 |  | `boolean` | ファイル内 | [src/renderer/runs.ts:18](../src/renderer/runs.ts#L18) |
 | `hasWayOut` | 純粋 |  | `boolean` | 内側(findRoomExits) | [src/game/floor/passages.ts:37](../src/game/floor/passages.ts#L37) |
-
-### `list` (7)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `listDisguisesOn` | 純粋 |  | `readonly XerocDisguise[]` | ファイル内 | [src/game/emoji/enemyCells.ts:41](../src/game/emoji/enemyCells.ts#L41) |
-| `listGameEndPages` | 純粋 |  | `readonly GameEndPage[]` | 公開 | [src/shell/screens/gameEnd/gameEndSteps.ts:18](../src/shell/screens/gameEnd/gameEndSteps.ts#L18) |
-| `listInscription` | 純粋 |  | `readonly string[]` | ファイル内 | [src/shell/screens/gameEnd/tombstone.ts:52](../src/shell/screens/gameEnd/tombstone.ts#L52) |
-| `listItemSales` | 純粋 |  | `readonly ItemSale[]` | 公開 | [src/game/score.ts:22](../src/game/score.ts#L22) |
-| `listItemVerbs` | 純粋 |  | `readonly ItemVerb[]` | 公開 | [src/game/inventoryKeymap.ts:45](../src/game/inventoryKeymap.ts#L45) |
-| `listSaleLines` | 純粋 |  | `readonly string[]` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:66](../src/shell/screens/gameEnd/victoryPages.tsx#L66) |
-| `listTitleMenu` | 純粋 |  | `readonly TitleMenuItem[]` | 公開 | [src/shell/screens/titleSteps.ts:25](../src/shell/screens/titleSteps.ts#L25) |
-
-### `use` (7)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventory/inventoryInteraction.ts:32](../src/shell/inventory/inventoryInteraction.ts#L32) |
-| `useRanking` | フック | useState | `RankingHold` | 公開 | [src/shell/ranking/useRanking.ts:28](../src/shell/ranking/useRanking.ts#L28) |
-| `useSkippedOnInput` | フック | useState, useEffect | `boolean` | ファイル内 | [src/shell/screens/titleScreen.tsx:60](../src/shell/screens/titleScreen.tsx#L60) |
-| `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:36](../src/shell/screens/terminalFit.tsx#L36) |
-| `useFrameCount` | 副作用 | 外部: clearInterval | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:47](../src/shell/screens/titleScreen.tsx#L47) |
-| `useGameSession` | 副作用 | 引数を省いたとき: Date.now | `GameSessionHold` | 公開 | [src/shell/useGameSession.ts:33](../src/shell/useGameSession.ts#L33) |
-| `useReplayPlayback` | 副作用 | 外部: clearTimeout | `ReplayHold` | 公開 | [src/shell/screens/replay/useReplayPlayback.ts:38](../src/shell/screens/replay/useReplayPlayback.ts#L38) |
 
 ### `can` (5)
 

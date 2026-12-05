@@ -1,35 +1,19 @@
 import { Box, Text } from "ink";
 import type { ReactNode } from "react";
 import { buildFrameGrid } from "../../game/emoji/frame.ts";
-import type { GameEvent } from "../../game/events.ts";
 import { calculateScore } from "../../game/score.ts";
 import type { GameState } from "../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
-import { formatEvent } from "../i18n/ja/eventMessages.ts";
 import { formatScoreSummary } from "../i18n/ja/messages.ts";
 import { InventoryOverlay } from "../inventory/inventoryOverlay.tsx";
 import type { InventoryPhase } from "../inventory/inventoryPhase.ts";
+import { LogLines } from "../logLines.tsx";
 import { StatusBar } from "../statusBar.tsx";
 
 // The in-run screen: status bar, map (or the inventory overlay in its
 // place), log lines, score, and system notices. Moved out of main.tsx once
 // the title and text screens joined it there; main.tsx keeps the input
 // loop and decides which notices are showing.
-
-const LOG_LINE_COUNT = 3;
-
-/** Death and victory get their own color to stand out from ordinary log lines. */
-export const toLogLineStyle = (
-	event: GameEvent,
-): { readonly color?: string; readonly bold?: boolean } => {
-	if (event.type === "player-died") {
-		return { color: "red", bold: true };
-	}
-	if (event.type === "game-won") {
-		return { color: "green", bold: true };
-	}
-	return {};
-};
 
 /** A system notice (app/session concern — never a game event, never saved). */
 export interface GameNotice {
@@ -61,10 +45,6 @@ export const GameView = ({
 	mapHeight,
 	terminalProfile,
 }: GameViewProps) => {
-	/* keyed by position in the full log so React keys stay stable per event */
-	const logLines = state.events
-		.map((event, eventIndex) => ({ eventIndex, event }))
-		.slice(-LOG_LINE_COUNT);
 	return (
 		<Box flexDirection="column">
 			{/* Status above the map, ログ類 below — the 不思議のダンジョン layout
@@ -88,11 +68,7 @@ export const GameView = ({
 					terminalProfile={terminalProfile}
 				/>
 			)}
-			{logLines.map(({ eventIndex, event }) => (
-				<Text key={eventIndex} {...toLogLineStyle(event)}>
-					{formatEvent(event, state.identifiedItemKinds, state.appearances)}
-				</Text>
-			))}
+			<LogLines state={state} />
 			{(state.status === "dead" || state.status === "won") && (
 				<Text bold color="yellow">
 					{formatScoreSummary(

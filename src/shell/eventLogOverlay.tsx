@@ -6,7 +6,7 @@ import {
 	EVENT_LOG_EMPTY_MESSAGE,
 	EVENT_LOG_TITLE,
 } from "./i18n/ja/systemMessages.ts";
-import { toLogLineStyle } from "./screens/gameView.tsx";
+import { toLogLineStyle } from "./logLines.tsx";
 
 /**
  * The log, looked back over (screenTypes.ts's LOG_KEY): every event the run

@@ -40,6 +40,36 @@ describe("toTextPageStep on the text pages", () => {
 		).toMatchObject({ page: 0 });
 	});
 
+	it("pages with the number pad's 4 and 6, and jumps sections with 8 and 2", () => {
+		const manual = { kind: "manual", page: 0, returnTo: "title" } as const;
+		expect(
+			toTextPageStep(manual, "6", buildKey(), context).screen,
+		).toMatchObject({ page: 1 });
+		expect(
+			toTextPageStep({ ...manual, page: 1 }, "4", buildKey(), context).screen,
+		).toMatchObject({ page: 0 });
+		const catalog = { kind: "catalog", page: 3, returnTo: "playing" } as const;
+		expect(
+			toTextPageStep(catalog, "2", buildKey(), context).screen,
+		).toMatchObject({ page: 5 });
+		expect(
+			toTextPageStep(catalog, "8", buildKey(), context).screen,
+		).toMatchObject({ page: 0 });
+		const cover = {
+			kind: "catalog-cover",
+			cursor: 1,
+			returnTo: "title",
+		} as const;
+		expect(toTextPageStep(cover, "2", buildKey(), context).screen).toEqual({
+			...cover,
+			cursor: 2,
+		});
+		expect(toTextPageStep(cover, "8", buildKey(), context).screen).toEqual({
+			...cover,
+			cursor: 0,
+		});
+	});
+
 	it("jumps between catalog sections with ↑↓ and j/k", () => {
 		const catalog = { kind: "catalog", page: 3, returnTo: "playing" } as const;
 		expect(

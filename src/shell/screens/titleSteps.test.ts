@@ -49,6 +49,15 @@ describe("listTitleMenu", () => {
 });
 
 describe("toTitleStep", () => {
+	it("moves the cursor with the number pad's 8 and 2 too", () => {
+		expect(
+			toTitleStep(0, "2", buildKey(), false, false, undefined).screen,
+		).toEqual({ kind: "title", cursor: 1 });
+		expect(
+			toTitleStep(1, "8", buildKey(), false, false, undefined).screen,
+		).toEqual({ kind: "title", cursor: 0 });
+	});
+
 	it("moves the cursor with ↑↓ and j/k, stopping at the ends", () => {
 		expect(
 			toTitleStep(0, "", buildKey({ downArrow: true }), false, false, undefined)

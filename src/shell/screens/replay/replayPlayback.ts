@@ -1,5 +1,6 @@
 import type { Replay } from "../../../game/format/replay.ts";
 import { buildDungeonGameState } from "../../../game/initialState.ts";
+import { toDirection } from "../../../game/keymap.ts";
 import { deriveNextTurnState } from "../../../game/nextTurnState.ts";
 import type { GameState } from "../../../game/state.ts";
 import type { ScreenKey } from "../screenTypes.ts";
@@ -67,11 +68,12 @@ export const deriveReplayPlayback = (
 	if (input === " ") {
 		return { ...playback, paused: !playback.paused };
 	}
-	if (key.rightArrow || input === "l") {
+	const direction = toDirection(input, key);
+	if (direction === "east") {
 		return playback.paused ? deriveNextReplayPlayback(playback) : playback;
 	}
-	const change = key.upArrow || input === "k" ? 1 : 0;
-	const speedChange = key.downArrow || input === "j" ? -1 : change;
+	const change = direction === "north" ? 1 : 0;
+	const speedChange = direction === "south" ? -1 : change;
 	const speed = Math.min(
 		Math.max(playback.speed + speedChange, 0),
 		PLAYBACK_INTERVALS.length - 1,

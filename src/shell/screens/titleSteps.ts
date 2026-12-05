@@ -1,3 +1,4 @@
+import { toDirection } from "../../game/keymap.ts";
 import {
 	clampIndex,
 	PLAYING_SCREEN,
@@ -44,12 +45,13 @@ export const toTitleStep = (
 	lastPlayerName: string | undefined,
 ): ScreenStep => {
 	const menu = listTitleMenu(hasSave, hasReplay);
-	if (key.upArrow || input === "k") {
+	const direction = toDirection(input, key);
+	if (direction === "north") {
 		return {
 			screen: { kind: "title", cursor: clampIndex(cursor - 1, menu.length) },
 		};
 	}
-	if (key.downArrow || input === "j") {
+	if (direction === "south") {
 		return {
 			screen: { kind: "title", cursor: clampIndex(cursor + 1, menu.length) },
 		};

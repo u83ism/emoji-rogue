@@ -5,7 +5,7 @@
 //
 //   npx unrun scripts/demo-floor-arrival.ts [seed]
 //
-// Keys: 1-3 pick how the floor's name looks, a-c how the map comes in
+// Keys: 1-4 pick the emoji beside the floor's name, a-c how the map comes in
 // (either plays it), space plays it again, ←/→ change the floor number, n
 // draws another map, q quits. The terminal needs the game's own size (160
 // columns or more).
@@ -34,17 +34,33 @@ const terminalProfile = parseTerminalProfile(process.env.TERM_PROGRAM);
 const MAP_COLUMNS = DUNGEON_WIDTH * 2;
 const WALL_GLYPH = "🧱";
 
-type LabelStyle = "frame" | "band" | "plain";
-type MapIn = "silhouette" | "dissolve" | "instant";
+type Decoration = "none" | "torches" | "stairs" | "treasure";
+type MapIn = "sweep" | "scatter" | "instant";
 
-const LABEL_STYLES: readonly {
+/** The emoji either side of the name, inside the frame: single code points, Unicode 6.0 (docs/emoji-policy.md). */
+const DECORATIONS: readonly {
 	readonly key: string;
-	readonly style: LabelStyle;
+	readonly decoration: Decoration;
 	readonly label: string;
+	readonly left: string;
+	readonly right: string;
 }[] = [
-	{ key: "1", style: "frame", label: "枠で囲む" },
-	{ key: "2", style: "band", label: "色の帯" },
-	{ key: "3", style: "plain", label: "文字だけ" },
+	{ key: "1", decoration: "none", label: "飾りなし", left: "", right: "" },
+	{
+		key: "2",
+		decoration: "torches",
+		label: "🔥 たいまつ",
+		left: "🔥",
+		right: "🔥",
+	},
+	{ key: "3", decoration: "stairs", label: "🔽 階段", left: "🔽", right: "🔽" },
+	{
+		key: "4",
+		decoration: "treasure",
+		label: "💎💰 宝物(タイトルのロゴと同じ)",
+		left: "💎💰",
+		right: "💍📜",
+	},
 ];
 
 const MAP_INS: readonly {
@@ -52,8 +68,8 @@ const MAP_INS: readonly {
 	readonly mapIn: MapIn;
 	readonly label: string;
 }[] = [
-	{ key: "a", mapIn: "silhouette", label: "影から浮かぶ" },
-	{ key: "b", mapIn: "dissolve", label: "点々と現れる" },
+	{ key: "a", mapIn: "sweep", label: "影から浮かび、左上から右下へ" },
+	{ key: "b", mapIn: "scatter", label: "影から浮かび、点々と" },
 	{ key: "c", mapIn: "instant", label: "すぐ出す" },
 ];
 
@@ -63,8 +79,8 @@ const LABEL_HOLD_MS = 800;
 const LABEL_FADE_OUT_MS = 300;
 const LABEL_END_MS = LABEL_FADE_IN_MS + LABEL_HOLD_MS + LABEL_FADE_OUT_MS;
 const MAP_IN_MS: Readonly<Record<MapIn, number>> = {
-	silhouette: 700,
-	dissolve: 500,
+	sweep: 700,
+	scatter: 700,
 	instant: 0,
 };
 
@@ -111,7 +127,9 @@ const mixColor = (from: string, to: string, amount: number): string => {
 const BLACK = "#000000";
 const LABEL_COLOR = "#f0e6d2";
 const FRAME_COLOR = "#78644a"; // the title menu's frame
-const BAND_COLOR = "#2a2238";
+
+/** Emoji can't fade, so the decoration comes in once the name is half lit and goes as it dims. */
+const DECORATION_SHOWN_FROM = 0.5;
 
 const MapArea = ({ children }: { readonly children: React.ReactNode }) =>
 	React.createElement(
@@ -126,71 +144,39 @@ const MapArea = ({ children }: { readonly children: React.ReactNode }) =>
 		children,
 	);
 
+/** The floor's name in the title menu's double frame, `opacity` (0-1) of the way up from black. */
 const buildLabel = (
-	style: LabelStyle,
+	decoration: (typeof DECORATIONS)[number],
 	floor: number,
 	opacity: number,
 ): React.ReactNode => {
-	const textColor = mixColor(BLACK, LABEL_COLOR, opacity);
-	switch (style) {
-		case "frame":
-			return React.createElement(
-				MapArea,
-				null,
-				React.createElement(
-					Box,
-					{
-						borderStyle: "double",
-						borderColor: mixColor(BLACK, FRAME_COLOR, opacity),
-						paddingX: 6,
-						paddingY: 1,
-					},
-					React.createElement(
-						Text,
-						{ bold: true, color: textColor },
-						formatFloorName(floor),
-					),
-				),
-			);
-		case "band": {
-			const background = mixColor(BLACK, BAND_COLOR, opacity);
-			const name = formatFloorName(floor);
-			/* each character of the name is full-width: two columns, known by construction */
-			const nameColumns =
-				[...name].filter((char) => char !== " ").length * 2 +
-				[...name].filter((char) => char === " ").length;
-			const sidePad = " ".repeat((MAP_COLUMNS - nameColumns) / 2);
-			const blankRow = React.createElement(
+	const isDecorated =
+		decoration.left !== "" && opacity >= DECORATION_SHOWN_FROM;
+	/* a hidden decoration keeps its width (2 columns an emoji), so the name doesn't jump when it comes in */
+	const toSide = (glyphs: string): string =>
+		isDecorated ? glyphs : " ".repeat([...glyphs].length * 2);
+	const gap = decoration.left === "" ? "" : "   ";
+	return React.createElement(
+		MapArea,
+		null,
+		React.createElement(
+			Box,
+			{
+				borderStyle: "double",
+				borderColor: mixColor(BLACK, FRAME_COLOR, opacity),
+				paddingX: 4,
+				paddingY: 1,
+			},
+			React.createElement(
 				Text,
-				{ backgroundColor: background },
-				" ".repeat(MAP_COLUMNS),
-			);
-			return React.createElement(
-				MapArea,
-				null,
-				blankRow,
-				React.createElement(
-					Text,
-					{ bold: true, color: textColor, backgroundColor: background },
-					`${sidePad}${name}${" ".repeat(MAP_COLUMNS - nameColumns - sidePad.length)}`,
-				),
-				blankRow,
-			);
-		}
-		case "plain":
-			return React.createElement(
-				MapArea,
-				null,
-				React.createElement(
-					Text,
-					{ bold: true, color: textColor },
-					formatFloorName(floor),
-				),
-			);
-	}
+				{ bold: true, color: mixColor(BLACK, LABEL_COLOR, opacity) },
+				`${toSide(decoration.left)}${gap}${formatFloorName(floor)}${gap}${toSide(decoration.right)}`,
+			),
+		),
+	);
 };
 
-/** A fixed scatter in 0-1 per cell, so the dissolve looks random yet plays the same every time. */
+/** A fixed scatter in 0-1 per cell, so the scatter looks random yet plays the same every time. */
 const toScatter = (x: number, y: number): number =>
 	((((x * 73_856_093) ^ (y * 19_349_663)) >>> 0) % 1000) / 1000;
 
@@ -204,49 +190,67 @@ const toShadowCell = (cell: Cell, amount: number): Cell => {
 	return { glyph: "　", bg: mixColor(BLACK, target.bg ?? BLACK, amount) };
 };
 
-type IncomingCell = (
-	cell: Cell,
-	x: number,
-	y: number,
-	progress: number,
-) => Cell;
+/** The box around everything the map shows, so the sweep crosses what's there rather than the whole 80 × 24. */
+interface ShownBounds {
+	readonly minX: number;
+	readonly minY: number;
+	readonly span: number;
+}
 
-/** One cell of the map `progress` (0-1) of the way in, per way of bringing it in. */
-const INCOMING_CELLS: Readonly<Record<MapIn, IncomingCell>> = {
-	/* the shadows brighten over the first half, then the emoji come in scattered */
-	silhouette: (cell, x, y, progress) => {
-		if (progress < 0.5) {
-			return toShadowCell(cell, progress * 2);
-		}
-		return toScatter(x, y) < (progress - 0.5) * 2
-			? cell
-			: toShadowCell(cell, 1);
-	},
-	dissolve: (cell, x, y, progress) =>
-		toScatter(x, y) < progress ? cell : UNEXPLORED_CELL,
-	instant: (cell) => cell,
+const findShownBounds = (grid: readonly (readonly Cell[])[]): ShownBounds => {
+	const shown = grid.flatMap((row, y) =>
+		row.flatMap((cell, x) => (cell === UNEXPLORED_CELL ? [] : [{ x, y }])),
+	);
+	const xs = shown.map((point) => point.x);
+	const ys = shown.map((point) => point.y);
+	const minX = Math.min(...xs);
+	const minY = Math.min(...ys);
+	return {
+		minX,
+		minY,
+		span: Math.max(1, Math.max(...xs) - minX + (Math.max(...ys) - minY)),
+	};
 };
 
-/** The map `progress` (0-1) of the way in. */
+type RevealOrder = (x: number, y: number, bounds: ShownBounds) => number;
+
+/** When (0-1, across the emoji's half of the time) each cell's emoji comes in, per way of bringing the map in. */
+const REVEAL_ORDERS: Readonly<Record<MapIn, RevealOrder>> = {
+	/* a diagonal line from the top-left corner to the bottom-right */
+	sweep: (x, y, bounds) => (x - bounds.minX + (y - bounds.minY)) / bounds.span,
+	scatter: (x, y) => toScatter(x, y),
+	instant: () => 0,
+};
+
+/** The map `progress` (0-1) of the way in: the shadows brighten over the first half, then the emoji come in. */
 const buildIncomingGrid = (
 	mapIn: MapIn,
 	grid: readonly (readonly Cell[])[],
 	progress: number,
-): Cell[][] =>
-	grid.map((row, y) =>
-		row.map((cell, x) => INCOMING_CELLS[mapIn](cell, x, y, progress)),
+): Cell[][] => {
+	const bounds = findShownBounds(grid);
+	return grid.map((row, y) =>
+		row.map((cell, x) => {
+			if (progress < 0.5) {
+				return toShadowCell(cell, progress * 2);
+			}
+			return REVEAL_ORDERS[mapIn](x, y, bounds) < (progress - 0.5) * 2
+				? cell
+				: toShadowCell(cell, 1);
+		}),
 	);
+};
 
 /** What the map's place shows `elapsedMs` after arriving, or undefined once the plain map is back. */
 const buildMapOverlay = (
-	labelStyle: LabelStyle,
+	decoration: (typeof DECORATIONS)[number],
 	mapIn: MapIn,
 	elapsedMs: number,
 	state: GameState,
 ): React.ReactNode => {
 	if (elapsedMs < LABEL_END_MS) {
 		return buildLabel(
-			labelStyle,
+			decoration,
 			state.floor,
 			calculateLabelOpacity(elapsedMs),
 		);
@@ -266,18 +270,18 @@ const buildMapOverlay = (
 };
 
 const HELP =
-	"1〜3: 札の見た目 / a〜c: 地図の出し方 / Space: もう一度 / ←→: 階を変える / n: 別の地図 / q: 終わる";
+	"1〜4: 札の飾り / a〜c: 地図の出し方 / Space: もう一度 / ←→: 階を変える / n: 別の地図 / q: 終わる";
 
 const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 	const { exit } = useApp();
 	const [seed, setSeed] = useState(firstSeed);
 	const [floor, setFloor] = useState(1);
-	const [labelChoice, setLabelChoice] = useState(0);
+	const [decorationChoice, setDecorationChoice] = useState(0);
 	const [mapInChoice, setMapInChoice] = useState(0);
 	const [startedAt, setStartedAt] = useState(Date.now());
 	const [now, setNow] = useState(Date.now());
 
-	const labelStyle = LABEL_STYLES[labelChoice] ?? LABEL_STYLES[0];
+	const decoration = DECORATIONS[decorationChoice] ?? DECORATIONS[0];
 	const mapIn = MAP_INS[mapInChoice] ?? MAP_INS[0];
 	const totalMs = LABEL_END_MS + MAP_IN_MS[mapIn?.mapIn ?? "instant"];
 
@@ -314,11 +318,11 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 			exit();
 			return;
 		}
-		const pickedLabel = LABEL_STYLES.findIndex(
+		const pickedDecoration = DECORATIONS.findIndex(
 			(choice) => choice.key === input,
 		);
-		if (pickedLabel >= 0) {
-			setLabelChoice(pickedLabel);
+		if (pickedDecoration >= 0) {
+			setDecorationChoice(pickedDecoration);
 			replay();
 			return;
 		}
@@ -345,7 +349,7 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 		}
 	});
 
-	if (labelStyle === undefined || mapIn === undefined) {
+	if (decoration === undefined || mapIn === undefined) {
 		return null;
 	}
 	return React.createElement(GameView, {
@@ -353,13 +357,13 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 		inventory: { phase: { kind: "closed" } },
 		notices: [
 			{
-				text: `札: ${labelStyle.key} ${labelStyle.label} / 地図: ${mapIn.key} ${mapIn.label}`,
+				text: `札の飾り: ${decoration.key} ${decoration.label} / 地図: ${mapIn.key} ${mapIn.label}`,
 				color: "cyan",
 			},
 			{ text: HELP, color: "yellow" },
 		],
 		mapOverlay: buildMapOverlay(
-			labelStyle.style,
+			decoration,
 			mapIn.mapIn,
 			now - startedAt,
 			state,

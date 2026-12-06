@@ -4,6 +4,7 @@ import { buildEventLog, type GameEvent } from "../game/events.ts";
 import { buildArenaGameState } from "../game/initialState.ts";
 import type { GameState } from "../game/state.ts";
 import {
+	calculateInitialRevealed,
 	countNewEvents,
 	LOG_SCROLL_INTERVAL_MS,
 	LogLines,
@@ -42,6 +43,19 @@ describe("countNewEvents", () => {
 	});
 });
 
+describe("calculateInitialRevealed", () => {
+	it("shows the first new line at once, nothing on a quiet turn", () => {
+		expect(calculateInitialRevealed(0, 3)).toBe(0);
+		expect(calculateInitialRevealed(1, 3)).toBe(1);
+		expect(calculateInitialRevealed(3, 3)).toBe(1);
+	});
+
+	it("counts the new lines that would scroll past unseen as shown", () => {
+		/* of 5 new lines, only the last 3 ever show: the first of those at once */
+		expect(calculateInitialRevealed(5, 3)).toBe(3);
+	});
+});
+
 describe("listLogLines", () => {
 	const events = [1, 2, 3, 4, 5].map(descended);
 
@@ -68,7 +82,7 @@ describe("LogLines", () => {
 	const wait = (ms: number): Promise<void> =>
 		new Promise((resolve) => setTimeout(resolve, ms));
 
-	it("scrolls a turn's new lines in one at a time", async () => {
+	it("shows a turn's first new line at once, then scrolls the rest in one at a time", async () => {
 		const start: GameState = {
 			...buildArenaGameState(9, 3, 1),
 			events: buildEventLog([], [descended(1)]),
@@ -80,8 +94,10 @@ describe("LogLines", () => {
 		};
 		view.rerender(<LogLines state={next} />);
 		await wait(10);
-		expect(view.lastFrame()).not.toContain("2階");
-		await wait(LOG_SCROLL_INTERVAL_MS * 4);
+		/* the first line keeps pace with the map, which has already changed */
+		expect(view.lastFrame()).toContain("2階");
+		expect(view.lastFrame()).not.toContain("3階");
+		await wait(LOG_SCROLL_INTERVAL_MS * 2);
 		const frame = view.lastFrame() ?? "";
 		view.unmount();
 		expect(frame).toMatch(/1階に降りた\n2階に降りた\n3階に降りた/);

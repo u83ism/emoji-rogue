@@ -14,8 +14,13 @@ import { formatEvent } from "./i18n/ja/eventMessages.ts";
 /** Lines shown under the map. */
 export const LOG_LINE_COUNT = 3;
 
-/** How long each new line takes to scroll in — 70 at first, slowed on the human's "too fast" (2026-12-06). */
-export const LOG_SCROLL_INTERVAL_MS = 150;
+/**
+ * How long each new line takes to scroll in — 70 at first, slowed on the
+ * human's "too fast" to 150 (2026-12-06), then to 400 (2026-12-07): with no
+ * map animation to keep pace with, the human judged 400 the safest balance
+ * between the log lagging the map and the log being readable.
+ */
+export const LOG_SCROLL_INTERVAL_MS = 400;
 
 /** Death and victory get their own color to stand out from ordinary log lines. */
 export const toLogLineStyle = (
@@ -75,6 +80,19 @@ export const listLogLines = (
 	}));
 };
 
+/**
+ * How many of a turn's `newCount` events are on screen the moment the turn
+ * lands. The first is shown at once: it is usually the player's own action
+ * ("たおした!"), and the map has already changed with it — waiting a beat
+ * made the log lag behind the map (2026-12-06, 本人). Of more than
+ * `lineCount` new events, the ones before the last `lineCount` never show,
+ * so they count as shown too.
+ */
+export const calculateInitialRevealed = (
+	newCount: number,
+	lineCount: number,
+): number => (newCount === 0 ? 0 : Math.max(1, newCount - lineCount + 1));
+
 interface LogScroll {
 	readonly state: GameState;
 	readonly newCount: number;
@@ -83,8 +101,8 @@ interface LogScroll {
 
 /**
  * Scrolls a new state's events in. A state that arrives mid-scroll starts
- * over from it, so a held key never lets the scroll fall behind. Only the
- * last LOG_LINE_COUNT new lines animate; any before them never show anyway.
+ * over from it, so a held key never lets the scroll fall behind. The first
+ * new line shows at once (calculateInitialRevealed); the rest scroll in.
  */
 const useLogScroll = (state: GameState): LogScroll => {
 	const [scroll, setScroll] = useState<LogScroll>({
@@ -100,7 +118,7 @@ const useLogScroll = (state: GameState): LogScroll => {
 					return {
 						state,
 						newCount,
-						revealed: Math.max(0, newCount - LOG_LINE_COUNT),
+						revealed: calculateInitialRevealed(newCount, LOG_LINE_COUNT),
 					};
 				})();
 	if (current !== scroll) {

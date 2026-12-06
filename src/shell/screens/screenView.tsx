@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
 import type { TerminalProfile } from "../../renderer/index.ts";
 import { EventLogOverlay } from "../eventLogOverlay.tsx";
+import type { FloorArrivalFrame } from "../floorArrival.ts";
 import type { RankingEntry } from "../ranking/ranking.ts";
 import { RankingScreen } from "../ranking/rankingScreen.tsx";
 import type { Session } from "../session.ts";
@@ -37,6 +38,8 @@ export interface ScreenViewProps {
 	readonly showFullWidthWarning: boolean;
 	/** A held rest is stopped: an enemy in sight, or a hit (restInterruption.ts). */
 	readonly restInterrupted: boolean;
+	/** The arrival on a new floor while it plays (useFloorArrival). */
+	readonly arrivalFrame: FloorArrivalFrame | undefined;
 	readonly pages: TextPages;
 	readonly ranking: readonly RankingEntry[];
 	/** The run that just ended, and where it placed (useRanking). */
@@ -54,6 +57,7 @@ export const ScreenView = ({
 	titleNotice,
 	showFullWidthWarning,
 	restInterrupted,
+	arrivalFrame,
 	pages,
 	ranking,
 	lastEntry,
@@ -85,6 +89,7 @@ export const ScreenView = ({
 					restInterrupted,
 				)}
 				mapOverlay={mapOverlay}
+				arrivalFrame={arrivalFrame}
 				mapWidth={MAP_WIDTH}
 				mapHeight={MAP_HEIGHT}
 				terminalProfile={terminalProfile}

@@ -1,6 +1,7 @@
 import { useApp, useInput } from "ink";
 import { useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
+import { useFloorArrival } from "../floorArrivalView.tsx";
 import { SAVE_DISCARDED_NOTICE } from "../i18n/ja/systemMessages.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
@@ -58,6 +59,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	const inventory = useInventoryInteraction();
 	const rankingHold = useRanking(platform);
 	const replayHold = useReplayPlayback(platform, screen.kind === "replay");
+	const arrival = useFloorArrival(session?.state);
 	const terminalSize = useTerminalSize();
 	const fits = isTerminalLargeEnough(terminalSize);
 
@@ -100,6 +102,11 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		}
 		const state = session?.state;
 		const isPlaying = screen.kind === "playing" && state !== undefined;
+		/* a key pressed while the map is hidden ends the arrival, not played blind */
+		if (isPlaying && arrival.frame !== undefined) {
+			arrival.skip();
+			return;
+		}
 		if (isPlaying && inventory.isOpen) {
 			const action = inventory.handleInput(
 				{
@@ -172,6 +179,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			}
 			showFullWidthWarning={showFullWidthWarning}
 			restInterrupted={restInterrupted}
+			arrivalFrame={arrival.frame}
 			pages={pages}
 			ranking={rankingHold.ranking}
 			lastEntry={rankingHold.lastEntry}

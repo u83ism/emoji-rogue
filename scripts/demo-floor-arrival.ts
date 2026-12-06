@@ -5,15 +5,33 @@
 //
 //   npx unrun scripts/demo-floor-arrival.ts [seed]
 //
-// Keys: 1-4 pick the emoji beside the floor's name, a-c how the map comes in
-// (either plays it), space plays it again, ←/→ change the floor number, n
+// The emoji either side of the floor's name is a new one each time, out of
+// every emoji the game draws. Keys: a-c pick how the map comes in (and play
+// it), space plays it again, ←/→ change the floor number, n
 // draws another map, q quits. The terminal needs the game's own size (160
 // columns or more).
 import { Box, render, Text, useApp, useInput } from "ink";
 import React, { useEffect, useMemo, useState } from "react";
+import { ENEMY_GLYPHS } from "../src/game/emoji/enemyGlyphs.ts";
 import {
+	AMULET_CELL,
+	BLINDNESS_GLYPH,
+	CONFUSION_GLYPH,
+	DETECT_MONSTER_GLYPH,
+	DOOR_CELL,
+	FROZEN_GLYPH,
+	GOLD_CELL,
+	HALLUCINATION_GLYPH,
+	ITEM_GLYPHS,
+	LEVITATION_GLYPH,
+	MAGIC_CELL,
+	PARALYSIS_GLYPH,
+	PLAYER_CELL,
 	REMEMBERED_FLOOR_CELL,
 	REMEMBERED_WALL_CELL,
+	STAIRS_CELL,
+	TERRAIN_GLYPHS,
+	TRAP_CELL,
 	UNEXPLORED_CELL,
 } from "../src/game/emoji/glyphs.ts";
 import {
@@ -25,6 +43,7 @@ import {
 import type { GameState } from "../src/game/state.ts";
 import {
 	type Cell,
+	formatGlyphForTerminal,
 	GameScreen,
 	parseTerminalProfile,
 } from "../src/renderer/index.ts";
@@ -34,34 +53,44 @@ const terminalProfile = parseTerminalProfile(process.env.TERM_PROGRAM);
 const MAP_COLUMNS = DUNGEON_WIDTH * 2;
 const WALL_GLYPH = "🧱";
 
-type Decoration = "none" | "torches" | "stairs" | "treasure";
 type MapIn = "sweep" | "scatter" | "instant";
 
-/** The emoji either side of the name, inside the frame: single code points, Unicode 6.0 (docs/emoji-policy.md). */
-const DECORATIONS: readonly {
-	readonly key: string;
-	readonly decoration: Decoration;
-	readonly label: string;
-	readonly left: string;
-	readonly right: string;
-}[] = [
-	{ key: "1", decoration: "none", label: "飾りなし", left: "", right: "" },
-	{
-		key: "2",
-		decoration: "torches",
-		label: "🔥 たいまつ",
-		left: "🔥",
-		right: "🔥",
-	},
-	{ key: "3", decoration: "stairs", label: "🔽 階段", left: "🔽", right: "🔽" },
-	{
-		key: "4",
-		decoration: "treasure",
-		label: "💎💰 宝物(タイトルのロゴと同じ)",
-		left: "💎💰",
-		right: "💍📜",
-	},
-];
+/**
+ * Every emoji the game draws on the map, to pick the floor name's decoration
+ * from: terrain, the player, items, enemies and the status glyphs. Left out:
+ * the plain floor and passage squares, ⚠️ and ✅ (not things in the
+ * dungeon), 💀 and 🎉 (the run's end), and the Unicode 13+ glyphs VS Code's
+ * terminal counts one column wide — Ink would draw the frame's right edge a
+ * column off.
+ */
+const DECORATION_GLYPHS: readonly string[] = [
+	...new Set([
+		...Object.values(TERRAIN_GLYPHS).map((cell) => cell.glyph),
+		PLAYER_CELL.glyph,
+		STAIRS_CELL.glyph,
+		TRAP_CELL.glyph,
+		DOOR_CELL.glyph,
+		MAGIC_CELL.glyph,
+		AMULET_CELL.glyph,
+		GOLD_CELL.glyph,
+		...Object.values(ITEM_GLYPHS).map((cell) => cell.glyph),
+		...Object.values(ENEMY_GLYPHS).map((cell) => cell.glyph),
+		CONFUSION_GLYPH,
+		LEVITATION_GLYPH,
+		BLINDNESS_GLYPH,
+		PARALYSIS_GLYPH,
+		FROZEN_GLYPH,
+		DETECT_MONSTER_GLYPH,
+		HALLUCINATION_GLYPH,
+	]),
+].filter(
+	(glyph) =>
+		[...glyph].length === 1 &&
+		glyph !== "🟫" &&
+		formatGlyphForTerminal(glyph, "vscode") === glyph &&
+		/* the status chips are not in that table: 🪽 (15.0) — leave out the whole block from U+1FA70, where every glyph is 12.0 or newer */
+		(glyph.codePointAt(0) ?? 0) < 0x1fa70,
+);
 
 const MAP_INS: readonly {
 	readonly key: string;
@@ -146,16 +175,15 @@ const MapArea = ({ children }: { readonly children: React.ReactNode }) =>
 
 /** The floor's name in the title menu's double frame, `opacity` (0-1) of the way up from black. */
 const buildLabel = (
-	decoration: (typeof DECORATIONS)[number],
+	decoration: string,
 	floor: number,
 	opacity: number,
 ): React.ReactNode => {
-	const isDecorated =
-		decoration.left !== "" && opacity >= DECORATION_SHOWN_FROM;
+	const isDecorated = opacity >= DECORATION_SHOWN_FROM;
 	/* a hidden decoration keeps its width (2 columns an emoji), so the name doesn't jump when it comes in */
 	const toSide = (glyphs: string): string =>
 		isDecorated ? glyphs : " ".repeat([...glyphs].length * 2);
-	const gap = decoration.left === "" ? "" : "   ";
+	const gap = "   ";
 	return React.createElement(
 		MapArea,
 		null,
@@ -170,7 +198,7 @@ const buildLabel = (
 			React.createElement(
 				Text,
 				{ bold: true, color: mixColor(BLACK, LABEL_COLOR, opacity) },
-				`${toSide(decoration.left)}${gap}${formatFloorName(floor)}${gap}${toSide(decoration.right)}`,
+				`${toSide(decoration)}${gap}${formatFloorName(floor)}${gap}${toSide(decoration)}`,
 			),
 		),
 	);
@@ -243,7 +271,7 @@ const buildIncomingGrid = (
 
 /** What the map's place shows `elapsedMs` after arriving, or undefined once the plain map is back. */
 const buildMapOverlay = (
-	decoration: (typeof DECORATIONS)[number],
+	decoration: string,
 	mapIn: MapIn,
 	elapsedMs: number,
 	state: GameState,
@@ -270,18 +298,17 @@ const buildMapOverlay = (
 };
 
 const HELP =
-	"1〜4: 札の飾り / a〜c: 地図の出し方 / Space: もう一度 / ←→: 階を変える / n: 別の地図 / q: 終わる";
+	"a〜c: 地図の出し方 / Space: もう一度(飾りも選び直す) / ←→: 階を変える / n: 別の地図 / q: 終わる";
 
 const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 	const { exit } = useApp();
 	const [seed, setSeed] = useState(firstSeed);
 	const [floor, setFloor] = useState(1);
-	const [decorationChoice, setDecorationChoice] = useState(0);
+	const [decoration, setDecoration] = useState(DECORATION_GLYPHS[0] ?? "🔥");
 	const [mapInChoice, setMapInChoice] = useState(0);
 	const [startedAt, setStartedAt] = useState(Date.now());
 	const [now, setNow] = useState(Date.now());
 
-	const decoration = DECORATIONS[decorationChoice] ?? DECORATIONS[0];
 	const mapIn = MAP_INS[mapInChoice] ?? MAP_INS[0];
 	const totalMs = LABEL_END_MS + MAP_IN_MS[mapIn?.mapIn ?? "instant"];
 
@@ -307,7 +334,12 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 		return { ...baseState, floor };
 	}, [seed, floor]);
 
+	/* a new decoration every play: Math.random is fine here, in the shell's own effect */
 	const replay = (): void => {
+		setDecoration(
+			DECORATION_GLYPHS[Math.floor(Math.random() * DECORATION_GLYPHS.length)] ??
+				"🔥",
+		);
 		const at = Date.now();
 		setStartedAt(at);
 		setNow(at);
@@ -316,14 +348,6 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 	useInput((input, key) => {
 		if (input === "q") {
 			exit();
-			return;
-		}
-		const pickedDecoration = DECORATIONS.findIndex(
-			(choice) => choice.key === input,
-		);
-		if (pickedDecoration >= 0) {
-			setDecorationChoice(pickedDecoration);
-			replay();
 			return;
 		}
 		const pickedMapIn = MAP_INS.findIndex((choice) => choice.key === input);
@@ -349,7 +373,7 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 		}
 	});
 
-	if (decoration === undefined || mapIn === undefined) {
+	if (mapIn === undefined) {
 		return null;
 	}
 	return React.createElement(GameView, {
@@ -357,7 +381,7 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 		inventory: { phase: { kind: "closed" } },
 		notices: [
 			{
-				text: `札の飾り: ${decoration.key} ${decoration.label} / 地図: ${mapIn.key} ${mapIn.label}`,
+				text: `札の飾り: ${decoration}(全${DECORATION_GLYPHS.length}種からランダム) / 地図: ${mapIn.key} ${mapIn.label}`,
 				color: "cyan",
 			},
 			{ text: HELP, color: "yellow" },

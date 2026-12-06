@@ -37,6 +37,10 @@ const press = async (
 	await new Promise((resolve) => setTimeout(resolve, 80));
 };
 
+/** A run comes on screen with the floor's name over the map (floorArrivalView.tsx); a key ends it. */
+const skipArrival = (stdin: { write: (data: string) => void }) =>
+	press(stdin, " ");
+
 describe("App", () => {
 	it("starts the seeded dungeon right away, skipping the title", () => {
 		const { platform } = buildPlatform("exit");
@@ -48,6 +52,7 @@ describe("App", () => {
 	it("on a platform that leaves to the title, S saves and offers つづきから", async () => {
 		const { platform, saves } = buildPlatform("title");
 		const view = render(<App platform={platform} />);
+		await skipArrival(view.stdin);
 		await press(view.stdin, "S");
 		expect(saves).toHaveLength(1);
 		expect(saves[0]?.state.status).toBe("playing");
@@ -64,6 +69,16 @@ describe("App", () => {
 		await vi.waitFor(() =>
 			expect(view.lastFrame()).not.toContain("つづきから"),
 		);
+		view.unmount();
+	});
+
+	it("shows the floor's name as the run comes on screen, and a key ends it without being played", async () => {
+		const { platform, saves } = buildPlatform("title");
+		const view = render(<App platform={platform} />);
+		expect(view.lastFrame()).toContain("地 下 １ 階");
+		await press(view.stdin, "S");
+		expect(saves).toHaveLength(0);
+		expect(view.lastFrame()).not.toContain("地 下 １ 階");
 		view.unmount();
 	});
 
@@ -129,6 +144,7 @@ describe("App", () => {
 			},
 		};
 		const view = render(<App platform={platform} />);
+		await skipArrival(view.stdin);
 		await press(view.stdin, "Q");
 		await press(view.stdin, "y");
 		await vi.waitFor(() =>

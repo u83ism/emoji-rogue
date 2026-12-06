@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatScoreSummary } from "./messages.ts";
+import { formatFloorArrivalName, formatScoreSummary } from "./messages.ts";
 
 describe("formatScoreSummary", () => {
 	it("includes the score, level, floor, gold, and amulet status", () => {
@@ -9,5 +9,12 @@ describe("formatScoreSummary", () => {
 		expect(formatScoreSummary(100, 1, 1, 0, false)).toBe(
 			"スコア: 100(Lv.1, B1F, 所持金0, 護符なし)",
 		);
+	});
+});
+
+describe("formatFloorArrivalName", () => {
+	it("spaces the characters out, with the digits full-width", () => {
+		expect(formatFloorArrivalName(5)).toBe("地 下 ５ 階");
+		expect(formatFloorArrivalName(26)).toBe("地 下 ２ ６ 階");
 	});
 });

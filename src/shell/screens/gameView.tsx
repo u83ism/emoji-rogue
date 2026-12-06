@@ -4,6 +4,8 @@ import { buildFrameGrid } from "../../game/emoji/frame.ts";
 import { calculateScore } from "../../game/score.ts";
 import type { GameState } from "../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
+import type { FloorArrivalFrame } from "../floorArrival.ts";
+import { FloorArrivalOverlay } from "../floorArrivalView.tsx";
 import { formatScoreSummary } from "../i18n/ja/messages.ts";
 import { InventoryOverlay } from "../inventory/inventoryOverlay.tsx";
 import type { InventoryPhase } from "../inventory/inventoryPhase.ts";
@@ -31,6 +33,8 @@ export interface GameViewProps {
 	readonly notices: readonly GameNotice[];
 	/** Drawn in the map's place (the manual or 図鑑 opened mid-run), if any. */
 	readonly mapOverlay: ReactNode;
+	/** The arrival on a new floor, drawn in the map's place while it plays (floorArrivalView.tsx). */
+	readonly arrivalFrame?: FloorArrivalFrame | undefined;
 	readonly mapWidth: number;
 	readonly mapHeight: number;
 	readonly terminalProfile: TerminalProfile;
@@ -41,6 +45,7 @@ export const GameView = ({
 	inventory,
 	notices,
 	mapOverlay,
+	arrivalFrame,
 	mapWidth,
 	mapHeight,
 	terminalProfile,
@@ -62,6 +67,14 @@ export const GameView = ({
 				</Box>
 			) : mapOverlay !== undefined ? (
 				mapOverlay
+			) : arrivalFrame !== undefined ? (
+				<FloorArrivalOverlay
+					frame={arrivalFrame}
+					state={state}
+					mapWidth={mapWidth}
+					mapHeight={mapHeight}
+					terminalProfile={terminalProfile}
+				/>
 			) : (
 				<GameScreen
 					grid={buildFrameGrid(state)}

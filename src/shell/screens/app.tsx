@@ -1,6 +1,7 @@
 import { useApp, useInput } from "ink";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
+import { useFloorArrival } from "../floorArrivalView.tsx";
 import { SAVE_DISCARDED_NOTICE } from "../i18n/ja/systemMessages.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
@@ -24,6 +25,7 @@ import {
 	useTerminalSize,
 } from "./terminalFit.tsx";
 import { buildTextPages } from "./textPages/textPages.ts";
+import { useRunEnd } from "./useRunEnd.ts";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,
 // 図鑑, license), dispatches actions into the pure reducer while a run is on screen,
@@ -57,6 +59,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	const inventory = useInventoryInteraction();
 	const rankingHold = useRanking(platform);
 	const replayHold = useReplayPlayback(platform, screen.kind === "replay");
+	const arrival = useFloorArrival(session?.state);
 	const terminalSize = useTerminalSize();
 	const fits = isTerminalLargeEnough(terminalSize);
 
@@ -99,6 +102,11 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		}
 		const state = session?.state;
 		const isPlaying = screen.kind === "playing" && state !== undefined;
+		/* a key pressed while the map is hidden ends the arrival, not played blind */
+		if (isPlaying && arrival.frame !== undefined) {
+			arrival.skip();
+			return;
+		}
 		if (isPlaying && inventory.isOpen) {
 			const action = inventory.handleInput(
 				{
@@ -145,32 +153,16 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		performPlayerAction(action);
 	});
 
-	const status = session?.state.status;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: leave, platform and rankingHold are fixed for the app's lifetime; the effect runs on run-status changes only
-	useEffect(() => {
-		if (session === undefined || status === "playing") {
-			return;
-		}
-		if (status === "suspended") {
-			/* the save must record an in-progress run, ready to resume */
-			const resumable: Session = {
-				...session,
-				state: { ...session.state, status: "playing" },
-			};
-			platform.saveGame(resumable);
-			setSavedRun(resumable);
-			leave();
-			return;
-		}
-		if (session.replay !== undefined) {
-			replayHold.saveReplay(session.replay);
-		}
-		rankingHold.saveRunToRanking(session.state);
-		/* a quit has already moved on to the ranking (screen.ts) */
-		if (status !== "exited") {
-			setScreen({ kind: "run-ended" });
-		}
-	}, [session, status]);
+	useRunEnd(session, {
+		saveGame: (run) => {
+			platform.saveGame(run);
+			setSavedRun(run);
+		},
+		leave,
+		saveReplay: replayHold.saveReplay,
+		saveRunToRanking: rankingHold.saveRunToRanking,
+		showRunEnded: () => setScreen({ kind: "run-ended" }),
+	});
 
 	if (terminalSize !== undefined && !fits) {
 		return <TerminalTooSmall size={terminalSize} />;
@@ -187,6 +179,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			}
 			showFullWidthWarning={showFullWidthWarning}
 			restInterrupted={restInterrupted}
+			arrivalFrame={arrival.frame}
 			pages={pages}
 			ranking={rankingHold.ranking}
 			lastEntry={rankingHold.lastEntry}

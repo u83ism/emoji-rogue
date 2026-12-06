@@ -22,6 +22,7 @@ const renderScreen = (screen: Screen, restInterrupted = false): string =>
 			titleNotice={undefined}
 			showFullWidthWarning={false}
 			restInterrupted={restInterrupted}
+			arrivalFrame={undefined}
 			ranking={[
 				{
 					score: 1234,

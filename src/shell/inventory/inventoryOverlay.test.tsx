@@ -1,0 +1,141 @@
+import { render } from "ink-testing-library";
+import { describe, expect, it } from "vitest";
+import { INVENTORY_CAPACITY } from "../../game/balance.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { HeldItem } from "../../game/state.ts";
+import { InventoryOverlay } from "./inventoryOverlay.tsx";
+import type { InventoryPhase, VerbsPhase } from "./inventoryPhase.ts";
+
+const longSword = (equipped: boolean): HeldItem => ({
+	itemId: 1,
+	kind: "weapon",
+	equipped,
+	cursed: false,
+	weaponKind: "long-sword" as const,
+	hitBonus: 1,
+	damageBonus: 1,
+	quantity: 1,
+});
+
+const renderOverlay = (
+	inventory: readonly HeldItem[],
+	phase: InventoryPhase,
+	identifiedItemKinds: readonly HeldItem["kind"][] = [],
+): string => {
+	const state = {
+		...buildArenaGameState(9, 3, 1),
+		identifiedItemKinds,
+		inventory,
+	};
+	const { lastFrame } = render(
+		<InventoryOverlay state={state} phase={phase} />,
+	);
+	return lastFrame() ?? "";
+};
+
+const verbsFor = (item: HeldItem, cursor = 0): VerbsPhase => ({
+	kind: "verbs",
+	item,
+	cursor,
+	listCursor: 0,
+});
+
+describe("InventoryOverlay", () => {
+	it("draws nothing while closed", () => {
+		expect(renderOverlay([], { kind: "closed" })).toBe("");
+	});
+
+	it("shows the empty message and title with a 0 fill when nothing is held", () => {
+		const frame = renderOverlay([], { kind: "list", cursor: 0 });
+		expect(frame).toContain("持ち物(Enterで選ぶ・Escで閉じる) 0/26");
+		expect(frame).toContain("何も持っていません");
+	});
+
+	it("lists one row per held slot (no stacking) and marks the cursor's row", () => {
+		const frame = renderOverlay(
+			[
+				{ itemId: 1, kind: "heal-potion" },
+				{ itemId: 2, kind: "heal-potion" },
+				{ itemId: 3, kind: "food-ration" },
+			],
+			{ kind: "list", cursor: 1 },
+		);
+		expect(frame).toContain("持ち物(Enterで選ぶ・Escで閉じる) 3/26");
+		/* both are the same kind, so they show the same run color */
+		const potionName = frame.match(/ {2}(\S+の薬)/)?.[1];
+		expect(potionName).toBeDefined();
+		expect(frame).toContain(`» ${potionName}`);
+		expect(frame).toContain("  食料");
+		expect(frame).not.toContain("a) ");
+	});
+
+	it("flows a full pack into two columns so all 26 rows fit the map's 20-line height", () => {
+		const frame = renderOverlay(
+			Array.from(
+				{ length: INVENTORY_CAPACITY },
+				(_unused, index): HeldItem => ({
+					itemId: index + 1,
+					kind: "food-ration",
+				}),
+			),
+			{ kind: "list", cursor: 13 },
+		);
+		expect(frame).toContain("持ち物(Enterで選ぶ・Escで閉じる) 26/26");
+		expect(frame.split("\n").length).toBeLessThanOrEqual(20);
+		/* the cursor's row is the top of the right column */
+		expect(frame).toMatch(/ {2}食料\s+» 食料/);
+	});
+
+	it("swaps the row list for the chosen item and its verb menu", () => {
+		const weapon = longSword(false);
+		const frame = renderOverlay([weapon], verbsFor(weapon, 1));
+		expect(frame).toContain("長剣");
+		expect(frame).toContain("  装備する");
+		expect(frame).toContain("» なげる");
+		expect(frame).toContain("  すてる");
+		expect(frame).toContain("Enterで決める・Escで戻る");
+	});
+
+	it("reads はずす and offers no throw for the wielded weapon", () => {
+		const weapon = longSword(true);
+		const frame = renderOverlay([weapon], verbsFor(weapon));
+		expect(frame).toContain("» はずす");
+		expect(frame).not.toContain("なげる");
+	});
+
+	it("shows an equipped item's bonus with the equipped glyph", () => {
+		const frame = renderOverlay([longSword(true)], { kind: "list", cursor: 0 });
+		expect(frame).toContain("✅ 長剣(命中+1・ダメージ+1)");
+	});
+
+	it("shows only the potions as targets for the identify scroll", () => {
+		const scroll: HeldItem = { itemId: 1, kind: "identify-potion-scroll" };
+		const armor: HeldItem = {
+			itemId: 3,
+			kind: "armor",
+			equipped: false,
+			cursed: false,
+			armorKind: "ring-mail" as const,
+			defenseBonus: 1,
+			rustProtected: false,
+		};
+		const frame = renderOverlay(
+			[scroll, { itemId: 2, kind: "heal-potion" }, armor],
+			{ kind: "targets", verbs: verbsFor(scroll), cursor: 0 },
+			["heal-potion"],
+		);
+		expect(frame).toContain("対象を選んでください(Enterで決める・Escで戻る)");
+		expect(frame).toContain("» 回復薬");
+		expect(frame).not.toContain("リングメイル");
+		expect(frame).not.toContain("持ち物(");
+	});
+
+	it("asks which way to throw once throw is chosen", () => {
+		const weapon = longSword(false);
+		const frame = renderOverlay([weapon], {
+			kind: "direction",
+			verbs: verbsFor(weapon, 1),
+		});
+		expect(frame).toContain("どの方向に投げますか");
+	});
+});

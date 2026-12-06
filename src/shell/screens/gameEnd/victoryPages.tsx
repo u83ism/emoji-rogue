@@ -7,7 +7,7 @@ import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
 } from "../../../renderer/index.ts";
-import { formatHeldItemLabel } from "../../inventoryLabels.ts";
+import { formatHeldItemLabel } from "../../inventory/inventoryLabels.ts";
 
 // A win's two pages (original Rogue's total_winner()): the congratulations,
 // then what the pack sold for — every item shown for what it really is,

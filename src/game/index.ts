@@ -19,9 +19,9 @@ export {
 export {
 	formatHeldItemLabel,
 	formatInventoryTitle,
-	formatItemVerbPrompt,
+	formatItemVerbLabel,
 	formatPlayerStrength,
-} from "../shell/inventoryLabels.ts";
+} from "../shell/inventory/inventoryLabels.ts";
 export {
 	AMULET_FLOOR,
 	PLAYER_HUNGER_WARNING_THRESHOLD,
@@ -58,10 +58,11 @@ export {
 	canThrowItem,
 	filterScrollTargets,
 	hasDirectionPrompt,
+	type ItemVerb,
+	listItemVerbs,
 	toDirectedAction,
 	toInventoryLetter,
 	toItemVerbAction,
-	toSelectedHeldItem,
 	toTargetedUseAction,
 } from "./inventoryKeymap.ts";
 export { calculatePlayerDefense } from "./items/equipment/equipmentStats.ts";

@@ -2,20 +2,14 @@ import { Text } from "ink";
 import type { ReactNode } from "react";
 import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
 import type { TerminalProfile } from "../../renderer/index.ts";
-import {
-	FULL_WIDTH_INPUT_WARNING,
-	formatStairsHint,
-	GAME_SAVED_MESSAGE,
-	QUIT_CONFIRM_PROMPT,
-	REST_INTERRUPTED_NOTICE,
-	RUN_ENDED_PROMPT,
-} from "../i18n/ja/systemMessages.ts";
+import { EventLogOverlay } from "../eventLogOverlay.tsx";
 import type { RankingEntry } from "../ranking/ranking.ts";
 import { RankingScreen } from "../ranking/rankingScreen.tsx";
 import type { Session } from "../session.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
-import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";
+import { collectNotices } from "./gameNotices.ts";
+import { GameView, type InventoryView } from "./gameView.tsx";
 import { ReplayView } from "./replay/replayView.tsx";
 import type { ReplayHold } from "./replay/useReplayPlayback.ts";
 import type { Screen } from "./screenTypes.ts";
@@ -24,10 +18,9 @@ import type { TextPages } from "./textPages/textPages.ts";
 import { renderTextPage } from "./textPages/textPageView.tsx";
 import { TitleScreen } from "./titleScreen.tsx";
 
-// Picks what to draw for the current screen. The title and text screens
-// take the map's footprint (160 × 24); the manual and 図鑑 opened mid-run
-// are drawn in the map's place like the inventory overlay, so the status
-// bar and log lines stay where they are.
+// Picks what to draw for the current screen. The title and text screens take
+// the map's footprint (160 × 24); mid-run, the manual, 図鑑 and log take the
+// map's place like the inventory overlay, so the status bar stays put.
 
 const MAP_WIDTH = DUNGEON_WIDTH;
 const MAP_HEIGHT = DUNGEON_HEIGHT;
@@ -51,35 +44,6 @@ export interface ScreenViewProps {
 	readonly lastRank: number | undefined;
 	readonly terminalProfile: TerminalProfile;
 }
-
-const collectNotices = (
-	screen: Screen,
-	session: Session,
-	showFullWidthWarning: boolean,
-	restInterrupted: boolean,
-): readonly GameNotice[] => {
-	const stairsHint = formatStairsHint(session.state);
-	return [
-		...(stairsHint === undefined
-			? []
-			: [{ text: stairsHint, color: "cyan" as const }]),
-		...(showFullWidthWarning
-			? [{ text: FULL_WIDTH_INPUT_WARNING, color: "yellow" as const }]
-			: []),
-		...(restInterrupted
-			? [{ text: REST_INTERRUPTED_NOTICE, color: "yellow" as const }]
-			: []),
-		...(session.state.status === "suspended"
-			? [{ text: GAME_SAVED_MESSAGE, color: "cyan" as const }]
-			: []),
-		...(screen.kind === "confirming-quit"
-			? [{ text: QUIT_CONFIRM_PROMPT, color: "yellow" as const }]
-			: []),
-		...(screen.kind === "run-ended"
-			? [{ text: RUN_ENDED_PROMPT, color: "cyan" as const }]
-			: []),
-	];
-};
 
 export const ScreenView = ({
 	screen,
@@ -155,6 +119,8 @@ export const ScreenView = ({
 			return screen.returnTo === "playing" ? renderRun(textPage) : textPage;
 		case "license":
 			return textPage;
+		case "log":
+			return renderRun(session && <EventLogOverlay state={session.state} />);
 		case "game-end": {
 			const endingPages = listGameEndPages(lastEntry?.outcome);
 			/* a run is always set up before its ending is shown */

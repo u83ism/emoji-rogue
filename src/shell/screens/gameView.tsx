@@ -1,34 +1,19 @@
 import { Box, Text } from "ink";
 import type { ReactNode } from "react";
 import { buildFrameGrid } from "../../game/emoji/frame.ts";
-import type { GameEvent } from "../../game/events.ts";
 import { calculateScore } from "../../game/score.ts";
-import type { GameState, HeldItem } from "../../game/state.ts";
+import type { GameState } from "../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
-import { formatEvent } from "../i18n/ja/eventMessages.ts";
 import { formatScoreSummary } from "../i18n/ja/messages.ts";
-import { InventoryOverlay } from "../inventoryOverlay.tsx";
+import { InventoryOverlay } from "../inventory/inventoryOverlay.tsx";
+import type { InventoryPhase } from "../inventory/inventoryPhase.ts";
+import { LogLines } from "../logLines.tsx";
 import { StatusBar } from "../statusBar.tsx";
 
 // The in-run screen: status bar, map (or the inventory overlay in its
 // place), log lines, score, and system notices. Moved out of main.tsx once
 // the title and text screens joined it there; main.tsx keeps the input
 // loop and decides which notices are showing.
-
-const LOG_LINE_COUNT = 3;
-
-/** Death and victory get their own color to stand out from ordinary log lines. */
-const toLogLineStyle = (
-	event: GameEvent,
-): { readonly color?: string; readonly bold?: boolean } => {
-	if (event.type === "player-died") {
-		return { color: "red", bold: true };
-	}
-	if (event.type === "game-won") {
-		return { color: "green", bold: true };
-	}
-	return {};
-};
 
 /** A system notice (app/session concern — never a game event, never saved). */
 export interface GameNotice {
@@ -37,10 +22,7 @@ export interface GameNotice {
 }
 
 export interface InventoryView {
-	readonly isOpen: boolean;
-	readonly selectedItem: HeldItem | undefined;
-	readonly pendingTargetFor: HeldItem | undefined;
-	readonly pendingDirectionFor: HeldItem | undefined;
+	readonly phase: InventoryPhase;
 }
 
 export interface GameViewProps {
@@ -63,10 +45,6 @@ export const GameView = ({
 	mapHeight,
 	terminalProfile,
 }: GameViewProps) => {
-	/* keyed by position in the full log so React keys stay stable per event */
-	const logLines = state.events
-		.map((event, eventIndex) => ({ eventIndex, event }))
-		.slice(-LOG_LINE_COUNT);
 	return (
 		<Box flexDirection="column">
 			{/* Status above the map, ログ類 below — the 不思議のダンジョン layout
@@ -74,18 +52,13 @@ export const GameView = ({
 			 * while open (milestone 70), pinned to the map's height so the
 			 * status bar and log lines never shift. */}
 			<StatusBar state={state} />
-			{inventory.isOpen ? (
+			{inventory.phase.kind !== "closed" ? (
 				/* Pinned to the map's exact footprint (width AND height): a
 				 * full-terminal-width border row is exactly as wide as the
 				 * viewport, and one mis-measured column there wraps the line
 				 * and scrolls the status bar off the top. */
 				<Box height={mapHeight} width={mapWidth * 2} flexDirection="column">
-					<InventoryOverlay
-						state={state}
-						selectedItem={inventory.selectedItem}
-						pendingTargetFor={inventory.pendingTargetFor}
-						pendingDirectionFor={inventory.pendingDirectionFor}
-					/>
+					<InventoryOverlay state={state} phase={inventory.phase} />
 				</Box>
 			) : mapOverlay !== undefined ? (
 				mapOverlay
@@ -95,11 +68,7 @@ export const GameView = ({
 					terminalProfile={terminalProfile}
 				/>
 			)}
-			{logLines.map(({ eventIndex, event }) => (
-				<Text key={eventIndex} {...toLogLineStyle(event)}>
-					{formatEvent(event, state.identifiedItemKinds, state.appearances)}
-				</Text>
-			))}
+			<LogLines state={state} />
 			{(state.status === "dead" || state.status === "won") && (
 				<Text bold color="yellow">
 					{formatScoreSummary(

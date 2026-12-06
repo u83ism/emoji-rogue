@@ -1,4 +1,4 @@
-import { CATALOG_KEY, MANUAL_KEY, QUIT_KEY } from "../screenTypes.ts";
+import { CATALOG_KEY, LOG_KEY, MANUAL_KEY, QUIT_KEY } from "../screenTypes.ts";
 import {
 	BLANK_PAGE_LINE,
 	calculateTextWidth,
@@ -34,12 +34,11 @@ const MANUAL_SECTIONS: readonly ManualSection[] = [
 	{
 		title: "持ち物",
 		rows: [
-			["開く", "i"],
-			["選ぶ", "a〜z(表示された文字)"],
-			["使う・装備する", "u(杖はこのあと方向キー)"],
-			["投げる", "t → 方向キー(装備していない武器)"],
-			["捨てる", "d"],
-			["やめる・閉じる", "Esc"],
+			["開く・閉じる", "i"],
+			["カーソルを動かす", "↑↓ / j k / テンキーの 8 2(←→で左右の列)"],
+			["決める", "Enter(持ち物 → つかう・なげる・すてる)"],
+			["杖・投げる方向", "選んだあと方向キー"],
+			["戻る・閉じる", "Esc"],
 		],
 	},
 	{
@@ -47,6 +46,7 @@ const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["操作方法", `${MANUAL_KEY}(この画面)`],
 			["図鑑", `${CATALOG_KEY}(敵・アイテム・罠)`],
+			["ログを見返す", `${LOG_KEY}(Shift + l。直近20件)`],
 			["セーブして中断", "S(次に起動したとき「つづきから」で再開)"],
 			["やめる", `${QUIT_KEY}(確認あり。セーブはされない)`],
 		],

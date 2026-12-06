@@ -160,7 +160,7 @@ export const HALLUCINATION_GLYPH = "🥴";
 
 /**
  * Marks a currently-equipped weapon/armor/ring row in the inventory overlay
- * (src/shell/inventoryLabels.ts) — same shared-glyph reasoning
+ * (src/shell/inventory/inventoryLabels.ts) — same shared-glyph reasoning
  * as the status chips above. Single codepoint, no VS16, Unicode 6.0 (well
  * under the docs/emoji-policy.md ceiling); EAW Wide per Unicode's East Asian
  * Width data. Added 2026-07-19 (milestone 81) — still pending the real

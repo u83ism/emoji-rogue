@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { HeldItem } from "../game/state.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { HeldItem } from "../../game/state.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,
-	formatItemVerbPrompt,
+	formatItemVerbLabel,
 } from "./inventoryLabels.ts";
 
 describe("formatInventoryTitle", () => {
 	it("appends the held count over capacity to the title", () => {
-		expect(formatInventoryTitle(0)).toBe("持ち物(Escで閉じる) 0/26");
-		expect(formatInventoryTitle(3)).toBe("持ち物(Escで閉じる) 3/26");
+		expect(formatInventoryTitle(0)).toBe(
+			"持ち物(Enterで選ぶ・Escで閉じる) 0/26",
+		);
+		expect(formatInventoryTitle(3)).toBe(
+			"持ち物(Enterで選ぶ・Escで閉じる) 3/26",
+		);
 	});
 });
 
@@ -166,48 +170,33 @@ describe("an item whose numbers are known", () => {
 	});
 });
 
-describe("formatItemVerbPrompt", () => {
+describe("formatItemVerbLabel", () => {
+	const weapon: HeldItem = {
+		itemId: 1,
+		kind: "weapon",
+		equipped: false,
+		cursed: false,
+		weaponKind: "long-sword" as const,
+		hitBonus: 1,
+		damageBonus: 1,
+		quantity: 1,
+	};
+
 	it("reads つかう for a consumable", () => {
 		const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
-		expect(formatItemVerbPrompt(potion)).toBe(
-			"u: つかう  d: すてる (Escで戻る)",
+		expect(formatItemVerbLabel("use", potion)).toBe("つかう");
+	});
+
+	it("reads 装備する for an unequipped weapon/armor/ring, はずす once equipped", () => {
+		expect(formatItemVerbLabel("use", weapon)).toBe("装備する");
+		expect(formatItemVerbLabel("use", { ...weapon, equipped: true })).toBe(
+			"はずす",
 		);
 	});
 
-	it("reads 装備する for an unequipped weapon/armor/ring", () => {
-		const weapon: HeldItem = {
-			itemId: 1,
-			kind: "weapon",
-			equipped: false,
-			cursed: false,
-			weaponKind: "long-sword" as const,
-			hitBonus: 1,
-			damageBonus: 1,
-			quantity: 1,
-		};
-		/* an unwielded weapon can also be thrown */
-		expect(formatItemVerbPrompt(weapon)).toBe(
-			"u: 装備する  d: すてる  t: なげる (Escで戻る)",
-		);
-		expect(formatItemVerbPrompt({ ...weapon, equipped: true })).toBe(
-			"u: はずす  d: すてる (Escで戻る)",
-		);
-	});
-
-	it("reads はずす for an equipped weapon/armor/ring", () => {
-		const weapon: HeldItem = {
-			itemId: 1,
-			kind: "weapon",
-			equipped: true,
-			cursed: false,
-			weaponKind: "long-sword" as const,
-			hitBonus: 1,
-			damageBonus: 1,
-			quantity: 1,
-		};
-		expect(formatItemVerbPrompt(weapon)).toBe(
-			"u: はずす  d: すてる (Escで戻る)",
-		);
+	it("names throw and drop the same for every item", () => {
+		expect(formatItemVerbLabel("throw", weapon)).toBe("なげる");
+		expect(formatItemVerbLabel("drop", weapon)).toBe("すてる");
 	});
 });
 

@@ -138,11 +138,21 @@ const deriveDiceAttackResult = (
 		playerRunFlag: progress.playerRunFlag,
 		attackerName: toEnemyName(state, { ...enemy, ...actor.position }),
 	});
+	/* original Rogue's attack() never prints a hit or miss for an ice monster,
+	 * cancelled or not (fight.c: `mp->t_type != 'I'`) — a cancelled one lands
+	 * here, its 0x0 dice deal nothing and freeze nothing, silently */
+	const events =
+		enemy.kind === "ice-monster"
+			? hit.events.filter(
+					(event) =>
+						event.type !== "player-hit" && event.type !== "enemy-attack-missed",
+				)
+			: hit.events;
 	return {
 		actor: { ...actor, hp: hit.enemyHp },
 		progress: withEvents(
 			{ ...progress, ...hit.target, died: progress.died || hit.died },
-			hit.events,
+			events,
 		),
 		landed: hit.landed,
 	};

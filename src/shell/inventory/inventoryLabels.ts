@@ -1,12 +1,18 @@
-import { INVENTORY_CAPACITY, UNARMORED_ARMOR_CLASS } from "../game/balance.ts";
-import { EQUIPPED_GLYPH } from "../game/emoji/glyphs.ts";
-import type { ItemKind } from "../game/events.ts";
-import { canThrowItem } from "../game/inventoryKeymap.ts";
-import type { ItemAppearances } from "../game/items/appearances.ts";
-import { calculateArmorClass } from "../game/items/equipment/equipmentStats.ts";
-import type { GameState, HeldItem } from "../game/state.ts";
-import { EQUIPMENT_NAMES, formatItemDisplayName } from "./i18n/ja/gameNames.ts";
-import { INVENTORY_TITLE } from "./i18n/ja/systemMessages.ts";
+import {
+	INVENTORY_CAPACITY,
+	UNARMORED_ARMOR_CLASS,
+} from "../../game/balance.ts";
+import { EQUIPPED_GLYPH } from "../../game/emoji/glyphs.ts";
+import type { ItemKind } from "../../game/events.ts";
+import type { ItemVerb } from "../../game/inventoryKeymap.ts";
+import type { ItemAppearances } from "../../game/items/appearances.ts";
+import { calculateArmorClass } from "../../game/items/equipment/equipmentStats.ts";
+import type { GameState, HeldItem } from "../../game/state.ts";
+import {
+	EQUIPMENT_NAMES,
+	formatItemDisplayName,
+} from "../i18n/ja/gameNames.ts";
+import { INVENTORY_TITLE } from "../i18n/ja/systemMessages.ts";
 
 // Inventory-row display wording, split out of messages.ts (which stays
 // focused on formatEvent's log-line switch) once the two grew past the
@@ -78,18 +84,22 @@ export const formatHeldItemLabel = (
 };
 
 /**
- * The verb prompt shown after selecting a row: "use" reads as 装備する/はずす
- * for a weapon/armor/ring (matching what `u` actually does — toggle equip,
- * see items/equipment/equipment.ts and items/rings/rings.ts) and つかう for everything else.
- * "drop" and the escape hint never change; "throw" appears for a weapon
- * that is not the one wielded (see inventoryKeymap.ts's canThrowItem).
+ * One row of the verb menu shown after choosing an item: "use" reads as
+ * 装備する/はずす for a weapon/armor/ring (matching what it actually does —
+ * toggle equip, see items/equipment/equipment.ts and items/rings/rings.ts)
+ * and つかう for everything else.
  */
-export const formatItemVerbPrompt = (item: HeldItem): string => {
-	const useLabel = !("equipped" in item)
-		? "つかう"
-		: item.equipped
-			? "はずす"
-			: "装備する";
-	const throwLabel = canThrowItem(item) ? "  t: なげる" : "";
-	return `u: ${useLabel}  d: すてる${throwLabel} (Escで戻る)`;
+export const formatItemVerbLabel = (verb: ItemVerb, item: HeldItem): string => {
+	switch (verb) {
+		case "use":
+			return !("equipped" in item)
+				? "つかう"
+				: item.equipped
+					? "はずす"
+					: "装備する";
+		case "throw":
+			return "なげる";
+		case "drop":
+			return "すてる";
+	}
 };

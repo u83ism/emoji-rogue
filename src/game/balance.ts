@@ -41,7 +41,7 @@ export const UNARMED_DAMAGE_DICE: DamageDice = { count: 1, sides: 4 };
  * stacking: two heal potions cost two slots). Any pickup is refused once at
  * capacity — see deriveItemPickupState. Original Rogue 5.4's MAXPACK, which counts
  * potions/scrolls/food individually the same way and pairs each slot with
- * one of the selection letters a-z (see inventoryKeymap.ts).
+ * one of the pack letters a-z (see inventoryKeymap.ts).
  */
 export const INVENTORY_CAPACITY = 26;
 

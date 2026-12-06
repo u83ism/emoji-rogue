@@ -9,12 +9,7 @@ import { formatEvent } from "../i18n/ja/eventMessages.ts";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";
 
 const state = buildDungeonGameState(80, 24, 1);
-const closed: InventoryView = {
-	isOpen: false,
-	selectedItem: undefined,
-	pendingTargetFor: undefined,
-	pendingDirectionFor: undefined,
-};
+const closed: InventoryView = { phase: { kind: "closed" } };
 
 const frameOf = (
 	game: GameState,

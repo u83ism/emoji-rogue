@@ -3,6 +3,7 @@ import {
 	type GameEvent,
 	IDENTIFIABLE_ITEM_KINDS,
 } from "../../../game/events.ts";
+import { formatEvent as formatJapaneseEvent } from "../ja/eventMessages.ts";
 import { formatEvent } from "./eventMessages.ts";
 
 /** The same events ja/eventMessages.test.ts words, one or more of every kind formatEvent handles itself. */
@@ -186,5 +187,21 @@ describe("formatEvent", () => {
 		expect(
 			formatEvent({ type: "enemy-defeated", payload: { target: "yeti" } }, []),
 		).toBe("打倒了熊！");
+	});
+});
+
+describe("formatEvent's numbers", () => {
+	it("are the Japanese line's, event by event", () => {
+		const listNumbers = (line: string): string =>
+			[...line.matchAll(/\d+/g)]
+				.map((match) => match[0])
+				.sort()
+				.join(",");
+		for (const event of EVENTS) {
+			expect(
+				listNumbers(formatEvent(event, IDENTIFIABLE_ITEM_KINDS)),
+				event.type,
+			).toBe(listNumbers(formatJapaneseEvent(event, IDENTIFIABLE_ITEM_KINDS)));
+		}
 	});
 });

@@ -5,6 +5,7 @@ import {
 	ITEM_KIND_VALUES,
 	type ItemKind,
 	RING_KIND_VALUES,
+	TRAP_KIND_VALUES,
 	WAND_KIND_VALUES,
 } from "../../game/events.ts";
 import { rollItemAppearances } from "../../game/items/appearances.ts";
@@ -103,6 +104,82 @@ describe.each(LANGUAGES)("the %s words", (language) => {
 					name,
 				).toBeLessThanOrEqual(INVENTORY_ROW_COLUMNS);
 			}
+		}
+	});
+});
+
+/** Every number in `text`, decimals whole ("5.4"), in sorted order. */
+const listNumbers = (text: string): readonly string[] =>
+	[...text.matchAll(/\d+(?:\.\d+)?/g)].map((match) => match[0]).sort();
+
+/**
+ * Whether `translated` carries the numbers of `japanese`, the original:
+ * it never adds a number nor loses one of 6 or more. A smaller one may go —
+ * English spells small counts out ("twice", "one time in five"), and
+ * Chinese words some sentences with one "1" fewer (毎回合减少1 for
+ * 1ターンに1減る). Catches a sentence
+ * changed in Japanese and left behind in another language (as Civ6 Mods'
+ * validate-text.ts does for their LOC tags).
+ */
+const hasSameNumbers = (japanese: string, translated: string): boolean => {
+	const numbers = listNumbers(translated);
+	const remaining = [...listNumbers(japanese)];
+	for (const number of numbers) {
+		const index = remaining.indexOf(number);
+		if (index === -1) {
+			return false;
+		}
+		remaining.splice(index, 1);
+	}
+	return remaining.every((number) => Number(number) < 6);
+};
+
+describe.each(
+	LANGUAGES.filter((language) => language !== "ja"),
+)("the %s catalog's numbers", (language) => {
+	const ja = WORDINGS.ja.catalogText.CATALOG_TEXT;
+	const text = WORDINGS[language].catalogText.CATALOG_TEXT;
+	const pairs: readonly (readonly [string, string, string])[] = [
+		...ITEM_KIND_VALUES.map(
+			(kind) =>
+				[
+					kind,
+					ja.items.entries[kind].effect,
+					text.items.entries[kind].effect,
+				] as const,
+		),
+		...ENEMY_KIND_VALUES.map(
+			(kind) =>
+				[kind, ja.enemies.behavior[kind], text.enemies.behavior[kind]] as const,
+		),
+		...TRAP_KIND_VALUES.map(
+			(kind) =>
+				[
+					`${kind} trap`,
+					ja.traps.effects[kind],
+					text.traps.effects[kind],
+				] as const,
+		),
+		["trap placement", ja.traps.spawnDescription, text.traps.spawnDescription],
+		...(["enemies", "items", "weapons", "armor", "traps"] as const).flatMap(
+			(section) =>
+				ja[section].paragraphs.map(
+					(paragraph, index) =>
+						[
+							`${section} paragraph ${index + 1}`,
+							paragraph,
+							text[section].paragraphs[index] ?? "",
+						] as const,
+				),
+		),
+	];
+
+	it("match the Japanese catalog's, sentence by sentence", () => {
+		for (const [name, japanese, translated] of pairs) {
+			expect(
+				hasSameNumbers(japanese, translated),
+				`${name}: ${listNumbers(japanese).join(",")} → ${listNumbers(translated).join(",")}`,
+			).toBe(true);
 		}
 	});
 });

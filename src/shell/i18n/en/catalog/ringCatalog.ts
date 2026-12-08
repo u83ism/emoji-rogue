@@ -21,7 +21,7 @@ export const RING_CATALOG: Readonly<Record<RingKind, ItemText>> = {
 	"sustenance-ring": {
 		catalogName: "ring of slow digestion",
 		effect:
-			"While worn, half the turns use no food (gone when taken off; no help while fainted from hunger)",
+			"While worn, 50% of turns use no food (gone when taken off; no help while fainted from hunger)",
 	},
 	"stealth-ring": {
 		catalogName: "ring of stealth",

@@ -8,6 +8,7 @@ import {
 	parseSaveFileContent,
 } from "../src/game/format/saveFormat.ts";
 import { parseSeedArgument } from "../src/shell/cliArgs.ts";
+import { FALLBACK_LANGUAGE, toLanguage } from "../src/shell/i18n/language.ts";
 import {
 	buildRankingContent,
 	parseRankingContent,
@@ -43,6 +44,7 @@ const readSeedFromUrl = (): number | undefined => {
 export const createBrowserPlatform = (): Platform => ({
 	/* the page's terminal counts columns exactly as Ink does (inkWidths.ts), so no glyph needs padding */
 	terminalProfile: "standard",
+	language: toLanguage(navigator.language) ?? FALLBACK_LANGUAGE,
 	seed: readSeedFromUrl(),
 	loadSave: () => {
 		const content = window.localStorage.getItem(SAVE_STORAGE_KEY);

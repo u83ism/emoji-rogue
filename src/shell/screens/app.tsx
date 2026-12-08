@@ -2,7 +2,7 @@ import { useApp, useInput } from "ink";
 import { useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
 import { useFloorArrival } from "../floorArrivalView.tsx";
-import { JA_WORDING } from "../i18n/wording.ts";
+import { WORDINGS } from "../i18n/wording.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import { createNewSession, type Session } from "../session.ts";
@@ -35,8 +35,7 @@ import { useRunEnd } from "./useRunEnd.ts";
 
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { exit } = useApp();
-	/* the only language so far; choosing one is the next step of the i18n plan */
-	const wording = JA_WORDING;
+	const wording = WORDINGS[platform.language];
 	const [lastPlayerName, setLastPlayerName] = useState(platform.loadPlayerName);
 	const { session, restInterrupted, setSession, performPlayerAction } =
 		useGameSession(() =>

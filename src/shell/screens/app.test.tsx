@@ -10,6 +10,7 @@ const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
 	const saves: SavedRun[] = [];
 	const platform: Platform = {
 		terminalProfile: "standard",
+		language: "ja",
 		seed: 42,
 		loadSave: () => ({ kind: "none" }),
 		saveGame: (run) => {

@@ -13,6 +13,10 @@ render(
 			process.env.TERM_PROGRAM,
 			/* src/main.tsx and dist/main.mjs both sit one folder below license.txt */
 			new URL("../license.txt", import.meta.url),
+			/* LANG is usually unset on Windows: the OS's own locale then */
+			process.env.LC_ALL ||
+				process.env.LANG ||
+				Intl.DateTimeFormat().resolvedOptions().locale,
 		)}
 	/>,
 );

@@ -120,7 +120,7 @@ export const ITEM_CATALOG: Readonly<Record<ItemKind, ItemText>> = {
 	},
 	"food-ration": {
 		catalogName: "口糧",
-		effect: `恢復${FOOD_RATION_RESTORE_MIN}～${FOOD_RATION_RESTORE_MAX}飽腹度（上限${PLAYER_MAX_FOOD}。開始時為${PLAYER_START_FOOD}，每回合減少1）。${FOOD_AWFUL_CHANCE_PERCENT}%味道糟糕，經驗值增加1。一開始帶著1個。連續超過${FOOD_DROUGHT_FLOOR_LIMIT}層沒有出現食物時，下一件物品必定是食物`,
+		effect: `恢復${FOOD_RATION_RESTORE_MIN}～${FOOD_RATION_RESTORE_MAX}飽腹度（上限${PLAYER_MAX_FOOD}。開始時為${PLAYER_START_FOOD}，每回合減少1）。${FOOD_AWFUL_CHANCE_PERCENT}%的機率味道糟糕，此時經驗值增加1。一開始帶著1個。連續超過${FOOD_DROUGHT_FLOOR_LIMIT}層沒有出現食物時，下一件物品必定是食物`,
 	},
 	fruit: {
 		catalogName: "蘋果",

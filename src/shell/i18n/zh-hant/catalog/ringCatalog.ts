@@ -42,7 +42,7 @@ export const RING_CATALOG: Readonly<Record<RingKind, ItemText>> = {
 	"sustain-strength-ring": {
 		catalogName: "力量維持戒指",
 		effect:
-			"裝備期間，毒藥水、蠍子、箭矢陷阱都不會讓力量下降。飽腹度每回合多減少1",
+			"裝備期間，毒藥水、蠍子、毒鏢陷阱都不會讓力量下降。飽腹度每回合多減少1",
 	},
 	"adornment-ring": {
 		catalogName: "裝飾戒指",

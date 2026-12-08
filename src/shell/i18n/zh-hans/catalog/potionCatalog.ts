@@ -42,7 +42,7 @@ export const POTION_CATALOG: Readonly<Record<PotionKind, ItemText>> = {
 	},
 	"blindness-potion": {
 		catalogName: "失明药水",
-		effect: `约${BLIND_POTION_DURATION}回合内什么也看不见（地图上不会记录新东西）。治疗类药水可治愈`,
+		effect: `约${BLIND_POTION_DURATION}回合内什么也看不见（地图上不会记录新东西）。治疗药水、强效治疗药水可治愈`,
 	},
 	"raise-level-potion": {
 		catalogName: "升级药水",

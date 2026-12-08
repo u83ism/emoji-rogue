@@ -44,7 +44,7 @@ export const POTION_CATALOG: Readonly<Record<PotionKind, ItemText>> = {
 	},
 	"blindness-potion": {
 		catalogName: "盲目の薬",
-		effect: `約${BLIND_POTION_DURATION}ターンの間、何も見えなくなる(地図に新しく何も記録されない)。治癒の薬で治る`,
+		effect: `約${BLIND_POTION_DURATION}ターンの間、何も見えなくなる(地図に新しく何も記録されない)。回復薬・超回復の薬で治る`,
 	},
 	"raise-level-potion": {
 		catalogName: "レベルアップの薬",

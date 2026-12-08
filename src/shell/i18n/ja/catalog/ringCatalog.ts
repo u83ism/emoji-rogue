@@ -43,7 +43,7 @@ export const RING_CATALOG: Readonly<Record<RingKind, ItemText>> = {
 	"sustain-strength-ring": {
 		catalogName: "力の維持の指輪",
 		effect:
-			"装備している間、毒の薬・サソリ・矢の罠で力が下がらない。満腹度の減りが毎ターン1増える",
+			"装備している間、毒の薬・サソリ・毒矢の罠で力が下がらない。満腹度の減りが毎ターン1増える",
 	},
 	"adornment-ring": {
 		catalogName: "飾りの指輪",

@@ -42,7 +42,7 @@ export const POTION_CATALOG: Readonly<Record<PotionKind, ItemText>> = {
 	},
 	"blindness-potion": {
 		catalogName: "potion of blindness",
-		effect: `For about ${BLIND_POTION_DURATION} turns you see nothing (nothing new goes on the map). Healing potions cure it`,
+		effect: `For about ${BLIND_POTION_DURATION} turns you see nothing (nothing new goes on the map). A potion of healing or extra healing cures it`,
 	},
 	"raise-level-potion": {
 		catalogName: "potion of raise level",

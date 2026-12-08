@@ -46,7 +46,7 @@ export const ENEMY_BEHAVIOR: Readonly<Record<EnemyKind, string>> = {
 	troll: "Nothing special. Attacks three times a turn",
 	"ice-monster": `A hit does no damage but freezes you for ${ICE_MONSTER_FREEZE_TURNS_MIN}-${ICE_MONSTER_FREEZE_TURNS_MAX} turns. Frozen again while frozen, the turns add up, and past ${PARALYSIS_DEATH_TURNS} in all you freeze to death`,
 	"venus-flytrap":
-		"Never moves; attacks only while next to you. Once it hits, it holds you: you can't walk anywhere (trying still takes the turn; you can attack). Damage is 1 on the first hit and 1 more with each hit, and a missed turn still deals what it has built up. Killing it or getting away (a teleport) frees you",
+		"Never moves; attacks only while next to you. Once it hits, it holds you: you can't walk anywhere (trying still takes the turn; you can attack). Damage is 1 on the first hit and 1 more with each hit, and even on a turn it misses you take the damage built up so far. Killing it or getting away (a teleport) frees you",
 	medusa:
 		"Awake, it gazes at you once when you meet in a lit room or it comes next to you; failing a save against magic confuses you for about 20 turns (not while you are blind or hallucinating). Attacks three times a turn",
 	phantom: `Invisible: unseen until next to you (except under a potion of monster detection). Each move has a ${ERRATIC_MOVE_CHANCE_PERCENT.phantom}% chance to be one random step instead of chasing or attacking`,

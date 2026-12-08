@@ -67,7 +67,7 @@ export const ITEM_CATALOG: Readonly<Record<ItemKind, ItemText>> = {
 	"identify-ring-wand-scroll": {
 		catalogName: "scroll of identify ring, wand or staff",
 		effect:
-			"Choose a ring or wand you carry and learn what kind it is and its number (a ring's bonus, a wand's charges) (wasted with neither)",
+			"Choose a ring, wand or staff you carry and learn what kind it is and its number (a ring's bonus, a wand's charges) (wasted with neither)",
 	},
 	"identify-weapon-scroll": {
 		catalogName: "scroll of identify weapon",
@@ -124,7 +124,7 @@ export const ITEM_CATALOG: Readonly<Record<ItemKind, ItemText>> = {
 	},
 	"food-ration": {
 		catalogName: "ration of food",
-		effect: `Restores ${FOOD_RATION_RESTORE_MIN}-${FOOD_RATION_RESTORE_MAX} food (up to ${PLAYER_MAX_FOOD}; you start with ${PLAYER_START_FOOD} and use 1 a turn). ${FOOD_AWFUL_CHANCE_PERCENT}% taste awful and give 1 experience. You start with one. After more than ${FOOD_DROUGHT_FLOOR_LIMIT} levels without food, the next item is always food`,
+		effect: `Restores ${FOOD_RATION_RESTORE_MIN}-${FOOD_RATION_RESTORE_MAX} food (up to ${PLAYER_MAX_FOOD}; you start with ${PLAYER_START_FOOD} and use 1 a turn). ${FOOD_AWFUL_CHANCE_PERCENT}% taste awful and give 1 experience. You start with one. After more than ${FOOD_DROUGHT_FLOOR_LIMIT} levels in a row where no food appeared, the next item is always food`,
 	},
 	fruit: {
 		catalogName: "apple",

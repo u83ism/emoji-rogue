@@ -114,7 +114,7 @@ npx vite preview --config web/vite.config.ts
 
 ## 近代化rot.jsコアだけ欲しい場合
 
-ゲーム固有のコードを含まない「近代化されただけのrot.js」は **`modernization`ブランチ**(タグ `modernization-complete` 相当)として独立に保存しています。マップ生成器8種・FOV・A*/Dijkstra・スケジューラ等を、原本と挙動互換(乱数消費順まで一致検証済み)のままESM+strict TypeScript+クラスなしで使えます。詳細はそちらのREADMEを参照。
+ゲーム固有のコードを含まない「近代化されただけのrot.js」は **`modernization`ブランチ**として独立に保存しています。マップ生成器8種・FOV・A*/Dijkstra・スケジューラ等を、原本と挙動互換(乱数消費順まで一致検証済み)のままESM+strict TypeScript+クラスなしで使えます。詳細はそちらのREADMEを参照。
 
 ## ライセンス
 

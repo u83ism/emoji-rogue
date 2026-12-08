@@ -1,6 +1,6 @@
 # emoji-rogue 近代化改修タスクトラッカー(完了・アーカイブ)
 
-> **このファイルは完了済みの作業履歴。** rot.jsフォークの近代化改修(関数型変換・テスト移植・Result型・レンダラー・エンジニアリング改善)は2026-07-13に完了し、タグ `modernization-complete` が完了地点。進行中のゲーム実装タスクは `docs/tasks/game.md` を参照(元は単一の `docs/tasks.md` だったのを2026-07-13に分割)。
+> **このファイルは完了済みの作業履歴。** rot.jsフォークの近代化改修(関数型変換・テスト移植・Result型・レンダラー・エンジニアリング改善)は2026-07-13に完了し、その状態は `modernization` ブランチに残っている。進行中のゲーム実装タスクは `docs/tasks/game.md` を参照(元は単一の `docs/tasks.md` だったのを2026-07-13に分割)。
 
 計画全文: `C:\Users\u83\.claude\plans\rot-js-rot-js-ts-1-fizzy-nygaard.md`(承認済み)。
 

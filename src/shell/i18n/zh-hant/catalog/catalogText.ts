@@ -29,6 +29,7 @@ const formatSpawn = (spawn: SpawnInfo): string => {
 
 export const CATALOG_TEXT: CatalogText = {
 	page: {
+		demoTitle: "繪文字Rogue（瀏覽器版）",
 		title: "圖鑑 — 繪文字Rogue",
 		description:
 			"繪文字Rogue的全部敵人、物品、陷阱一覽。數值與原作Rogue 5.4相同。",

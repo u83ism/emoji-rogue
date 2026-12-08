@@ -29,6 +29,7 @@ const formatSpawn = (spawn: SpawnInfo): string => {
 
 export const CATALOG_TEXT: CatalogText = {
 	page: {
+		demoTitle: "emoji-rogue (browser demo)",
 		title: "Catalog — emoji-rogue",
 		description:
 			"Every monster, item and trap of emoji-rogue. The numbers are original Rogue 5.4's own.",

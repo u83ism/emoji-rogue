@@ -1,5 +1,6 @@
 import "@xterm/xterm/css/xterm.css";
 import { render } from "ink";
+import { WORDINGS } from "../src/shell/i18n/wording.ts";
 import { App } from "../src/shell/screens/app.tsx";
 import { createBrowserPlatform } from "./browserPlatform.ts";
 import { createBrowserTerminal } from "./browserTerminal.ts";
@@ -17,6 +18,8 @@ const platform = createBrowserPlatform();
  * and fonts with it on the next load */
 const startLanguage = platform.loadLanguage();
 document.documentElement.lang = startLanguage;
+document.title =
+	WORDINGS[startLanguage].catalogText.CATALOG_TEXT.page.demoTitle;
 const { stdout, stdin } = createBrowserTerminal(container, startLanguage);
 
 render(<App platform={platform} />, {

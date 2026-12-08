@@ -30,6 +30,7 @@ const formatSpawn = (spawn: SpawnInfo): string => {
 
 export const CATALOG_TEXT: CatalogText = {
 	page: {
+		demoTitle: "絵文字ローグ(ブラウザデモ)",
 		title: "カタログ — 絵文字ローグ",
 		description:
 			"絵文字ローグの敵・アイテム・罠の全一覧。数値は原作Rogue 5.4のまま。",

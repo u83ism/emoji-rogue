@@ -68,8 +68,9 @@ export interface SectionText {
 }
 
 export interface CatalogText {
-	/** The web page's own words (web/catalog*.html, catalogHtml.ts). */
+	/** The web pages' own words: the catalog pages (catalogHtml.ts) and the game page's title (web/main.tsx). */
 	readonly page: {
+		readonly demoTitle: string;
 		readonly title: string;
 		readonly description: string;
 		readonly siteName: string;

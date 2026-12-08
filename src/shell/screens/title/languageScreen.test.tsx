@@ -14,6 +14,7 @@ describe("LanguageScreen", () => {
 			/>,
 		);
 		const frame = view.lastFrame() ?? "";
+		expect(frame).toContain("🌐 言語(Language)");
 		expect(frame).toContain("日本語");
 		expect(frame).toContain("» English «");
 		expect(frame).toContain("简体中文");

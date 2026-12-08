@@ -15,11 +15,13 @@ const ENTRY: RankingEntry = {
 
 describe("formatRankingLine", () => {
 	it("lines up the rank, score and name under the header, Japanese names too", () => {
-		const line = formatRankingLine(ENTRY, 0, JA_WORDING);
-		expect(line).toBe(" 1    1234  ゆうやみ          B12Fでトロルに倒された");
+		const line = formatRankingLine(ENTRY, 0, JA_WORDING, "standard");
+		expect(line).toBe(
+			"🥇    1234  ゆうやみ          🧌 B12Fでトロルに倒された",
+		);
 		const header = formatRankingHeader(JA_WORDING);
-		expect(calculateTextWidth(line.slice(0, line.indexOf("B12F")))).toBe(
-			calculateTextWidth(header.slice(0, header.indexOf("終わり方"))),
+		expect(calculateTextWidth(line.slice(0, line.indexOf("🧌")))).toBe(
+			calculateTextWidth(header.slice(0, header.indexOf("終わり方") - 3)),
 		);
 	});
 });

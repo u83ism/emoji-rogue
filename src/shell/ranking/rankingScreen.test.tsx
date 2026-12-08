@@ -13,6 +13,7 @@ describe("RankingScreen", () => {
 					highlightedRank={undefined}
 					width={100}
 					height={10}
+					terminalProfile="standard"
 				/>,
 			).lastFrame() ?? "";
 		expect(frame).toContain("まだ記録がありません");
@@ -45,10 +46,14 @@ describe("RankingScreen", () => {
 					highlightedRank={1}
 					width={100}
 					height={10}
+					terminalProfile="standard"
 				/>,
 			).lastFrame() ?? "";
 		expect(frame.indexOf("ゆうやみ")).toBeLessThan(frame.indexOf("名無し"));
 		expect(frame).toContain("魔除けを手に生還した(最深B26F)");
-		expect(frame).toContain("B2Fでやめた");
+		expect(frame).toContain("🏆 ランキング");
+		expect(frame).toContain("🥇");
+		expect(frame).toContain("🏆 魔除けを手に生還した(最深B26F)");
+		expect(frame).toContain("🏃 B2Fでやめた");
 	});
 });

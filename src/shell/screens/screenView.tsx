@@ -168,6 +168,7 @@ export const ScreenView = ({
 					highlightedRank={screen.afterRun ? lastRank : undefined}
 					width={PAGE_WIDTH}
 					height={MAP_HEIGHT}
+					terminalProfile={terminalProfile}
 					wording={wording}
 				/>
 			);

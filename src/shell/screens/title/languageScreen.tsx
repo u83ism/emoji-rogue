@@ -1,6 +1,7 @@
 import { Box, Text } from "ink";
 import { LANGUAGE_AUTONYMS, LANGUAGES } from "../../i18n/language.ts";
 import type { Wording } from "../../i18n/wording.ts";
+import { TITLE_MENU_GLYPHS } from "./titleMenuGlyphs.ts";
 
 // The language screen (the title's 言語(Language)): every language by its
 // own name, in the title menu's look, and the note that the languages other
@@ -29,7 +30,7 @@ export const LanguageScreen = ({
 	return (
 		<Box height={height} width={width} flexDirection="column">
 			<Text bold color="cyan">
-				{LANGUAGE_TITLE}
+				{`${TITLE_MENU_GLYPHS.language} ${LANGUAGE_TITLE}`}
 			</Text>
 			<Box
 				flexGrow={1}

@@ -4,6 +4,7 @@ import {
 	type TerminalProfile,
 } from "../../../renderer/index.ts";
 import type { Wording } from "../../i18n/wording.ts";
+import { TITLE_MENU_GLYPHS } from "./titleMenuGlyphs.ts";
 import type { TitleMenuItem } from "./titleSteps.ts";
 
 // The title's menu: each item behind its emoji, grouped by what it is for —
@@ -12,19 +13,6 @@ import type { TitleMenuItem } from "./titleSteps.ts";
 // terminal counting its width differently and pushing the right edge out.
 
 type TitleMenuGroup = "adventure" | "browse" | "other";
-
-/** Emoji without a variation selector (U+FE0F), whose width terminals agree on. */
-const TITLE_MENU_GLYPHS: Readonly<Record<TitleMenuItem, string>> = {
-	new: "🚪",
-	continue: "🔖",
-	manual: "🎮",
-	catalog: "📖",
-	ranking: "🏆",
-	replay: "📼",
-	language: "🌐",
-	license: "📄",
-	exit: "👋",
-};
 
 const TITLE_MENU_GROUPS: Readonly<Record<TitleMenuItem, TitleMenuGroup>> = {
 	new: "adventure",

@@ -34,6 +34,7 @@ const SAVE_STORAGE_KEY = "emoji-rogue-save";
 const REPLAY_STORAGE_KEY = "emoji-rogue-replay";
 const PLAYER_NAME_STORAGE_KEY = "emoji-rogue-player-name";
 const RANKING_STORAGE_KEY = "emoji-rogue-ranking";
+const LANGUAGE_STORAGE_KEY = "emoji-rogue-language";
 
 /** `?seed=` read with the CLI's own `--seed=` rule (finite and positive). */
 const readSeedFromUrl = (): number | undefined => {
@@ -44,7 +45,15 @@ const readSeedFromUrl = (): number | undefined => {
 export const createBrowserPlatform = (): Platform => ({
 	/* the page's terminal counts columns exactly as Ink does (inkWidths.ts), so no glyph needs padding */
 	terminalProfile: "standard",
-	language: toLanguage(navigator.language) ?? FALLBACK_LANGUAGE,
+	/* the language chosen last time, else the browser's */
+	loadLanguage: () =>
+		toLanguage(
+			window.localStorage.getItem(LANGUAGE_STORAGE_KEY) ?? undefined,
+		) ??
+		toLanguage(navigator.language) ??
+		FALLBACK_LANGUAGE,
+	saveLanguage: (language) =>
+		window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language),
 	seed: readSeedFromUrl(),
 	loadSave: () => {
 		const content = window.localStorage.getItem(SAVE_STORAGE_KEY);

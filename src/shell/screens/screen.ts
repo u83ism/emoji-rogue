@@ -12,6 +12,7 @@ import {
 	TITLE_SCREEN,
 } from "./screenTypes.ts";
 import { toTextPageStep } from "./textPages/textPageSteps.ts";
+import { toLanguageStep } from "./title/languageSteps.ts";
 import { toSetupStep } from "./title/setupSteps.ts";
 import { toTitleStep } from "./title/titleSteps.ts";
 
@@ -40,9 +41,12 @@ export const toScreenStep = (
 				context.hasSave,
 				context.hasReplay,
 				context.lastPlayerName,
+				context.language,
 			);
 		case "setup":
 			return toSetupStep(screen, input, key, context.defaultPlayerName);
+		case "language":
+			return toLanguageStep(screen.cursor, input, key);
 		case "manual":
 		case "catalog-cover":
 		case "catalog":

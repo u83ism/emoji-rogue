@@ -41,3 +41,19 @@ export const parseLanguageArgument = (
 	}
 	return undefined;
 };
+
+/** Every language, in the order the language screen lists them. */
+export const LANGUAGES: readonly Language[] = [
+	"ja",
+	"en",
+	"zh-Hans",
+	"zh-Hant",
+];
+
+/** Each language by its own name, as the language screen lists it whatever the language in use. */
+export const LANGUAGE_AUTONYMS: Readonly<Record<Language, string>> = {
+	ja: "日本語",
+	en: "English",
+	"zh-Hans": "简体中文",
+	"zh-Hant": "繁體中文",
+};

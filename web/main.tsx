@@ -12,9 +12,12 @@ if (container === null) {
 	throw new Error("web/main.tsx: the page has no #terminal element");
 }
 const platform = createBrowserPlatform();
-/* the page itself is in the chosen language too (its <meta> for link previews stays Japanese) */
-document.documentElement.lang = platform.language;
-const { stdout, stdin } = createBrowserTerminal(container, platform.language);
+/* the page itself starts in the app's language too (its <meta> for link
+ * previews stays Japanese); a language chosen later takes the page's lang
+ * and fonts with it on the next load */
+const startLanguage = platform.loadLanguage();
+document.documentElement.lang = startLanguage;
+const { stdout, stdin } = createBrowserTerminal(container, startLanguage);
 
 render(<App platform={platform} />, {
 	stdout,

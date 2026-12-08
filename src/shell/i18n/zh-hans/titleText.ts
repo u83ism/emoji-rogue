@@ -11,11 +11,17 @@ export const TITLE_MENU_LABELS: Readonly<Record<TitleMenuItem, string>> = {
 	catalog: "图鉴",
 	ranking: "排行榜",
 	replay: "回放",
+	language: "语言(Language)",
 	license: "许可证",
 	exit: "退出",
 };
 
 export const TITLE_HINT = "↑↓（j k）选择 Enter";
+
+export const LANGUAGE_TITLE = "语言（Language）";
+export const LANGUAGE_HINT = "↑↓（j k）选择 Enter / Esc返回";
+/** Under the language list: who translated the languages other than Japanese. */
+export const TRANSLATION_NOTICE = "日语以外的语言均由Claude翻译";
 
 /** The name a run gets when the field is left blank. */
 export const DEFAULT_PLAYER_NAME = "无名氏";

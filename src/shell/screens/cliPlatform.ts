@@ -6,6 +6,7 @@ import {
 	parseLanguageArgument,
 	toLanguage,
 } from "../i18n/language.ts";
+import { loadLanguage, saveLanguage } from "../i18n/languageFile.ts";
 import {
 	loadPlayerName,
 	loadRanking,
@@ -37,8 +38,13 @@ export const buildCliPlatform = (
 	locale?: string,
 ): Platform => ({
 	terminalProfile: parseTerminalProfile(termProgram),
-	language:
-		parseLanguageArgument(argv) ?? toLanguage(locale) ?? FALLBACK_LANGUAGE,
+	/* `--lang=` first, then the language chosen last time, then the system's */
+	loadLanguage: () =>
+		parseLanguageArgument(argv) ??
+		loadLanguage() ??
+		toLanguage(locale) ??
+		FALLBACK_LANGUAGE,
+	saveLanguage: (language) => saveLanguage(language),
 	seed: parseSeedArgument(argv),
 	loadSave: () => loadSavedGameState(),
 	saveGame: (run) => saveGameState(run),

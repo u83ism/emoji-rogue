@@ -11,11 +11,17 @@ export const TITLE_MENU_LABELS: Readonly<Record<TitleMenuItem, string>> = {
 	catalog: "図鑑",
 	ranking: "ランキング",
 	replay: "リプレイ",
+	language: "言語(Language)",
 	license: "ライセンス",
 	exit: "やめる",
 };
 
 export const TITLE_HINT = "↑↓(j k)で選んで Enter";
+
+export const LANGUAGE_TITLE = "言語(Language)";
+export const LANGUAGE_HINT = "↑↓(j k)で選んで Enter / Escで戻る";
+/** Under the language list: who translated the other languages (本人, 2026-12-05). */
+export const TRANSLATION_NOTICE = "日本語以外はClaudeを利用して翻訳しています";
 
 /** The name a run gets when the field is left blank (original Rogue falls back to the login name). */
 export const DEFAULT_PLAYER_NAME = "名無し";

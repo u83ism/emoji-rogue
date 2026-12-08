@@ -1,4 +1,5 @@
 import { toDirection } from "../../../game/keymap.ts";
+import { LANGUAGES, type Language } from "../../i18n/language.ts";
 import {
 	clampIndex,
 	PLAYING_SCREEN,
@@ -18,6 +19,7 @@ export type TitleMenuItem =
 	| "catalog"
 	| "ranking"
 	| "replay"
+	| "language"
 	| "license"
 	| "exit";
 
@@ -32,6 +34,7 @@ export const listTitleMenu = (
 	"catalog",
 	"ranking",
 	...(hasReplay ? (["replay"] as const) : []),
+	"language",
 	"license",
 	"exit",
 ];
@@ -43,6 +46,7 @@ export const toTitleStep = (
 	hasSave: boolean,
 	hasReplay: boolean,
 	lastPlayerName: string | undefined,
+	language: Language,
 ): ScreenStep => {
 	const menu = listTitleMenu(hasSave, hasReplay);
 	const direction = toDirection(input, key);
@@ -75,6 +79,10 @@ export const toTitleStep = (
 			return { screen: { kind: "ranking", afterRun: false } };
 		case "replay":
 			return { screen: { kind: "replay" } };
+		case "language":
+			return {
+				screen: { kind: "language", cursor: LANGUAGES.indexOf(language) },
+			};
 		case "license":
 			return { screen: { kind: "license", page: 0 } };
 		case "exit":

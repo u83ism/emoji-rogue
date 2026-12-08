@@ -10,7 +10,8 @@ const buildPlatform = (leaveTo: Platform["leaveTo"]) => {
 	const saves: SavedRun[] = [];
 	const platform: Platform = {
 		terminalProfile: "standard",
-		language: "ja",
+		loadLanguage: () => "ja",
+		saveLanguage: () => {},
 		seed: 42,
 		loadSave: () => ({ kind: "none" }),
 		saveGame: (run) => {
@@ -89,7 +90,8 @@ describe("App", () => {
 			seed: undefined,
 		};
 		const view = render(<App platform={platform} />);
-		for (let i = 0; i < 5; i++) {
+		/* down to やめる, the menu's last item */
+		for (let i = 0; i < 6; i++) {
 			await press(view.stdin, "\u001B[B");
 		}
 		await press(view.stdin, ENTER);
@@ -108,6 +110,31 @@ describe("App", () => {
 		await press(view.stdin, "この冒険のシード: 1764729600000\r\n");
 		expect(view.lastFrame()).toContain("冒険の準備");
 		expect(view.lastFrame()).toContain("シード: 1764729600000");
+		view.unmount();
+	});
+
+	it("switches to the language chosen on the title's language screen, and keeps it", async () => {
+		const saved: string[] = [];
+		const platform: Platform = {
+			...buildPlatform("title").platform,
+			seed: undefined,
+			saveLanguage: (language) => {
+				saved.push(language);
+			},
+		};
+		const view = render(<App platform={platform} />);
+		/* down to 言語(Language): はじめから, 操作方法, 図鑑, ランキング, then it */
+		for (let i = 0; i < 4; i++) {
+			await press(view.stdin, "\u001B[B");
+		}
+		await press(view.stdin, ENTER);
+		expect(view.lastFrame()).toContain(
+			"日本語以外はClaudeを利用して翻訳しています",
+		);
+		await press(view.stdin, "\u001B[B");
+		await press(view.stdin, ENTER);
+		expect(view.lastFrame()).toContain("New game");
+		expect(saved).toEqual(["en"]);
 		view.unmount();
 	});
 

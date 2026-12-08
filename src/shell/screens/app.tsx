@@ -2,7 +2,7 @@ import { useApp, useInput } from "ink";
 import { useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
 import { useFloorArrival } from "../floorArrivalView.tsx";
-import { WORDINGS } from "../i18n/wording.ts";
+import { useLanguage } from "../i18n/useLanguage.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import { createNewSession, type Session } from "../session.ts";
@@ -23,7 +23,6 @@ import {
 	TerminalTooSmall,
 	useTerminalSize,
 } from "./terminalFit.tsx";
-import { buildTextPages } from "./textPages/textPages.ts";
 import { normalizePlayerName } from "./title/setupSteps.ts";
 import { useRunEnd } from "./useRunEnd.ts";
 
@@ -35,7 +34,7 @@ import { useRunEnd } from "./useRunEnd.ts";
 
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { exit } = useApp();
-	const wording = WORDINGS[platform.language];
+	const { language, wording, pages, saveLanguage } = useLanguage(platform);
 	const [lastPlayerName, setLastPlayerName] = useState(platform.loadPlayerName);
 	const { session, restInterrupted, setSession, performPlayerAction } =
 		useGameSession(() =>
@@ -53,9 +52,6 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
 	);
 	const [boot] = useState(platform.loadSave);
-	const [pages] = useState(() =>
-		buildTextPages(platform.readLicenseText(), wording),
-	);
 	const [savedRun, setSavedRun] = useState<Session | undefined>(() =>
 		boot.kind === "loaded" ? boot.run : undefined,
 	);
@@ -98,6 +94,9 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			case "exit-app":
 				leave();
 				return;
+			case "choose-language":
+				saveLanguage(effect.language);
+				return;
 		}
 	};
 
@@ -137,6 +136,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			hasReplay: replayHold.hasReplay,
 			lastPlayerName,
 			defaultPlayerName: wording.titleText.DEFAULT_PLAYER_NAME,
+			language,
 			manualPageCount: pages.manual.length,
 			catalogPageCount: pages.catalog.length,
 			catalogSectionStarts: pages.catalogSectionStarts,

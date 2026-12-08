@@ -19,6 +19,7 @@ const context: ScreenContext = {
 	hasReplay: false,
 	lastPlayerName: undefined,
 	defaultPlayerName: "名無し",
+	language: "ja",
 	manualPageCount: 2,
 	catalogPageCount: 6,
 	licensePageCount: 3,

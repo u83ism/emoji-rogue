@@ -17,6 +17,7 @@ import type { ReplayHold } from "./replay/useReplayPlayback.ts";
 import type { Screen } from "./screenTypes.ts";
 import type { TextPages } from "./textPages/textPages.ts";
 import { renderTextPage } from "./textPages/textPageView.tsx";
+import { LanguageScreen } from "./title/languageScreen.tsx";
 import { SetupScreen } from "./title/setupScreen.tsx";
 import { TitleScreen } from "./title/titleScreen.tsx";
 
@@ -181,6 +182,15 @@ export const ScreenView = ({
 					mapWidth={MAP_WIDTH}
 					mapHeight={MAP_HEIGHT}
 					terminalProfile={terminalProfile}
+					wording={wording}
+				/>
+			);
+		case "language":
+			return (
+				<LanguageScreen
+					width={PAGE_WIDTH}
+					height={MAP_HEIGHT}
+					cursor={screen.cursor}
 					wording={wording}
 				/>
 			);

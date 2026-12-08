@@ -14,11 +14,11 @@ It began as a fork of [rot.js](https://github.com/ondras/rot.js) (fully rewritte
 
 Fully playable. Rules and balance are those of the original Rogue 5.4 (checked against the `lcn2/rogue5.4` source); only the visuals, the feel of the controls and the code are modernized. Where it differs from the original (monsters renamed or given different emoji, control differences, features the original doesn't have) is summarized in [docs/rogue-5.4-differences.md](docs/rogue-5.4-differences.md) (Japanese). Every number for monsters, items and traps is in the [catalog](https://emoji-rogue-497.pages.dev/demo/catalog.en.html).
 
-- **Goal**: Find the Amulet of Yendor 💎 below level 26 and bring it back to the surface to win 🎉. There is one staircase 🔽 per level, used both ways; going up requires the Amulet. The dungeon has no bottom, and monsters get stronger from level 27 on
+- **Goal**: Find the Amulet of Yendor 💎, which lies on level 26 and deeper, and bring it back to the surface to win 🎉. There is one staircase 🔽 per level, used both ways; going up requires the Amulet. The dungeon has no bottom, and monsters get stronger from level 27 on
 - **Dungeon**: The original's 3×3 grid of rooms joined by passages (each room fits in its cell, and sometimes a cell holds a junction of passages instead of a room). Lit rooms are seen whole when you enter; in dark rooms and passages you see only your surroundings (dark rooms get more common deeper down), and a dark room's floor is forgotten when you leave. Deeper levels have secret doors and passages
-- **Monsters**: The original's 26 kinds (numbers straight from 5.4's table). Monsters in rooms are asleep, and only the "mean" kinds wake up as you approach. Some carry items. Monsters you can't see are called "something" in the log
+- **Monsters**: The original's 26 kinds (numbers straight from 5.4's table). Monsters in rooms are asleep, and only the "mean" kinds (the original's ISMEAN flag) wake up as you approach. Some carry items. Monsters you can't see are called "something" in the log
 - **Movement and combat**: Move in 8 directions; moving into a monster attacks it. Hits and damage use the original formulas (strength, level, AC, weapon bonuses)
-- **Items**: The original's 9 weapons, 8 armors, 14 potions, 18 scrolls, 14 rings and 14 wands. Potion colors, scroll titles, ring stones and wand materials are shuffled every run, and you don't know what something is until you use or identify it (using something whose effect you can't see won't tell you). Wands have charges and are zapped in a chosen direction. Weapons can be thrown in a chosen direction
+- **Items**: The original's 9 weapons, 8 armors, 14 potions, 18 scrolls, 14 rings and 14 wands. Potion colors, scroll titles, ring stones and wand materials are shuffled every run, and you don't know what something is until you use or identify it (using an item whose effect has nothing visible to show doesn't identify it). Wands have charges and are zapped in a chosen direction. Weapons can be thrown in a chosen direction
 - **Food, traps and gold**: Same numbers as the original. There are 8 kinds of trap, revealed by stepping on them or by searching (`s`). Your score is the gold you bring back
 - **Title, controls and encyclopedia**: The game opens on a title screen (New game, Continue, Controls, Encyclopedia, Ranking, Replay, Language, License, Quit). New game asks for a name (pre-filled with last time's; blank means "Nameless") and a seed (blank for a random dungeon). During play, `?` opens the controls and `/` the encyclopedia (every monster, item and trap), which starts from a contents page. Menus, page turning and replays work with the arrow keys, hjkl or the numeric keypad (8 2 4 6)
 - **End of the adventure and ranking**: As in the original, death shows a tombstone (drawn in emoji); escaping shows a congratulation and the sale value of everything you carried out; then the top-10 ranking (quitting is recorded too). The ranking is kept in `~/.emoji-rogue/ranking.json` (localStorage in the browser)
@@ -45,7 +45,7 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 |---|---|---|
 | Move / attack | Arrow keys / `h` `j` `k` `l` / numeric keypad | Moving into a monster attacks it |
 | Move diagonally | `y` `u` `b` `n` / keypad `7` `9` `1` `3` | The keypad works with NumLock on or off |
-| Rest | `.` / Space | Adjacent monsters still attack. Hold to keep resting; it stops while a monster is in view or when you lose HP, and then rests only one press at a time |
+| Rest | `.` / Space | Adjacent monsters still attack. Hold to keep resting; it stops while a monster is in view or after you lose HP; then each press rests for one turn only |
 | Search | `s` | Searches the 8 squares around you for hidden traps, doors and passages; one search may not find them. Deeper levels hide more. Held down, it stops like resting while a monster is in view |
 | Go down stairs | `>` (Shift+`.`) | On the stairs 🔽 |
 | Go up stairs | `<` (Shift+`,`) | Only while carrying the Amulet 💎 |
@@ -67,15 +67,15 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 
 Traps you've found are shown as 🪤 and go off every time you step on them.
 
-**If you use an IME (Japanese, Chinese, etc.), switch it to direct (half-width) input.** In full-width mode, every key other than the arrows (hjkl, rest, inventory, save, quit) is swallowed by the IME and never reaches the game. The screen warns you when it detects full-width input.
+**If you use an IME (Japanese, Chinese, etc.), switch it to direct (half-width) input.** In full-width mode, every key other than the arrows (hjkl, rest, inventory, save, quit and so on) is swallowed by the IME and never reaches the game. The screen warns you when it detects full-width input.
 
 ## Requirements (important)
 
 - **Node.js >= 20**
 - **A terminal of at least 160 columns × 32 rows.** The map shows the original's full 80×24 screen at once (no scrolling), and each emoji takes 2 columns. If the terminal is smaller, the game asks you to enlarge it. In Windows Terminal, maximize the window or shrink the font with `Ctrl`+`-`
-- **Windows Terminal, or VS Code's integrated terminal** (the default terminal of Windows 11 works as is). VS Code's terminal counts emoji from Unicode 13.0 on as 1 column, so when `TERM_PROGRAM=vscode` is set at startup the game adds a space after those emoji to keep the columns aligned. Color emoji are drawn through the terminal's font fallback (Segoe UI Emoji), so any monospaced font works as the configured font. Tested with Windows Terminal's default font (Cascadia Mono / Cascadia Code)
+- **Windows Terminal, or VS Code's integrated terminal** (Windows Terminal is the default on Windows 11, so it works as is there). VS Code's terminal counts emoji from Unicode 13.0 on as 1 column, so when `TERM_PROGRAM=vscode` is set at startup the game adds a space after those emoji to keep the columns aligned. Color emoji are drawn through the terminal's font fallback (Segoe UI Emoji), so any monospaced font works as the configured font. Tested with Windows Terminal's default font (Cascadia Mono / Cascadia Code)
 - The legacy console host (conhost) can't draw color emoji and is **not supported**
-- **macOS and Linux terminals are untested.** It should work wherever color emoji with full-width fallback is available — reports are welcome. If in doubt, try the [browser demo](https://emoji-rogue-497.pages.dev/demo/) first
+- **macOS and Linux terminals are untested.** It should work wherever the terminal draws color emoji 2 columns wide through font fallback — reports are welcome. If in doubt, try the [browser demo](https://emoji-rogue-497.pages.dev/demo/) first
 
 **Display glitches are a known limitation, not necessarily a bug.** How wide emoji are drawn, and which ones are supported, depends on the terminal, the OS and the font generation. This project deliberately doesn't measure widths at runtime (it can't be trusted for emoji); instead it fixes every tile at 2 columns and uses a curated set of technically stable emoji. It's a modern take on the old roguelike culture of "the player sets up the font". Details in [docs/design.md](docs/design.md) (Japanese).
 
@@ -113,7 +113,7 @@ Developer documents are in Japanese.
 
 ## Just the modernized rot.js core
 
-The rot.js that was only modernized, with no game-specific code, is kept separately on the **`modernization` branch** (equivalent to the tag `modernization-complete`). Its eight map generators, FOV, A*/Dijkstra, schedulers and so on behave the same as the original (verified down to the order of RNG draws), as ESM + strict TypeScript with no classes. See that branch's README.
+The rot.js that was only modernized, with no game-specific code, is kept separately on the **`modernization` branch**. Its eight map generators, FOV, A*/Dijkstra, schedulers and so on behave the same as the original (verified down to the order of RNG draws), as ESM + strict TypeScript with no classes. See that branch's README.
 
 ## License
 

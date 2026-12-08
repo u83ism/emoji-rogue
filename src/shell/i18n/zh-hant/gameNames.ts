@@ -15,7 +15,7 @@ import { formatUnidentifiedName } from "./appearanceNames.ts";
 // match their emoji: the yeti as a bear, the wraith as a leech).
 
 export const ENEMY_NAMES: Readonly<Record<EnemyKind, string>> = {
-	zombie: "僵屍",
+	zombie: "殭屍",
 	bat: "蝙蝠",
 	thief: "盜賊",
 	nymph: "寧芙",

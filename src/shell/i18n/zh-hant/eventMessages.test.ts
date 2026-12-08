@@ -183,7 +183,7 @@ describe("formatEvent", () => {
 				{ type: "enemy-hit", payload: { target: "zombie", damage: 1 } },
 				[],
 			),
-		).toBe("對僵屍造成了1點傷害");
+		).toBe("對殭屍造成了1點傷害");
 		expect(
 			formatEvent({ type: "enemy-defeated", payload: { target: "yeti" } }, []),
 		).toBe("打倒了熊！");

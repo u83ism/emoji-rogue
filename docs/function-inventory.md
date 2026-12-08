@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 85f67193 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 6c119e18 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全852個。純粋798・外側を書き換え2・副作用22・画面の状態8・フック9・副作用(間接)13。
+全856個。純粋802・外側を書き換え2・副作用22・画面の状態8・フック9・副作用(間接)13。
 
 ## 規約との食い違い(1)
 
@@ -34,11 +34,11 @@
 
 | 動詞 | 個数 | 内訳 |
 |---|---|---|
-| `format` | 175 | 純粋175 |
+| `format` | 176 | 純粋176 |
 | `derive` | 119 | 純粋119 |
 | `is` | 102 | 純粋102 |
-| `to` | 49 | 純粋49 |
-| `build` | 42 | 純粋42 |
+| `to` | 50 | 純粋50 |
+| `build` | 43 | 純粋43 |
 | `calculate` | 41 | 純粋41 |
 | `find` | 41 | 純粋41 |
 | `draw` | 31 | 純粋29・外側を書き換え2 |
@@ -102,6 +102,7 @@
 | `handle` | 1 | 画面の状態1 |
 | `insert` | 1 | 純粋1 |
 | `integer` | 1 | 純粋1 |
+| `item` | 1 | 純粋1 |
 | `join` | 1 | 純粋1 |
 | `jump` | 1 | 純粋1 |
 | `keep` | 1 | 純粋1 |
@@ -150,7 +151,7 @@
 
 ## 一覧(動詞ごと)
 
-### `format` (175)
+### `format` (176)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -307,6 +308,7 @@
 | `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/zh-hant/systemMessages.ts:69](../src/shell/i18n/zh-hant/systemMessages.ts#L69) |
 | `formatStones` | 純粋 |  | `string` | 内側(buildTombstoneRows) | [src/shell/screens/gameEnd/tombstone.ts:76](../src/shell/screens/gameEnd/tombstone.ts#L76) |
 | `formatTable` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:33](../src/shell/catalog/catalogHtml.ts#L33) |
+| `formatTable` | 純粋 |  | `readonly string[]` | ファイル内 | [src/shell/i18n/glossary.ts:67](../src/shell/i18n/glossary.ts#L67) |
 | `formatTasteText` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/en/itemEventMessages.ts:33](../src/shell/i18n/en/itemEventMessages.ts#L33) |
 | `formatTasteText` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/ja/itemEventMessages.ts:38](../src/shell/i18n/ja/itemEventMessages.ts#L38) |
 | `formatTasteText` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/zh-hans/itemEventMessages.ts:31](../src/shell/i18n/zh-hans/itemEventMessages.ts#L31) |
@@ -561,7 +563,7 @@
 | `isWornRing` | 純粋 |  | `item is RingItem` | ファイル内 | [src/game/items/rings/rings.ts:15](../src/game/items/rings/rings.ts#L15) |
 | `isXerocUnmasked` | 純粋 |  | `boolean` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:39](../src/game/enemies/abilities/xerocDisguise.ts#L39) |
 
-### `to` (49)
+### `to` (50)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -604,6 +606,7 @@
 | `toReturnStep` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:52](../src/shell/screens/textPages/textPageSteps.ts#L52) |
 | `toRng` | 純粋 |  | `Rng` | 公開 | [src/rng.ts:72](../src/rng.ts#L72) |
 | `toRngState` | 純粋 |  | `RngState` | 公開 | [src/rng.ts:36](../src/rng.ts#L36) |
+| `toRow` | 純粋 |  | `GlossaryRow` | ファイル内 | [src/shell/i18n/glossary.ts:57](../src/shell/i18n/glossary.ts#L57) |
 | `toScreenStep` | 純粋 |  | `ScreenStep \| undefined` | 公開 | [src/shell/screens/screen.ts:29](../src/shell/screens/screen.ts#L29) |
 | `toSetupStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/title/setupSteps.ts:100](../src/shell/screens/title/setupSteps.ts#L100) |
 | `toShadowCell` | 純粋 |  | `Cell` | ファイル内 | [src/shell/floorArrivalMap.ts:35](../src/shell/floorArrivalMap.ts#L35) |
@@ -615,7 +618,7 @@
 | `toVerbsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:116](../src/shell/inventory/inventorySteps.ts#L116) |
 | `toVerbStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:65](../src/shell/inventory/inventorySteps.ts#L65) |
 
-### `build` (42)
+### `build` (43)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -636,6 +639,7 @@
 | `buildFloorLayout` | 純粋 |  | `FloorLayout` | 公開 | [src/game/floor/layout.ts:70](../src/game/floor/layout.ts#L70) |
 | `buildFloorRing` | 純粋 |  | `Item` | 公開 | [src/game/items/identityRolls.ts:64](../src/game/items/identityRolls.ts#L64) |
 | `buildFrameGrid` | 純粋 |  | `Cell[][]` | 公開 | [src/game/emoji/frame.ts:94](../src/game/emoji/frame.ts#L94) |
+| `buildGlossaryMarkdown` | 純粋 |  | `string` | 公開 | [src/shell/i18n/glossary.ts:126](../src/shell/i18n/glossary.ts#L126) |
 | `buildGroundRow` | 純粋 |  | `string` | 公開 | [src/shell/screens/gameEnd/tombstone.ts:88](../src/shell/screens/gameEnd/tombstone.ts#L88) |
 | `buildIncomingGrid` | 純粋 |  | `Cell[][]` | 公開 | [src/shell/floorArrivalMap.ts:83](../src/shell/floorArrivalMap.ts#L83) |
 | `buildInitialBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:22](../src/bot/memory.ts#L22) |
@@ -1301,6 +1305,12 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `integer` | 純粋 |  | `Check<number>` | 公開 | [src/game/format/schema.ts:20](../src/game/format/schema.ts#L20) |
+
+### `item` (1)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `itemRow` | 純粋 |  | `GlossaryRow` | ファイル内 | [src/shell/i18n/glossary.ts:76](../src/shell/i18n/glossary.ts#L76) |
 
 ### `join` (1)
 

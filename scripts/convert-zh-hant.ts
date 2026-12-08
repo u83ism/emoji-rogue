@@ -53,6 +53,7 @@ const WORDS: readonly (readonly [string, string])[] = [
 	["鱷梨木", "酪梨木"],
 	["信息", "訊息"],
 	["治愈", "治癒"],
+	["僵屍", "殭屍"],
 ];
 
 const HAN = /[一-鿿]/u;

@@ -26,6 +26,7 @@ import * as jaTextPageText from "./ja/textPageText.ts";
 import * as jaTitleText from "./ja/titleText.ts";
 import type { Language } from "./language.ts";
 import * as zhHansAppearanceNames from "./zh-hans/appearanceNames.ts";
+import * as zhHansCatalogText from "./zh-hans/catalog/catalogText.ts";
 import * as zhHansDungeonEventMessages from "./zh-hans/dungeonEventMessages.ts";
 import * as zhHansEventMessages from "./zh-hans/eventMessages.ts";
 import * as zhHansGameEndText from "./zh-hans/gameEndText.ts";
@@ -38,6 +39,7 @@ import * as zhHansSystemMessages from "./zh-hans/systemMessages.ts";
 import * as zhHansTextPageText from "./zh-hans/textPageText.ts";
 import * as zhHansTitleText from "./zh-hans/titleText.ts";
 import * as zhHantAppearanceNames from "./zh-hant/appearanceNames.ts";
+import * as zhHantCatalogText from "./zh-hant/catalog/catalogText.ts";
 import * as zhHantDungeonEventMessages from "./zh-hant/dungeonEventMessages.ts";
 import * as zhHantEventMessages from "./zh-hant/eventMessages.ts";
 import * as zhHantGameEndText from "./zh-hant/gameEndText.ts";
@@ -92,8 +94,7 @@ const EN_WORDING_MODULES = {
 
 const ZH_HANS_WORDING_MODULES = {
 	appearanceNames: zhHansAppearanceNames,
-	/* the Japanese catalog until this language's is written */
-	catalogText: jaCatalogText,
+	catalogText: zhHansCatalogText,
 	dungeonEventMessages: zhHansDungeonEventMessages,
 	eventMessages: zhHansEventMessages,
 	gameEndText: zhHansGameEndText,
@@ -109,8 +110,7 @@ const ZH_HANS_WORDING_MODULES = {
 
 const ZH_HANT_WORDING_MODULES = {
 	appearanceNames: zhHantAppearanceNames,
-	/* the Japanese catalog until this language's is written */
-	catalogText: jaCatalogText,
+	catalogText: zhHantCatalogText,
 	dungeonEventMessages: zhHantDungeonEventMessages,
 	eventMessages: zhHantEventMessages,
 	gameEndText: zhHantGameEndText,

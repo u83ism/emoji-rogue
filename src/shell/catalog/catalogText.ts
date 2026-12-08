@@ -68,6 +68,14 @@ export interface SectionText {
 }
 
 export interface CatalogText {
+	/** The web page's own words (web/catalog*.html, catalogHtml.ts). */
+	readonly page: {
+		readonly title: string;
+		readonly description: string;
+		readonly siteName: string;
+		readonly playLabel: string;
+		readonly catalogLabel: string;
+	};
 	/** The document's first line, with its `#`, and the comment under it. */
 	readonly documentTitle: string;
 	readonly generatedNote: string;

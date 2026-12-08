@@ -6,7 +6,10 @@
 
 export type { Cell } from "../renderer/index.ts";
 export { buildCatalogMarkdown } from "../shell/catalog/catalog.ts";
-export { buildCatalogHtml } from "../shell/catalog/catalogHtml.ts";
+export {
+	buildCatalogHtml,
+	CATALOG_PAGE_FILES,
+} from "../shell/catalog/catalogHtml.ts";
 export { formatEvent } from "../shell/i18n/ja/eventMessages.ts";
 export { formatItemDisplayName } from "../shell/i18n/ja/gameNames.ts";
 export {
@@ -22,6 +25,7 @@ export {
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../shell/i18n/ja/systemMessages.ts";
+export { LANGUAGES } from "../shell/i18n/language.ts";
 export { JA_WORDING } from "../shell/i18n/wording.ts";
 export {
 	AMULET_FLOOR,

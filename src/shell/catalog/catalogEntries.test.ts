@@ -104,3 +104,22 @@ describe("buildCatalogSections in another language", () => {
 		);
 	});
 });
+
+describe("buildCatalogSections in Chinese", () => {
+	it("reads both Chinese documents into the same sections and entries, with no kana", () => {
+		for (const language of ["zh-Hans", "zh-Hant"] as const) {
+			const wording = WORDINGS[language];
+			const sections = buildCatalogSections(
+				wording,
+				wording.catalogText.CATALOG_TEXT,
+			);
+			expect(sections).toHaveLength(5);
+			expect(sections[0]?.entries).toHaveLength(ENEMY_KIND_VALUES.length);
+			expect(sections[1]?.entries).toHaveLength(ITEM_KIND_VALUES.length);
+			expect(sections[4]?.entries).toHaveLength(TRAP_KIND_VALUES.length);
+			expect(
+				buildCatalogMarkdown(wording, wording.catalogText.CATALOG_TEXT),
+			).not.toMatch(/[\u3040-\u30ff]/);
+		}
+	});
+});

@@ -1,4 +1,6 @@
-import type { GameEvent, TrapKind } from "../../../game/events.ts";
+import type { TrapKind } from "../../../game/events.ts";
+import type { DungeonEvent } from "../eventGroups.ts";
+import { formatEnemyName } from "./gameNames.ts";
 
 /** The eight traps as the log and the catalog name them. */
 export const TRAP_NAMES: Readonly<Record<TrapKind, string>> = {
@@ -11,8 +13,6 @@ export const TRAP_NAMES: Readonly<Record<TrapKind, string>> = {
 	rust: "錆びの罠",
 	mysterious: "謎の罠",
 };
-
-import { formatEnemyName } from "./gameNames.ts";
 
 /** Why `>`/`<` did nothing (original Rogue's d_level()/u_level() messages), by reason and direction. */
 const STAIRS_REFUSAL_MESSAGES: Readonly<
@@ -46,35 +46,6 @@ const MYSTERY_MESSAGES: readonly string[] = [
 	"時間がゆっくり流れているように感じる",
 	"持ち物の色が変わった!",
 ];
-
-/** The events about the dungeon itself — its traps, staircase, secret doors and light — and the drain life wand's. */
-const DUNGEON_EVENT_TYPES = [
-	"stairs-refused",
-	"trap-triggered",
-	"trap-found",
-	"secret-door-found",
-	"tingling",
-	"item-numbers-known",
-	"food-detected",
-	"magic-detected",
-	"maniacal-laughter",
-	"scroll-turned-to-dust",
-	"room-lit",
-	"corridor-glowed",
-	"life-drained",
-	"enemy-drained",
-	"player-stuck",
-	"trap-mystery",
-] as const satisfies readonly GameEvent["type"][];
-
-type DungeonEvent = Extract<
-	GameEvent,
-	{ type: (typeof DUNGEON_EVENT_TYPES)[number] }
->;
-
-/** Whether formatDungeonEvent writes `event`'s line — eventMessages.ts's formatEvent hands those over before its own switch. */
-export const isDungeonEvent = (event: GameEvent): event is DungeonEvent =>
-	DUNGEON_EVENT_TYPES.some((type) => type === event.type);
 
 /**
  * The log line for a DungeonEvent — split out of eventMessages.ts's

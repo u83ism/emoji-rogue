@@ -13,7 +13,7 @@ import type { Wording } from "../../i18n/wording.ts";
 // then what the pack sold for — every item shown for what it really is,
 // since selling reveals it — with the purse and the total, the score.
 
-const BANNER_GLYPHS = ["💎", "💰"] as const;
+const BANNER_GLYPHS = ["🧿", "💰"] as const;
 const BANNER_CELLS = 16;
 const WORTH_COLUMNS = 6;
 /** Sale lines per column before the list goes on in a second one. */

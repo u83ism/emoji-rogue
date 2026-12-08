@@ -32,8 +32,8 @@ export const TRAP_CELL: Cell = { glyph: "🪤" };
 export const DOOR_CELL: Cell = { glyph: "🚪" };
 /** Something magic a magic detection potion sensed (original Rogue's MAGIC): sparkles, single-codepoint, Unicode 6.0 — kept by the developer over 🔮/🌟/🎇/🌀 (2026-11-21). */
 export const MAGIC_CELL: Cell = { glyph: "✨" };
-/* Amulet of Yendor: single-codepoint, Unicode 6.0 — floors from AMULET_FLOOR down only. */
-export const AMULET_CELL: Cell = { glyph: "💎" };
+/* Amulet of Yendor: the nazar amulet (a ward against the evil eye — literally a 魔除け), single-codepoint, Unicode 11.0 — floors from AMULET_FLOOR down only. Replaced 💎 on 2026-12-09 (developer's choice: a gem named nothing of what it is; a real-world folk charm borrowed as a legendary one, like Wizardry's Murasama Blade the other way round). */
+export const AMULET_CELL: Cell = { glyph: "🧿" };
 /* Weapon uses a kitchen knife glyph (single-codepoint, no variation selector
  * needed) rather than the crossed-swords/dagger emoji, which both require
  * one — see docs/design.md's "avoid combining sequences" rule (re-verified

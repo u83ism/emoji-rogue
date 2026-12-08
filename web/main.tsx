@@ -14,7 +14,8 @@ if (container === null) {
 }
 const platform = createBrowserPlatform();
 /* the page itself starts in the app's language too (its <meta> for link
- * previews stays Japanese); a language chosen later takes the page's lang
+ * previews stays Japanese with English beside it, for every visitor alike);
+ * a language chosen later takes the page's lang
  * and fonts with it on the next load */
 const startLanguage = platform.loadLanguage();
 document.documentElement.lang = startLanguage;

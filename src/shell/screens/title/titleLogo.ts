@@ -31,7 +31,7 @@ interface LogoWord {
 }
 
 const LOGO_WORDS: readonly LogoWord[] = [
-	{ letters: "EMOJI", glyphs: ["💎", "💰", "💍", "📜", "🪄"] },
+	{ letters: "EMOJI", glyphs: ["🧿", "💰", "💍", "📜", "🪄"] },
 	{ letters: "ROGUE", glyphs: ["🧱", "🧱", "🧱", "🧱", "🧱"] },
 ];
 

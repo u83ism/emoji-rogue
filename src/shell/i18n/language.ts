@@ -28,6 +28,23 @@ export const toLanguage = (
 	return tag.startsWith("en") ? "en" : undefined;
 };
 
+/**
+ * The first of `locales` (most preferred first, as the browser's
+ * navigator.languages lists them) that names one of the game's languages —
+ * so "de, ja" plays in Japanese rather than falling back to English.
+ */
+export const findLanguage = (
+	locales: readonly string[],
+): Language | undefined => {
+	for (const locale of locales) {
+		const language = toLanguage(locale);
+		if (language !== undefined) {
+			return language;
+		}
+	}
+	return undefined;
+};
+
 /** The language a `--lang=<language>` CLI argument asks for, if one does. */
 export const parseLanguageArgument = (
 	argv: readonly string[],

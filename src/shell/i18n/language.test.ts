@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLanguageArgument, toLanguage } from "./language.ts";
+import { findLanguage, parseLanguageArgument, toLanguage } from "./language.ts";
 
 describe("toLanguage", () => {
 	it("reads the language out of a POSIX locale or a language tag", () => {
@@ -29,5 +29,14 @@ describe("parseLanguageArgument", () => {
 		expect(parseLanguageArgument(["--seed=3", "--lang=en"])).toBe("en");
 		expect(parseLanguageArgument(["--lang=xx", "--lang=ja"])).toBe("ja");
 		expect(parseLanguageArgument(["--seed=3"])).toBeUndefined();
+	});
+});
+
+describe("findLanguage", () => {
+	it("takes the first preferred language the game has", () => {
+		expect(findLanguage(["de-DE", "ja-JP", "en-US"])).toBe("ja");
+		expect(findLanguage(["zh-TW", "en"])).toBe("zh-Hant");
+		expect(findLanguage(["fr", "de"])).toBeUndefined();
+		expect(findLanguage([])).toBeUndefined();
 	});
 });

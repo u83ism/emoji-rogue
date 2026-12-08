@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット cfc8a2b7 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 880fd946 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全851個。純粋797・外側を書き換え2・副作用22・画面の状態8・フック9・副作用(間接)13。
+全852個。純粋798・外側を書き換え2・副作用22・画面の状態8・フック9・副作用(間接)13。
 
 ## 規約との食い違い(1)
 
@@ -40,7 +40,7 @@
 | `to` | 49 | 純粋49 |
 | `build` | 42 | 純粋42 |
 | `calculate` | 41 | 純粋41 |
-| `find` | 40 | 純粋40 |
+| `find` | 41 | 純粋41 |
 | `draw` | 31 | 純粋29・外側を書き換え2 |
 | `(コンポーネント名)` | 29 | 純粋26・フック3 |
 | `roll` | 16 | 純粋16 |
@@ -708,7 +708,7 @@
 | `calculateThrowHitChancePercent` | 純粋 |  | `number` | 公開 | [src/game/combat/hitChance.ts:53](../src/game/combat/hitChance.ts#L53) |
 | `calculateWeaponScore` | 純粋 |  | `number` | ファイル内 | [src/bot/equipmentPolicy.ts:37](../src/bot/equipmentPolicy.ts#L37) |
 
-### `find` (40)
+### `find` (41)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -733,6 +733,7 @@
 | `findHeld` | 純粋 |  | `HeldItem \| undefined` | ファイル内 | [src/bot/itemUsePolicy.ts:30](../src/bot/itemUsePolicy.ts#L30) |
 | `findHoldingFlytrap` | 純粋 |  | `Enemy \| undefined` | ファイル内 | [src/game/nextTurnState.ts:54](../src/game/nextTurnState.ts#L54) |
 | `findItemGoal` | 純粋 |  | `Position \| undefined` | 公開 | [src/game/enemies/enemyPack.ts:103](../src/game/enemies/enemyPack.ts#L103) |
+| `findLanguage` | 純粋 |  | `Language \| undefined` | 公開 | [src/shell/i18n/language.ts:36](../src/shell/i18n/language.ts#L36) |
 | `findLevelAfterDrain` | 純粋 |  | `{ readonly level: number; readonly experience: number } \| undefined` | ファイル内 | [src/game/enemies/abilities/vitalityDrain.ts:37](../src/game/enemies/abilities/vitalityDrain.ts#L37) |
 | `findMisplacedField` | 純粋 |  | `string \| undefined` | 公開 | [src/game/format/crossFieldChecks.ts:8](../src/game/format/crossFieldChecks.ts#L8) |
 | `findNearestReachableTarget` | 純粋 |  | `ReachableTarget \| undefined` | 公開 | [src/bot/pathfinding.ts:36](../src/bot/pathfinding.ts#L36) |
@@ -930,7 +931,7 @@
 |---|---|---|---|---|---|
 | `parseCatalogSections` | 純粋 |  | `readonly CatalogSection[]` | 公開 | [src/shell/catalog/catalogEntries.ts:75](../src/shell/catalog/catalogEntries.ts#L75) |
 | `parseEntry` | 純粋 |  | `RankingEntry \| undefined` | ファイル内 | [src/shell/ranking/rankingFormat.ts:28](../src/shell/ranking/rankingFormat.ts#L28) |
-| `parseLanguageArgument` | 純粋 |  | `Language \| undefined` | 公開 | [src/shell/i18n/language.ts:32](../src/shell/i18n/language.ts#L32) |
+| `parseLanguageArgument` | 純粋 |  | `Language \| undefined` | 公開 | [src/shell/i18n/language.ts:49](../src/shell/i18n/language.ts#L49) |
 | `parseRankingContent` | 純粋 |  | `Result<readonly RankingEntry[], "malformed">` | 公開 | [src/shell/ranking/rankingFormat.ts:51](../src/shell/ranking/rankingFormat.ts#L51) |
 | `parseReplayFileContent` | 純粋 |  | `Result<Replay, ReplayFileError>` | 公開 | [src/game/format/replayFormat.ts:23](../src/game/format/replayFormat.ts#L23) |
 | `parseSaveFileContent` | 純粋 |  | `Result<SavedRun, SaveFileError>` | 公開 | [src/game/format/saveFormat.ts:68](../src/game/format/saveFormat.ts#L68) |

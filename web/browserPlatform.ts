@@ -8,7 +8,11 @@ import {
 	parseSaveFileContent,
 } from "../src/game/format/saveFormat.ts";
 import { parseSeedArgument } from "../src/shell/cliArgs.ts";
-import { FALLBACK_LANGUAGE, toLanguage } from "../src/shell/i18n/language.ts";
+import {
+	FALLBACK_LANGUAGE,
+	findLanguage,
+	toLanguage,
+} from "../src/shell/i18n/language.ts";
 import {
 	buildRankingContent,
 	parseRankingContent,
@@ -45,12 +49,16 @@ const readSeedFromUrl = (): number | undefined => {
 export const createBrowserPlatform = (): Platform => ({
 	/* the page's terminal counts columns exactly as Ink does (inkWidths.ts), so no glyph needs padding */
 	terminalProfile: "standard",
-	/* the language chosen last time, else the browser's */
+	/* the language chosen last time, else the first of the browser's preferred languages the game has */
 	loadLanguage: () =>
 		toLanguage(
 			window.localStorage.getItem(LANGUAGE_STORAGE_KEY) ?? undefined,
 		) ??
-		toLanguage(navigator.language) ??
+		findLanguage(
+			navigator.languages.length > 0
+				? navigator.languages
+				: [navigator.language],
+		) ??
 		FALLBACK_LANGUAGE,
 	saveLanguage: (language) =>
 		window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language),

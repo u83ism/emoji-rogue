@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { INVENTORY_CAPACITY } from "../../game/balance.ts";
 import { buildArenaGameState } from "../../game/initialState.ts";
 import type { HeldItem } from "../../game/state.ts";
+import { JA_WORDING } from "../i18n/wording.ts";
 import { InventoryOverlay } from "./inventoryOverlay.tsx";
 import type { InventoryPhase, VerbsPhase } from "./inventoryPhase.ts";
 
@@ -28,7 +29,7 @@ const renderOverlay = (
 		inventory,
 	};
 	const { lastFrame } = render(
-		<InventoryOverlay state={state} phase={phase} />,
+		<InventoryOverlay wording={JA_WORDING} state={state} phase={phase} />,
 	);
 	return lastFrame() ?? "";
 };

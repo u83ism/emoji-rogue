@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameEvent } from "../../../game/events.ts";
-import {
-	formatDungeonEvent,
-	isDungeonEvent,
-	TRAP_NAMES,
-} from "./dungeonEventMessages.ts";
+import { isDungeonEvent } from "../eventGroups.ts";
+import { formatDungeonEvent, TRAP_NAMES } from "./dungeonEventMessages.ts";
 
 /** Narrows to a dungeon event, failing the test otherwise. */
 const format = (event: GameEvent): string => {
@@ -13,17 +10,6 @@ const format = (event: GameEvent): string => {
 	}
 	return formatDungeonEvent(event);
 };
-
-describe("isDungeonEvent", () => {
-	it("claims the dungeon's own events and leaves the rest to formatEvent", () => {
-		expect(isDungeonEvent({ type: "secret-door-found", payload: {} })).toBe(
-			true,
-		);
-		expect(
-			isDungeonEvent({ type: "player-flamed", payload: { damage: 2 } }),
-		).toBe(false);
-	});
-});
 
 describe("formatDungeonEvent", () => {
 	it("words a trap that hurt, one that did not, and an arrow that missed", () => {

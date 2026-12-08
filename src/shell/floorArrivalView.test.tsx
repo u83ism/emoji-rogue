@@ -9,6 +9,7 @@ import {
 	FloorArrivalOverlay,
 	useFloorArrival,
 } from "./floorArrivalView.tsx";
+import { JA_WORDING } from "./i18n/wording.ts";
 
 const state: GameState = { ...buildDungeonGameState(80, 24, 42), floor: 5 };
 
@@ -17,6 +18,7 @@ const renderOverlay = (
 ): string =>
 	render(
 		<FloorArrivalOverlay
+			wording={JA_WORDING}
 			frame={frame}
 			state={state}
 			mapWidth={80}

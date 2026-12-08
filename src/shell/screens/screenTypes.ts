@@ -4,6 +4,8 @@
 // (docs/tasks/game.md, 2026-11-28). Effects the shell has to carry out
 // (start or resume a run, exit) come back as data.
 
+import type { Language } from "../i18n/language.ts";
+
 export type ReturnTarget = "title" | "playing";
 
 /** Original Rogue's keys: `?` help, `/` identify a symbol, `Q` quit (command.c). */
@@ -53,7 +55,9 @@ export type Screen =
 	/** The top ten — `afterRun` marks the run that just ended (opened from the title, nothing is marked). */
 	| { readonly kind: "ranking"; readonly afterRun: boolean }
 	/** Watching the last replay (replayPlayback.ts holds where it is). */
-	| { readonly kind: "replay" };
+	| { readonly kind: "replay" }
+	/** Choosing the language, from the title: the cursor indexes LANGUAGES. */
+	| { readonly kind: "language"; readonly cursor: number };
 
 export type ScreenEffect =
 	| {
@@ -64,7 +68,9 @@ export type ScreenEffect =
 	| { readonly type: "resume-run" }
 	/** The quit was confirmed: end the run (the reducer's `quit` action). */
 	| { readonly type: "quit-run" }
-	| { readonly type: "exit-app" };
+	| { readonly type: "exit-app" }
+	/** The language screen's Enter: switch to `language` and keep it for next time. */
+	| { readonly type: "choose-language"; readonly language: Language };
 
 export interface ScreenStep {
 	readonly screen: Screen;
@@ -90,6 +96,10 @@ export interface ScreenContext {
 	readonly hasReplay: boolean;
 	/** The name typed last time, offered again on 冒険の準備. */
 	readonly lastPlayerName: string | undefined;
+	/** What a blank name becomes, in the chosen language. */
+	readonly defaultPlayerName: string;
+	/** The language in use — the language screen opens with it selected. */
+	readonly language: Language;
 	readonly manualPageCount: number;
 	readonly catalogPageCount: number;
 	readonly licensePageCount: number;

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { buildManualPages } from "./manualPages.ts";
 import { calculateTextWidth, PAGE_BODY_LINES } from "./pagination.ts";
 
 describe("buildManualPages", () => {
-	const pages = buildManualPages();
+	const pages = buildManualPages(JA_WORDING);
 	const text = pages.flat().map((line) => line.text);
 
 	it("fits every page inside the map-height box", () => {

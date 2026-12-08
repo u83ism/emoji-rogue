@@ -2,7 +2,7 @@ import { Text } from "ink";
 import { useEffect, useState } from "react";
 import type { GameEvent } from "../game/events.ts";
 import type { GameState } from "../game/state.ts";
-import { formatEvent } from "./i18n/ja/eventMessages.ts";
+import type { Wording } from "./i18n/wording.ts";
 
 // The log lines under the map. Several events in one turn used to replace
 // all three lines at once, too fast to tell which was newest (2026-12-06,
@@ -137,7 +137,13 @@ const useLogScroll = (state: GameState): LogScroll => {
 	return current;
 };
 
-export const LogLines = ({ state }: { readonly state: GameState }) => {
+export const LogLines = ({
+	state,
+	wording,
+}: {
+	readonly state: GameState;
+	readonly wording: Wording;
+}) => {
 	const scroll = useLogScroll(state);
 	return (
 		<>
@@ -148,7 +154,11 @@ export const LogLines = ({ state }: { readonly state: GameState }) => {
 				LOG_LINE_COUNT,
 			).map(({ event, eventIndex, isFresh }) => (
 				<Text key={eventIndex} dimColor={!isFresh} {...toLogLineStyle(event)}>
-					{formatEvent(event, state.identifiedItemKinds, state.appearances)}
+					{wording.eventMessages.formatEvent(
+						event,
+						state.identifiedItemKinds,
+						state.appearances,
+					)}
 				</Text>
 			))}
 		</>

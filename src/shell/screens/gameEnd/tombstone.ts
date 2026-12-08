@@ -2,6 +2,7 @@ import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
 } from "../../../renderer/index.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import { calculateTextWidth, wrapText } from "../textPages/pagination.ts";
 
 // The tombstone a death ends on — original Rogue's rip[] (rip.c's death()),
@@ -37,7 +38,7 @@ export interface TombstoneText {
 	readonly playerName: string;
 	/** The purse after the death tax — what the tombstone's "N Au" shows. */
 	readonly gold: number;
-	/** How the run ended, e.g. "B12Fでトロルに倒された" (rankingText.ts). */
+	/** How the run ended, e.g. "B12Fでトロルに倒された" (i18n/ja/gameEndText.ts). */
 	readonly epitaph: string;
 	readonly year: number;
 }
@@ -49,12 +50,15 @@ const centerInside = (text: string): string => {
 };
 
 /** The words written on the stone, top to bottom — the epitaph wrapped to fit. */
-const listInscription = (text: TombstoneText): readonly string[] => [
+const listInscription = (
+	text: TombstoneText,
+	wording: Wording,
+): readonly string[] => [
 	"",
-	"安らかに眠れ",
+	wording.gameEndText.TOMBSTONE_HEADLINE,
 	"",
 	text.playerName,
-	`${text.gold} ゴールド`,
+	wording.gameEndText.formatGold(text.gold),
 	"",
 	...wrapText(text.epitaph, INSIDE_COLUMNS - 2),
 	"",
@@ -66,6 +70,7 @@ const listInscription = (text: TombstoneText): readonly string[] => [
 export const buildTombstoneRows = (
 	text: TombstoneText,
 	profile: TerminalProfile,
+	wording: Wording,
 ): readonly string[] => {
 	const stone = formatGlyphForTerminal(STONE, profile);
 	const formatStones = (count: number): string => stone.repeat(count);
@@ -73,7 +78,7 @@ export const buildTombstoneRows = (
 	return [
 		`${formatBlanks(2)}${formatStones(STONE_CELLS - 4)}${formatBlanks(2)}`,
 		`${formatBlanks(1)}${stone}${formatBlanks(STONE_CELLS - 4)}${stone}${formatBlanks(1)}`,
-		...listInscription(text).map(
+		...listInscription(text, wording).map(
 			(line) => `${stone}${centerInside(line)}${stone}`,
 		),
 	];

@@ -6,7 +6,7 @@ import type { GameState } from "../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
 import type { FloorArrivalFrame } from "../floorArrival.ts";
 import { FloorArrivalOverlay } from "../floorArrivalView.tsx";
-import { formatScoreSummary } from "../i18n/ja/messages.ts";
+import type { Wording } from "../i18n/wording.ts";
 import { InventoryOverlay } from "../inventory/inventoryOverlay.tsx";
 import type { InventoryPhase } from "../inventory/inventoryPhase.ts";
 import { LogLines } from "../logLines.tsx";
@@ -38,6 +38,7 @@ export interface GameViewProps {
 	readonly mapWidth: number;
 	readonly mapHeight: number;
 	readonly terminalProfile: TerminalProfile;
+	readonly wording: Wording;
 }
 
 export const GameView = ({
@@ -49,6 +50,7 @@ export const GameView = ({
 	mapWidth,
 	mapHeight,
 	terminalProfile,
+	wording,
 }: GameViewProps) => {
 	return (
 		<Box flexDirection="column">
@@ -56,14 +58,18 @@ export const GameView = ({
 			 * ratified in milestone 68. The inventory panel replaces the map
 			 * while open (milestone 70), pinned to the map's height so the
 			 * status bar and log lines never shift. */}
-			<StatusBar state={state} />
+			<StatusBar state={state} wording={wording} />
 			{inventory.phase.kind !== "closed" ? (
 				/* Pinned to the map's exact footprint (width AND height): a
 				 * full-terminal-width border row is exactly as wide as the
 				 * viewport, and one mis-measured column there wraps the line
 				 * and scrolls the status bar off the top. */
 				<Box height={mapHeight} width={mapWidth * 2} flexDirection="column">
-					<InventoryOverlay state={state} phase={inventory.phase} />
+					<InventoryOverlay
+						state={state}
+						phase={inventory.phase}
+						wording={wording}
+					/>
 				</Box>
 			) : mapOverlay !== undefined ? (
 				mapOverlay
@@ -74,6 +80,7 @@ export const GameView = ({
 					mapWidth={mapWidth}
 					mapHeight={mapHeight}
 					terminalProfile={terminalProfile}
+					wording={wording}
 				/>
 			) : (
 				<GameScreen
@@ -81,10 +88,10 @@ export const GameView = ({
 					terminalProfile={terminalProfile}
 				/>
 			)}
-			<LogLines state={state} />
+			<LogLines state={state} wording={wording} />
 			{(state.status === "dead" || state.status === "won") && (
 				<Text bold color="yellow">
-					{formatScoreSummary(
+					{wording.messages.formatScoreSummary(
 						calculateScore(state),
 						state.floor,
 						state.playerLevel,

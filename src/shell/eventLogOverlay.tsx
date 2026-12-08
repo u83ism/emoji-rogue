@@ -1,11 +1,7 @@
 import { Box, Text } from "ink";
 import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../game/initialState.ts";
 import type { GameState } from "../game/state.ts";
-import { formatEvent } from "./i18n/ja/eventMessages.ts";
-import {
-	EVENT_LOG_EMPTY_MESSAGE,
-	EVENT_LOG_TITLE,
-} from "./i18n/ja/systemMessages.ts";
+import type { Wording } from "./i18n/wording.ts";
 import { toLogLineStyle } from "./logLines.tsx";
 
 /**
@@ -16,7 +12,13 @@ import { toLogLineStyle } from "./logLines.tsx";
  * player's own blow off them; original Rogue answered the same with its
  * --More-- pause and ^P (2026-11-20 tracker item).
  */
-export const EventLogOverlay = ({ state }: { readonly state: GameState }) => (
+export const EventLogOverlay = ({
+	state,
+	wording,
+}: {
+	readonly state: GameState;
+	readonly wording: Wording;
+}) => (
 	/* the map's exact footprint, so the status bar and log lines never shift */
 	<Box
 		height={DUNGEON_HEIGHT}
@@ -24,14 +26,18 @@ export const EventLogOverlay = ({ state }: { readonly state: GameState }) => (
 		flexDirection="column"
 		borderStyle="round"
 	>
-		<Text>{EVENT_LOG_TITLE}</Text>
+		<Text>{wording.systemMessages.EVENT_LOG_TITLE}</Text>
 		{state.events.length === 0 ? (
-			<Text>{EVENT_LOG_EMPTY_MESSAGE}</Text>
+			<Text>{wording.systemMessages.EVENT_LOG_EMPTY_MESSAGE}</Text>
 		) : (
 			state.events.map((event, eventIndex) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: the log only grows at the end while this is open — no turn is played under it
 				<Text key={eventIndex} {...toLogLineStyle(event)}>
-					{formatEvent(event, state.identifiedItemKinds, state.appearances)}
+					{wording.eventMessages.formatEvent(
+						event,
+						state.identifiedItemKinds,
+						state.appearances,
+					)}
 				</Text>
 			))
 		)}

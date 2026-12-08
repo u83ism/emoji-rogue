@@ -11,9 +11,10 @@ import {
 	type ScreenStep,
 	TITLE_SCREEN,
 } from "./screenTypes.ts";
-import { toSetupStep } from "./setupSteps.ts";
 import { toTextPageStep } from "./textPages/textPageSteps.ts";
-import { toTitleStep } from "./titleSteps.ts";
+import { toLanguageStep } from "./title/languageSteps.ts";
+import { toSetupStep } from "./title/setupSteps.ts";
+import { toTitleStep } from "./title/titleSteps.ts";
 
 // How a keypress moves between the CLI's screens (screenTypes.ts has the
 // vocabulary, titleSteps.ts the title, setupSteps.ts 冒険の準備,
@@ -40,9 +41,12 @@ export const toScreenStep = (
 				context.hasSave,
 				context.hasReplay,
 				context.lastPlayerName,
+				context.language,
 			);
 		case "setup":
-			return toSetupStep(screen, input, key);
+			return toSetupStep(screen, input, key, context.defaultPlayerName);
+		case "language":
+			return toLanguageStep(screen.cursor, input, key);
 		case "manual":
 		case "catalog-cover":
 		case "catalog":

@@ -2,11 +2,12 @@ import { render } from "ink-testing-library";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import type { Screen } from "../screenTypes.ts";
 import { buildTextPages } from "./textPages.ts";
 import { type PageFrame, renderTextPage } from "./textPageView.tsx";
 
-const pages = buildTextPages("Copyright (c) 2026 someone");
+const pages = buildTextPages("Copyright (c) 2026 someone", JA_WORDING);
 const frame: PageFrame = { width: 80, height: 24, terminalProfile: "standard" };
 
 const frameOf = (node: ReactNode): string => {
@@ -16,12 +17,12 @@ const frameOf = (node: ReactNode): string => {
 	return text;
 };
 const show = (screen: Screen, seed?: number): string =>
-	frameOf(renderTextPage(screen, pages, frame, seed));
+	frameOf(renderTextPage(screen, pages, frame, seed, JA_WORDING));
 
 describe("renderTextPage", () => {
 	it("draws nothing for a screen that is not a text page", () => {
 		expect(
-			renderTextPage({ kind: "playing" }, pages, frame, 1),
+			renderTextPage({ kind: "playing" }, pages, frame, 1, JA_WORDING),
 		).toBeUndefined();
 	});
 

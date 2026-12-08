@@ -1,12 +1,13 @@
 import { UNARMORED_ARMOR_CLASS } from "../../../game/balance.ts";
-import type { FoodKind, GameEvent, ItemKind } from "../../../game/events.ts";
+import type { FoodKind, ItemKind } from "../../../game/events.ts";
 import type { ItemAppearances } from "../../../game/items/appearances.ts";
-import { formatSignedBonus } from "../../inventory/inventoryLabels.ts";
+import type { ItemUseEvent } from "../eventGroups.ts";
 import {
 	ENEMY_NAMES,
 	EQUIPMENT_NAMES,
 	formatItemDisplayName,
 } from "./gameNames.ts";
+import { formatSignedBonus } from "./inventoryText.ts";
 
 /**
  * The flavor text for ring-equipped log line, one entry per ring
@@ -40,50 +41,6 @@ const formatTasteText = (kind: FoodKind, awful: boolean): string => {
 	}
 	return awful ? "ひどい味だ" : "おいしかった";
 };
-
-/** The events about the player's own items — picking up, wearing, drinking, reading, zapping. */
-export type ItemUseEvent = Extract<
-	GameEvent,
-	{
-		type:
-			| "player-healed"
-			| "item-picked-up"
-			| "inventory-full"
-			| "item-dropped"
-			| "weapon-equipped"
-			| "armor-equipped"
-			| "item-unequipped"
-			| "equip-blocked-cursed"
-			| "curse-revealed"
-			| "wand-empty"
-			| "ring-hands-full"
-			| "armor-already-worn"
-			| "strength-restored"
-			| "player-hasted"
-			| "player-fell-asleep"
-			| "monster-created"
-			| "monsters-aggravated"
-			| "hands-glowing"
-			| "player-sees-invisible"
-			| "player-exhausted"
-			| "scroll-wasted"
-			| "items-decursed"
-			| "player-ate"
-			| "player-poisoned"
-			| "floor-mapped"
-			| "item-kind-identified"
-			| "player-strengthened"
-			| "ring-equipped"
-			| "weapon-enchanted"
-			| "armor-enchanted"
-			| "armor-protected"
-			| "player-confused"
-			| "player-levitated"
-			| "player-blinded"
-			| "player-detected-monsters"
-			| "player-hallucinated";
-	}
->;
 
 /**
  * The log line for an ItemUseEvent — split out of eventMessages.ts's

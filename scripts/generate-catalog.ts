@@ -5,8 +5,25 @@
 // match the generator's output, so a balance change without regeneration
 // fails `npm test`.
 import { writeFileSync } from "node:fs";
-import { buildCatalogHtml, buildCatalogMarkdown } from "../src/game/index.ts";
+import {
+	buildCatalogHtml,
+	buildCatalogMarkdown,
+	CATALOG_PAGE_FILES,
+	JA_WORDING,
+	LANGUAGES,
+} from "../src/game/index.ts";
 
-writeFileSync("docs/catalog.md", buildCatalogMarkdown(), "utf8");
-writeFileSync("web/catalog.html", buildCatalogHtml(), "utf8");
-console.log("docs/catalog.md and web/catalog.html regenerated");
+/* docs/catalog.md is the Japanese catalog; the in-game 図鑑 is in every language */
+writeFileSync(
+	"docs/catalog.md",
+	buildCatalogMarkdown(JA_WORDING, JA_WORDING.catalogText.CATALOG_TEXT),
+	"utf8",
+);
+for (const language of LANGUAGES) {
+	writeFileSync(
+		`web/${CATALOG_PAGE_FILES[language]}`,
+		buildCatalogHtml(language),
+		"utf8",
+	);
+}
+console.log("docs/catalog.md and web/catalog*.html regenerated");

@@ -6,9 +6,18 @@
 
 export type { Cell } from "../renderer/index.ts";
 export { buildCatalogMarkdown } from "../shell/catalog/catalog.ts";
-export { buildCatalogHtml } from "../shell/catalog/catalogHtml.ts";
+export {
+	buildCatalogHtml,
+	CATALOG_PAGE_FILES,
+} from "../shell/catalog/catalogHtml.ts";
 export { formatEvent } from "../shell/i18n/ja/eventMessages.ts";
 export { formatItemDisplayName } from "../shell/i18n/ja/gameNames.ts";
+export {
+	formatHeldItemLabel,
+	formatInventoryTitle,
+	formatItemVerbLabel,
+} from "../shell/i18n/ja/inventoryText.ts";
+export { formatPlayerStrength } from "../shell/i18n/ja/statusText.ts";
 export {
 	formatStairsHint,
 	INVENTORY_EMPTY_MESSAGE,
@@ -16,12 +25,8 @@ export {
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../shell/i18n/ja/systemMessages.ts";
-export {
-	formatHeldItemLabel,
-	formatInventoryTitle,
-	formatItemVerbLabel,
-	formatPlayerStrength,
-} from "../shell/inventory/inventoryLabels.ts";
+export { LANGUAGES } from "../shell/i18n/language.ts";
+export { JA_WORDING } from "../shell/i18n/wording.ts";
 export {
 	AMULET_FLOOR,
 	PLAYER_HUNGER_WARNING_THRESHOLD,

@@ -36,6 +36,15 @@ export default defineConfig({
 			input: {
 				index: fileURLToPath(new URL("./index.html", import.meta.url)),
 				catalog: fileURLToPath(new URL("./catalog.html", import.meta.url)),
+				"catalog-en": fileURLToPath(
+					new URL("./catalog.en.html", import.meta.url),
+				),
+				"catalog-zh-hans": fileURLToPath(
+					new URL("./catalog.zh-hans.html", import.meta.url),
+				),
+				"catalog-zh-hant": fileURLToPath(
+					new URL("./catalog.zh-hant.html", import.meta.url),
+				),
 			},
 		},
 		/* Ink, React, xterm.js and the game make one ~900 kB script; the page has nothing to split it by */

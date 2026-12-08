@@ -1,4 +1,5 @@
 import { Box, Text } from "ink";
+import type { Wording } from "../i18n/wording.ts";
 import type { RankingEntry } from "./ranking.ts";
 import { formatRankingHeader, formatRankingLine } from "./rankingText.ts";
 
@@ -6,9 +7,6 @@ import { formatRankingHeader, formatRankingLine } from "./rankingText.ts";
 // ended marked (original Rogue's score() shows it in standout). Opened
 // after every run and from the title's ランキング.
 
-const RANKING_TITLE = "ランキング";
-const EMPTY_RANKING = "まだ記録がありません";
-const RANKING_FOOTER = "何かキーを押すとタイトルに戻ります";
 const HIGHLIGHT_COLOR = "#ffd75f";
 
 export interface RankingScreenProps {
@@ -17,6 +15,7 @@ export interface RankingScreenProps {
 	readonly highlightedRank: number | undefined;
 	readonly width: number;
 	readonly height: number;
+	readonly wording: Wording;
 }
 
 export const RankingScreen = ({
@@ -24,10 +23,11 @@ export const RankingScreen = ({
 	highlightedRank,
 	width,
 	height,
+	wording,
 }: RankingScreenProps) => (
 	<Box height={height} width={width} flexDirection="column">
 		<Text bold color="cyan">
-			{RANKING_TITLE}
+			{wording.gameEndText.RANKING_TITLE}
 		</Text>
 		<Box
 			flexGrow={1}
@@ -36,12 +36,12 @@ export const RankingScreen = ({
 			justifyContent="center"
 		>
 			{ranking.length === 0 ? (
-				<Text dimColor>{EMPTY_RANKING}</Text>
+				<Text dimColor>{wording.gameEndText.EMPTY_RANKING}</Text>
 			) : (
 				<Box flexDirection="column">
-					<Text dimColor>{formatRankingHeader()}</Text>
+					<Text dimColor>{formatRankingHeader(wording)}</Text>
 					{ranking
-						.map((entry, rank) => formatRankingLine(entry, rank))
+						.map((entry, rank) => formatRankingLine(entry, rank, wording))
 						.map((line, rank) =>
 							/* a line starts with its own rank, so it is a unique key */
 							rank === highlightedRank ? (
@@ -55,6 +55,6 @@ export const RankingScreen = ({
 				</Box>
 			)}
 		</Box>
-		<Text dimColor>{RANKING_FOOTER}</Text>
+		<Text dimColor>{wording.gameEndText.RANKING_FOOTER}</Text>
 	</Box>
 );

@@ -1,6 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import { buildDungeonGameState } from "../../../game/initialState.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import type { RankingEntry } from "../../ranking/ranking.ts";
 import { GameEndView } from "./gameEndView.tsx";
 
@@ -18,6 +19,7 @@ describe("GameEndView", () => {
 		const lines = (
 			render(
 				<GameEndView
+					wording={JA_WORDING}
 					page="tombstone"
 					isLastPage
 					entry={killedEntry}

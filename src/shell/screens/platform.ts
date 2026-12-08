@@ -1,5 +1,6 @@
 import type { SavedRun } from "../../game/format/saveFormat.ts";
 import type { TerminalProfile } from "../../renderer/index.ts";
+import type { LanguageStore } from "../i18n/useLanguage.ts";
 import type { RankingStore } from "../ranking/useRanking.ts";
 import type { LoadSaveOutcome } from "../saveFile.ts";
 import type { ReplayStore } from "./replay/useReplayPlayback.ts";
@@ -9,7 +10,7 @@ import type { ReplayStore } from "./replay/useReplayPlayback.ts";
 // the browser (web/browserPlatform.ts) keeps the same in localStorage.
 
 /** Where the app's effects land — the only thing the CLI and the browser do differently. */
-export interface Platform extends RankingStore, ReplayStore {
+export interface Platform extends RankingStore, ReplayStore, LanguageStore {
 	readonly terminalProfile: TerminalProfile;
 	/** A seed that skips the title and starts that dungeon (CLI `--seed=`, browser `?seed=`). */
 	readonly seed: number | undefined;

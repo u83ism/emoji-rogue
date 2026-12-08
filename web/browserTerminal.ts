@@ -1,4 +1,5 @@
 import { Terminal } from "@xterm/xterm";
+import type { Language } from "../src/shell/i18n/language.ts";
 import {
 	REQUIRED_COLUMNS,
 	REQUIRED_ROWS,
@@ -85,8 +86,24 @@ const updateFontSizeToFit = (
 	}
 };
 
+/**
+ * The CJK fonts behind the Latin monospace, by language: Japanese ones whose
+ * kana fill exactly two cells, or for Chinese the region's own, so a
+ * character shared by both scripts is drawn in the shape its readers expect
+ * (the browser picks glyphs by font, not by the page's lang).
+ */
+const CJK_FONTS: Readonly<Record<Language, string>> = {
+	ja: '"BIZ UDGothic", "MS Gothic", "Osaka-Mono", "Noto Sans Mono CJK JP"',
+	en: '"BIZ UDGothic", "MS Gothic", "Osaka-Mono", "Noto Sans Mono CJK JP"',
+	"zh-Hans":
+		'"Noto Sans Mono CJK SC", "Microsoft YaHei", "PingFang SC", "MS Gothic"',
+	"zh-Hant":
+		'"Noto Sans Mono CJK TC", "Microsoft JhengHei", "PingFang TC", "MS Gothic"',
+};
+
 export const createBrowserTerminal = (
 	container: HTMLElement,
+	language: Language,
 ): BrowserTerminal => {
 	const terminal = new Terminal({
 		cols: REQUIRED_COLUMNS,
@@ -94,9 +111,8 @@ export const createBrowserTerminal = (
 		/* Ink writes bare "\n", which a real terminal's line discipline turns into "\r\n" */
 		convertEol: true,
 		cursorBlink: false,
-		/* emoji first (only for emoji codepoints — style.css), then a Latin monospace, then a Japanese one whose kana fill exactly two cells */
-		fontFamily:
-			'"Map Emoji", "Cascadia Mono", Consolas, Menlo, "BIZ UDGothic", "MS Gothic", "Osaka-Mono", "Noto Sans Mono CJK JP", monospace',
+		/* emoji first (only for emoji codepoints — style.css), then a Latin monospace, then the language's CJK fonts */
+		fontFamily: `"Map Emoji", "Cascadia Mono", Consolas, Menlo, ${CJK_FONTS[language]}, monospace`,
 		lineHeight: 1.1,
 		theme: { background: "#000000" },
 		allowProposedApi: true,

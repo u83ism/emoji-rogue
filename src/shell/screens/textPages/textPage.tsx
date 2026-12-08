@@ -70,6 +70,8 @@ export interface CatalogCoverProps {
 	readonly footer: string;
 	readonly width: number;
 	readonly height: number;
+	/** A section's entry count as its line shows it (e.g. "26種"). */
+	readonly formatEntryCount: (count: number) => string;
 }
 
 const COVER_BORDER_COLOR = "#78644a";
@@ -80,8 +82,9 @@ const COVER_SELECTED_COLOR = "#b4b4ff";
 const formatSectionLine = (
 	{ title, entryCount }: CatalogSectionSummary,
 	nameWidth: number,
+	formatEntryCount: (count: number) => string,
 ): string =>
-	`${title}${" ".repeat(nameWidth - calculateTextWidth(title) + 2)}${String(entryCount).padStart(2)}種`;
+	`${title}${" ".repeat(nameWidth - calculateTextWidth(title) + 2)}${formatEntryCount(entryCount)}`;
 
 export const CatalogCover = ({
 	title,
@@ -90,6 +93,7 @@ export const CatalogCover = ({
 	footer,
 	width,
 	height,
+	formatEntryCount,
 }: CatalogCoverProps) => {
 	const nameWidth = Math.max(
 		...sections.map((section) => calculateTextWidth(section.title)),
@@ -109,11 +113,11 @@ export const CatalogCover = ({
 					{sections.map((section, index) =>
 						index === cursor ? (
 							<Text key={section.title} bold color={COVER_SELECTED_COLOR}>
-								{`» ${formatSectionLine(section, nameWidth)} «`}
+								{`» ${formatSectionLine(section, nameWidth, formatEntryCount)} «`}
 							</Text>
 						) : (
 							<Text key={section.title} color={COVER_IDLE_COLOR}>
-								{`  ${formatSectionLine(section, nameWidth)}  `}
+								{`  ${formatSectionLine(section, nameWidth, formatEntryCount)}  `}
 							</Text>
 						),
 					)}

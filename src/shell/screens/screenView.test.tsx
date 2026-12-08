@@ -1,6 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../../game/initialState.ts";
+import { JA_WORDING } from "../i18n/wording.ts";
 import type { Screen } from "./screenTypes.ts";
 import { ScreenView } from "./screenView.tsx";
 
@@ -10,6 +11,7 @@ const closedInventory = { phase: { kind: "closed" } } as const;
 const renderScreen = (screen: Screen, restInterrupted = false): string =>
 	render(
 		<ScreenView
+			wording={JA_WORDING}
 			screen={screen}
 			session={session}
 			inventory={closedInventory}
@@ -19,7 +21,7 @@ const renderScreen = (screen: Screen, restInterrupted = false): string =>
 				playback: undefined,
 				saveReplay: () => {},
 			}}
-			titleNotice={undefined}
+			saveDiscarded={false}
 			showFullWidthWarning={false}
 			restInterrupted={restInterrupted}
 			arrivalFrame={undefined}

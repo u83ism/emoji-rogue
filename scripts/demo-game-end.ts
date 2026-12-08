@@ -20,6 +20,7 @@ import {
 } from "../src/game/index.ts";
 import type { GameState, HeldItem } from "../src/game/state.ts";
 import { parseTerminalProfile } from "../src/renderer/index.ts";
+import { JA_WORDING } from "../src/shell/i18n/wording.ts";
 import {
 	buildRankingEntry,
 	type RankingEntry,
@@ -84,6 +85,7 @@ const Demo = () => {
 	return current === undefined
 		? null
 		: React.createElement(GameEndView, {
+				wording: JA_WORDING,
 				page: current.page,
 				isLastPage: index + 1 >= PAGES.length,
 				entry: current.entry,

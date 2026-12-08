@@ -47,6 +47,7 @@ import {
 	GameScreen,
 	parseTerminalProfile,
 } from "../src/renderer/index.ts";
+import { JA_WORDING } from "../src/shell/i18n/wording.ts";
 import { GameView } from "../src/shell/screens/gameView.tsx";
 
 const terminalProfile = parseTerminalProfile(process.env.TERM_PROGRAM);
@@ -377,6 +378,7 @@ const Demo = ({ firstSeed }: { readonly firstSeed: number }) => {
 		return null;
 	}
 	return React.createElement(GameView, {
+		wording: JA_WORDING,
 		state,
 		inventory: { phase: { kind: "closed" } },
 		notices: [

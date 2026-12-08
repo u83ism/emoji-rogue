@@ -2,6 +2,12 @@ import { readFileSync } from "node:fs";
 import { parseTerminalProfile } from "../../renderer/index.ts";
 import { parseSeedArgument } from "../cliArgs.ts";
 import {
+	FALLBACK_LANGUAGE,
+	parseLanguageArgument,
+	toLanguage,
+} from "../i18n/language.ts";
+import { loadLanguage, saveLanguage } from "../i18n/languageFile.ts";
+import {
 	loadPlayerName,
 	loadRanking,
 	savePlayerName,
@@ -22,15 +28,23 @@ import type { Platform } from "./platform.ts";
 
 /**
  * The CLI's Platform for this command line (`argv` without node and the
- * script) and `TERM_PROGRAM`. `licenseUrl` comes from main.tsx: src/main.tsx
+ * script), `TERM_PROGRAM` and the system's locale. `licenseUrl` comes from main.tsx: src/main.tsx
  * and dist/main.mjs both sit one folder below license.txt, which this file does not.
  */
 export const buildCliPlatform = (
 	argv: readonly string[],
 	termProgram: string | undefined,
 	licenseUrl: URL,
+	locale?: string,
 ): Platform => ({
 	terminalProfile: parseTerminalProfile(termProgram),
+	/* `--lang=` first, then the language chosen last time, then the system's */
+	loadLanguage: () =>
+		parseLanguageArgument(argv) ??
+		loadLanguage() ??
+		toLanguage(locale) ??
+		FALLBACK_LANGUAGE,
+	saveLanguage: (language) => saveLanguage(language),
 	seed: parseSeedArgument(argv),
 	loadSave: () => loadSavedGameState(),
 	saveGame: (run) => saveGameState(run),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { calculateTextWidth } from "../textPages/pagination.ts";
 import {
 	buildGroundRow,
@@ -15,7 +16,7 @@ const TEXT = {
 
 describe("buildTombstoneRows", () => {
 	it("writes the name, gold, epitaph and year on the stone", () => {
-		const rows = buildTombstoneRows(TEXT, "standard").join("\n");
+		const rows = buildTombstoneRows(TEXT, "standard", JA_WORDING).join("\n");
 		for (const words of [
 			"安らかに眠れ",
 			"ゆうやみ",
@@ -32,7 +33,11 @@ describe("buildTombstoneRows", () => {
 			TEXT.epitaph,
 			"B3Fで跳ね返った自分の杖の光線で死んだ",
 		]) {
-			const rows = buildTombstoneRows({ ...TEXT, epitaph }, "standard");
+			const rows = buildTombstoneRows(
+				{ ...TEXT, epitaph },
+				"standard",
+				JA_WORDING,
+			);
 			for (const row of rows) {
 				expect(calculateTextWidth(row)).toBe(TOMBSTONE_COLUMNS);
 			}
@@ -46,7 +51,7 @@ describe("buildTombstoneRows", () => {
 	});
 
 	it("pads the headstone for VS Code's terminal, which counts it one column", () => {
-		const [top] = buildTombstoneRows(TEXT, "vscode");
+		const [top] = buildTombstoneRows(TEXT, "vscode", JA_WORDING);
 		expect(top).toContain("🪦 🪦 ");
 	});
 });

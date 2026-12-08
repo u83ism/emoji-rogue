@@ -14,7 +14,7 @@ import {
 	FADE_FROM_COLOR,
 	mixColor,
 } from "./floorArrivalMap.ts";
-import { formatFloorArrivalName } from "./i18n/ja/messages.ts";
+import type { Wording } from "./i18n/wording.ts";
 
 // The arrival on a floor drawn in the map's place (floorArrival.ts), and its
 // clock. The clock lives in the shell, like the log's scroll: which floor is
@@ -29,11 +29,11 @@ const DECORATION_SHOWN_FROM = 0.5;
 const TICK_MS = 30;
 
 const FloorName = ({
-	floor,
+	name,
 	decoration,
 	opacity,
 }: {
-	readonly floor: number;
+	readonly name: string;
 	readonly decoration: string;
 	readonly opacity: number;
 }) => {
@@ -47,7 +47,7 @@ const FloorName = ({
 			paddingY={1}
 		>
 			<Text bold color={mixColor(FADE_FROM_COLOR, NAME_COLOR, opacity)}>
-				{`${side}   ${formatFloorArrivalName(floor)}   ${side}`}
+				{`${side}   ${name}   ${side}`}
 			</Text>
 		</Box>
 	);
@@ -59,9 +59,11 @@ export const FloorArrivalOverlay = ({
 	mapWidth,
 	mapHeight,
 	terminalProfile,
+	wording,
 }: {
 	readonly frame: FloorArrivalFrame;
 	readonly state: GameState;
+	readonly wording: Wording;
 	readonly mapWidth: number;
 	readonly mapHeight: number;
 	readonly terminalProfile: TerminalProfile;
@@ -83,7 +85,7 @@ export const FloorArrivalOverlay = ({
 			alignItems="center"
 		>
 			<FloorName
-				floor={state.floor}
+				name={wording.messages.formatFloorArrivalName(state.floor)}
 				decoration={pickFloorDecoration(state.seed, state.floor)}
 				opacity={frame.opacity}
 			/>

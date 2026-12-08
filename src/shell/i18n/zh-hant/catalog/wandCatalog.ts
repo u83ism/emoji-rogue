@@ -18,7 +18,7 @@ const WAND_CHARGES_TEXT = `可使用${WAND_CHARGES_MIN}～${WAND_CHARGES_MAX}次
 export const WAND_CATALOG: Readonly<Record<WandKind, ItemText>> = {
 	"slow-wand": {
 		catalogName: "減速魔杖",
-		effect: `朝選定方向揮動，讓最先擊中的敵人永久減速（每2回合隻能行動1次）。若敵人處於加速狀態，則隻解除加速。${WAND_CHARGES_TEXT}`,
+		effect: `朝選定方向揮動，讓最先擊中的敵人永久減速（每2回合只能行動1次）。若敵人處於加速狀態，則只解除加速。${WAND_CHARGES_TEXT}`,
 	},
 	"teleport-wand": {
 		catalogName: "傳送魔杖",
@@ -30,7 +30,7 @@ export const WAND_CATALOG: Readonly<Record<WandKind, ItemText>> = {
 	},
 	"haste-monster-wand": {
 		catalogName: "怪物加速魔杖",
-		effect: `朝選定方向揮動，讓最先擊中的敵人加速（每回合行動2次）。若敵人處於減速狀態，則隻解除減速。揮動了也不會知道它是什麼。${WAND_CHARGES_TEXT}`,
+		effect: `朝選定方向揮動，讓最先擊中的敵人加速（每回合行動2次）。若敵人處於減速狀態，則只解除減速。揮動了也不會知道它是什麼。${WAND_CHARGES_TEXT}`,
 	},
 	"teleport-to-wand": {
 		catalogName: "牽引魔杖",
@@ -38,11 +38,11 @@ export const WAND_CATALOG: Readonly<Record<WandKind, ItemText>> = {
 	},
 	"nothing-wand": {
 		catalogName: "無效魔杖",
-		effect: `揮動也不會發生任何事（隻減少使用次數）。揮動了也不會知道它是什麼。${WAND_CHARGES_TEXT}`,
+		effect: `揮動也不會發生任何事（只減少使用次數）。揮動了也不會知道它是什麼。${WAND_CHARGES_TEXT}`,
 	},
 	"light-wand": {
 		catalogName: "光明魔杖",
-		effect: `揮動後所在的房間變亮，此後一直能看見整個房間（房間裡的敵人可能像進入房間時一樣醒來）。在通道中隻會亮一下就消失。揮動後會知道它是什麼。可使用${LIGHT_WAND_CHARGES_MIN}～${LIGHT_WAND_CHARGES_MAX}次`,
+		effect: `揮動後所在的房間變亮，此後一直能看見整個房間（房間裡的敵人可能像進入房間時一樣醒來）。在通道中只會亮一下就消失。揮動後會知道它是什麼。可使用${LIGHT_WAND_CHARGES_MIN}～${LIGHT_WAND_CHARGES_MAX}次`,
 	},
 	"fire-wand": {
 		catalogName: "火焰魔杖",

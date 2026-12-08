@@ -32,8 +32,8 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["移動、攻擊", "←↑↓→ / h j k l / 數字鍵盤"],
 			["斜向移動", "y u b n / 數字鍵盤 7 9 1 3"],
-			["等待", ". / 空格（按住可連續休息，看見敵人時一次一回合）"],
-			["搜索", "s（周圍8格中隱藏的陷阱、暗門、暗道）"],
+			["等待", ". / 空白鍵（按住可連續休息，看見敵人時一次一回合）"],
+			["搜尋", "s（周圍8格中隱藏的陷阱、暗門、暗道）"],
 			["下樓梯", ">（Shift + .）"],
 			["上樓梯", "<（Shift + ,），需要護符"],
 		],
@@ -60,4 +60,4 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 	},
 ];
 
-export const MANUAL_NOTE = "請在半角輸入模式下遊玩。";
+export const MANUAL_NOTE = "請在半形輸入模式下遊玩。";

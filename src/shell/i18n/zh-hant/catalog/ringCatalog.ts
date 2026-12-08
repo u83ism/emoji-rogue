@@ -10,7 +10,7 @@ import type { ItemText } from "../../../catalog/catalogText.ts";
 // the Japanese — composed into ITEM_CATALOG in itemCatalog.ts.
 
 /** The value roll every valued ring shares (original Rogue's new_thing()). */
-const VALUED_RING_NOTE = "數值為+1或+2，有1/3的概率為-1並且被詛咒";
+const VALUED_RING_NOTE = "數值為+1或+2，有1/3的機率為-1並且被詛咒";
 
 export const RING_CATALOG: Readonly<Record<RingKind, ItemText>> = {
 	"regeneration-ring": {
@@ -20,7 +20,7 @@ export const RING_CATALOG: Readonly<Record<RingKind, ItemText>> = {
 	"sustenance-ring": {
 		catalogName: "飽腹戒指",
 		effect:
-			"裝備期間，每回合有50%的概率飽腹度不減少（卸下後效果消失。因飢餓昏倒期間無效）",
+			"裝備期間，每回合有50%的機率飽腹度不減少（卸下後效果消失。因飢餓昏倒期間無效）",
 	},
 	"stealth-ring": {
 		catalogName: "潛行戒指",
@@ -58,16 +58,16 @@ export const RING_CATALOG: Readonly<Record<RingKind, ItemText>> = {
 	},
 	"teleportation-ring": {
 		catalogName: "傳送戒指",
-		effect: `裝備期間，每回合有1/${TELEPORTATION_RING_CHANCE_DENOMINATOR}的概率被自動傳送到本層某處。必定被詛咒，解咒之前無法卸下`,
+		effect: `裝備期間，每回合有1/${TELEPORTATION_RING_CHANCE_DENOMINATOR}的機率被自動傳送到本層某處。必定被詛咒，解咒之前無法卸下`,
 	},
 	"maintain-armor-ring": {
 		catalogName: "防鏽戒指",
 		effect: "裝備期間，水怪和鏽蝕陷阱不會讓護甲生鏽。飽腹度每回合多減少1",
 	},
 	"searching-ring": {
-		catalogName: "搜索戒指",
+		catalogName: "搜尋戒指",
 		effect:
-			"裝備期間，每回合自動搜索周圍（與`s`相同）。飽腹度大約每3回合多減少1",
+			"裝備期間，每回合自動搜尋周圍（與`s`相同）。飽腹度大約每3回合多減少1",
 	},
 	"see-invisible-ring": {
 		catalogName: "識破隱形戒指",

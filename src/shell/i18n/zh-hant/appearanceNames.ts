@@ -20,7 +20,7 @@ import type { ItemAppearances } from "../../../game/items/appearances.ts";
 // biome-ignore format: one list entry per original entry
 const POTION_COLORS: readonly string[] = [
 	"琥珀色", "海藍色", "黑色", "藍色", "棕色", "透明", "深紅色", "青色", "米黃色",
-	"金色", "綠色", "灰色", "品紅色", "橙色", "粉色", "格子花紋", "紫色", "紅色", "銀色",
+	"金色", "綠色", "灰色", "洋紅色", "橙色", "粉紅色", "格子花紋", "紫色", "紅色", "銀色",
 	"黃褐色", "橘色", "黃玉色", "綠松石色", "朱紅色", "紫羅蘭色", "白色", "黃色",
 ];
 

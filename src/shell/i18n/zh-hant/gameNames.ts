@@ -111,7 +111,7 @@ export const ITEM_NAMES: Readonly<Record<ItemKind, string>> = {
 	"see-invisible-potion": "識破隱形藥水",
 	"magic-detection-potion": "感知魔法藥水",
 	"see-invisible-ring": "識破隱形戒指",
-	"searching-ring": "搜索戒指",
+	"searching-ring": "搜尋戒指",
 };
 
 /** What each weapon and armor kind is called. */

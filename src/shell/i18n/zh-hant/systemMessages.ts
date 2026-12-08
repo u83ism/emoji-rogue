@@ -4,7 +4,7 @@ import type { GameState } from "../../../game/state.ts";
 // Traditional Chinese — see the log/notice distinction in docs/tasks/game.md.
 
 /** Shown when keypresses arrive as full-width characters (IME in full-width mode). */
-export const FULL_WIDTH_INPUT_WARNING = "當前是全角輸入模式。請切換到半角輸入";
+export const FULL_WIDTH_INPUT_WARNING = "目前是全形輸入模式。請切換到半形輸入";
 
 /** Shown while a held rest or search is stopped — an enemy in sight, or a hit. */
 export const REST_INTERRUPTED_NOTICE =
@@ -15,7 +15,7 @@ export const GAME_SAVED_MESSAGE = "已儲存。下次啟動時可從「繼續」
 
 /** Shown on the title once an unreadable save file was deleted. */
 export const SAVE_DISCARDED_NOTICE =
-	"無法讀取存檔，已將其刪除（存檔已損壞或格式不受支持）";
+	"無法讀取存檔，已將其刪除（存檔已損壞或格式不受支援）";
 
 /** Original Rogue's "really quit?" (`Q`), over the map. */
 export const QUIT_CONFIRM_PROMPT =

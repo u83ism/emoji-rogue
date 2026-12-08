@@ -57,7 +57,7 @@ export const TO_RANKING_FOOTER = "按任意键查看排行榜";
 /** The page a quit run ends on, in place of the tombstone. */
 export const formatQuitNotice = (entry: RankingEntry): readonly string[] => [
 	`${entry.playerName}在地下${entry.floor}层放弃了冒险`,
-	`所持金 ${formatGold(entry.score)}`,
+	`持有 ${formatGold(entry.score)}`,
 ];
 
 export const VICTORY_HEADLINE = "生还！";
@@ -69,7 +69,7 @@ export const VICTORY_LINES: readonly string[] = [
 ];
 export const SALES_TITLE = "带回物品的售价";
 export const AMULET_NAME = "岩德的护符";
-export const PURSE_LABEL = "所持金";
+export const PURSE_LABEL = "持有金币";
 export const formatSalesTotal = (score: number): string =>
 	`合计 ${formatGold(score)}`;
 

@@ -54,7 +54,7 @@ export const POTION_CATALOG: Readonly<Record<PotionKind, ItemText>> = {
 	},
 	"hallucination-potion": {
 		catalogName: "幻覺藥水",
-		effect: `${HALLUCINATION_POTION_DURATION}回合內，隻有敵人的外觀會被擾亂（實際的種類、強度、行動不變）`,
+		effect: `${HALLUCINATION_POTION_DURATION}回合內，只有敵人的外觀會被擾亂（實際的種類、強度、行動不變）`,
 	},
 	"restore-strength-potion": {
 		catalogName: "力量恢復藥水",
@@ -70,11 +70,11 @@ export const POTION_CATALOG: Readonly<Record<PotionKind, ItemText>> = {
 	},
 	"see-invisible-potion": {
 		catalogName: "識破隱形藥水",
-		effect: `約${SEE_INVISIBLE_POTION_DURATION}回合內，能看見透明的敵人（幻影）。重復喝會延長時間`,
+		effect: `約${SEE_INVISIBLE_POTION_DURATION}回合內，能看見透明的敵人（幻影）。重複喝會延長時間`,
 	},
 	"magic-detection-potion": {
 		catalogName: "感知魔法藥水",
 		effect:
-			"喝下後，本層的魔法物品（藥水、捲軸、戒指、魔杖、護符、帶加值的武器和護甲）以及持有它們的敵人的位置，隻在這一回合顯示在地圖上。什麼都沒有時隻會有一瞬間的奇怪感覺。隻有發現東西時才會知道它是什麼",
+			"喝下後，本層的魔法物品（藥水、捲軸、戒指、魔杖、護符、帶加值的武器和護甲）以及持有它們的敵人的位置，只在這一回合顯示在地圖上。什麼都沒有時只會有一瞬間的奇怪感覺。只有發現東西時才會知道它是什麼",
 	},
 };

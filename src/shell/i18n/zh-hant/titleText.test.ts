@@ -11,6 +11,6 @@ describe("title words", () => {
 				{ columns: 120, rows: 30 },
 				{ columns: 160, rows: 40 },
 			),
-		).toContain("當前120列×30行");
+		).toContain("目前120列×30行");
 	});
 });

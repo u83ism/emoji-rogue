@@ -11,7 +11,7 @@ import type { TrapKind } from "../../../../game/events.ts";
 // Claude from the Japanese. Numbers come interpolated from balance.ts.
 
 /** Every trap kind shares one placement rule (floor/traps.ts). */
-export const TRAP_SPAWN_DESCRIPTION = `第N層以N/10的概率放置陷阱，數量為1～N/4個（最多${MAX_TRAPS_PER_FLOOR}個）。8種的概率相同`;
+export const TRAP_SPAWN_DESCRIPTION = `第N層以N/10的機率放置陷阱，數量為1～N/4個（最多${MAX_TRAPS_PER_FLOOR}個）。8種的機率相同`;
 
 export const TRAP_EFFECTS: Readonly<Record<TrapKind, string>> = {
 	trapdoor: "強制掉落到下一層",
@@ -21,5 +21,5 @@ export const TRAP_EFFECTS: Readonly<Record<TrapKind, string>> = {
 	teleport: "被傳送到本層隨機的地板上",
 	dart: `飛來一支毒鏢。護甲越硬越容易躲開，命中造成${DART_TRAP_DAMAGE_DICE.count}d${DART_TRAP_DAMAGE_DICE.sides}傷害。若抵抗毒失敗，力量還會下降1（力量維持戒指可防止）`,
 	rust: "沒有傷害，但裝備中的護甲會生鏽，防禦力下降1（保護護甲捲軸、防鏽戒指可防止）",
-	mysterious: "隻是有種奇妙的感覺，什麼也沒發生",
+	mysterious: "只是有種奇妙的感覺，什麼也沒發生",
 };

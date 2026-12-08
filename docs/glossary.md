@@ -98,7 +98,7 @@
 | `teleportation-ring` | テレポートの指輪 | ring of teleportation | 传送戒指 | 傳送戒指 | 本家5.4の名前 |
 | `maintain-armor-ring` | 防錆の指輪 | ring of maintain armor | 防锈戒指 | 防鏽戒指 | 本家5.4の名前 |
 | `see-invisible-ring` | 透明視の指輪 | ring of see invisible | 识破隐形戒指 | 識破隱形戒指 | 本家5.4の名前 |
-| `searching-ring` | 探索の指輪 | ring of searching | 搜索戒指 | 搜索戒指 | 本家5.4の名前 |
+| `searching-ring` | 探索の指輪 | ring of searching | 搜索戒指 | 搜尋戒指 | 本家5.4の名前 |
 
 ## 杖
 

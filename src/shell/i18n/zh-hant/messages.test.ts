@@ -8,7 +8,7 @@ describe("messages", () => {
 
 	it("sums up the run", () => {
 		expect(formatScoreSummary(500, 4, 3, 120, true)).toBe(
-			"分數：500（Lv.3，地下4層，所持金120，持有護符）",
+			"分數：500（Lv.3，地下4層，金幣120，持有護符）",
 		);
 	});
 });

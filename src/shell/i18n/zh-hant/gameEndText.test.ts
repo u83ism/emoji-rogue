@@ -25,7 +25,7 @@ describe("formatRunEnd", () => {
 	it("says who quit where", () => {
 		expect(formatQuitNotice({ ...ENTRY, outcome: "quit", floor: 3 })).toEqual([
 			"勇者在地下3層放棄了冒險",
-			"所持金 1234 金幣",
+			"持有 1234 金幣",
 		]);
 	});
 });

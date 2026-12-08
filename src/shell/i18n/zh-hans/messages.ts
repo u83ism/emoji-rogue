@@ -22,6 +22,6 @@ export const formatScoreSummary = (
 	goldCollected: number,
 	hasAmulet: boolean,
 ): string =>
-	`分数：${score}（Lv.${playerLevel}，地下${floor}层，所持金${goldCollected}，${
+	`分数：${score}（Lv.${playerLevel}，地下${floor}层，金币${goldCollected}，${
 		hasAmulet ? "持有护符" : "未持有护符"
 	}）`;

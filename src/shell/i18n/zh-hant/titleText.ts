@@ -26,7 +26,7 @@ export const TRANSLATION_NOTICE = "日語以外的語言均由Claude翻譯";
 /** The name a run gets when the field is left blank. */
 export const DEFAULT_PLAYER_NAME = "無名氏";
 
-export const SETUP_TITLE = "冒險准備";
+export const SETUP_TITLE = "冒險準備";
 export const NAME_LABEL = "名字：  ";
 export const SEED_LABEL = "種子：  ";
 export const SEED_HINT = "輸入數字（留空則隨機）";
@@ -42,6 +42,6 @@ export const formatTerminalTooSmall = (
 	size: { readonly columns: number; readonly rows: number },
 	required: { readonly columns: number; readonly rows: number },
 ): string =>
-	`終端機太小了（當前${size.columns}列×${size.rows}行）。` +
+	`終端機太小了（目前${size.columns}列×${size.rows}行）。` +
 	`要完整顯示地圖，需要${required.columns}列×${required.rows}行以上。` +
 	"請把視窗放大，或縮小文字（Windows Terminal中按Ctrl+減號）。視窗夠大後會自動繼續顯示。";

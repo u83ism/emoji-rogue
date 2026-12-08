@@ -46,7 +46,7 @@ export const ITEM_CATALOG: Readonly<Record<ItemKind, ItemText>> = {
 	"confuse-monster-scroll": {
 		catalogName: "混亂捲軸",
 		effect:
-			"讀後雙手發出紅光，下一次攻擊（投擲、魔法飛彈也算）擊中的敵人會陷入混亂。混亂的敵人5次中有4次隨機移動，每次有1/20的概率恢復清醒",
+			"讀後雙手發出紅光，下一次攻擊（投擲、魔法飛彈也算）擊中的敵人會陷入混亂。混亂的敵人5次中有4次隨機移動，每次有1/20的機率恢復清醒",
 	},
 	"sleep-scroll": {
 		catalogName: "睡眠捲軸",
@@ -78,12 +78,12 @@ export const ITEM_CATALOG: Readonly<Record<ItemKind, ItemText>> = {
 	"food-detection-scroll": {
 		catalogName: "感知食物捲軸",
 		effect:
-			"讀後本層食物的位置隻在這一回合顯示在地圖上（沒有食物時隻會鼻子癢癢）。隻有有食物時才會知道它是什麼",
+			"讀後本層食物的位置只在這一回合顯示在地圖上（沒有食物時只會鼻子癢癢）。只有有食物時才會知道它是什麼",
 	},
 	"scare-monster-scroll": {
 		catalogName: "驅怪捲軸",
 		effect:
-			"放在地上時，敵人無法進入那一格，也無法攻擊站在上面的玩家。讀了隻會聽到遠處的笑聲。撿起一次後再放下，下次撿起時會化成灰消失。讀了也不會知道它是什麼",
+			"放在地上時，敵人無法進入那一格，也無法攻擊站在上面的玩家。讀了只會聽到遠處的笑聲。撿起一次後再放下，下次撿起時會化成灰消失。讀了也不會知道它是什麼",
 	},
 	"aggravate-monsters-scroll": {
 		catalogName: "警報捲軸",

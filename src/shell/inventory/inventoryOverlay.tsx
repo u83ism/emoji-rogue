@@ -6,17 +6,17 @@ import {
 } from "../../game/inventoryKeymap.ts";
 import type { GameState, HeldItem } from "../../game/state.ts";
 import {
+	formatHeldItemLabel,
+	formatInventoryTitle,
+	formatItemVerbLabel,
+} from "../i18n/ja/inventoryText.ts";
+import {
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	ITEM_VERB_HINT,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../i18n/ja/systemMessages.ts";
-import {
-	formatHeldItemLabel,
-	formatInventoryTitle,
-	formatItemVerbLabel,
-} from "./inventoryLabels.ts";
 import { type InventoryPhase, ROWS_PER_COLUMN } from "./inventoryPhase.ts";
 
 const CURSOR_COLOR = "cyanBright";

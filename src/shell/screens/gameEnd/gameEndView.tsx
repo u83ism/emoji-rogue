@@ -2,9 +2,14 @@ import { Box, Text } from "ink";
 import type { ReactNode } from "react";
 import type { GameState } from "../../../game/state.ts";
 import type { TerminalProfile } from "../../../renderer/index.ts";
+import {
+	formatQuitNotice,
+	formatRunEnd,
+	NEXT_PAGE_FOOTER,
+	TO_RANKING_FOOTER,
+} from "../../i18n/ja/gameEndText.ts";
 import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
 import type { RankingEntry } from "../../ranking/ranking.ts";
-import { formatRunEnd } from "../../ranking/rankingText.ts";
 import type { GameEndPage } from "./gameEndSteps.ts";
 import {
 	buildGroundRow,
@@ -16,9 +21,6 @@ import { SalesPage, VictoryPage } from "./victoryPages.tsx";
 // Draws one page of a finished run's ending (gameEndSteps.ts lists them)
 // in the map's footprint, the key hint at the bottom like every other
 // full screen.
-
-const NEXT_PAGE_FOOTER = "何かキーを押すと次へ";
-const TO_RANKING_FOOTER = "何かキーを押すとランキングへ";
 
 export interface GameEndViewProps {
 	readonly page: GameEndPage | undefined;
@@ -71,8 +73,9 @@ const Tombstone = ({
 
 const QuitNotice = ({ entry }: { readonly entry: RankingEntry }) => (
 	<Box flexDirection="column" alignItems="center">
-		<Text>{`${entry.playerName}は、B${entry.floor}Fで冒険をやめた`}</Text>
-		<Text>{`所持金 ${entry.score} ゴールド`}</Text>
+		{formatQuitNotice(entry).map((line) => (
+			<Text key={line}>{line}</Text>
+		))}
 	</Box>
 );
 

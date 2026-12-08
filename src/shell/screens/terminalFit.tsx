@@ -1,6 +1,7 @@
 import { Text, useStdout } from "ink";
 import { useEffect, useState } from "react";
 import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
+import { formatTerminalTooSmall } from "../i18n/ja/titleText.ts";
 
 // The whole level is on screen at once, as in original Rogue (no
 // scrolling), so the terminal must hold it: an emoji tile is two columns,
@@ -48,10 +49,9 @@ export const useTerminalSize = (): TerminalSize | undefined => {
 
 export const TerminalTooSmall = ({ size }: { readonly size: TerminalSize }) => (
 	<Text>
-		{`端末が小さすぎます(いま${size.columns}桁×${size.rows}行)。`}
-		{`地図をまるごと映すには${REQUIRED_COLUMNS}桁×${REQUIRED_ROWS}行以上が必要です。`}
-		{
-			"ウィンドウを広げるか、Windows TerminalならCtrl+マイナスで文字を小さくしてください。広がればそのまま続きが表示されます。"
-		}
+		{formatTerminalTooSmall(size, {
+			columns: REQUIRED_COLUMNS,
+			rows: REQUIRED_ROWS,
+		})}
 	</Text>
 );

@@ -2,6 +2,7 @@ import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
 } from "../../../renderer/index.ts";
+import { formatGold, TOMBSTONE_HEADLINE } from "../../i18n/ja/gameEndText.ts";
 import { calculateTextWidth, wrapText } from "../textPages/pagination.ts";
 
 // The tombstone a death ends on — original Rogue's rip[] (rip.c's death()),
@@ -37,7 +38,7 @@ export interface TombstoneText {
 	readonly playerName: string;
 	/** The purse after the death tax — what the tombstone's "N Au" shows. */
 	readonly gold: number;
-	/** How the run ended, e.g. "B12Fでトロルに倒された" (rankingText.ts). */
+	/** How the run ended, e.g. "B12Fでトロルに倒された" (i18n/ja/gameEndText.ts). */
 	readonly epitaph: string;
 	readonly year: number;
 }
@@ -51,10 +52,10 @@ const centerInside = (text: string): string => {
 /** The words written on the stone, top to bottom — the epitaph wrapped to fit. */
 const listInscription = (text: TombstoneText): readonly string[] => [
 	"",
-	"安らかに眠れ",
+	TOMBSTONE_HEADLINE,
 	"",
 	text.playerName,
-	`${text.gold} ゴールド`,
+	formatGold(text.gold),
 	"",
 	...wrapText(text.epitaph, INSIDE_COLUMNS - 2),
 	"",

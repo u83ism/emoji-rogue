@@ -10,18 +10,18 @@ export { buildCatalogHtml } from "../shell/catalog/catalogHtml.ts";
 export { formatEvent } from "../shell/i18n/ja/eventMessages.ts";
 export { formatItemDisplayName } from "../shell/i18n/ja/gameNames.ts";
 export {
+	formatHeldItemLabel,
+	formatInventoryTitle,
+	formatItemVerbLabel,
+} from "../shell/i18n/ja/inventoryText.ts";
+export { formatPlayerStrength } from "../shell/i18n/ja/statusText.ts";
+export {
 	formatStairsHint,
 	INVENTORY_EMPTY_MESSAGE,
 	ITEM_TARGET_PROMPT,
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../shell/i18n/ja/systemMessages.ts";
-export {
-	formatHeldItemLabel,
-	formatInventoryTitle,
-	formatItemVerbLabel,
-	formatPlayerStrength,
-} from "../shell/inventory/inventoryLabels.ts";
 export {
 	AMULET_FLOOR,
 	PLAYER_HUNGER_WARNING_THRESHOLD,

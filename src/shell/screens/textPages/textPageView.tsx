@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
 import type { TerminalProfile } from "../../../renderer/index.ts";
 import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
+import {
+	CATALOG_COVER_FOOTER,
+	CATALOG_FOOTER,
+	CATALOG_TITLE,
+	formatCatalogPageTitle,
+	LICENSE_FOOTER,
+	LICENSE_TITLE,
+	MANUAL_FOOTER,
+	MANUAL_TITLE,
+} from "../../i18n/ja/textPageText.ts";
 import type { Screen } from "../screenTypes.ts";
-import { CATALOG_KEY, MANUAL_KEY } from "../screenTypes.ts";
 import { BLANK_PAGE_LINE, type PageLine } from "./pagination.ts";
 import { CatalogCover, TextPage } from "./textPage.tsx";
 import type { TextPages } from "./textPages.ts";
@@ -10,14 +19,6 @@ import type { TextPages } from "./textPages.ts";
 // Which text page the current screen shows (screenView.tsx picks between
 // this and the other screens): the manual's, the 図鑑's cover or page, or
 // the license's — with each one's title and key hints.
-
-const MANUAL_TITLE = "操作方法";
-const CATALOG_TITLE = "図鑑";
-const LICENSE_TITLE = "ライセンス";
-const MANUAL_FOOTER = `←→(h l)でページ / Escか${MANUAL_KEY}で閉じる`;
-const LICENSE_FOOTER = "←→(h l)でページ / Escで閉じる";
-const CATALOG_FOOTER = `←→(h l)でページ / ↑↓(j k)で種類 / Escで表紙 / ${CATALOG_KEY}で閉じる`;
-const CATALOG_COVER_FOOTER = `↑↓(j k)で選んで Enter / Escか${CATALOG_KEY}で閉じる`;
 
 /** The size every text page is drawn at — the map's footprint. */
 export interface PageFrame {
@@ -95,7 +96,7 @@ export const renderTextPage = (
 			title={
 				page === undefined
 					? CATALOG_TITLE
-					: `${CATALOG_TITLE}: ${page.sectionTitle}`
+					: formatCatalogPageTitle(page.sectionTitle)
 			}
 			pageLabel={
 				page === undefined

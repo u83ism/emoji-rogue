@@ -1,22 +1,21 @@
 import {
 	INVENTORY_CAPACITY,
 	UNARMORED_ARMOR_CLASS,
-} from "../../game/balance.ts";
-import { EQUIPPED_GLYPH } from "../../game/emoji/glyphs.ts";
-import type { ItemKind } from "../../game/events.ts";
-import type { ItemVerb } from "../../game/inventoryKeymap.ts";
-import type { ItemAppearances } from "../../game/items/appearances.ts";
-import { calculateArmorClass } from "../../game/items/equipment/equipmentStats.ts";
-import type { GameState, HeldItem } from "../../game/state.ts";
-import {
-	EQUIPMENT_NAMES,
-	formatItemDisplayName,
-} from "../i18n/ja/gameNames.ts";
-import { INVENTORY_TITLE } from "../i18n/ja/systemMessages.ts";
+} from "../../../game/balance.ts";
+import { EQUIPPED_GLYPH } from "../../../game/emoji/glyphs.ts";
+import type { ItemKind } from "../../../game/events.ts";
+import type { ItemVerb } from "../../../game/inventoryKeymap.ts";
+import type { ItemAppearances } from "../../../game/items/appearances.ts";
+import { calculateArmorClass } from "../../../game/items/equipment/equipmentStats.ts";
+import type { HeldItem } from "../../../game/state.ts";
+import { EQUIPMENT_NAMES, formatItemDisplayName } from "./gameNames.ts";
+import { INVENTORY_TITLE } from "./systemMessages.ts";
 
-// Inventory-row display wording, split out of messages.ts (which stays
-// focused on formatEvent's log-line switch) once the two grew past the
-// 200-line structure-lint limit together (milestone 81).
+// Inventory-row display wording: a held item's label and its verb menu
+// (inventory/inventoryOverlay.tsx), and the sale list on a win. Moved here
+// from inventory/inventoryLabels.ts when the words were gathered under
+// i18n/ (2026-12-09) — how an item is named differs between languages in
+// word order too, so the whole label is per language, not just its words.
 
 /** The inventory overlay's title line, with the fill level appended (e.g. "持ち物(Escで閉じる) 3/26"). */
 export const formatInventoryTitle = (heldCount: number): string =>
@@ -25,10 +24,6 @@ export const formatInventoryTitle = (heldCount: number): string =>
 /** A weapon/armor bonus with its sign spelled out ("+2", "+0", "-1") — a cursed item's bonus can be negative. */
 export const formatSignedBonus = (bonus: number): string =>
 	bonus < 0 ? `${bonus}` : `+${bonus}`;
-
-/** Strength beside its run maximum, as original Rogue's status line shows it ("16/16", "14/17" once poisoned). */
-export const formatPlayerStrength = (state: GameState): string =>
-	`${state.playerStrength}/${state.playerMaxStrength}`;
 
 /**
  * The inventory row label for a held item: its display name (a weapon or

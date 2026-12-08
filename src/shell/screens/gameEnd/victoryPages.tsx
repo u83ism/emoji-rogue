@@ -7,7 +7,15 @@ import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
 } from "../../../renderer/index.ts";
-import { formatHeldItemLabel } from "../../inventory/inventoryLabels.ts";
+import {
+	AMULET_NAME,
+	formatSalesTotal,
+	PURSE_LABEL,
+	SALES_TITLE,
+	VICTORY_HEADLINE,
+	VICTORY_LINES,
+} from "../../i18n/ja/gameEndText.ts";
+import { formatHeldItemLabel } from "../../i18n/ja/inventoryText.ts";
 
 // A win's two pages (original Rogue's total_winner()): the congratulations,
 // then what the pack sold for — every item shown for what it really is,
@@ -15,16 +23,6 @@ import { formatHeldItemLabel } from "../../inventory/inventoryLabels.ts";
 
 const BANNER_GLYPHS = ["💎", "💰"] as const;
 const BANNER_CELLS = 16;
-const VICTORY_HEADLINE = "生還!";
-const VICTORY_LINES = [
-	"おめでとう、地上の光のもとへたどり着いた!",
-	"",
-	"運命の迷宮から生きて帰った、選ばれし者たちの仲間入りを果たした。",
-	"故郷へ戻って戦利品をすべて高値で売り払い、戦士ギルドへの入会を許された。",
-] as const;
-const SALES_TITLE = "持ち帰った品の売値";
-const AMULET_NAME = "イェンダーの魔除け";
-const PURSE_LABEL = "所持金";
 const WORTH_COLUMNS = 6;
 /** Sale lines per column before the list goes on in a second one. */
 const SALES_PER_COLUMN = 15;
@@ -111,7 +109,9 @@ export const SalesPage = ({
 			))}
 		</Box>
 		<Box marginTop={1}>
-			<Text bold color="yellow">{`合計 ${score} ゴールド`}</Text>
+			<Text bold color="yellow">
+				{formatSalesTotal(score)}
+			</Text>
 		</Box>
 	</Box>
 );

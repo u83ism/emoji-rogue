@@ -1,20 +1,19 @@
 import { Box, Text } from "ink";
 import {
-	DEFAULT_PLAYER_NAME,
-	PLAYER_NAME_MAX_COLUMNS,
-	type SetupField,
-} from "./setupSteps.ts";
+	formatNameHint,
+	NAME_LABEL,
+	SEED_ERROR,
+	SEED_HINT,
+	SEED_LABEL,
+	SETUP_HINT,
+	SETUP_TITLE,
+} from "../i18n/ja/titleText.ts";
+import { PLAYER_NAME_MAX_COLUMNS, type SetupField } from "./setupSteps.ts";
 
 // 冒険の準備 (はじめから → here): the name and the seed, one field marked
 // as the one being typed into. The keys live in setupSteps.ts.
 
-const SETUP_TITLE = "冒険の準備";
-const NAME_LABEL = "名前:   ";
-const NAME_HINT = `墓石とランキングに出ます(全角${PLAYER_NAME_MAX_COLUMNS / 2}文字まで。空欄なら「${DEFAULT_PLAYER_NAME}」)`;
-const SEED_LABEL = "シード: ";
-const SEED_HINT = "数字を入力(空欄ならランダム)";
-const SEED_ERROR = "シードは1以上の数にしてください";
-const SETUP_HINT = "↑↓かTabで項目 / Enterで出発 / Escで戻る";
+const NAME_HINT = formatNameHint(PLAYER_NAME_MAX_COLUMNS / 2);
 const CURSOR_MARK = "▶ ";
 const NO_CURSOR = "  ";
 

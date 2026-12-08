@@ -1,3 +1,4 @@
+import { DEFAULT_PLAYER_NAME } from "../i18n/ja/titleText.ts";
 import {
 	PLAYING_SCREEN,
 	type Screen,
@@ -14,9 +15,6 @@ import { calculateTextWidth } from "./textPages/pagination.ts";
 export type SetupField = "name" | "seed";
 
 export type SetupScreen = Extract<Screen, { readonly kind: "setup" }>;
-
-/** The name a run gets when the field is left blank (original Rogue falls back to the login name). */
-export const DEFAULT_PLAYER_NAME = "名無し";
 
 /** Display columns a name may take — it has to fit on the tombstone and the ranking. */
 export const PLAYER_NAME_MAX_COLUMNS = 16;

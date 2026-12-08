@@ -3,6 +3,7 @@ import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
 } from "../../../renderer/index.ts";
+import { formatEntryCount } from "../../i18n/ja/textPageText.ts";
 import { calculateTextWidth, type PageLine } from "./pagination.ts";
 import type { CatalogSectionSummary } from "./textPages.ts";
 
@@ -81,7 +82,7 @@ const formatSectionLine = (
 	{ title, entryCount }: CatalogSectionSummary,
 	nameWidth: number,
 ): string =>
-	`${title}${" ".repeat(nameWidth - calculateTextWidth(title) + 2)}${String(entryCount).padStart(2)}種`;
+	`${title}${" ".repeat(nameWidth - calculateTextWidth(title) + 2)}${formatEntryCount(entryCount)}`;
 
 export const CatalogCover = ({
 	title,

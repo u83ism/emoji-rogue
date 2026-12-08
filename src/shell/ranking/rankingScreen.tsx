@@ -1,4 +1,9 @@
 import { Box, Text } from "ink";
+import {
+	EMPTY_RANKING,
+	RANKING_FOOTER,
+	RANKING_TITLE,
+} from "../i18n/ja/gameEndText.ts";
 import type { RankingEntry } from "./ranking.ts";
 import { formatRankingHeader, formatRankingLine } from "./rankingText.ts";
 
@@ -6,9 +11,6 @@ import { formatRankingHeader, formatRankingLine } from "./rankingText.ts";
 // ended marked (original Rogue's score() shows it in standout). Opened
 // after every run and from the title's ランキング.
 
-const RANKING_TITLE = "ランキング";
-const EMPTY_RANKING = "まだ記録がありません";
-const RANKING_FOOTER = "何かキーを押すとタイトルに戻ります";
 const HIGHLIGHT_COLOR = "#ffd75f";
 
 export interface RankingScreenProps {

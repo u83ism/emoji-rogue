@@ -1,31 +1,19 @@
 import { Box, Text } from "ink";
 import { useEffect, useState } from "react";
 import type { TerminalProfile } from "../../renderer/index.ts";
+import { TITLE_HINT, TITLE_MENU_LABELS } from "../i18n/ja/titleText.ts";
 import {
 	buildTitleLogoRows,
 	TITLE_LOGO_CELL_COUNT,
 	TITLE_LOGO_COLUMNS,
 } from "./titleLogo.ts";
-import { listTitleMenu, type TitleMenuItem } from "./titleSteps.ts";
+import { listTitleMenu } from "./titleSteps.ts";
 
 // The title (setupScreen.tsx has 冒険の準備, which はじめから leads to).
 // Original Rogue has no title screen — it prints one greeting line and
 // digs the dungeon — so this is the modernized UI's own (docs/tasks/game.md).
 // The animation (the logo laid tile by tile, the selection's pulse) is pure
 // display: its clock lives here, never in the screen state or GameState.
-
-const TITLE_MENU_LABELS: Readonly<Record<TitleMenuItem, string>> = {
-	new: "はじめから",
-	continue: "つづきから",
-	manual: "操作方法",
-	catalog: "図鑑",
-	ranking: "ランキング",
-	replay: "リプレイ",
-	license: "ライセンス",
-	exit: "やめる",
-};
-
-const TITLE_HINT = "↑↓(j k)で選んで Enter";
 
 const FRAME_MILLISECONDS = 80;
 const CELLS_PER_FRAME = 4;

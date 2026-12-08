@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../game/initialState.ts";
-import type { HeldItem } from "../../game/state.ts";
+import { buildArenaGameState } from "../../../game/initialState.ts";
+import type { HeldItem } from "../../../game/state.ts";
 import {
 	formatHeldItemLabel,
 	formatInventoryTitle,
 	formatItemVerbLabel,
-} from "./inventoryLabels.ts";
+} from "./inventoryText.ts";
 
 describe("formatInventoryTitle", () => {
 	it("appends the held count over capacity to the title", () => {

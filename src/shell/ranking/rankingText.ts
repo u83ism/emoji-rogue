@@ -1,6 +1,6 @@
 import type { Wording } from "../i18n/wording.ts";
-import { PLAYER_NAME_MAX_COLUMNS } from "../screens/setupSteps.ts";
 import { calculateTextWidth } from "../screens/textPages/pagination.ts";
+import { PLAYER_NAME_MAX_COLUMNS } from "../screens/title/setupSteps.ts";
 import type { RankingEntry } from "./ranking.ts";
 
 // The ranking's lines: rank, score, name and how the run ended, the first

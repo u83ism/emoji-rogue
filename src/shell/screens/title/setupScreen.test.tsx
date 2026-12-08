@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { JA_WORDING } from "../i18n/wording.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { SetupScreen } from "./setupScreen.tsx";
 
 describe("SetupScreen", () => {

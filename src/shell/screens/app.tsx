@@ -18,13 +18,13 @@ import {
 	TITLE_SCREEN,
 } from "./screenTypes.ts";
 import { ScreenView } from "./screenView.tsx";
-import { normalizePlayerName } from "./setupSteps.ts";
 import {
 	isTerminalLargeEnough,
 	TerminalTooSmall,
 	useTerminalSize,
 } from "./terminalFit.tsx";
 import { buildTextPages } from "./textPages/textPages.ts";
+import { normalizePlayerName } from "./title/setupSteps.ts";
 import { useRunEnd } from "./useRunEnd.ts";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,

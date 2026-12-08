@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import { useEffect, useState } from "react";
-import type { TerminalProfile } from "../../renderer/index.ts";
-import type { Wording } from "../i18n/wording.ts";
+import type { TerminalProfile } from "../../../renderer/index.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import {
 	buildTitleLogoRows,
 	TITLE_LOGO_CELL_COUNT,

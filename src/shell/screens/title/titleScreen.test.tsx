@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { JA_WORDING } from "../i18n/wording.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { buildTitleLogoRows, TITLE_LOGO_CELL_COUNT } from "./titleLogo.ts";
 import { TitleScreen } from "./titleScreen.tsx";
 

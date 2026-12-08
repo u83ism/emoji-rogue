@@ -1,11 +1,11 @@
-import { toDirection } from "../../game/keymap.ts";
+import { toDirection } from "../../../game/keymap.ts";
 import {
 	clampIndex,
 	PLAYING_SCREEN,
 	type ScreenKey,
 	type ScreenStep,
 	TITLE_SCREEN,
-} from "./screenTypes.ts";
+} from "../screenTypes.ts";
 import { buildSetupScreen } from "./setupSteps.ts";
 
 // Keypresses on the title — split out of screen.ts, which handles the

@@ -11,9 +11,9 @@ import {
 	type ScreenStep,
 	TITLE_SCREEN,
 } from "./screenTypes.ts";
-import { toSetupStep } from "./setupSteps.ts";
 import { toTextPageStep } from "./textPages/textPageSteps.ts";
-import { toTitleStep } from "./titleSteps.ts";
+import { toSetupStep } from "./title/setupSteps.ts";
+import { toTitleStep } from "./title/titleSteps.ts";
 
 // How a keypress moves between the CLI's screens (screenTypes.ts has the
 // vocabulary, titleSteps.ts the title, setupSteps.ts 冒険の準備,

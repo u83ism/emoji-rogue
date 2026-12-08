@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ScreenKey } from "./screenTypes.ts";
+import type { ScreenKey } from "../screenTypes.ts";
 import {
 	buildSetupScreen,
 	normalizePlayerName,

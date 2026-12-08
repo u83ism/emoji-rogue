@@ -1,7 +1,7 @@
 import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
-} from "../../renderer/index.ts";
+} from "../../../renderer/index.ts";
 
 // The title's "EMOJI / ROGUE" logo, drawn in the game's own tiles (chosen
 // on screen 2026-12-01 out of four mock-ups): EMOJI in treasure, one kind

@@ -1,4 +1,4 @@
-import type { TitleMenuItem } from "../../screens/titleSteps.ts";
+import type { TitleMenuItem } from "../../screens/title/titleSteps.ts";
 
 // The words of the screens before a run, in Traditional Chinese: the
 // title's menu, the setup (setupScreen.tsx), and the note shown while the

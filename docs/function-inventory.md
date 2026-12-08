@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット ddc0cc4f 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット e9e2a977 時点。
 
 ## 判定の仕方
 
@@ -568,26 +568,26 @@
 | `toItemShape` | 純粋 |  | `FloorItemView["shape"]` | 公開 | [src/game/items/itemShape.ts:31](../src/game/items/itemShape.ts#L31) |
 | `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:57](../src/game/inventoryKeymap.ts#L57) |
 | `toLanguage` | 純粋 |  | `Language \| undefined` | 公開 | [src/shell/i18n/language.ts:18](../src/shell/i18n/language.ts#L18) |
-| `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/titleLogo.ts:51](../src/shell/screens/titleLogo.ts#L51) |
+| `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/title/titleLogo.ts:51](../src/shell/screens/title/titleLogo.ts#L51) |
 | `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:88](../src/shell/inventory/inventorySteps.ts#L88) |
 | `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | 公開 | [src/shell/logLines.tsx:26](../src/shell/logLines.tsx#L26) |
 | `toOutcome` | 純粋 |  | `RunOutcome \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:37](../src/shell/ranking/ranking.ts#L37) |
 | `toPageStep` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:26](../src/shell/screens/textPages/textPageSteps.ts#L26) |
 | `toParagraphs` | 純粋 |  | `readonly (readonly string[])[]` | ファイル内 | [src/shell/screens/textPages/licensePages.ts:17](../src/shell/screens/textPages/licensePages.ts#L17) |
 | `toPlayerCell` | 純粋 |  | `Cell` | ファイル内 | [src/game/emoji/frame.ts:78](../src/game/emoji/frame.ts#L78) |
-| `toPulseColor` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/titleScreen.tsx:61](../src/shell/screens/titleScreen.tsx#L61) |
+| `toPulseColor` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/title/titleScreen.tsx:61](../src/shell/screens/title/titleScreen.tsx#L61) |
 | `toReplayNotice` | 純粋 |  | `GameNotice` | ファイル内 | [src/shell/screens/replay/replayView.tsx:16](../src/shell/screens/replay/replayView.tsx#L16) |
 | `toReturnStep` | 純粋 |  | `ScreenStep` | ファイル内 | [src/shell/screens/textPages/textPageSteps.ts:52](../src/shell/screens/textPages/textPageSteps.ts#L52) |
 | `toRng` | 純粋 |  | `Rng` | 公開 | [src/rng.ts:72](../src/rng.ts#L72) |
 | `toRngState` | 純粋 |  | `RngState` | 公開 | [src/rng.ts:36](../src/rng.ts#L36) |
 | `toScreenStep` | 純粋 |  | `ScreenStep \| undefined` | 公開 | [src/shell/screens/screen.ts:28](../src/shell/screens/screen.ts#L28) |
-| `toSetupStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/setupSteps.ts:100](../src/shell/screens/setupSteps.ts#L100) |
+| `toSetupStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/title/setupSteps.ts:100](../src/shell/screens/title/setupSteps.ts#L100) |
 | `toShadowCell` | 純粋 |  | `Cell` | ファイル内 | [src/shell/floorArrivalMap.ts:35](../src/shell/floorArrivalMap.ts#L35) |
 | `toState` | 純粋 |  | `-` | メソッド | [src/rng.ts:82](../src/rng.ts#L82) |
 | `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:79](../src/game/inventoryKeymap.ts#L79) |
 | `toTargetsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:141](../src/shell/inventory/inventorySteps.ts#L141) |
 | `toTextPageStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/textPages/textPageSteps.ts:86](../src/shell/screens/textPages/textPageSteps.ts#L86) |
-| `toTitleStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/titleSteps.ts:39](../src/shell/screens/titleSteps.ts#L39) |
+| `toTitleStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/title/titleSteps.ts:39](../src/shell/screens/title/titleSteps.ts#L39) |
 | `toVerbsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:116](../src/shell/inventory/inventorySteps.ts#L116) |
 | `toVerbStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:65](../src/shell/inventory/inventorySteps.ts#L65) |
 
@@ -628,11 +628,11 @@
 | `buildRoomDoors` | 純粋 |  | `Readonly<Record<string, number>>` | 公開 | [src/game/floor/terrain/roomShape.ts:22](../src/game/floor/terrain/roomShape.ts#L22) |
 | `buildSaveFileContent` | 純粋 |  | `string` | 公開 | [src/game/format/saveFormat.ts:34](../src/game/format/saveFormat.ts#L34) |
 | `buildSectionPages` | 純粋 |  | `readonly CatalogPage[]` | ファイル内 | [src/shell/screens/textPages/catalogPages.ts:73](../src/shell/screens/textPages/catalogPages.ts#L73) |
-| `buildSetupScreen` | 純粋 |  | `Screen` | 公開 | [src/shell/screens/setupSteps.ts:40](../src/shell/screens/setupSteps.ts#L40) |
+| `buildSetupScreen` | 純粋 |  | `Screen` | 公開 | [src/shell/screens/title/setupSteps.ts:40](../src/shell/screens/title/setupSteps.ts#L40) |
 | `buildSpawnedEnemy` | 純粋 |  | `Enemy` | 公開 | [src/game/floor/enemies.ts:92](../src/game/floor/enemies.ts#L92) |
 | `buildStartingInventory` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/startingInventory.ts:10](../src/game/items/startingInventory.ts#L10) |
 | `buildTextPages` | 純粋 |  | `TextPages` | 公開 | [src/shell/screens/textPages/textPages.ts:31](../src/shell/screens/textPages/textPages.ts#L31) |
-| `buildTitleLogoRows` | 純粋 |  | `readonly string[]` | 公開 | [src/shell/screens/titleLogo.ts:86](../src/shell/screens/titleLogo.ts#L86) |
+| `buildTitleLogoRows` | 純粋 |  | `readonly string[]` | 公開 | [src/shell/screens/title/titleLogo.ts:86](../src/shell/screens/title/titleLogo.ts#L86) |
 | `buildTombstoneRows` | 純粋 |  | `readonly string[]` | 公開 | [src/shell/screens/gameEnd/tombstone.ts:70](../src/shell/screens/gameEnd/tombstone.ts#L70) |
 | `buildTrapSection` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:110](../src/shell/catalog/catalog.ts#L110) |
 | `buildTurnLogEntry` | 純粋 |  | `TurnLogEntry` | 公開 | [src/bot/log.ts:32](../src/bot/log.ts#L32) |
@@ -771,7 +771,7 @@
 |---|---|---|---|---|---|
 | `App` | フック | useApp, useState, useGameSession, useInventoryInteraction, useRanking, useReplayPlayback, useFloorArrival, useTerminalSize, useInput, useRunEnd | `-` | 公開 | [src/shell/screens/app.tsx:36](../src/shell/screens/app.tsx#L36) |
 | `LogLines` | フック | useLogScroll | `-` | 公開 | [src/shell/logLines.tsx:140](../src/shell/logLines.tsx#L140) |
-| `TitleScreen` | フック | useFrameCount, useSkippedOnInput | `-` | 公開 | [src/shell/screens/titleScreen.tsx:71](../src/shell/screens/titleScreen.tsx#L71) |
+| `TitleScreen` | フック | useFrameCount, useSkippedOnInput | `-` | 公開 | [src/shell/screens/title/titleScreen.tsx:71](../src/shell/screens/title/titleScreen.tsx#L71) |
 | `CatalogCover` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:89](../src/shell/screens/textPages/textPage.tsx#L89) |
 | `CursorRow` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:14](../src/shell/inventory/inventoryOverlay.tsx#L14) |
 | `EventLogOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/eventLogOverlay.tsx:15](../src/shell/eventLogOverlay.tsx#L15) |
@@ -783,7 +783,7 @@
 | `HeldItemRowList` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:44](../src/shell/inventory/inventoryOverlay.tsx#L44) |
 | `HpGauge` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/hpGauge.tsx:30](../src/shell/hpGauge.tsx#L30) |
 | `HungerStageLabel` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/statusBar.tsx:34](../src/shell/statusBar.tsx#L34) |
-| `InputLine` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/setupScreen.tsx:21](../src/shell/screens/setupScreen.tsx#L21) |
+| `InputLine` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/title/setupScreen.tsx:21](../src/shell/screens/title/setupScreen.tsx#L21) |
 | `InventoryOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventory/inventoryOverlay.tsx:80](../src/shell/inventory/inventoryOverlay.tsx#L80) |
 | `MapRow` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/MapRow.tsx:28](../src/renderer/MapRow.tsx#L28) |
 | `QuitNotice` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:72](../src/shell/screens/gameEnd/gameEndView.tsx#L72) |
@@ -791,7 +791,7 @@
 | `ReplayView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/replay/replayView.tsx:38](../src/shell/screens/replay/replayView.tsx#L38) |
 | `SalesPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:91](../src/shell/screens/gameEnd/victoryPages.tsx#L91) |
 | `ScreenView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/screenView.tsx:55](../src/shell/screens/screenView.tsx#L55) |
-| `SetupScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/setupScreen.tsx:37](../src/shell/screens/setupScreen.tsx#L37) |
+| `SetupScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/title/setupScreen.tsx:37](../src/shell/screens/title/setupScreen.tsx#L37) |
 | `StatusBar` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/statusBar.tsx:132](../src/shell/statusBar.tsx#L132) |
 | `TerminalTooSmall` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/terminalFit.tsx:50](../src/shell/screens/terminalFit.tsx#L50) |
 | `TextPage` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:39](../src/shell/screens/textPages/textPage.tsx#L39) |
@@ -872,10 +872,10 @@
 | `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventory/inventoryInteraction.ts:32](../src/shell/inventory/inventoryInteraction.ts#L32) |
 | `useRanking` | フック | useState | `RankingHold` | 公開 | [src/shell/ranking/useRanking.ts:28](../src/shell/ranking/useRanking.ts#L28) |
 | `useRunEnd` | フック | useEffect | `void` | 公開 | [src/shell/screens/useRunEnd.ts:23](../src/shell/screens/useRunEnd.ts#L23) |
-| `useSkippedOnInput` | フック | useState, useEffect | `boolean` | ファイル内 | [src/shell/screens/titleScreen.tsx:49](../src/shell/screens/titleScreen.tsx#L49) |
+| `useSkippedOnInput` | フック | useState, useEffect | `boolean` | ファイル内 | [src/shell/screens/title/titleScreen.tsx:49](../src/shell/screens/title/titleScreen.tsx#L49) |
 | `useTerminalSize` | フック | useStdout, useState, useEffect | `TerminalSize \| undefined` | 公開 | [src/shell/screens/terminalFit.tsx:37](../src/shell/screens/terminalFit.tsx#L37) |
 | `useFloorArrival` | 副作用 | 外部: Date.now, clearInterval | `FloorArrival` | 公開 | [src/shell/floorArrivalView.tsx:117](../src/shell/floorArrivalView.tsx#L117) |
-| `useFrameCount` | 副作用 | 外部: clearInterval | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:36](../src/shell/screens/titleScreen.tsx#L36) |
+| `useFrameCount` | 副作用 | 外部: clearInterval | `number` | ファイル内 | [src/shell/screens/title/titleScreen.tsx:36](../src/shell/screens/title/titleScreen.tsx#L36) |
 | `useGameSession` | 副作用 | 引数を省いたとき: Date.now | `GameSessionHold` | 公開 | [src/shell/useGameSession.ts:33](../src/shell/useGameSession.ts#L33) |
 | `useLogScroll` | 副作用 | 外部: clearTimeout | `LogScroll` | ファイル内 | [src/shell/logLines.tsx:107](../src/shell/logLines.tsx#L107) |
 | `useReplayPlayback` | 副作用 | 外部: clearTimeout | `ReplayHold` | 公開 | [src/shell/screens/replay/useReplayPlayback.ts:38](../src/shell/screens/replay/useReplayPlayback.ts#L38) |
@@ -891,7 +891,7 @@
 | `parseReplayFileContent` | 純粋 |  | `Result<Replay, ReplayFileError>` | 公開 | [src/game/format/replayFormat.ts:23](../src/game/format/replayFormat.ts#L23) |
 | `parseSaveFileContent` | 純粋 |  | `Result<SavedRun, SaveFileError>` | 公開 | [src/game/format/saveFormat.ts:68](../src/game/format/saveFormat.ts#L68) |
 | `parseSeedArgument` | 純粋 |  | `number \| undefined` | 公開 | [src/shell/cliArgs.ts:10](../src/shell/cliArgs.ts#L10) |
-| `parseSeedText` | 純粋 |  | `number \| undefined \| null` | 公開 | [src/shell/screens/setupSteps.ts:55](../src/shell/screens/setupSteps.ts#L55) |
+| `parseSeedText` | 純粋 |  | `number \| undefined \| null` | 公開 | [src/shell/screens/title/setupSteps.ts:55](../src/shell/screens/title/setupSteps.ts#L55) |
 | `parseTerminalProfile` | 純粋 |  | `TerminalProfile` | 公開 | [src/renderer/terminalProfile.ts:57](../src/renderer/terminalProfile.ts#L57) |
 
 ### `list` (8)
@@ -905,7 +905,7 @@
 | `listItemVerbs` | 純粋 |  | `readonly ItemVerb[]` | 公開 | [src/game/inventoryKeymap.ts:45](../src/game/inventoryKeymap.ts#L45) |
 | `listLogLines` | 純粋 |  | `readonly LogLine[]` | 公開 | [src/shell/logLines.tsx:68](../src/shell/logLines.tsx#L68) |
 | `listSaleLines` | 純粋 |  | `readonly string[]` | 公開 | [src/shell/screens/gameEnd/victoryPages.tsx:58](../src/shell/screens/gameEnd/victoryPages.tsx#L58) |
-| `listTitleMenu` | 純粋 |  | `readonly TitleMenuItem[]` | 公開 | [src/shell/screens/titleSteps.ts:25](../src/shell/screens/titleSteps.ts#L25) |
+| `listTitleMenu` | 純粋 |  | `readonly TitleMenuItem[]` | 公開 | [src/shell/screens/title/titleSteps.ts:25](../src/shell/screens/title/titleSteps.ts#L25) |
 
 ### `load` (8)
 
@@ -946,7 +946,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `removeControlCharacters` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/setupSteps.ts:31](../src/shell/screens/setupSteps.ts#L31) |
+| `removeControlCharacters` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/title/setupSteps.ts:31](../src/shell/screens/title/setupSteps.ts#L31) |
 | `removeDisguise` | 純粋 |  | `Enemy` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:45](../src/game/enemies/abilities/xerocDisguise.ts#L45) |
 | `removeHeldItem` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/inventory/inventory.ts:38](../src/game/items/inventory/inventory.ts#L38) |
 | `removeHeldItemAtIndex` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/inventory/inventory.ts:56](../src/game/items/inventory/inventory.ts#L56) |
@@ -998,14 +998,14 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `appendSeedNotice` | 純粋 |  | `readonly PageLine[]` | ファイル内 | [src/shell/screens/textPages/textPageView.tsx:24](../src/shell/screens/textPages/textPageView.tsx#L24) |
-| `appendToName` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/setupSteps.ts:70](../src/shell/screens/setupSteps.ts#L70) |
+| `appendToName` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/title/setupSteps.ts:70](../src/shell/screens/title/setupSteps.ts#L70) |
 
 ### `center` (2)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `centerInside` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/gameEnd/tombstone.ts:46](../src/shell/screens/gameEnd/tombstone.ts#L46) |
-| `centerPadding` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/titleScreen.tsx:68](../src/shell/screens/titleScreen.tsx#L68) |
+| `centerPadding` | 純粋 |  | `number` | ファイル内 | [src/shell/screens/title/titleScreen.tsx:68](../src/shell/screens/title/titleScreen.tsx#L68) |
 
 ### `check` (2)
 
@@ -1039,8 +1039,8 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `editName` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/setupSteps.ts:79](../src/shell/screens/setupSteps.ts#L79) |
-| `editSeed` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/setupSteps.ts:86](../src/shell/screens/setupSteps.ts#L86) |
+| `editName` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/title/setupSteps.ts:79](../src/shell/screens/title/setupSteps.ts#L79) |
+| `editSeed` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/title/setupSteps.ts:86](../src/shell/screens/title/setupSteps.ts#L86) |
 
 ### `encode` (2)
 
@@ -1060,7 +1060,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `normalizePlayerName` | 純粋 |  | `string` | 公開 | [src/shell/screens/setupSteps.ts:64](../src/shell/screens/setupSteps.ts#L64) |
+| `normalizePlayerName` | 純粋 |  | `string` | 公開 | [src/shell/screens/title/setupSteps.ts:64](../src/shell/screens/title/setupSteps.ts#L64) |
 | `normalizeSeed` | 純粋 |  | `number` | ファイル内 | [src/rng.ts:30](../src/rng.ts#L30) |
 
 ### `pad` (2)

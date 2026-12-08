@@ -15,10 +15,10 @@ import { GameView, type InventoryView } from "./gameView.tsx";
 import { ReplayView } from "./replay/replayView.tsx";
 import type { ReplayHold } from "./replay/useReplayPlayback.ts";
 import type { Screen } from "./screenTypes.ts";
-import { SetupScreen } from "./setupScreen.tsx";
 import type { TextPages } from "./textPages/textPages.ts";
 import { renderTextPage } from "./textPages/textPageView.tsx";
-import { TitleScreen } from "./titleScreen.tsx";
+import { SetupScreen } from "./title/setupScreen.tsx";
+import { TitleScreen } from "./title/titleScreen.tsx";
 
 // Picks what to draw for the current screen. The title and text screens take
 // the map's footprint (160 × 24); mid-run, the manual, 図鑑 and log take the

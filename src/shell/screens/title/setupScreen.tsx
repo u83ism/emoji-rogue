@@ -1,5 +1,5 @@
 import { Box, Text } from "ink";
-import type { Wording } from "../i18n/wording.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import { PLAYER_NAME_MAX_COLUMNS, type SetupField } from "./setupSteps.ts";
 
 // 冒険の準備 (はじめから → here): the name and the seed, one field marked

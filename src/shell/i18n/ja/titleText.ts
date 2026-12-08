@@ -1,4 +1,4 @@
-import type { TitleMenuItem } from "../../screens/titleSteps.ts";
+import type { TitleMenuItem } from "../../screens/title/titleSteps.ts";
 
 // The words of the screens before a run: the title's menu, 冒険の準備
 // (setupScreen.tsx), and the note shown while the terminal is too small

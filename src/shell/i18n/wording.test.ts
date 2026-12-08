@@ -77,7 +77,12 @@ describe.each(LANGUAGES)("the %s words", (language) => {
 
 	it("fit a ranking line on the page, whatever killed the player", () => {
 		for (const cause of DEATH_CAUSES) {
-			const line = formatRankingLine(entryKilledBy(cause), 9, wording);
+			const line = formatRankingLine(
+				entryKilledBy(cause),
+				9,
+				wording,
+				"standard",
+			);
 			expect(calculateTextWidth(line), line).toBeLessThanOrEqual(PAGE_COLUMNS);
 		}
 	});

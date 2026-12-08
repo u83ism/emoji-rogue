@@ -38,10 +38,17 @@
 			content="絵文字で描画するCLIローグライク「絵文字ローグ」のブラウザ版。地下26階のイェンダーの魔除けを手に入れて地上まで生還を目指す。"
 		/>
 		<meta name="twitter:image" content="https://emoji-rogue-497.pages.dev/demo/og-square.png" />
-		<link
-			rel="icon"
-			href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>"
-		/>
+		<!--
+			The icons (web/public/) are the same ⚔️ as og-square.png, drawn
+			2026-12-09 in headless Chrome with Noto Color Emoji (SIL OFL 1.1, from
+			googlefonts/noto-emoji 2D/fonts/): favicon-48/192.png on a transparent
+			background, apple-touch-icon.png cut from og-square.png (iOS shows a
+			transparent icon on black). Images, not an emoji in an SVG, so every OS
+			shows the same sword.
+		-->
+		<link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png" />
+		<link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+		<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 		<link rel="stylesheet" href="./style.css" />
 	</head>
 	<body>

@@ -1,10 +1,15 @@
+import {
+	formatGlyphForTerminal,
+	type TerminalProfile,
+} from "../../renderer/index.ts";
 import type { Wording } from "../i18n/wording.ts";
 import { calculateTextWidth } from "../screens/textPages/pagination.ts";
 import { PLAYER_NAME_MAX_COLUMNS } from "../screens/title/setupSteps.ts";
 import type { RankingEntry } from "./ranking.ts";
+import { formatRankMark, toRunEndGlyph } from "./rankingGlyphs.ts";
 
-// The ranking's lines: rank, score, name and how the run ended, the first
-// three lined up in columns. The words are the chosen language's gameEndText.
+// The ranking's lines: rank (a medal for the top three), score, name and
+// how the run ended behind its emoji, the first three lined up in columns. The words are the chosen language's gameEndText.
 
 const padEndToWidth = (text: string, width: number): string =>
 	text + " ".repeat(Math.max(0, width - calculateTextWidth(text)));
@@ -23,7 +28,8 @@ export const formatRankingHeader = (wording: Wording): string => {
 		padStartToWidth(RANKING_HEADINGS.rank, RANK_COLUMNS),
 		padStartToWidth(RANKING_HEADINGS.score, SCORE_COLUMNS),
 		padEndToWidth(RANKING_HEADINGS.name, PLAYER_NAME_MAX_COLUMNS),
-		RANKING_HEADINGS.runEnd,
+		/* over the text, past the emoji ahead of it */
+		`   ${RANKING_HEADINGS.runEnd}`,
 	].join(COLUMN_GAP);
 };
 
@@ -32,10 +38,11 @@ export const formatRankingLine = (
 	entry: RankingEntry,
 	rank: number,
 	wording: Wording,
+	terminalProfile: TerminalProfile,
 ): string =>
 	[
-		padStartToWidth(String(rank + 1), RANK_COLUMNS),
+		padStartToWidth(formatRankMark(rank), RANK_COLUMNS),
 		padStartToWidth(String(entry.score), SCORE_COLUMNS),
 		padEndToWidth(entry.playerName, PLAYER_NAME_MAX_COLUMNS),
-		wording.gameEndText.formatRunEnd(entry),
+		`${formatGlyphForTerminal(toRunEndGlyph(entry), terminalProfile)} ${wording.gameEndText.formatRunEnd(entry)}`,
 	].join(COLUMN_GAP);

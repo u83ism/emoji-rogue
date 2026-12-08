@@ -23,7 +23,7 @@ describe("TitleScreen", () => {
 					terminalProfile="standard"
 				/>,
 			).lastFrame() ?? "";
-		expect(withSave).toContain("» つづきから «");
+		expect(withSave).toContain("» 🔖 つづきから «");
 		const withoutSave =
 			render(
 				<TitleScreen
@@ -36,7 +36,7 @@ describe("TitleScreen", () => {
 					terminalProfile="standard"
 				/>,
 			).lastFrame() ?? "";
-		expect(withoutSave).toContain("» はじめから «");
+		expect(withoutSave).toContain("» 🚪 はじめから «");
 		expect(withoutSave).not.toContain("つづきから");
 	});
 

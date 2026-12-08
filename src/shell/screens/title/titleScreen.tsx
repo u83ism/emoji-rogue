@@ -7,6 +7,7 @@ import {
 	TITLE_LOGO_CELL_COUNT,
 	TITLE_LOGO_COLUMNS,
 } from "./titleLogo.ts";
+import { TitleMenu } from "./titleMenu.tsx";
 import { listTitleMenu } from "./titleSteps.ts";
 
 // The title (setupScreen.tsx has 冒険の準備, which はじめから leads to).
@@ -17,9 +18,8 @@ import { listTitleMenu } from "./titleSteps.ts";
 
 const FRAME_MILLISECONDS = 80;
 const CELLS_PER_FRAME = 4;
-const MENU_BOX_WIDTH = 24;
-const BORDER_COLOR = "#78644a";
-const IDLE_ITEM_COLOR = "#8c8ca0";
+/** The menu's widest line, about: » 🌐 言語(Language) « */
+const MENU_WIDTH = 22;
 
 export interface TitleScreenProps {
 	readonly width: number;
@@ -77,7 +77,7 @@ export const TitleScreen = ({
 	terminalProfile,
 	wording,
 }: TitleScreenProps) => {
-	const { TITLE_HINT, TITLE_MENU_LABELS } = wording.titleText;
+	const { TITLE_HINT } = wording.titleText;
 	const frameCount = useFrameCount();
 	const skipped = useSkippedOnInput(cursor);
 	const shownCells = skipped
@@ -98,24 +98,16 @@ export const TitleScreen = ({
 			</Box>
 			<Box
 				marginTop={1}
-				marginLeft={centerPadding(width, MENU_BOX_WIDTH)}
-				width={MENU_BOX_WIDTH}
-				flexDirection="column"
-				borderStyle="round"
-				borderColor={BORDER_COLOR}
-				paddingLeft={3}
+				marginLeft={centerPadding(width, MENU_WIDTH)}
+				width={MENU_WIDTH}
 			>
-				{listTitleMenu(hasSave, hasReplay).map((item, index) =>
-					index === cursor ? (
-						<Text key={item} bold color={toPulseColor(frameCount)}>
-							{`» ${TITLE_MENU_LABELS[item]} «`}
-						</Text>
-					) : (
-						<Text key={item} color={IDLE_ITEM_COLOR}>
-							{`  ${TITLE_MENU_LABELS[item]}`}
-						</Text>
-					),
-				)}
+				<TitleMenu
+					items={listTitleMenu(hasSave, hasReplay)}
+					cursor={cursor}
+					selectedColor={toPulseColor(frameCount)}
+					terminalProfile={terminalProfile}
+					wording={wording}
+				/>
 			</Box>
 			<Box
 				marginTop={1}

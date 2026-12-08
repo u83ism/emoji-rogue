@@ -105,7 +105,7 @@ npm run build       # tsdown → dist/
 npm run check       # 上の5つを順に全部(コミット前はこれ1本)
 ```
 
-**cwdのドライブ文字が小文字(`c:...`、Git Bashなら`cd /c/...`)だと、Vitestは全テストファイルが`Cannot read properties of undefined (reading 'config')`で失敗する**。`npm test`/`npm run check`は`scripts/run-with-deadline.ts`がドライブ文字を大文字にして起動するので気にしなくてよい(2026-12-02)。`npx vitest run <ファイル>`のように直接流すときだけ、大文字のドライブ文字で入り直す(`cd /C/Users/...`、またはPowerShellで`Set-Location C:...`)。
+**cwdのドライブ文字が小文字(`c:...`、Git Bashなら`cd /c/...`)だと、Vitestは全テストファイルが`Cannot read properties of undefined (reading 'config')`で失敗する**。`npm test`/`npm run check`は`scripts/run-with-deadline.ts`がドライブ文字を大文字にして起動するので気にしなくてよい(2026-12-02)。**一部のファイルだけ流すときも`npm test -- <ファイルのパス>`を使い、`npx vitest`を直接起動しない**(`.claude/hooks/block-direct-vitest.mjs`がフックで止める)。VS Codeの拡張はClaude Codeを小文字のドライブ文字で起動し、Bashツールは大文字のパスへの`cd`を作業ディレクトリの外とみなして次のコマンドで小文字へ戻す(推測。Claude Codeのissueに、Windowsでパスの大文字・小文字を区別して比べる不具合が複数報告されている)ので、「大文字で入り直す」は続かない。`vitest.config.ts`の`root`や`process.chdir`でも直らない(Vitestが設定を読む前に小文字のパスから読み込まれているため。2026-12-09に試作で確認)。
 
 **`npm test`は`scripts/run-with-deadline.ts`越しに120秒で打ち切る**(普段は全体で10秒弱)。Vitestのテストごとの時間制限は同期の無限ループを止められず、外から止めるとワーカーの`node.exe`が残るため、時間切れでプロセスごと消す(2026-12-01、地図生成の引き直しループが終わらず10分固まった)。打ち切られたら、変えたテストファイルだけを`npx vitest run <ファイル>`で流して犯人を探す。新しいループを書いたら、全体より先にそのファイルのテストを流すこと。
 

@@ -4,7 +4,8 @@ import {
 	ITEM_KIND_VALUES,
 	TRAP_KIND_VALUES,
 } from "../../game/events.ts";
-import { JA_WORDING } from "../i18n/wording.ts";
+import { JA_WORDING, WORDINGS } from "../i18n/wording.ts";
+import { buildCatalogMarkdown } from "./catalog.ts";
 import {
 	buildCatalogSections,
 	parseCatalogSections,
@@ -82,5 +83,24 @@ describe("buildCatalogSections", () => {
 		expect(countOf("敵")).toBe(ENEMY_KIND_VALUES.length);
 		expect(countOf("アイテム")).toBe(ITEM_KIND_VALUES.length);
 		expect(countOf("罠")).toBe(TRAP_KIND_VALUES.length);
+	});
+});
+
+describe("buildCatalogSections in another language", () => {
+	it("reads the English document into the same sections and entries, all in English", () => {
+		const { en } = WORDINGS;
+		const sections = buildCatalogSections(en, en.catalogText.CATALOG_TEXT);
+		expect(sections.map((section) => section.title)).toEqual([
+			"Monsters",
+			"Items",
+			"Weapons",
+			"Armor",
+			"Traps",
+		]);
+		expect(sections[0]?.entries).toHaveLength(ENEMY_KIND_VALUES.length);
+		expect(sections[1]?.entries[0]?.description).toMatch(/^[A-Z]/);
+		expect(buildCatalogMarkdown(en, en.catalogText.CATALOG_TEXT)).not.toMatch(
+			/[\u3040-\u30ff\u4e00-\u9fff]/,
+		);
 	});
 });

@@ -1,4 +1,5 @@
 import * as enAppearanceNames from "./en/appearanceNames.ts";
+import * as enCatalogText from "./en/catalog/catalogText.ts";
 import * as enDungeonEventMessages from "./en/dungeonEventMessages.ts";
 import * as enEventMessages from "./en/eventMessages.ts";
 import * as enGameEndText from "./en/gameEndText.ts";
@@ -75,8 +76,7 @@ const JA_WORDING_MODULES = {
 
 const EN_WORDING_MODULES = {
 	appearanceNames: enAppearanceNames,
-	/* the Japanese catalog until this language's is written */
-	catalogText: jaCatalogText,
+	catalogText: enCatalogText,
 	dungeonEventMessages: enDungeonEventMessages,
 	eventMessages: enEventMessages,
 	gameEndText: enGameEndText,

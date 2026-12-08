@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット be601a8b 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 0534a0d2 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全835個。純粋781・外側を書き換え2・副作用22・画面の状態8・フック9・副作用(間接)13。
+全840個。純粋786・外側を書き換え2・副作用22・画面の状態8・フック9・副作用(間接)13。
 
 ## 規約との食い違い(1)
 
@@ -34,7 +34,7 @@
 
 | 動詞 | 個数 | 内訳 |
 |---|---|---|
-| `format` | 159 | 純粋159 |
+| `format` | 164 | 純粋164 |
 | `derive` | 119 | 純粋119 |
 | `is` | 102 | 純粋102 |
 | `to` | 49 | 純粋49 |
@@ -150,7 +150,7 @@
 
 ## 一覧(動詞ごと)
 
-### `format` (159)
+### `format` (164)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -202,6 +202,7 @@
 | `formatFloorLabel` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/statusText.ts:19](../src/shell/i18n/ja/statusText.ts#L19) |
 | `formatFloorLabel` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/statusText.ts:15](../src/shell/i18n/zh-hans/statusText.ts#L15) |
 | `formatFloorLabel` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/statusText.ts:15](../src/shell/i18n/zh-hant/statusText.ts#L15) |
+| `formatFloorRange` | 純粋 |  | `-` | メソッド | [src/shell/i18n/en/catalog/catalogText.ts:35](../src/shell/i18n/en/catalog/catalogText.ts#L35) |
 | `formatFloorRange` | 純粋 |  | `-` | メソッド | [src/shell/i18n/ja/catalog/catalogText.ts:36](../src/shell/i18n/ja/catalog/catalogText.ts#L36) |
 | `formatGlyphForTerminal` | 純粋 |  | `string` | 公開 | [src/renderer/terminalProfile.ts:45](../src/renderer/terminalProfile.ts#L45) |
 | `formatGold` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/gameEndText.ts:50](../src/shell/i18n/en/gameEndText.ts#L50) |
@@ -213,6 +214,7 @@
 | `formatHeldItemLabel` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/inventoryText.ts:39](../src/shell/i18n/zh-hans/inventoryText.ts#L39) |
 | `formatHeldItemLabel` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/inventoryText.ts:39](../src/shell/i18n/zh-hant/inventoryText.ts#L39) |
 | `formatHeldItemName` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/en/inventoryText.ts:33](../src/shell/i18n/en/inventoryText.ts#L33) |
+| `formatHurl` | 純粋 |  | `-` | メソッド | [src/shell/i18n/en/catalog/catalogText.ts:79](../src/shell/i18n/en/catalog/catalogText.ts#L79) |
 | `formatHurl` | 純粋 |  | `-` | メソッド | [src/shell/i18n/ja/catalog/catalogText.ts:80](../src/shell/i18n/ja/catalog/catalogText.ts#L80) |
 | `formatInline` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:19](../src/shell/catalog/catalogHtml.ts#L19) |
 | `formatInventoryTitle` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/inventoryText.ts:19](../src/shell/i18n/en/inventoryText.ts#L19) |
@@ -285,8 +287,10 @@
 | `formatSignedBonus` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/inventoryText.ts:25](../src/shell/i18n/ja/inventoryText.ts#L25) |
 | `formatSignedBonus` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/inventoryText.ts:22](../src/shell/i18n/zh-hans/inventoryText.ts#L22) |
 | `formatSignedBonus` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/inventoryText.ts:22](../src/shell/i18n/zh-hant/inventoryText.ts#L22) |
+| `formatSpawn` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/en/catalog/catalogText.ts:19](../src/shell/i18n/en/catalog/catalogText.ts#L19) |
 | `formatSpawn` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/ja/catalog/catalogText.ts:20](../src/shell/i18n/ja/catalog/catalogText.ts#L20) |
 | `formatSpawnShare` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/equipmentSection.ts:24](../src/shell/catalog/equipmentSection.ts#L24) |
+| `formatStack` | 純粋 |  | `-` | メソッド | [src/shell/i18n/en/catalog/catalogText.ts:83](../src/shell/i18n/en/catalog/catalogText.ts#L83) |
 | `formatStack` | 純粋 |  | `-` | メソッド | [src/shell/i18n/ja/catalog/catalogText.ts:84](../src/shell/i18n/ja/catalog/catalogText.ts#L84) |
 | `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/en/systemMessages.ts:77](../src/shell/i18n/en/systemMessages.ts#L77) |
 | `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/ja/systemMessages.ts:76](../src/shell/i18n/ja/systemMessages.ts#L76) |
@@ -304,6 +308,7 @@
 | `formatTerminalTooSmall` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/titleText.ts:41](../src/shell/i18n/zh-hant/titleText.ts#L41) |
 | `formatTrapHurt` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/en/dungeonEventMessages.ts:51](../src/shell/i18n/en/dungeonEventMessages.ts#L51) |
 | `formatTrapSprung` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/en/dungeonEventMessages.ts:68](../src/shell/i18n/en/dungeonEventMessages.ts#L68) |
+| `formatTwinNote` | 純粋 |  | `-` | メソッド | [src/shell/i18n/en/catalog/catalogText.ts:92](../src/shell/i18n/en/catalog/catalogText.ts#L92) |
 | `formatTwinNote` | 純粋 |  | `-` | メソッド | [src/shell/i18n/ja/catalog/catalogText.ts:93](../src/shell/i18n/ja/catalog/catalogText.ts#L93) |
 | `formatUnidentifiedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/appearanceNames.ts:107](../src/shell/i18n/en/appearanceNames.ts#L107) |
 | `formatUnidentifiedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/appearanceNames.ts:110](../src/shell/i18n/ja/appearanceNames.ts#L110) |

@@ -1,5 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
+import { JA_WORDING } from "../i18n/wording.ts";
 import { SetupScreen } from "./setupScreen.tsx";
 
 describe("SetupScreen", () => {
@@ -7,6 +8,7 @@ describe("SetupScreen", () => {
 		const frame =
 			render(
 				<SetupScreen
+					wording={JA_WORDING}
 					nameText="ゆうやみ"
 					seedText="42"
 					field="name"
@@ -24,6 +26,7 @@ describe("SetupScreen", () => {
 		const frame =
 			render(
 				<SetupScreen
+					wording={JA_WORDING}
 					nameText=""
 					seedText="0"
 					field="seed"

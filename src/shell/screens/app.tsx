@@ -2,7 +2,7 @@ import { useApp, useInput } from "ink";
 import { useState } from "react";
 import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
 import { useFloorArrival } from "../floorArrivalView.tsx";
-import { SAVE_DISCARDED_NOTICE } from "../i18n/ja/systemMessages.ts";
+import { JA_WORDING } from "../i18n/wording.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import { createNewSession, type Session } from "../session.ts";
@@ -35,6 +35,8 @@ import { useRunEnd } from "./useRunEnd.ts";
 
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { exit } = useApp();
+	/* the only language so far; choosing one is the next step of the i18n plan */
+	const wording = JA_WORDING;
 	const [lastPlayerName, setLastPlayerName] = useState(platform.loadPlayerName);
 	const { session, restInterrupted, setSession, performPlayerAction } =
 		useGameSession(() =>
@@ -42,14 +44,19 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 				? undefined
 				: createNewSession(
 						platform.seed,
-						normalizePlayerName(lastPlayerName ?? ""),
+						normalizePlayerName(
+							lastPlayerName ?? "",
+							wording.titleText.DEFAULT_PLAYER_NAME,
+						),
 					),
 		);
 	const [screen, setScreen] = useState<Screen>(() =>
 		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
 	);
 	const [boot] = useState(platform.loadSave);
-	const [pages] = useState(() => buildTextPages(platform.readLicenseText()));
+	const [pages] = useState(() =>
+		buildTextPages(platform.readLicenseText(), wording),
+	);
 	const [savedRun, setSavedRun] = useState<Session | undefined>(() =>
 		boot.kind === "loaded" ? boot.run : undefined,
 	);
@@ -130,6 +137,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			hasSave: savedRun !== undefined,
 			hasReplay: replayHold.hasReplay,
 			lastPlayerName,
+			defaultPlayerName: wording.titleText.DEFAULT_PLAYER_NAME,
 			manualPageCount: pages.manual.length,
 			catalogPageCount: pages.catalog.length,
 			catalogSectionStarts: pages.catalogSectionStarts,
@@ -165,7 +173,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	});
 
 	if (terminalSize !== undefined && !fits) {
-		return <TerminalTooSmall size={terminalSize} />;
+		return <TerminalTooSmall size={terminalSize} wording={wording} />;
 	}
 	return (
 		<ScreenView
@@ -174,9 +182,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			inventory={inventory}
 			hasSave={savedRun !== undefined}
 			replay={replayHold}
-			titleNotice={
-				boot.kind === "corrupted" ? SAVE_DISCARDED_NOTICE : undefined
-			}
+			saveDiscarded={boot.kind === "corrupted"}
 			showFullWidthWarning={showFullWidthWarning}
 			restInterrupted={restInterrupted}
 			arrivalFrame={arrival.frame}
@@ -185,6 +191,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			lastEntry={rankingHold.lastEntry}
 			lastRank={rankingHold.lastRank}
 			terminalProfile={platform.terminalProfile}
+			wording={wording}
 		/>
 	);
 };

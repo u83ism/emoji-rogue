@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { buildTextPages } from "./textPages.ts";
 
 const pages = buildTextPages(
 	"Copyright (c) 2026 someone\n\nPermission is granted.",
+	JA_WORDING,
 );
 
 describe("buildTextPages", () => {

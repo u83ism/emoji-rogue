@@ -7,15 +7,7 @@ import {
 	formatGlyphForTerminal,
 	type TerminalProfile,
 } from "../../../renderer/index.ts";
-import {
-	AMULET_NAME,
-	formatSalesTotal,
-	PURSE_LABEL,
-	SALES_TITLE,
-	VICTORY_HEADLINE,
-	VICTORY_LINES,
-} from "../../i18n/ja/gameEndText.ts";
-import { formatHeldItemLabel } from "../../i18n/ja/inventoryText.ts";
+import type { Wording } from "../../i18n/wording.ts";
 
 // A win's two pages (original Rogue's total_winner()): the congratulations,
 // then what the pack sold for — every item shown for what it really is,
@@ -37,17 +29,19 @@ const buildBanner = (profile: TerminalProfile): string =>
 
 export const VictoryPage = ({
 	terminalProfile,
+	wording,
 }: {
 	readonly terminalProfile: TerminalProfile;
+	readonly wording: Wording;
 }) => (
 	<Box flexDirection="column" alignItems="center">
 		<Text>{buildBanner(terminalProfile)}</Text>
 		<Box marginY={1}>
 			<Text bold color="yellow">
-				{VICTORY_HEADLINE}
+				{wording.gameEndText.VICTORY_HEADLINE}
 			</Text>
 		</Box>
-		{VICTORY_LINES.map((line, index) => (
+		{wording.gameEndText.VICTORY_LINES.map((line, index) => (
 			// biome-ignore lint/suspicious/noArrayIndexKey: fixed lines, never reordered
 			<Text key={index}>{line || " "}</Text>
 		))}
@@ -61,14 +55,18 @@ const formatSaleLine = (prefix: string, worth: number, name: string): string =>
 	`${prefix} ${String(worth).padStart(WORTH_COLUMNS)}  ${name}`;
 
 /** Every line of the sale list, total_winner()'s order: the pack, then the purse. */
-export const listSaleLines = (state: GameState): readonly string[] => {
+export const listSaleLines = (
+	state: GameState,
+	wording: Wording,
+): readonly string[] => {
+	const { AMULET_NAME, PURSE_LABEL } = wording.gameEndText;
 	const everyItemId = state.inventory.map((item) => item.itemId);
 	return [
 		...listItemSales(state).map((sale, index) =>
 			formatSaleLine(
 				`${toInventoryLetter(index)})`,
 				sale.worth,
-				formatHeldItemLabel(
+				wording.inventoryText.formatHeldItemLabel(
 					sale.item,
 					IDENTIFIABLE_ITEM_KINDS,
 					state.appearances,
@@ -93,14 +91,16 @@ const chunkLines = (lines: readonly string[]): readonly (readonly string[])[] =>
 export const SalesPage = ({
 	state,
 	score,
+	wording,
 }: {
 	readonly state: GameState;
 	readonly score: number;
+	readonly wording: Wording;
 }) => (
 	<Box flexDirection="column" alignItems="center">
-		<Text bold>{SALES_TITLE}</Text>
+		<Text bold>{wording.gameEndText.SALES_TITLE}</Text>
 		<Box marginTop={1} columnGap={4}>
-			{chunkLines(listSaleLines(state)).map((column) => (
+			{chunkLines(listSaleLines(state, wording)).map((column) => (
 				<Box key={column[0]} flexDirection="column">
 					{column.map((line) => (
 						<Text key={line}>{line}</Text>
@@ -110,7 +110,7 @@ export const SalesPage = ({
 		</Box>
 		<Box marginTop={1}>
 			<Text bold color="yellow">
-				{formatSalesTotal(score)}
+				{wording.gameEndText.formatSalesTotal(score)}
 			</Text>
 		</Box>
 	</Box>

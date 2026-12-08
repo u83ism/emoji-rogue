@@ -90,6 +90,8 @@ export interface ScreenContext {
 	readonly hasReplay: boolean;
 	/** The name typed last time, offered again on 冒険の準備. */
 	readonly lastPlayerName: string | undefined;
+	/** What a blank name becomes, in the chosen language. */
+	readonly defaultPlayerName: string;
 	readonly manualPageCount: number;
 	readonly catalogPageCount: number;
 	readonly licensePageCount: number;

@@ -1,4 +1,4 @@
-import { MANUAL_NOTE, MANUAL_SECTIONS } from "../../i18n/ja/textPageText.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import {
 	BLANK_PAGE_LINE,
 	calculateTextWidth,
@@ -15,25 +15,31 @@ export interface ManualSection {
 	readonly rows: readonly (readonly [label: string, keys: string])[];
 }
 
-const LABEL_COLUMN_WIDTH =
+const calculateLabelColumnWidth = (
+	sections: readonly ManualSection[],
+): number =>
 	Math.max(
-		...MANUAL_SECTIONS.flatMap(({ rows }) =>
+		...sections.flatMap(({ rows }) =>
 			rows.map(([label]) => calculateTextWidth(label)),
 		),
 	) + 2;
 
-const formatRow = (label: string, keys: string): string =>
-	`  ${label}${" ".repeat(LABEL_COLUMN_WIDTH - calculateTextWidth(label))}${keys}`;
+const formatRow = (label: string, keys: string, labelWidth: number): string =>
+	`  ${label}${" ".repeat(labelWidth - calculateTextWidth(label))}${keys}`;
 
 /** The manual's pages: one block per section, the note on its own at the end. */
-export const buildManualPages = (): readonly (readonly PageLine[])[] =>
-	paginateBlocks(
+export const buildManualPages = (
+	wording: Wording,
+): readonly (readonly PageLine[])[] => {
+	const { MANUAL_NOTE, MANUAL_SECTIONS } = wording.textPageText;
+	const labelWidth = calculateLabelColumnWidth(MANUAL_SECTIONS);
+	return paginateBlocks(
 		[
 			...MANUAL_SECTIONS.map(({ title, rows }): readonly PageLine[] => [
 				{ text: title, tone: "heading" },
 				...rows.map(
 					([label, keys]): PageLine => ({
-						text: formatRow(label, keys),
+						text: formatRow(label, keys, labelWidth),
 						tone: "body",
 					}),
 				),
@@ -43,3 +49,4 @@ export const buildManualPages = (): readonly (readonly PageLine[])[] =>
 		PAGE_BODY_LINES,
 		BLANK_PAGE_LINE,
 	);
+};

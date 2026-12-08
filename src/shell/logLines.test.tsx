@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildEventLog, type GameEvent } from "../game/events.ts";
 import { buildArenaGameState } from "../game/initialState.ts";
 import type { GameState } from "../game/state.ts";
+import { JA_WORDING } from "./i18n/wording.ts";
 import {
 	calculateInitialRevealed,
 	countNewEvents,
@@ -87,12 +88,12 @@ describe("LogLines", () => {
 			...buildArenaGameState(9, 3, 1),
 			events: buildEventLog([], [descended(1)]),
 		};
-		const view = render(<LogLines state={start} />);
+		const view = render(<LogLines wording={JA_WORDING} state={start} />);
 		const next: GameState = {
 			...start,
 			events: buildEventLog(start.events, [descended(2), descended(3)]),
 		};
-		view.rerender(<LogLines state={next} />);
+		view.rerender(<LogLines wording={JA_WORDING} state={next} />);
 		await wait(10);
 		/* the first line keeps pace with the map, which has already changed */
 		expect(view.lastFrame()).toContain("2階");

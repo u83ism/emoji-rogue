@@ -1,5 +1,6 @@
 import { render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { JA_WORDING } from "../i18n/wording.ts";
 import { buildTitleLogoRows, TITLE_LOGO_CELL_COUNT } from "./titleLogo.ts";
 import { TitleScreen } from "./titleScreen.tsx";
 
@@ -13,6 +14,7 @@ describe("TitleScreen", () => {
 		const withSave =
 			render(
 				<TitleScreen
+					wording={JA_WORDING}
 					cursor={1}
 					hasSave
 					hasReplay={false}
@@ -25,6 +27,7 @@ describe("TitleScreen", () => {
 		const withoutSave =
 			render(
 				<TitleScreen
+					wording={JA_WORDING}
 					cursor={0}
 					hasSave={false}
 					hasReplay={false}
@@ -45,6 +48,7 @@ describe("TitleScreen", () => {
 		vi.useFakeTimers();
 		const view = render(
 			<TitleScreen
+				wording={JA_WORDING}
 				cursor={0}
 				hasSave={false}
 				hasReplay={false}
@@ -78,8 +82,10 @@ describe("TitleScreen", () => {
 			width: 80,
 			terminalProfile: "standard" as const,
 		};
-		const view = render(<TitleScreen cursor={0} {...props} />);
-		view.rerender(<TitleScreen cursor={1} {...props} />);
+		const view = render(
+			<TitleScreen wording={JA_WORDING} cursor={0} {...props} />,
+		);
+		view.rerender(<TitleScreen wording={JA_WORDING} cursor={1} {...props} />);
 		await vi.waitFor(() => expect(view.lastFrame()).toContain(BUILT_LAST_ROW));
 		view.unmount();
 	});
@@ -88,6 +94,7 @@ describe("TitleScreen", () => {
 		const frame =
 			render(
 				<TitleScreen
+					wording={JA_WORDING}
 					cursor={0}
 					hasSave={false}
 					hasReplay={false}

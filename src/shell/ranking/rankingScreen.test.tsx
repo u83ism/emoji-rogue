@@ -1,5 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
+import { JA_WORDING } from "../i18n/wording.ts";
 import { RankingScreen } from "./rankingScreen.tsx";
 
 describe("RankingScreen", () => {
@@ -7,6 +8,7 @@ describe("RankingScreen", () => {
 		const frame =
 			render(
 				<RankingScreen
+					wording={JA_WORDING}
 					ranking={[]}
 					highlightedRank={undefined}
 					width={100}
@@ -21,6 +23,7 @@ describe("RankingScreen", () => {
 		const frame =
 			render(
 				<RankingScreen
+					wording={JA_WORDING}
 					ranking={[
 						{
 							score: 500,

@@ -1,6 +1,6 @@
 import { Text } from "ink";
 import type { TerminalProfile } from "../../../renderer/index.ts";
-import { formatReplayNotice } from "../../i18n/ja/systemMessages.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import { type GameNotice, GameView, type InventoryView } from "../gameView.tsx";
 import {
 	calculatePlaybackInterval,
@@ -13,8 +13,11 @@ import {
 /** Watching a replay draws no inventory: only the actions were recorded. */
 const CLOSED_INVENTORY: InventoryView = { phase: { kind: "closed" } };
 
-const toReplayNotice = (playback: ReplayPlayback): GameNotice => ({
-	text: formatReplayNotice(
+const toReplayNotice = (
+	playback: ReplayPlayback,
+	wording: Wording,
+): GameNotice => ({
+	text: wording.systemMessages.formatReplayNotice(
 		playback.step,
 		playback.replay.actions.length,
 		Math.round(1000 / calculatePlaybackInterval(playback)),
@@ -29,6 +32,7 @@ export interface ReplayViewProps {
 	readonly mapWidth: number;
 	readonly mapHeight: number;
 	readonly terminalProfile: TerminalProfile;
+	readonly wording: Wording;
 }
 
 export const ReplayView = ({
@@ -36,6 +40,7 @@ export const ReplayView = ({
 	mapWidth,
 	mapHeight,
 	terminalProfile,
+	wording,
 }: ReplayViewProps) =>
 	playback === undefined ? (
 		<Text> </Text>
@@ -43,10 +48,11 @@ export const ReplayView = ({
 		<GameView
 			state={playback.state}
 			inventory={CLOSED_INVENTORY}
-			notices={[toReplayNotice(playback)]}
+			notices={[toReplayNotice(playback, wording)]}
 			mapOverlay={undefined}
 			mapWidth={mapWidth}
 			mapHeight={mapHeight}
 			terminalProfile={terminalProfile}
+			wording={wording}
 		/>
 	);

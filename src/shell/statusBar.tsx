@@ -12,12 +12,7 @@ import { calculatePlayerDefense } from "../game/items/equipment/equipmentStats.t
 import type { GameState } from "../game/state.ts";
 import type { HungerStage } from "../game/turnEnd/hunger.ts";
 import { HpGauge } from "./hpGauge.tsx";
-import {
-	formatFloorLabel,
-	formatLevelLabel,
-	formatPlayerStrength,
-	HUNGER_STAGE_NAMES,
-} from "./i18n/ja/statusText.ts";
+import type { Wording } from "./i18n/wording.ts";
 
 /**
  * The hunger stage by name, as original Rogue's status() shows "Hungry" /
@@ -36,9 +31,17 @@ const HUNGER_STAGE_STYLES: Readonly<
 	faint: { color: "red" },
 };
 
-const HungerStageLabel = ({ stage }: { readonly stage: HungerStage }) => {
+const HungerStageLabel = ({
+	stage,
+	wording,
+}: {
+	readonly stage: HungerStage;
+	readonly wording: Wording;
+}) => {
 	return (
-		<Text {...HUNGER_STAGE_STYLES[stage]}>🍖 {HUNGER_STAGE_NAMES[stage]} </Text>
+		<Text {...HUNGER_STAGE_STYLES[stage]}>
+			🍖 {wording.statusText.HUNGER_STAGE_NAMES[stage]}{" "}
+		</Text>
 	);
 };
 
@@ -126,15 +129,23 @@ const STATUS_CHIPS: readonly {
  * Unicode ceiling research turned up a VS16-free red heart (❤️, milestone
  * 68's original candidate, needs one and was rejected for it).
  */
-export const StatusBar = ({ state }: { readonly state: GameState }) => (
+export const StatusBar = ({
+	state,
+	wording,
+}: {
+	readonly state: GameState;
+	readonly wording: Wording;
+}) => (
 	<Box>
-		<Text>{formatFloorLabel(state.floor)} </Text>
-		<Text color="blueBright">{formatLevelLabel(state.playerLevel)} </Text>
+		<Text>{wording.statusText.formatFloorLabel(state.floor)} </Text>
+		<Text color="blueBright">
+			{wording.statusText.formatLevelLabel(state.playerLevel)}{" "}
+		</Text>
 		<HpGauge hp={state.playerHp} maxHp={state.playerMaxHp} />
 		<Text> </Text>
-		<HungerStageLabel stage={state.hungerStage} />
+		<HungerStageLabel stage={state.hungerStage} wording={wording} />
 		<Text>
-			💪 {formatPlayerStrength(state)} 🦺{" "}
+			💪 {wording.statusText.formatPlayerStrength(state)} 🦺{" "}
 			{calculatePlayerDefense(state.inventory)}
 		</Text>
 		<Text> </Text>

@@ -1,4 +1,5 @@
 import { buildCatalogSections } from "../../catalog/catalogEntries.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import {
 	buildCatalogPages,
 	type CatalogPage,
@@ -27,11 +28,14 @@ export interface TextPages {
 	readonly license: readonly (readonly PageLine[])[];
 }
 
-export const buildTextPages = (licenseText: string): TextPages => {
+export const buildTextPages = (
+	licenseText: string,
+	wording: Wording,
+): TextPages => {
 	const sections = buildCatalogSections();
 	const catalog = buildCatalogPages(sections);
 	return {
-		manual: buildManualPages(),
+		manual: buildManualPages(wording),
 		catalog,
 		catalogSections: sections.map(({ title, entries }) => ({
 			title,

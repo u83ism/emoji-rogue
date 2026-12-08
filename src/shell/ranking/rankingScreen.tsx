@@ -1,9 +1,5 @@
 import { Box, Text } from "ink";
-import {
-	EMPTY_RANKING,
-	RANKING_FOOTER,
-	RANKING_TITLE,
-} from "../i18n/ja/gameEndText.ts";
+import type { Wording } from "../i18n/wording.ts";
 import type { RankingEntry } from "./ranking.ts";
 import { formatRankingHeader, formatRankingLine } from "./rankingText.ts";
 
@@ -19,6 +15,7 @@ export interface RankingScreenProps {
 	readonly highlightedRank: number | undefined;
 	readonly width: number;
 	readonly height: number;
+	readonly wording: Wording;
 }
 
 export const RankingScreen = ({
@@ -26,10 +23,11 @@ export const RankingScreen = ({
 	highlightedRank,
 	width,
 	height,
+	wording,
 }: RankingScreenProps) => (
 	<Box height={height} width={width} flexDirection="column">
 		<Text bold color="cyan">
-			{RANKING_TITLE}
+			{wording.gameEndText.RANKING_TITLE}
 		</Text>
 		<Box
 			flexGrow={1}
@@ -38,12 +36,12 @@ export const RankingScreen = ({
 			justifyContent="center"
 		>
 			{ranking.length === 0 ? (
-				<Text dimColor>{EMPTY_RANKING}</Text>
+				<Text dimColor>{wording.gameEndText.EMPTY_RANKING}</Text>
 			) : (
 				<Box flexDirection="column">
-					<Text dimColor>{formatRankingHeader()}</Text>
+					<Text dimColor>{formatRankingHeader(wording)}</Text>
 					{ranking
-						.map((entry, rank) => formatRankingLine(entry, rank))
+						.map((entry, rank) => formatRankingLine(entry, rank, wording))
 						.map((line, rank) =>
 							/* a line starts with its own rank, so it is a unique key */
 							rank === highlightedRank ? (
@@ -57,6 +55,6 @@ export const RankingScreen = ({
 				</Box>
 			)}
 		</Box>
-		<Text dimColor>{RANKING_FOOTER}</Text>
+		<Text dimColor>{wording.gameEndText.RANKING_FOOTER}</Text>
 	</Box>
 );

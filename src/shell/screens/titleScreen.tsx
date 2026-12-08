@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import { useEffect, useState } from "react";
 import type { TerminalProfile } from "../../renderer/index.ts";
-import { TITLE_HINT, TITLE_MENU_LABELS } from "../i18n/ja/titleText.ts";
+import type { Wording } from "../i18n/wording.ts";
 import {
 	buildTitleLogoRows,
 	TITLE_LOGO_CELL_COUNT,
@@ -29,6 +29,7 @@ export interface TitleScreenProps {
 	/** A system notice under the menu (e.g. an unreadable save), if any. */
 	readonly notice: string | undefined;
 	readonly terminalProfile: TerminalProfile;
+	readonly wording: Wording;
 }
 
 /** Frames since the title appeared, ticking while it is on screen. */
@@ -74,7 +75,9 @@ export const TitleScreen = ({
 	notice,
 	width,
 	terminalProfile,
+	wording,
 }: TitleScreenProps) => {
+	const { TITLE_HINT, TITLE_MENU_LABELS } = wording.titleText;
 	const frameCount = useFrameCount();
 	const skipped = useSkippedOnInput(cursor);
 	const shownCells = skipped

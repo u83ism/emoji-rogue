@@ -1,4 +1,3 @@
-import { DEFAULT_PLAYER_NAME } from "../i18n/ja/titleText.ts";
 import {
 	PLAYING_SCREEN,
 	type Screen,
@@ -61,9 +60,11 @@ export const parseSeedText = (seedText: string): number | undefined | null => {
 	return seed > 0 ? seed : null;
 };
 
-/** The typed name, or DEFAULT_PLAYER_NAME when it is blank. */
-export const normalizePlayerName = (nameText: string): string =>
-	nameText.trim() === "" ? DEFAULT_PLAYER_NAME : nameText.trim();
+/** The typed name, or `defaultName` (the language's word for no name) when it is blank. */
+export const normalizePlayerName = (
+	nameText: string,
+	defaultName: string,
+): string => (nameText.trim() === "" ? defaultName : nameText.trim());
 
 /** `text` with `input` added, character by character, while it fits in PLAYER_NAME_MAX_COLUMNS. */
 const appendToName = (text: string, input: string): string =>
@@ -100,6 +101,7 @@ export const toSetupStep = (
 	setup: SetupScreen,
 	input: string,
 	key: ScreenKey,
+	defaultPlayerName: string,
 ): ScreenStep => {
 	if (key.escape) {
 		return { screen: TITLE_SCREEN };
@@ -113,7 +115,7 @@ export const toSetupStep = (
 					effect: {
 						type: "start-run",
 						seed,
-						playerName: normalizePlayerName(setup.nameText),
+						playerName: normalizePlayerName(setup.nameText, defaultPlayerName),
 					},
 				};
 	}

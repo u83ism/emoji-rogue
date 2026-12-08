@@ -42,7 +42,7 @@ export const toScreenStep = (
 				context.lastPlayerName,
 			);
 		case "setup":
-			return toSetupStep(screen, input, key);
+			return toSetupStep(screen, input, key, context.defaultPlayerName);
 		case "manual":
 		case "catalog-cover":
 		case "catalog":

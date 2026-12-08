@@ -4,6 +4,7 @@ import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
 import type { TerminalProfile } from "../../renderer/index.ts";
 import { EventLogOverlay } from "../eventLogOverlay.tsx";
 import type { FloorArrivalFrame } from "../floorArrival.ts";
+import type { Wording } from "../i18n/wording.ts";
 import type { RankingEntry } from "../ranking/ranking.ts";
 import { RankingScreen } from "../ranking/rankingScreen.tsx";
 import type { Session } from "../session.ts";
@@ -34,7 +35,8 @@ export interface ScreenViewProps {
 	readonly hasSave: boolean;
 	/** The last replay, and the playback of it on the リプレイ screen. */
 	readonly replay: ReplayHold;
-	readonly titleNotice: string | undefined;
+	/** The save file could not be read and was deleted — the title says so. */
+	readonly saveDiscarded: boolean;
 	readonly showFullWidthWarning: boolean;
 	/** A held rest is stopped: an enemy in sight, or a hit (restInterruption.ts). */
 	readonly restInterrupted: boolean;
@@ -46,6 +48,8 @@ export interface ScreenViewProps {
 	readonly lastEntry: RankingEntry | undefined;
 	readonly lastRank: number | undefined;
 	readonly terminalProfile: TerminalProfile;
+	/** The chosen language's words, handed down to every screen. */
+	readonly wording: Wording;
 }
 
 export const ScreenView = ({
@@ -54,7 +58,7 @@ export const ScreenView = ({
 	inventory,
 	hasSave,
 	replay,
-	titleNotice,
+	saveDiscarded,
 	showFullWidthWarning,
 	restInterrupted,
 	arrivalFrame,
@@ -63,6 +67,7 @@ export const ScreenView = ({
 	lastEntry,
 	lastRank,
 	terminalProfile,
+	wording,
 }: ScreenViewProps) => {
 	const textPage = renderTextPage(
 		screen,
@@ -73,6 +78,7 @@ export const ScreenView = ({
 			terminalProfile,
 		},
 		session?.state.seed,
+		wording,
 	);
 	const renderRun = (mapOverlay: ReactNode) =>
 		/* a run is always set up before a run screen is entered */
@@ -87,12 +93,14 @@ export const ScreenView = ({
 					session,
 					showFullWidthWarning,
 					restInterrupted,
+					wording,
 				)}
 				mapOverlay={mapOverlay}
 				arrivalFrame={arrivalFrame}
 				mapWidth={MAP_WIDTH}
 				mapHeight={MAP_HEIGHT}
 				terminalProfile={terminalProfile}
+				wording={wording}
 			/>
 		);
 	switch (screen.kind) {
@@ -104,7 +112,12 @@ export const ScreenView = ({
 					cursor={screen.cursor}
 					hasSave={hasSave}
 					hasReplay={replay.hasReplay}
-					notice={titleNotice}
+					notice={
+						saveDiscarded
+							? wording.systemMessages.SAVE_DISCARDED_NOTICE
+							: undefined
+					}
+					wording={wording}
 				/>
 			);
 		case "setup":
@@ -116,6 +129,7 @@ export const ScreenView = ({
 					seedText={screen.seedText}
 					field={screen.field}
 					showsSeedError={screen.showsSeedError}
+					wording={wording}
 				/>
 			);
 		case "manual":
@@ -125,7 +139,9 @@ export const ScreenView = ({
 		case "license":
 			return textPage;
 		case "log":
-			return renderRun(session && <EventLogOverlay state={session.state} />);
+			return renderRun(
+				session && <EventLogOverlay state={session.state} wording={wording} />,
+			);
 		case "game-end": {
 			const endingPages = listGameEndPages(lastEntry?.outcome);
 			/* a run is always set up before its ending is shown */
@@ -140,6 +156,7 @@ export const ScreenView = ({
 					width={PAGE_WIDTH}
 					height={MAP_HEIGHT}
 					terminalProfile={terminalProfile}
+					wording={wording}
 				/>
 			);
 		}
@@ -150,6 +167,7 @@ export const ScreenView = ({
 					highlightedRank={screen.afterRun ? lastRank : undefined}
 					width={PAGE_WIDTH}
 					height={MAP_HEIGHT}
+					wording={wording}
 				/>
 			);
 		case "playing":
@@ -163,6 +181,7 @@ export const ScreenView = ({
 					mapWidth={MAP_WIDTH}
 					mapHeight={MAP_HEIGHT}
 					terminalProfile={terminalProfile}
+					wording={wording}
 				/>
 			);
 	}

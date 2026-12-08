@@ -1,5 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
+import { JA_WORDING } from "../i18n/wording.ts";
 import {
 	isTerminalLargeEnough,
 	REQUIRED_COLUMNS,
@@ -25,7 +26,10 @@ describe("TerminalTooSmall", () => {
 	it("says the current size and the size needed", () => {
 		const frame =
 			render(
-				<TerminalTooSmall size={{ columns: 120, rows: 30 }} />,
+				<TerminalTooSmall
+					wording={JA_WORDING}
+					size={{ columns: 120, rows: 30 }}
+				/>,
 			).lastFrame() ?? "";
 		const text = frame.replaceAll("\n", "");
 		expect(text).toContain("120桁×30行");

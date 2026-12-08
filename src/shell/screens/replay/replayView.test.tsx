@@ -1,5 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { buildReplayPlayback } from "./replayPlayback.ts";
 import { ReplayView } from "./replayView.tsx";
 
@@ -15,6 +16,7 @@ const renderReplay = (
 ): string =>
 	render(
 		<ReplayView
+			wording={JA_WORDING}
 			playback={playback}
 			mapWidth={80}
 			mapHeight={24}

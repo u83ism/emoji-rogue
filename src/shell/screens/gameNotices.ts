@@ -1,11 +1,4 @@
-import {
-	FULL_WIDTH_INPUT_WARNING,
-	formatStairsHint,
-	GAME_SAVED_MESSAGE,
-	QUIT_CONFIRM_PROMPT,
-	REST_INTERRUPTED_NOTICE,
-	RUN_ENDED_PROMPT,
-} from "../i18n/ja/systemMessages.ts";
+import type { Wording } from "../i18n/wording.ts";
 import type { Session } from "../session.ts";
 import type { GameNotice } from "./gameView.tsx";
 import type { Screen } from "./screenTypes.ts";
@@ -20,7 +13,16 @@ export const collectNotices = (
 	session: Session,
 	showFullWidthWarning: boolean,
 	restInterrupted: boolean,
+	wording: Wording,
 ): readonly GameNotice[] => {
+	const {
+		FULL_WIDTH_INPUT_WARNING,
+		formatStairsHint,
+		GAME_SAVED_MESSAGE,
+		QUIT_CONFIRM_PROMPT,
+		REST_INTERRUPTED_NOTICE,
+		RUN_ENDED_PROMPT,
+	} = wording.systemMessages;
 	const stairsHint = formatStairsHint(session.state);
 	return [
 		...(stairsHint === undefined

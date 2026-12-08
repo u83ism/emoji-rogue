@@ -2,13 +2,7 @@ import { Box, Text } from "ink";
 import type { ReactNode } from "react";
 import type { GameState } from "../../../game/state.ts";
 import type { TerminalProfile } from "../../../renderer/index.ts";
-import {
-	formatQuitNotice,
-	formatRunEnd,
-	NEXT_PAGE_FOOTER,
-	TO_RANKING_FOOTER,
-} from "../../i18n/ja/gameEndText.ts";
-import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import type { RankingEntry } from "../../ranking/ranking.ts";
 import type { GameEndPage } from "./gameEndSteps.ts";
 import {
@@ -31,6 +25,7 @@ export interface GameEndViewProps {
 	readonly width: number;
 	readonly height: number;
 	readonly terminalProfile: TerminalProfile;
+	readonly wording: Wording;
 }
 
 /**
@@ -44,10 +39,12 @@ const Tombstone = ({
 	entry,
 	width,
 	terminalProfile,
+	wording,
 }: {
 	readonly entry: RankingEntry;
 	readonly width: number;
 	readonly terminalProfile: TerminalProfile;
+	readonly wording: Wording;
 }) => (
 	<Box flexDirection="column" width={width}>
 		<Box
@@ -58,10 +55,11 @@ const Tombstone = ({
 				{
 					playerName: entry.playerName,
 					gold: entry.score,
-					epitaph: formatRunEnd(entry),
+					epitaph: wording.gameEndText.formatRunEnd(entry),
 					year: new Date(entry.endedAt).getFullYear(),
 				},
 				terminalProfile,
+				wording,
 			).map((row, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: the stone's rows are fixed and never reordered
 				<Text key={index}>{row}</Text>
@@ -71,16 +69,22 @@ const Tombstone = ({
 	</Box>
 );
 
-const QuitNotice = ({ entry }: { readonly entry: RankingEntry }) => (
+const QuitNotice = ({
+	entry,
+	wording,
+}: {
+	readonly entry: RankingEntry;
+	readonly wording: Wording;
+}) => (
 	<Box flexDirection="column" alignItems="center">
-		{formatQuitNotice(entry).map((line) => (
+		{wording.gameEndText.formatQuitNotice(entry).map((line) => (
 			<Text key={line}>{line}</Text>
 		))}
 	</Box>
 );
 
 const renderPage = (props: GameEndViewProps): ReactNode => {
-	const { page, entry } = props;
+	const { page, entry, wording } = props;
 	if (page === undefined || entry === undefined) {
 		return <Text> </Text>;
 	}
@@ -91,14 +95,22 @@ const renderPage = (props: GameEndViewProps): ReactNode => {
 					entry={entry}
 					width={props.width}
 					terminalProfile={props.terminalProfile}
+					wording={wording}
 				/>
 			);
 		case "quit":
-			return <QuitNotice entry={entry} />;
+			return <QuitNotice entry={entry} wording={wording} />;
 		case "victory":
-			return <VictoryPage terminalProfile={props.terminalProfile} />;
+			return (
+				<VictoryPage
+					terminalProfile={props.terminalProfile}
+					wording={wording}
+				/>
+			);
 		case "sales":
-			return <SalesPage state={props.state} score={entry.score} />;
+			return (
+				<SalesPage state={props.state} score={entry.score} wording={wording} />
+			);
 	}
 };
 
@@ -107,9 +119,13 @@ export const GameEndView = (props: GameEndViewProps) => (
 		<Box flexGrow={1} alignItems="center" justifyContent="center">
 			{renderPage(props)}
 		</Box>
-		<Text dimColor>{formatSeedNotice(props.state.seed)}</Text>
 		<Text dimColor>
-			{props.isLastPage ? TO_RANKING_FOOTER : NEXT_PAGE_FOOTER}
+			{props.wording.systemMessages.formatSeedNotice(props.state.seed)}
+		</Text>
+		<Text dimColor>
+			{props.isLastPage
+				? props.wording.gameEndText.TO_RANKING_FOOTER
+				: props.wording.gameEndText.NEXT_PAGE_FOOTER}
 		</Text>
 	</Box>
 );

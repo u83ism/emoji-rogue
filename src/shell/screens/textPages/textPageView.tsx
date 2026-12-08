@@ -1,16 +1,6 @@
 import type { ReactNode } from "react";
 import type { TerminalProfile } from "../../../renderer/index.ts";
-import { formatSeedNotice } from "../../i18n/ja/systemMessages.ts";
-import {
-	CATALOG_COVER_FOOTER,
-	CATALOG_FOOTER,
-	CATALOG_TITLE,
-	formatCatalogPageTitle,
-	LICENSE_FOOTER,
-	LICENSE_TITLE,
-	MANUAL_FOOTER,
-	MANUAL_TITLE,
-} from "../../i18n/ja/textPageText.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import type { Screen } from "../screenTypes.ts";
 import { BLANK_PAGE_LINE, type PageLine } from "./pagination.ts";
 import { CatalogCover, TextPage } from "./textPage.tsx";
@@ -34,6 +24,7 @@ const formatPageLabel = (index: number, count: number): string | undefined =>
 const appendSeedNotice = (
 	lines: readonly PageLine[],
 	seed: number | undefined,
+	formatSeedNotice: (seed: number) => string,
 ): readonly PageLine[] =>
 	seed === undefined
 		? lines
@@ -52,7 +43,18 @@ export const renderTextPage = (
 	pages: TextPages,
 	frame: PageFrame,
 	runSeed: number | undefined,
+	wording: Wording,
 ): ReactNode => {
+	const {
+		CATALOG_COVER_FOOTER,
+		CATALOG_FOOTER,
+		CATALOG_TITLE,
+		formatCatalogPageTitle,
+		LICENSE_FOOTER,
+		LICENSE_TITLE,
+		MANUAL_FOOTER,
+		MANUAL_TITLE,
+	} = wording.textPageText;
 	if (screen.kind === "manual" || screen.kind === "license") {
 		const [title, footer, lines] =
 			screen.kind === "manual"
@@ -67,7 +69,11 @@ export const renderTextPage = (
 					screen.kind === "manual" &&
 					screen.returnTo === "playing" &&
 					screen.page === lines.length - 1
-						? appendSeedNotice(lines[screen.page] ?? [], runSeed)
+						? appendSeedNotice(
+								lines[screen.page] ?? [],
+								runSeed,
+								wording.systemMessages.formatSeedNotice,
+							)
 						: (lines[screen.page] ?? [])
 				}
 				footer={footer}
@@ -83,6 +89,7 @@ export const renderTextPage = (
 				sections={pages.catalogSections}
 				cursor={screen.cursor}
 				footer={CATALOG_COVER_FOOTER}
+				formatEntryCount={wording.textPageText.formatEntryCount}
 			/>
 		);
 	}

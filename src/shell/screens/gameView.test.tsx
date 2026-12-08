@@ -6,6 +6,7 @@ import { buildDungeonGameState } from "../../game/initialState.ts";
 import type { GameState } from "../../game/state.ts";
 import { at } from "../../indexing.ts";
 import { formatEvent } from "../i18n/ja/eventMessages.ts";
+import { JA_WORDING } from "../i18n/wording.ts";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";
 
 const state = buildDungeonGameState(80, 24, 1);
@@ -21,6 +22,7 @@ const frameOf = (
 ): string => {
 	const view = render(
 		<GameView
+			wording={JA_WORDING}
 			state={game}
 			inventory={options.inventory ?? closed}
 			notices={options.notices ?? []}

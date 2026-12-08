@@ -5,18 +5,7 @@ import {
 	listItemVerbs,
 } from "../../game/inventoryKeymap.ts";
 import type { GameState, HeldItem } from "../../game/state.ts";
-import {
-	formatHeldItemLabel,
-	formatInventoryTitle,
-	formatItemVerbLabel,
-} from "../i18n/ja/inventoryText.ts";
-import {
-	INVENTORY_EMPTY_MESSAGE,
-	ITEM_TARGET_PROMPT,
-	ITEM_VERB_HINT,
-	THROW_DIRECTION_PROMPT,
-	ZAP_DIRECTION_PROMPT,
-} from "../i18n/ja/systemMessages.ts";
+import type { Wording } from "../i18n/wording.ts";
 import { type InventoryPhase, ROWS_PER_COLUMN } from "./inventoryPhase.ts";
 
 const CURSOR_COLOR = "cyanBright";
@@ -35,8 +24,12 @@ const CursorRow = ({
 		<Text>{`  ${text}`}</Text>
 	);
 
-const formatItemLabel = (item: HeldItem, state: GameState): string =>
-	formatHeldItemLabel(
+const formatItemLabel = (
+	item: HeldItem,
+	state: GameState,
+	wording: Wording,
+): string =>
+	wording.inventoryText.formatHeldItemLabel(
 		item,
 		state.identifiedItemKinds,
 		state.appearances,
@@ -52,10 +45,12 @@ const HeldItemRowList = ({
 	items,
 	cursor,
 	state,
+	wording,
 }: {
 	readonly items: readonly HeldItem[];
 	readonly cursor: number;
 	readonly state: GameState;
+	readonly wording: Wording;
 }) => (
 	<Box flexDirection="row">
 		{[0, ROWS_PER_COLUMN].map((columnStart) => (
@@ -65,7 +60,7 @@ const HeldItemRowList = ({
 					.map((item, rowIndex) => (
 						<CursorRow
 							key={item.itemId}
-							text={formatItemLabel(item, state)}
+							text={formatItemLabel(item, state, wording)}
 							isSelected={columnStart + rowIndex === cursor}
 						/>
 					))}
@@ -85,24 +80,30 @@ const HeldItemRowList = ({
 export const InventoryOverlay = ({
 	state,
 	phase,
+	wording,
 }: {
 	readonly state: GameState;
 	readonly phase: InventoryPhase;
+	readonly wording: Wording;
 }) => {
+	const { systemMessages } = wording;
 	switch (phase.kind) {
 		case "closed":
 			return null;
 		case "list":
 			return (
 				<Box flexDirection="column" borderStyle="round">
-					<Text>{formatInventoryTitle(state.inventory.length)}</Text>
+					<Text>
+						{wording.inventoryText.formatInventoryTitle(state.inventory.length)}
+					</Text>
 					{state.inventory.length === 0 ? (
-						<Text>{INVENTORY_EMPTY_MESSAGE}</Text>
+						<Text>{systemMessages.INVENTORY_EMPTY_MESSAGE}</Text>
 					) : (
 						<HeldItemRowList
 							items={state.inventory}
 							cursor={phase.cursor}
 							state={state}
+							wording={wording}
 						/>
 					)}
 				</Box>
@@ -110,38 +111,39 @@ export const InventoryOverlay = ({
 		case "verbs":
 			return (
 				<Box flexDirection="column" borderStyle="round">
-					<Text>{formatItemLabel(phase.item, state)}</Text>
+					<Text>{formatItemLabel(phase.item, state, wording)}</Text>
 					{listItemVerbs(phase.item).map((verb, index) => (
 						<CursorRow
 							key={verb}
-							text={formatItemVerbLabel(verb, phase.item)}
+							text={wording.inventoryText.formatItemVerbLabel(verb, phase.item)}
 							isSelected={index === phase.cursor}
 						/>
 					))}
-					<Text dimColor>{ITEM_VERB_HINT}</Text>
+					<Text dimColor>{systemMessages.ITEM_VERB_HINT}</Text>
 				</Box>
 			);
 		case "targets":
 			return (
 				<Box flexDirection="column" borderStyle="round">
-					<Text>{ITEM_TARGET_PROMPT}</Text>
+					<Text>{systemMessages.ITEM_TARGET_PROMPT}</Text>
 					<HeldItemRowList
 						items={
 							filterScrollTargets(phase.verbs.item.kind, state.inventory) ?? []
 						}
 						cursor={phase.cursor}
 						state={state}
+						wording={wording}
 					/>
 				</Box>
 			);
 		case "direction":
 			return (
 				<Box flexDirection="column" borderStyle="round">
-					<Text>{formatItemLabel(phase.verbs.item, state)}</Text>
+					<Text>{formatItemLabel(phase.verbs.item, state, wording)}</Text>
 					<Text>
 						{hasDirectionPrompt(phase.verbs.item)
-							? ZAP_DIRECTION_PROMPT
-							: THROW_DIRECTION_PROMPT}
+							? systemMessages.ZAP_DIRECTION_PROMPT
+							: systemMessages.THROW_DIRECTION_PROMPT}
 					</Text>
 				</Box>
 			);

@@ -57,7 +57,7 @@ describe("TitleScreen", () => {
 				terminalProfile="standard"
 			/>,
 		);
-		expect(view.lastFrame()).not.toContain("💎");
+		expect(view.lastFrame()).not.toContain("🧿");
 		expect(view.lastFrame()).not.toContain(BUILT_LAST_ROW);
 		/* stop once the logo is built: the selected item's pulse keeps re-rendering
 		   forever, and rendering 5 s of it at once took most of the 5 s test timeout */
@@ -68,7 +68,7 @@ describe("TitleScreen", () => {
 		) {
 			await vi.advanceTimersByTimeAsync(400);
 		}
-		expect(view.lastFrame()).toContain("💎💎💎💎");
+		expect(view.lastFrame()).toContain("🧿🧿🧿🧿");
 		expect(view.lastFrame()).toContain(BUILT_LAST_ROW);
 		view.unmount();
 		/* ~38 real Ink renders: 1.4 s alone, over 3 s in a full parallel run */

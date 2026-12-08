@@ -14,7 +14,7 @@ describe("buildTitleLogoRows", () => {
 		expect(rows).toHaveLength(11);
 		expect(rows[5]?.trim()).toBe("");
 		// The E's top bar is four treasure tiles; ROGUE's R starts with three walls.
-		expect(rows[0]?.startsWith("💎💎💎💎")).toBe(true);
+		expect(rows[0]?.startsWith("🧿🧿🧿🧿")).toBe(true);
 		expect(rows[6]?.startsWith("🧱🧱🧱")).toBe(true);
 		const spaceOnlyRow = buildTitleLogoRows(0, "standard")[0] ?? "";
 		expect(spaceOnlyRow).toHaveLength(TITLE_LOGO_COLUMNS);
@@ -22,7 +22,7 @@ describe("buildTitleLogoRows", () => {
 
 	it("uses one glyph per letter", () => {
 		const rows = buildTitleLogoRows(TITLE_LOGO_CELL_COUNT, "standard");
-		const glyphs = ["💎", "💰", "💍", "📜", "🪄", "🧱"];
+		const glyphs = ["🧿", "💰", "💍", "📜", "🪄", "🧱"];
 		const total = glyphs.reduce(
 			(sum, glyph) => sum + countGlyph(rows, glyph),
 			0,
@@ -34,7 +34,7 @@ describe("buildTitleLogoRows", () => {
 
 	it("lays only the first cells while the logo builds up", () => {
 		const glyphCount = (shown: number): number =>
-			countGlyph(buildTitleLogoRows(shown, "standard"), "💎");
+			countGlyph(buildTitleLogoRows(shown, "standard"), "🧿");
 		expect(glyphCount(0)).toBe(0);
 		expect(glyphCount(4)).toBe(4);
 	});

@@ -14,7 +14,7 @@ It began as a fork of [rot.js](https://github.com/ondras/rot.js) (fully rewritte
 
 Nearly complete; the current focus is polishing the UX (visuals, the feel of the controls, clarity). Rules and balance are those of the original Rogue 5.4 (checked against the `lcn2/rogue5.4` source); only the visuals, the feel of the controls and the code are modernized. Where it differs from the original (monsters renamed or given different emoji, control differences, features the original doesn't have) is summarized in [docs/rogue-5.4-differences.md](docs/rogue-5.4-differences.md) (Japanese). Every number for monsters, items and traps is in the [catalog](https://emoji-rogue-497.pages.dev/demo/catalog.en.html).
 
-- **Goal**: Find the Amulet of Yendor 💎, which lies on level 26 and deeper, and bring it back to the surface to win 🎉. There is one staircase 🔽 per level, used both ways; going up requires the Amulet. The dungeon has no bottom, and monsters get stronger from level 27 on
+- **Goal**: Find the Amulet of Yendor 🧿, which lies on level 26 and deeper, and bring it back to the surface to win 🎉. There is one staircase 🔽 per level, used both ways; going up requires the Amulet. The dungeon has no bottom, and monsters get stronger from level 27 on
 - **Dungeon**: The original's 3×3 grid of rooms joined by passages (each room fits in its cell, and sometimes a cell holds a junction of passages instead of a room). Lit rooms are seen whole when you enter; in dark rooms and passages you see only your surroundings (dark rooms get more common deeper down), and a dark room's floor is forgotten when you leave. Deeper levels have secret doors and passages
 - **Monsters**: The original's 26 kinds (numbers straight from 5.4's table). Monsters in rooms are asleep, and only the "mean" kinds (the original's ISMEAN flag) wake up as you approach. Some carry items. Monsters you can't see are called "something" in the log
 - **Movement and combat**: Move in 8 directions; moving into a monster attacks it. Hits and damage use the original formulas (strength, level, AC, weapon bonuses)
@@ -48,7 +48,7 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 | Rest | `.` / Space | Adjacent monsters still attack. Hold to keep resting; it stops while a monster is in view or after you lose HP; then each press rests for one turn only |
 | Search | `s` | Searches the 8 squares around you for hidden traps, doors and passages; one search may not find them. Deeper levels hide more. Held down, it stops like resting while a monster is in view |
 | Go down stairs | `>` (Shift+`.`) | On the stairs 🔽 |
-| Go up stairs | `<` (Shift+`,`) | Only while carrying the Amulet 💎 |
+| Go up stairs | `<` (Shift+`,`) | Only while carrying the Amulet 🧿 |
 | Save | `S` | Save and quit; resume from Continue next time |
 | Controls | `?` | Takes no turn |
 | Encyclopedia | `/` | Monsters, items and traps. Takes no turn |

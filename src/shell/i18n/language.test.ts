@@ -8,6 +8,15 @@ describe("toLanguage", () => {
 		expect(toLanguage("JA")).toBe("ja");
 	});
 
+	it("tells Simplified from Traditional Chinese by script or region", () => {
+		expect(toLanguage("zh-CN")).toBe("zh-Hans");
+		expect(toLanguage("zh_SG.UTF-8")).toBe("zh-Hans");
+		expect(toLanguage("zh")).toBe("zh-Hans");
+		expect(toLanguage("zh-TW")).toBe("zh-Hant");
+		expect(toLanguage("zh_HK.UTF-8")).toBe("zh-Hant");
+		expect(toLanguage("zh-Hant-HK")).toBe("zh-Hant");
+	});
+
 	it("is undefined for a locale that names none of the game's languages", () => {
 		expect(toLanguage("C.UTF-8")).toBeUndefined();
 		expect(toLanguage("de_DE")).toBeUndefined();

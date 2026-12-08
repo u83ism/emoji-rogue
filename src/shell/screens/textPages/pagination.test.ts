@@ -18,6 +18,10 @@ describe("wrapText", () => {
 		expect(wrapText("あい。う", 4)).toEqual(["あい。", "う"]);
 	});
 
+	it("keeps Chinese full-width punctuation off a line's start too", () => {
+		expect(wrapText("你好，世界", 4)).toEqual(["你好，", "世界"]);
+	});
+
 	it("never splits an ASCII number or word", () => {
 		expect(wrapText("あいう70あ", 7)).toEqual(["あいう", "70あ"]);
 		expect(wrapText("攻撃1d8", 6)).toEqual(["攻撃", "1d8"]);

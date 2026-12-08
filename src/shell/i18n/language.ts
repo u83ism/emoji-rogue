@@ -3,21 +3,27 @@
 // those are usually unset), else English. The browser reads
 // navigator.language the same way (web/browserPlatform.ts).
 
-/** The languages the game is written in. */
-export type Language = "ja" | "en";
+/** The languages the game is written in: Japanese, English, and Chinese in Simplified and Traditional characters. */
+export type Language = "ja" | "en" | "zh-Hans" | "zh-Hant";
+
+/** Locales written in Traditional characters: Taiwan, Hong Kong and Macau, or a tag that says so. */
+const TRADITIONAL_CHINESE_PATTERN = /^zh[-_](hant|tw|hk|mo)\b/;
 
 /** For a locale that names none of the game's languages. */
 export const FALLBACK_LANGUAGE: Language = "en";
 
 const LANGUAGE_ARGUMENT_PATTERN = /^--lang=(.+)$/;
 
-/** The game's language for a locale or language tag ("ja_JP.UTF-8", "en-US", "ja"), or undefined for any other. */
+/** The game's language for a locale or language tag ("ja_JP.UTF-8", "en-US", "zh-TW", "ja"), or undefined for any other. */
 export const toLanguage = (
 	locale: string | undefined,
 ): Language | undefined => {
 	const tag = locale?.toLowerCase() ?? "";
 	if (tag.startsWith("ja")) {
 		return "ja";
+	}
+	if (tag.startsWith("zh")) {
+		return TRADITIONAL_CHINESE_PATTERN.test(tag) ? "zh-Hant" : "zh-Hans";
 	}
 	return tag.startsWith("en") ? "en" : undefined;
 };

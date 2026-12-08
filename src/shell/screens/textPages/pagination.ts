@@ -26,8 +26,12 @@ export interface PageLine {
 
 export const BLANK_PAGE_LINE: PageLine = { text: "", tone: "body" };
 
-/** Characters that must not start a line (Japanese kinsoku) — they stay on the line before. */
-const NO_LINE_START = new Set(["。", "、", ")", "」", "』", "・", "ー", "〜"]);
+/** Characters that must not start a line (Japanese kinsoku, and Chinese full-width punctuation) — they stay on the line before. */
+// biome-ignore format: one character per entry
+const NO_LINE_START = new Set([
+	"。", "、", ")", "」", "』", "・", "ー", "〜",
+	"，", "！", "？", "：", "；", "）",
+]);
 
 export const calculateCharacterWidth = (character: string): number =>
 	(character.codePointAt(0) ?? 0) >= WIDE_CHARACTER_START ? 2 : 1;

@@ -25,6 +25,7 @@
 		"lint": "biome check . && unrun scripts/check-structure.ts && unrun scripts/check-tests.ts",
 		"docs:catalog": "unrun scripts/generate-catalog.ts",
 		"docs:functions": "unrun scripts/inventory-functions.ts",
+		"i18n:zh-hant": "unrun scripts/convert-zh-hant.ts",
 		"lint:fix": "biome check --write .",
 		"knip": "knip && knip --production",
 		"check": "npm run typecheck && npm run lint && npm run knip && npm test && npm run build",

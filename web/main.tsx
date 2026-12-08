@@ -11,9 +11,12 @@ const container = document.getElementById("terminal");
 if (container === null) {
 	throw new Error("web/main.tsx: the page has no #terminal element");
 }
-const { stdout, stdin } = createBrowserTerminal(container);
+const platform = createBrowserPlatform();
+/* the page itself is in the chosen language too (its <meta> for link previews stays Japanese) */
+document.documentElement.lang = platform.language;
+const { stdout, stdin } = createBrowserTerminal(container, platform.language);
 
-render(<App platform={createBrowserPlatform()} />, {
+render(<App platform={platform} />, {
 	stdout,
 	stdin,
 	stderr: stdout,

@@ -14,9 +14,9 @@ description: Spec check → implement → test (if logic involved) → update pr
    only the player had been ported, and the items sat in corridors 30% of the time until a review
    measured it — docs/review-2026-12-02.md.)
 3. **Test**: if the change involves logic (not pure config/docs), write or update the corresponding
-   `foo.test.ts` and run `npm test`. Skip only for changes that touch no logic. (`npm test` copes with a
-   lower-case drive letter by itself since 2026-12-02; running `npx vitest` directly does not — see
-   `docs/architecture.md`.)
+   `foo.test.ts` and run `npm test` — for a few files, `npm test -- <path>`. Skip only for changes that
+   touch no logic. (`npm test` copes with a lower-case drive letter by itself since 2026-12-02; `npx vitest`
+   started directly does not, and a hook stops it — see `docs/architecture.md`.)
 4. **Structure check**: run `npm run lint` (which includes `scripts/check-structure.ts`) and act on
    what it reports per `.claude/rules/file-structure.md`: errors must be resolved within this task — by
    splitting, or by a **human-approved** justification (never self-authorized); a folder-limit error means

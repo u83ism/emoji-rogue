@@ -6,9 +6,9 @@ import {
 	PARALYSIS_DEATH_TURNS,
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
 	VITALITY_DRAIN_CHANCE_PERCENT,
-} from "../../game/balance.ts";
-import { ERRATIC_MOVE_CHANCE_PERCENT } from "../../game/enemies/turn/enemyFlight.ts";
-import type { EnemyKind } from "../../game/events.ts";
+} from "../../../../game/balance.ts";
+import { ERRATIC_MOVE_CHANCE_PERCENT } from "../../../../game/enemies/turn/enemyFlight.ts";
+import type { EnemyKind } from "../../../../game/events.ts";
 
 // The enemy half of docs/catalog.md's prose data — split out of
 // catalogData.ts (milestone 101 follow-up) once adding the second batch of

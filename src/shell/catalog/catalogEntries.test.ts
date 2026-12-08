@@ -4,6 +4,7 @@ import {
 	ITEM_KIND_VALUES,
 	TRAP_KIND_VALUES,
 } from "../../game/events.ts";
+import { JA_WORDING } from "../i18n/wording.ts";
 import {
 	buildCatalogSections,
 	parseCatalogSections,
@@ -22,7 +23,12 @@ describe("parseCatalogSections", () => {
 			"|---|---|---|---|---|",
 			"| 🧟 | ゾンビ | 2 |  | 追ってくる |",
 		].join("\n");
-		expect(parseCatalogSections(markdown)).toEqual([
+		expect(
+			parseCatalogSections(
+				markdown,
+				JA_WORDING.catalogText.CATALOG_TEXT.reading,
+			),
+		).toEqual([
 			{
 				title: "敵",
 				paragraphs: ["intro"],
@@ -45,7 +51,10 @@ describe("parseCatalogSections", () => {
 			"|---|---|",
 			"| 落とし穴 | 常に |",
 		].join("\n");
-		const [section] = parseCatalogSections(markdown);
+		const [section] = parseCatalogSections(
+			markdown,
+			JA_WORDING.catalogText.CATALOG_TEXT.reading,
+		);
 		expect(section?.entries[0]).toEqual({
 			glyph: undefined,
 			name: "落とし穴",
@@ -57,7 +66,10 @@ describe("parseCatalogSections", () => {
 
 describe("buildCatalogSections", () => {
 	it("has every enemy, item and trap of the game, from docs/catalog.md's document", () => {
-		const sections = buildCatalogSections();
+		const sections = buildCatalogSections(
+			JA_WORDING,
+			JA_WORDING.catalogText.CATALOG_TEXT,
+		);
 		const countOf = (title: string): number =>
 			sections.find((section) => section.title === title)?.entries.length ?? 0;
 		expect(sections.map((section) => section.title)).toEqual([

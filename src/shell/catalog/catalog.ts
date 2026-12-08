@@ -1,60 +1,30 @@
-import {
-	NOT_RUNNING_HIT_BONUS,
-	ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD,
-	ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD,
-	ROOM_GOLD_CHANCE_PERCENT,
-} from "../../game/balance.ts";
 import type { DamageDice } from "../../game/combat/damage.ts";
 import { ENEMY_GLYPHS } from "../../game/emoji/enemyGlyphs.ts";
 import { ITEM_GLYPHS, TRAP_CELL } from "../../game/emoji/glyphs.ts";
-import {
-	ENEMY_HP_DICE_SIDES,
-	ENEMY_STATS,
-} from "../../game/enemies/enemyStats.ts";
+import { ENEMY_STATS } from "../../game/enemies/enemyStats.ts";
 import {
 	ENEMY_KIND_VALUES,
 	ITEM_KIND_VALUES,
 	TRAP_KIND_VALUES,
 } from "../../game/events.ts";
 import { calculateEnemyFloorRange } from "../../game/floor/enemies.ts";
-import { TRAP_NAMES } from "../i18n/ja/dungeonEventMessages.ts";
-import { ENEMY_NAMES, formatItemDisplayName } from "../i18n/ja/gameNames.ts";
+import type { Wording } from "../i18n/wording.ts";
+import { toItemDrawShare } from "./catalogData.ts";
 import {
-	type ItemCategory,
-	type SpawnInfo,
-	TRAP_CATALOG,
-} from "./catalogData.ts";
-import { ENEMY_BEHAVIOR } from "./enemyCatalog.ts";
+	type CatalogText,
+	formatSectionHead,
+	ITEM_CATEGORY_ORDER,
+	toItemCategory,
+} from "./catalogText.ts";
 import { buildEquipmentSection } from "./equipmentSection.ts";
-import { ITEM_CATALOG } from "./itemCatalog.ts";
 
-// Builds docs/catalog.md from the same tables the game runs on (balance.ts,
-// glyphs.ts, gameNames.ts, catalogData.ts). Freshness is enforced by
-// catalog.test.ts: the committed file must equal this function's output, so
-// forgetting to regenerate after a balance change fails `npm test`.
-// Regenerate with `npm run docs:catalog`.
-
-const CATEGORY_ORDER: readonly ItemCategory[] = [
-	"薬",
-	"巻物",
-	"杖",
-	"指輪",
-	"装備",
-	"食料",
-];
-
-const formatSpawn = (spawn: SpawnInfo): string => {
-	switch (spawn.type) {
-		case "guaranteed":
-			return `確定${spawn.countPerFloor}個/フロア`;
-		case "chance":
-			return `${spawn.percent}%/フロア`;
-		case "share":
-			return `アイテム1個の${spawn.percent.toFixed(1)}%`;
-		case "described":
-			return spawn.description;
-	}
-};
+// Builds the catalog document — docs/catalog.md in Japanese, and the
+// in-game 図鑑 in every language — from the same tables the game runs on
+// (balance.ts, glyphs.ts, enemyStats.ts) and one language's words
+// (`text`, i18n/<language>/catalog/catalogText.ts; names from `wording`).
+// docs/catalog.md's freshness is enforced by catalog.test.ts: the committed
+// file must equal the Japanese output, so forgetting to regenerate after a
+// balance change fails `npm test`. Regenerate with `npm run docs:catalog`.
 
 /** "1d8/1d8/3d10" — one die per attack; a 0-count die (a hit that deals no damage) prints as "0". */
 const formatAttacks = (attacks: readonly DamageDice[]): string =>
@@ -62,80 +32,54 @@ const formatAttacks = (attacks: readonly DamageDice[]): string =>
 		.map((dice) => (dice.count === 0 ? "0" : `${dice.count}d${dice.sides}`))
 		.join("/");
 
-const formatFloorRange = (kind: (typeof ENEMY_KIND_VALUES)[number]): string => {
-	const { firstFloor, lastFloor } = calculateEnemyFloorRange(kind);
-	return lastFloor === undefined
-		? `${firstFloor}階以降`
-		: `${firstFloor}〜${lastFloor}階`;
-};
-
-const buildEnemySection = (): string => {
-	const rows = ENEMY_KIND_VALUES.map((kind) => {
-		const stats = ENEMY_STATS[kind];
-		return `| ${ENEMY_GLYPHS[kind].glyph} | ${ENEMY_NAMES[kind]} | ${stats.level} | ${stats.armorClass} | ${formatAttacks(stats.attacks)} | ${stats.experience} | ${formatFloorRange(kind)} | ${ENEMY_BEHAVIOR[kind]} |`;
-	});
-	return [
-		"## 敵一覧",
-		"",
-		`能力値は原作Rogue 5.4の表そのまま。HPは個体ごとに「レベル」個の${ENEMY_HP_DICE_SIDES}面ダイスで決まる。ACは小さいほど攻撃が当たりにくい。攻撃は「/」で区切った数だけ1ターンに命中判定があり、当たった分だけダイスのダメージを受ける(防具は当たりにくくするだけで、ダメージは減らさない)。経験値は表の値に、その個体のHPに応じた加算が付く。`,
-		"",
-		`各部屋には${ROOM_GOLD_CHANCE_PERCENT}%で金貨の山が1つ置かれ、金貨のある部屋は${ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD}%・ない部屋は${ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD}%で敵が1体配置される。種類は階が深くなるほど強いものに入れ替わる。これとは別に、約70ターン経つと4ターンごとに1/6の確率で、徘徊する敵がプレイヤーのいない部屋のどこかに起きた状態で現れる(通路には現れない)(現れるとまた約70ターン待つ。アイスモンスター・盗賊・ニンフ・ハエトリソウ・ゼロック・ドラゴンは徘徊しない)。部屋の敵は眠った状態で出現し、隣接または視界内で毎ターン確率で目を覚ます。ドラゴン・ニンフは必ず、ジャバウォック70%・トロル50%・メデューサ40%・ゼロックとクマ30%・グリフィンとヴァンパイア20%・ケンタウロスとオーク15%の確率で、部屋に置かれたときに持ち物を1つ持っていて(これまでで最も深い階のときだけ)、倒すとその場に落とす。プレイヤーが凍らされる・眠らされる・空腹の段階が変わると、次に動けなくなった状態から回復するまで、敵の攻撃が命中判定に+${NOT_RUNNING_HIT_BONUS}される(本家5.4のISRUNの扱い。本家は冒険の開始時にも付くが、バグとして直してある)。`,
-		"",
-		"| 絵文字 | 名前 | レベル | AC | 攻撃 | 経験値 | 出現階 | 習性 |",
-		"|---|---|---|---|---|---|---|---|",
-		...rows,
-	].join("\n");
-};
-
-const buildItemSection = (): string => {
-	const rows = CATEGORY_ORDER.flatMap((category) =>
-		ITEM_KIND_VALUES.filter(
-			(kind) => ITEM_CATALOG[kind].category === category,
-		).map((kind) => {
-			const entry = ITEM_CATALOG[kind];
-			return `| ${ITEM_GLYPHS[kind].glyph} | ${entry.catalogName} | ${entry.category} | ${formatItemDisplayName(kind, [])} | ${formatSpawn(entry.spawn)} | ${entry.effect} |`;
-		}),
-	);
-	return [
-		"## アイテム一覧",
-		"",
-		"「拾った時の表示」が名前と違うものは、使う(または識別する)まで正体が分からない。薬は種類単位の鑑定制で、一度正体が判明すればそのランでは以後実名表示になる。",
-		"",
-		"| 絵文字 | 名前 | 分類 | 拾った時の表示 | 出現 | 効果 |",
-		"|---|---|---|---|---|---|",
-		...rows,
-	].join("\n");
-};
-
-const buildTrapSection = (): string => {
-	const rows = TRAP_KIND_VALUES.map((kind) => {
-		const entry = TRAP_CATALOG[kind];
-		return `| ${TRAP_CELL.glyph} | ${TRAP_NAMES[kind]} | ${formatSpawn(entry.spawn)} | ${entry.effect} |`;
-	});
-	return [
-		"## 罠一覧",
-		"",
-		"罠は踏むまで見えず、一度発動すると消える。浮遊中はどの罠も発動しない。部屋の内側(出入り口から離れたマス)にだけ配置される。",
-		"",
-		"| 絵文字 | 名前 | 出現 | 効果 |",
-		"|---|---|---|---|",
-		...rows,
-	].join("\n");
-};
-
-/** The complete docs/catalog.md content — see the header comment for the freshness contract. */
-export const buildCatalogMarkdown = (): string =>
+const buildEnemySection = (wording: Wording, text: CatalogText): string =>
 	[
-		"# emoji-rogue カタログ(敵・アイテム・罠)",
+		...formatSectionHead(text.enemies),
+		...ENEMY_KIND_VALUES.map((kind) => {
+			const stats = ENEMY_STATS[kind];
+			const { firstFloor, lastFloor } = calculateEnemyFloorRange(kind);
+			return `| ${ENEMY_GLYPHS[kind].glyph} | ${wording.gameNames.ENEMY_NAMES[kind]} | ${stats.level} | ${stats.armorClass} | ${formatAttacks(stats.attacks)} | ${stats.experience} | ${text.formatFloorRange(firstFloor, lastFloor)} | ${text.enemies.behavior[kind]} |`;
+		}),
+	].join("\n");
+
+const buildItemSection = (wording: Wording, text: CatalogText): string =>
+	[
+		...formatSectionHead(text.items),
+		...ITEM_CATEGORY_ORDER.flatMap((category) =>
+			ITEM_KIND_VALUES.filter((kind) => toItemCategory(kind) === category).map(
+				(kind) => {
+					const entry = text.items.entries[kind];
+					return `| ${ITEM_GLYPHS[kind].glyph} | ${entry.catalogName} | ${text.items.categoryNames[category]} | ${wording.gameNames.formatItemDisplayName(kind, [])} | ${text.formatSpawn(toItemDrawShare(kind))} | ${entry.effect} |`;
+				},
+			),
+		),
+	].join("\n");
+
+const buildTrapSection = (wording: Wording, text: CatalogText): string =>
+	[
+		...formatSectionHead(text.traps),
+		...TRAP_KIND_VALUES.map(
+			(kind) =>
+				`| ${TRAP_CELL.glyph} | ${wording.dungeonEventMessages.TRAP_NAMES[kind]} | ${text.traps.spawnDescription} | ${text.traps.effects[kind]} |`,
+		),
+	].join("\n");
+
+/** The complete catalog document in one language — see the header comment for docs/catalog.md's freshness contract. */
+export const buildCatalogMarkdown = (
+	wording: Wording,
+	text: CatalogText,
+): string =>
+	[
+		text.documentTitle,
 		"",
-		"<!-- GENERATED by scripts/generate-catalog.ts — 手で編集しない。更新は `npm run docs:catalog`(catalog.test.tsが鮮度を強制する) -->",
+		text.generatedNote,
 		"",
-		buildEnemySection(),
+		buildEnemySection(wording, text),
 		"",
-		buildItemSection(),
+		buildItemSection(wording, text),
 		"",
-		buildEquipmentSection(),
+		buildEquipmentSection(wording, text),
 		"",
-		buildTrapSection(),
+		buildTrapSection(wording, text),
 		"",
 	].join("\n");

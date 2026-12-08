@@ -22,6 +22,7 @@ export {
 	THROW_DIRECTION_PROMPT,
 	ZAP_DIRECTION_PROMPT,
 } from "../shell/i18n/ja/systemMessages.ts";
+export { JA_WORDING } from "../shell/i18n/wording.ts";
 export {
 	AMULET_FLOOR,
 	PLAYER_HUNGER_WARNING_THRESHOLD,

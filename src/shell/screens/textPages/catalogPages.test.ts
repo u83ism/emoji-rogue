@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCatalogSections } from "../../catalog/catalogEntries.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { buildCatalogPages, findCatalogSectionStarts } from "./catalogPages.ts";
 import {
 	calculateTextWidth,
@@ -7,7 +8,9 @@ import {
 	PAGE_WRAP_WIDTH,
 } from "./pagination.ts";
 
-const pages = buildCatalogPages(buildCatalogSections());
+const pages = buildCatalogPages(
+	buildCatalogSections(JA_WORDING, JA_WORDING.catalogText.CATALOG_TEXT),
+);
 
 describe("buildCatalogPages", () => {
 	it("fits every page inside the map-height box and every line inside the map width", () => {

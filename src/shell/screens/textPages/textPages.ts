@@ -32,7 +32,10 @@ export const buildTextPages = (
 	licenseText: string,
 	wording: Wording,
 ): TextPages => {
-	const sections = buildCatalogSections();
+	const sections = buildCatalogSections(
+		wording,
+		wording.catalogText.CATALOG_TEXT,
+	);
 	const catalog = buildCatalogPages(sections);
 	return {
 		manual: buildManualPages(wording),

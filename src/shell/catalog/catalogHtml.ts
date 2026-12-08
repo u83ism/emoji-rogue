@@ -105,7 +105,9 @@ export const buildCatalogHtml = (language: Language): string => {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(text.page.title)}</title>
 <meta name="description" content="${escapeHtml(text.page.description)}" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>" />
+<link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="stylesheet" href="./catalog.css" />
 </head>
 <body>

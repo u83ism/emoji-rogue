@@ -61,6 +61,18 @@ const Probe = ({
 	return <Text>{arrival.frame?.kind ?? "none"}</Text>;
 };
 
+/**
+ * Lets `ms` pass on the fake clock, then runs the timers for 100 ms: a few
+ * of the hook's ticks (every 30 ms), which read the time afresh, and Ink's
+ * throttled write of the new frame. Advancing the timers through
+ * `ms` instead re-renders on every tick — about a hundred per test — which
+ * under a full parallel run took past the 5 s test timeout.
+ */
+const letTimePass = async (ms: number): Promise<void> => {
+	vi.setSystemTime(Date.now() + ms);
+	await vi.advanceTimersByTimeAsync(100);
+};
+
 describe("useFloorArrival", () => {
 	afterEach(() => {
 		vi.useRealTimers();
@@ -70,9 +82,9 @@ describe("useFloorArrival", () => {
 		vi.useFakeTimers();
 		const view = render(<Probe shown={state} onArrival={() => {}} />);
 		expect(view.lastFrame()).toBe("name");
-		await vi.advanceTimersByTimeAsync(1500);
+		await letTimePass(1500);
 		expect(view.lastFrame()).toBe("map");
-		await vi.advanceTimersByTimeAsync(1000);
+		await letTimePass(1000);
 		expect(view.lastFrame()).toBe("none");
 		view.unmount();
 	});
@@ -84,7 +96,7 @@ describe("useFloorArrival", () => {
 			latest = arrival;
 		};
 		const view = render(<Probe shown={state} onArrival={keep} />);
-		await vi.advanceTimersByTimeAsync(3000);
+		await letTimePass(3000);
 		expect(view.lastFrame()).toBe("none");
 		view.rerender(<Probe shown={{ ...state, floor: 6 }} onArrival={keep} />);
 		expect(view.lastFrame()).toBe("name");

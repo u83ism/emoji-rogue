@@ -31,13 +31,21 @@ Nearly complete; the current focus is polishing the UX (visuals, the feel of the
 
 ## 🚪 How to play
 
+With Node.js 22 or later, play right away without installing anything (see "Requirements" below for the terminal):
+
+```
+npx emoji-rogue
+```
+
+To start on a given seed: `npx emoji-rogue --seed=12345` (the same as the browser demo's `?seed=`); this skips the title screen. To choose the language: `npx emoji-rogue --lang=en` (`ja`, `en`, `zh-Hans`, `zh-Hant`).
+
+To run from source:
+
 ```
 npm ci
 npm run build
-npm start
+npm start   # pass options after --, as in npm start -- --seed=12345
 ```
-
-To start on a given seed: `npm start -- --seed=12345` (the same as the browser demo's `?seed=`); this skips the title screen. To choose the language: `npm start -- --lang=en` (`ja`, `en`, `zh-Hans`, `zh-Hant`).
 
 ### 🎮 Controls
 
@@ -75,7 +83,7 @@ Traps you've found are shown as 🪤 and go off every time you step on them.
 
 ## ⚠️ Requirements (important)
 
-- **Node.js >= 20**
+- **Node.js >= 22**
 - **A terminal of at least 160 columns × 32 rows.** The map shows the original's full 80×24 screen at once (no scrolling), and each emoji takes 2 columns. If the terminal is smaller, the game asks you to enlarge it. In Windows Terminal, maximize the window or shrink the font with `Ctrl`+`-`
 - **Windows Terminal, or VS Code's integrated terminal** (Windows Terminal is the default on Windows 11, so it works as is there). VS Code's terminal counts emoji from Unicode 13.0 on as 1 column, so when `TERM_PROGRAM=vscode` is set at startup the game adds a space after those emoji to keep the columns aligned. Color emoji are drawn through the terminal's font fallback (Segoe UI Emoji), so any monospaced font works as the configured font. Tested with Windows Terminal's default font (Cascadia Mono / Cascadia Code)
 - The legacy console host (conhost) can't draw color emoji and is **not supported**

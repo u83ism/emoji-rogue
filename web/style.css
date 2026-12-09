@@ -7,8 +7,9 @@ body {
 }
 
 /* Emoji the Latin monospace also carries as a plain black-and-white glyph
- * (⬛ is in Cascadia Mono) would otherwise be drawn from it — a hollow
- * square instead of the passage tile. Putting this face first in the
+ * (⬛ is in Cascadia Mono — why the passage became a painted tile on
+ * 2026-12-09, docs/emoji-policy.md's criterion 5) would otherwise be drawn
+ * from it, a hollow square instead of the emoji. Putting this face first in the
  * terminal's font list, limited to emoji codepoints, sends those to the
  * color emoji font; everything else falls through to the fonts after it. */
 @font-face {

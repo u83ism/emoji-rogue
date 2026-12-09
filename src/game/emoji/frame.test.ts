@@ -163,8 +163,8 @@ describe("buildFrameGrid", () => {
 		); /* (13,1) */
 		const layered = buildFrameGrid(moved);
 
-		/* visible layer: emoji (outside every room, the floor is a passage) */
-		expect(layered[1]?.[12]?.glyph).toBe("⬛");
+		/* visible layer: emoji, and the painted passage (outside every room, the floor is a passage) */
+		expect(layered[1]?.[12]).toEqual({ glyph: "　", bg: "#505050" });
 		expect(layered[1]?.[13]?.glyph).toBe("🧑");
 		/* remembered layer: silhouettes (next to the start, now out of sight) */
 		expect(layered[1]?.[16]).toEqual({ glyph: "　", bg: "#3d3d3d" });
@@ -736,7 +736,7 @@ describe("doors", () => {
 		const inRoom = buildFrameGrid(withRoom);
 		expect(inRoom[2]?.[5]?.glyph).toBe("🟫");
 		/* the room's wall ring is the room's, not a passage */
-		expect(inRoom[2]?.[11]?.glyph).not.toBe("⬛");
+		expect(inRoom[2]?.[11]).not.toEqual({ glyph: "　", bg: "#505050" });
 		const east = { type: "move", payload: { direction: "east" } } as const;
 		const moved = deriveNextTurnState(
 			deriveNextTurnState(
@@ -746,7 +746,7 @@ describe("doors", () => {
 			east,
 		); /* (13,2), out in the passage */
 		const outside = buildFrameGrid(moved);
-		expect(outside[2]?.[14]?.glyph).toBe("⬛");
+		expect(outside[2]?.[14]).toEqual({ glyph: "　", bg: "#505050" });
 		expect(outside[2]?.[5]).toEqual({ glyph: "　", bg: "#262626" });
 	});
 });

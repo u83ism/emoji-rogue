@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { render } from "ink";
 import { App } from "./shell/screens/app.tsx";
 import { buildCliPlatform } from "./shell/screens/cliPlatform.ts";

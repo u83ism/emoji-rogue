@@ -1,13 +1,36 @@
 {
 	"name": "emoji-rogue",
-	"version": "0.0.0",
-	"description": "A CLI roguelike rendered in emoji: a modernization of original Rogue 5.4",
-	"private": true,
-	"type": "module",
-	"engines": {
-		"node": ">=20"
+	"version": "0.1.0",
+	"description": "絵文字で描くRogue 5.4の現代化。ルールとバランスは原作のまま / A modernization of the original Rogue 5.4, drawn in emoji — rules and balance unchanged",
+	"keywords": [
+		"roguelike",
+		"rogue",
+		"emoji",
+		"game",
+		"terminal-game",
+		"cli-game",
+		"cli",
+		"tui",
+		"ink",
+		"react"
+	],
+	"homepage": "https://github.com/u83ism/emoji-rogue#readme",
+	"bugs": {
+		"url": "https://github.com/u83ism/emoji-rogue/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/u83ism/emoji-rogue.git"
 	},
 	"license": "BSD-3-Clause",
+	"author": "ゆうやみ",
+	"type": "module",
+	"bin": {
+		"emoji-rogue": "dist/main.mjs"
+	},
+	"engines": {
+		"node": ">=22"
+	},
 	"exports": {
 		"./game": {
 			"types": "./dist/game/index.d.mts",
@@ -15,7 +38,9 @@
 		}
 	},
 	"files": [
-		"dist"
+		"dist",
+		"!dist/**/*.map",
+		"README.en.md"
 	],
 	"scripts": {
 		"build": "tsdown && vite build --config web/vite.config.ts",

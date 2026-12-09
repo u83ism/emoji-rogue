@@ -33,6 +33,10 @@ Nearly complete; the current focus is polishing the UX (visuals, the feel of the
 - 📼 **Save and replay**: `S` saves and quits (one slot; resume from Continue on the title screen next time — the save is consumed on resume). Every run's inputs are logged to `~/.emoji-rogue/replay.json`, which together with the seed reproduces every turn. From 1.0.0 on, a suspended save keeps loading after an update; a replay plays only on the release that recorded it (after an update, Replay leaves the title menu)
 - 🌐 **Languages**: Japanese, English, and Chinese (Simplified and Traditional). The CLI picks, in order: `--lang=`, the language last chosen under Language on the title screen, then the system locale; otherwise English. The browser version follows the browser's language settings. Every language other than Japanese was translated with Claude
 
+<p align="center">
+  <img src="docs/media/screenshot-ja.png" alt="The game in Japanese: fighting a bat in a brick room at the end of a grey passage" width="600" />
+</p>
+
 ## 🚪 How to play
 
 With Node.js 22 or later, play right away without installing anything (see "Requirements" below for the terminal):

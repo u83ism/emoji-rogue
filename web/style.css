@@ -28,3 +28,10 @@ body {
 	display: flex;
 	justify-content: center;
 }
+
+/* xterm.css gives the viewport `overflow-y: scroll`, so a classic (Windows)
+ * scrollbar showed at the terminal's right edge with nothing to scroll: the
+ * terminal is exactly the game's rows and Ink redraws it in place. */
+.terminal .xterm .xterm-viewport {
+	overflow-y: hidden;
+}

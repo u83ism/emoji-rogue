@@ -12,6 +12,7 @@
 - Qiitaの技術記事
 - RogueBasinのゲームのページ、トップページの新作告知、JavaScriptのページの一覧
 - itch.ioにブラウザ版を登録(HTML5、AI生成の申告はText & DialogとCode)
+- rothgar/awesome-tuisのGamesの節に1行足すPR(マージ待ち)
 
 ## 残りの手順(おすすめの順)
 
@@ -19,7 +20,7 @@
 2. **反応を見てr/roguelikesとShow HN** — どちらも一度きりなので、r/roguelikedevで手応えを確かめてから
    - r/roguelikes: プレイヤー向け。宣伝の投稿は3か月に1回までのようだ(非公式のミラーで見たルール)。「5.4のルールとバランスのまま」が売り
    - Show HN: 「その場で試せるもの」が条件で、ブラウザ版で満たす。タイトルは`Show HN: `で始め、誇張せず事実だけを書く。AIで作った作品の扱いが議論になっている(まだルールではない)ので、AIで開発したことは隠さず書く
-3. **awesome系のリストにPR** — [rothgar/awesome-tuis](https://github.com/rothgar/awesome-tuis)(Gamesの節)、[igor47/awesome-tuis](https://github.com/igor47/awesome-tuis)、[awesome-command-line-apps](https://github.com/lichuanky/awesome-command-line-apps)。一行足すPRで載る
+3. **awesome系のリストにPR** — [rothgar/awesome-tuis](https://github.com/rothgar/awesome-tuis)(Gamesの節。2026-12-09にPR済み。条件は「リポジトリが6か月以上前からある」ことで、CIが判定して満たさないPRを自動で閉じる。各節はアルファベット順)、[igor47/awesome-tuis](https://github.com/igor47/awesome-tuis)、[awesome-command-line-apps](https://github.com/lichuanky/awesome-command-line-apps)。一行足すPRで載る
 4. **日本語の技術記事の続き** — Zennやはてなブログ(Rogue 5.4の移植、絵文字の文字幅の問題の避け方など)をXで告知する
 
 ### 時期や条件があるもの
@@ -72,3 +73,4 @@
 | 2026-12-09 | npm | https://www.npmjs.com/package/emoji-rogue | 1.0.0を公開 |
 | 2026-12-09 | RogueBasin | https://www.roguebasin.com/index.php?title=Emoji-rogue | ページ作成、Newsに告知、JavaScriptのページの一覧に追加 |
 | 2026-12-09 | itch.io | https://u83ism.itch.io/emoji-rogue | ブラウザ版を公開 |
+| 2026-12-09 | rothgar/awesome-tuis | https://github.com/rothgar/awesome-tuis/pull/1083 | Gamesの節に1行足すPR。フォークはu83ism/awesome-tuis |

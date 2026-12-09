@@ -1,7 +1,37 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildDungeonGameState } from "../initialState.ts";
 import { REPLAY_FORMAT_VERSION } from "./replayFormat.ts";
-import { buildSaveFileContent, parseSaveFileContent } from "./saveFormat.ts";
+import {
+	buildSaveFileContent,
+	parseSaveFileContent,
+	SAVE_FORMAT_VERSION,
+} from "./saveFormat.ts";
+
+const FIXTURE_DIRECTORY = new URL("./fixtures/", import.meta.url);
+const FIXTURE_NAMES = readdirSync(FIXTURE_DIRECTORY).filter((name) =>
+	name.endsWith(".json"),
+);
+
+/*
+ * From 1.0.0 (published on npm) a player's suspended run must survive an
+ * update (decided 2026-12-09). Each fixture is a real save of one
+ * SAVE_FORMAT_VERSION, written by scripts/create-save-fixture.ts and never
+ * edited. When SAVE_FORMAT_VERSION goes up, the old fixtures fail here
+ * until parseSaveFileContent converts their format into the new one — its
+ * unsupported-version branch is where that goes — and the second test
+ * fails until the new format has a fixture of its own.
+ */
+describe("saves from every release since 1.0.0", () => {
+	it.each(FIXTURE_NAMES)("still loads %s", (name) => {
+		const content = readFileSync(new URL(name, FIXTURE_DIRECTORY), "utf8");
+		expect(parseSaveFileContent(content).ok).toBe(true);
+	});
+
+	it("has a fixture of the current format", () => {
+		expect(FIXTURE_NAMES).toContain(`save-format-${SAVE_FORMAT_VERSION}.json`);
+	});
+});
 
 /**
  * The structural shape of a value: objects keep their keys, arrays collapse
@@ -44,6 +74,8 @@ describe("save file shape guard", () => {
 		/* hiddenTiles comes out empty on floor 1 (never hidden there), so its element shape is pinned by validateGameState's tests */
 		expect(describeShape(JSON.parse(written))).toEqual({
 			formatVersion: "number",
+			/* for reference only, never read back — adding it needed no bump */
+			appVersion: "string",
 			state: {
 				width: "number",
 				height: "number",
@@ -147,6 +179,7 @@ describe("save file shape guard", () => {
 			},
 			/* optional — a save without them still resumes, so adding them needed no bump */
 			replayFormatVersion: "number",
+			replayAppVersion: "string",
 			replay: {
 				width: "number",
 				height: "number",
@@ -188,6 +221,19 @@ describe("save file round trip", () => {
 			replayFormatVersion: REPLAY_FORMAT_VERSION - 1,
 		});
 		expect(parseSaveFileContent(stale)).toEqual({
+			ok: true,
+			value: { state, replay: undefined },
+		});
+	});
+
+	it("drops a replay recorded by another release, but keeps the run", () => {
+		const state = buildDungeonGameState(40, 20, 12345);
+		const replay = { width: 40, height: 20, seed: 12345, actions: [] };
+		const older = JSON.stringify({
+			...JSON.parse(buildSaveFileContent({ state, replay })),
+			replayAppVersion: "0.1.0",
+		});
+		expect(parseSaveFileContent(older)).toEqual({
 			ok: true,
 			value: { state, replay: undefined },
 		});

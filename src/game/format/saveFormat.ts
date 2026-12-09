@@ -1,5 +1,6 @@
 import { err, ok, type Result } from "../../result.ts";
 import type { GameState } from "../state.ts";
+import { APP_VERSION } from "./appVersion.ts";
 import { isRecord } from "./primitives.ts";
 import type { Replay } from "./replay.ts";
 import { REPLAY_FORMAT_VERSION } from "./replayFormat.ts";
@@ -27,23 +28,31 @@ export interface SavedRun {
 
 /**
  * The exact text written to a save file: a versioned GameState as JSON,
- * with the replay under its own REPLAY_FORMAT_VERSION. The replay fields
- * are optional, so they need no SAVE_FORMAT_VERSION bump: a save without
- * them still resumes, only unrecorded.
+ * with the replay under its own REPLAY_FORMAT_VERSION and the release that
+ * recorded it. appVersion is for reference only (which release wrote the
+ * file), never checked: a save loads on any release whose
+ * SAVE_FORMAT_VERSION reads it. The replay fields are optional, so they
+ * need no SAVE_FORMAT_VERSION bump: a save without them still resumes,
+ * only unrecorded.
  */
 export const buildSaveFileContent = (run: SavedRun): string =>
 	JSON.stringify({
 		formatVersion: SAVE_FORMAT_VERSION,
+		appVersion: APP_VERSION,
 		state: run.state,
 		...(run.replay === undefined
 			? {}
-			: { replayFormatVersion: REPLAY_FORMAT_VERSION, replay: run.replay }),
+			: {
+					replayFormatVersion: REPLAY_FORMAT_VERSION,
+					replayAppVersion: APP_VERSION,
+					replay: run.replay,
+				}),
 	});
 
 /**
  * The save's replay, if it can still be played: written under this
- * REPLAY_FORMAT_VERSION (the rules may have changed since, while the state
- * itself still loads), well-formed, and from this run's seed. Anything
+ * REPLAY_FORMAT_VERSION by this release (the rules may have changed since,
+ * while the state itself still loads), well-formed, and from this run's seed. Anything
  * else drops the replay rather than the run — the player can keep playing,
  * unrecorded, as before.
  */
@@ -51,7 +60,10 @@ const findPlayableReplay = (
 	saved: Readonly<Record<string, unknown>>,
 	state: GameState,
 ): Replay | undefined => {
-	if (saved.replayFormatVersion !== REPLAY_FORMAT_VERSION) {
+	if (
+		saved.replayFormatVersion !== REPLAY_FORMAT_VERSION ||
+		saved.replayAppVersion !== APP_VERSION
+	) {
 		return undefined;
 	}
 	const validated = validateReplay(saved.replay);

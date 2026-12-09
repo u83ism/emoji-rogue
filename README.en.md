@@ -14,7 +14,7 @@ A CLI roguelike drawn in emoji. Rogue honed its expression within the limits of 
 
 It began as a fork of [rot.js](https://github.com/ondras/rot.js) (fully rewritten in a functional style and modern TypeScript), with a pure-reducer game layer and an [Ink](https://github.com/vadimdemedes/ink)-based emoji renderer built on top. The game's rules are a port of the original Rogue 5.4, and no rot.js code remains (the map generators etc. were removed on 2026-12-02, the RNG and the rest rewritten on 2026-12-05; the modernized rot.js as a whole lives on in the `modernization` branch).
 
-🎮 **Play it right now in your browser: https://emoji-rogue-497.pages.dev/demo/** (the same app as the CLI; see "Browser demo" below)
+🎮 **Play it right now in your browser: https://emoji-rogue-497.pages.dev/demo/** (the same app as the CLI; see "Browser demo" below). Also on [itch.io](https://u83ism.itch.io/emoji-rogue)
 
 > The Japanese [README](README.md) is the primary one; this English version follows it. Most of the developer documents under `docs/` are in Japanese only.
 

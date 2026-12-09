@@ -14,7 +14,7 @@
 
 [rot.js](https://github.com/ondras/rot.js)のフォークとして始まり(関数型スタイル+最新TypeScriptに全面書き換え)、その上に純粋リデューサ方式のゲーム層とInk製絵文字レンダラーを載せている。ゲームのルールは本家Rogue 5.4の移植で、rot.js由来のコードはもう残っていない(マップ生成器等は2026-12-02、乱数などの残りは2026-12-05に書き直し・削除。近代化したrot.js全体は`modernization`ブランチに残している)。
 
-🎮 **ブラウザですぐ遊べます: https://emoji-rogue-497.pages.dev/demo/** (中身はCLI版と同じ。下の「ブラウザデモ」を参照)
+🎮 **ブラウザですぐ遊べます: https://emoji-rogue-497.pages.dev/demo/** (中身はCLI版と同じ。下の「ブラウザデモ」を参照)。[itch.io](https://u83ism.itch.io/emoji-rogue)でも遊べます
 
 ## 🧭 現在の状態
 

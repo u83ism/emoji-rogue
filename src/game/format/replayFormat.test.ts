@@ -35,6 +35,17 @@ describe("replay file round trip", () => {
 		});
 	});
 
+	it("rejects a replay recorded by another release, even in the same format", () => {
+		const older = JSON.stringify({
+			...JSON.parse(buildReplayFileContent(REPLAY)),
+			appVersion: "0.1.0",
+		});
+		expect(parseReplayFileContent(older)).toEqual({
+			ok: false,
+			error: { kind: "other-app-version", foundAppVersion: "0.1.0" },
+		});
+	});
+
 	it("rejects a tampered replay and names the field", () => {
 		const tampered = buildReplayFileContent(REPLAY).replace(
 			`"width":${REPLAY.width}`,

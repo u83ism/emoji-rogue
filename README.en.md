@@ -6,6 +6,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Playing in a terminal: walking through a room walled with bricks 🧱, defeating an emu, picking up food and opening the pack" width="880" />
+</p>
+
 A CLI roguelike drawn in emoji. Rogue honed its expression within the limits of ASCII; this is an attempt to redo that spirit for today with emoji — symbols that aren't monospaced, but carry meaning. (The first in a series of emoji games.)
 
 It began as a fork of [rot.js](https://github.com/ondras/rot.js) (fully rewritten in a functional style and modern TypeScript), with a pure-reducer game layer and an [Ink](https://github.com/vadimdemedes/ink)-based emoji renderer built on top. The game's rules are a port of the original Rogue 5.4, and no rot.js code remains (the map generators etc. were removed on 2026-12-02, the RNG and the rest rewritten on 2026-12-05; the modernized rot.js as a whole lives on in the `modernization` branch).
@@ -28,6 +32,10 @@ Nearly complete; the current focus is polishing the UX (visuals, the feel of the
 - 🏆 **End of the adventure and ranking**: As in the original, death shows a tombstone (drawn in emoji); escaping shows a congratulation and the sale value of everything you carried out; then the top-10 ranking (quitting is recorded too). The ranking is kept in `~/.emoji-rogue/ranking.json` (localStorage in the browser)
 - 📼 **Save and replay**: `S` saves and quits (one slot; resume from Continue on the title screen next time — the save is consumed on resume). Every run's inputs are logged to `~/.emoji-rogue/replay.json`, which together with the seed reproduces every turn. From 1.0.0 on, a suspended save keeps loading after an update; a replay plays only on the release that recorded it (after an update, Replay leaves the title menu)
 - 🌐 **Languages**: Japanese, English, and Chinese (Simplified and Traditional). The CLI picks, in order: `--lang=`, the language last chosen under Language on the title screen, then the system locale; otherwise English. The browser version follows the browser's language settings. Every language other than Japanese was translated with Claude
+
+<p align="center">
+  <img src="docs/media/screenshot-ja.png" alt="The game in Japanese: fighting a bat in a brick room at the end of a grey passage" width="600" />
+</p>
 
 ## 🚪 How to play
 

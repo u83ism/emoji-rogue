@@ -128,6 +128,7 @@ npx vite preview --config web/vite.config.ts
 - [docs/tasks/game.md](docs/tasks/game.md) — ゲーム開発タスクトラッカー(やること・判断待ち)
 - [docs/tasks/game-notes.md](docs/tasks/game-notes.md) — 開発メモ(経緯・判断の記録と条件付きの保留)
 - [docs/tasks/game-history.md](docs/tasks/game-history.md) — 完了済みマイルストーンの全記録
+- [docs/promotion.md](docs/promotion.md) — 宣伝の進め方と記録(残りの手順・素材の置き場所・投稿の記録)
 - [docs/review-2026-12-02.md](docs/review-2026-12-02.md) — プロジェクト全体レビュー(コード・履歴・rules/skills・ライセンス、2026-12-02時点の記録)
 - [docs/review-2026-12-04-architecture.md](docs/review-2026-12-04-architecture.md) — アーキテクチャレビュー(規約・構造lint・設計判断の効き目と、slime・Kaachanへのフィードバック、2026-12-04時点の記録)
 - [docs/tasks/modernization.md](docs/tasks/modernization.md) — rot.js近代化改修の全記録(完了済み)

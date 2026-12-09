@@ -1,0 +1,74 @@
+# 宣伝の進め方と記録
+
+1.0.0の公開(2026-12-09)に合わせて始めた宣伝の、済んだこと・残りの手順・素材の置き場所・投稿の記録。宣伝先のルールは2026-12-08に調べた時点のもので、投稿の前に本家で確かめ直す。
+
+方針: 費用をかけず、関心のある人にだけ届ける。技術駆動のデモ作品として、ローグライク界隈(「Rogue 5.4に忠実」)と技術者(「純粋リデューサ・絵文字の幅」)の2方向に出す。
+
+## 済んだこと
+
+- 英語のREADMEと言語の切り替え、OGPの日英併記、GitHubの説明文とtopics、npmのkeywords
+- npm公開(`npx emoji-rogue`で起動。1.0.0が`latest`、0.1.0は非推奨)
+- READMEの冒頭にGIF、言語の項目に日本語のプレイ画面(`docs/media/`)
+- Qiitaの技術記事
+- RogueBasinのゲームのページ、トップページの新作告知、JavaScriptのページの一覧
+- itch.ioにブラウザ版を登録(HTML5、AI生成の申告はText & DialogとCode)
+
+## 残りの手順(おすすめの順)
+
+1. **r/roguelikedevで紹介の投稿** — 開発者向けのsubreddit。紹介の投稿は1作品につき1回だけで、その後の続報は毎週の「Sharing Saturday」スレッドに書く。技術の話(純粋リデューサ、絵文字の幅の扱い、5.4の移植の仕方)が一番受ける。英語の投稿文はまだ無い
+2. **反応を見てr/roguelikesとShow HN** — どちらも一度きりなので、r/roguelikedevで手応えを確かめてから
+   - r/roguelikes: プレイヤー向け。宣伝の投稿は3か月に1回までのようだ(非公式のミラーで見たルール)。「5.4のルールとバランスのまま」が売り
+   - Show HN: 「その場で試せるもの」が条件で、ブラウザ版で満たす。タイトルは`Show HN: `で始め、誇張せず事実だけを書く。AIで作った作品の扱いが議論になっている(まだルールではない)ので、AIで開発したことは隠さず書く
+3. **awesome系のリストにPR** — [rothgar/awesome-tuis](https://github.com/rothgar/awesome-tuis)(Gamesの節)、[igor47/awesome-tuis](https://github.com/igor47/awesome-tuis)、[awesome-command-line-apps](https://github.com/lichuanky/awesome-command-line-apps)。一行足すPRで載る
+4. **日本語の技術記事の続き** — Zennやはてなブログ(Rogue 5.4の移植、絵文字の文字幅の問題の避け方など)をXで告知する
+
+### 時期や条件があるもの
+
+- **Roguelike Celebration** — ローグライクのカンファレンス。講演の募集は例年4〜7月。「Rogue 5.4を関数型で移植した話」でライトニングトーク(10分)に応募する候補
+- **Inkの「Who's Using Ink」** — 本家は「AIが全部書いたPRは受け付けない」と明記している。スターが集まってから、本人の手で出す
+- **Curlie**(Webディレクトリのローグライクのカテゴリ) — 説明は25語以内、宣伝口調は禁止
+- **RogueBasinのRogueのページ** — 「Notable modern examples include:」の一覧に1行足す(任意。下書きは`roguebasin-draft.txt`の(3))
+- **ニュースレター**(Node Weekly等) — 投稿の窓口は見つからない。話題になれば拾われることがある程度
+
+### 宣伝とは別に直すとよいもの
+
+- **OGP画像**: 今は⚔️だけの正方形(`summary`のカード)。横長のプレイ画面(`screenshot-en2.png`、950×492)に替え、`summary_large_image`にすると、リンクを貼ったときの見栄えが大きく変わる
+- **npmのページのREADME**: 公開した時点のもの。GIFとitch.ioのリンクが載るのは次に公開したとき
+- **itch.ioのzip**: ブラウザ版を直したら上げ直す(`demo/`の中身を`tar`でzipにする。PowerShell 5.1の`Compress-Archive`は区切りが`\`になり、itch.ioで読めないことがある)。公式のコマンドツール`butler`で自動化もできる
+
+## 素材の置き場所
+
+| 素材 | 場所 |
+|---|---|
+| READMEで使う画像 | リポジトリの`docs/media/`(npmのパッケージには入らない) |
+| 宣伝用の素材(gitの外) | `C:\Users\u83\Documents\material\emoji-rogue\` |
+
+素材フォルダの中身:
+
+- `emoji-rougue-demo.mp4` — 編集済みの動画(Reddit・X用)。`Animation.gif`はそこから作ったGIF(1920×700)
+- `screenshot-en-1.png` / `screenshot-jp-1.png` — タイトル画面(🧿のロゴで撮り直したもの)
+- `screenshot-en2.png` / `screenshot-jp-2.png` — プレイ画面
+- `*-600.png` / `*-250.png` — RogueBasin用の縮小版(RogueBasinはサーバーで縮小できず、`thumb`やサイズ指定がエラーになるため)
+- `itch-cover-630x500.png` — itch.ioのカバー画像
+- `emoji-rogue-web-1.0.0.zip` — itch.ioに上げたブラウザ版
+- `roguebasin-draft.txt` / `itch-draft.txt` — 各ページに貼った文の下書き
+
+## 公開している場所
+
+| 場所 | URL |
+|---|---|
+| GitHub | https://github.com/u83ism/emoji-rogue |
+| npm | https://www.npmjs.com/package/emoji-rogue |
+| ブラウザ版(Cloudflare) | https://emoji-rogue-497.pages.dev/demo/ |
+| itch.io | https://u83ism.itch.io/emoji-rogue |
+| RogueBasin | https://www.roguebasin.com/index.php?title=Emoji-rogue |
+
+## 投稿の記録
+
+投稿の回数に制限のある場所があるので、出したら記録する。
+
+| 日付 | 場所 | URL | 反応・メモ |
+|---|---|---|---|
+| 2026-12-09 | npm | https://www.npmjs.com/package/emoji-rogue | 1.0.0を公開 |
+| 2026-12-09 | RogueBasin | https://www.roguebasin.com/index.php?title=Emoji-rogue | ページ作成、Newsに告知、JavaScriptのページの一覧に追加 |
+| 2026-12-09 | itch.io | https://u83ism.itch.io/emoji-rogue | ブラウザ版を公開 |

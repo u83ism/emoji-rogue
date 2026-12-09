@@ -16,14 +16,16 @@
 
 ## 残りの手順(おすすめの順)
 
-1. **r/roguelikedevで紹介の投稿** — 開発者向けのsubreddit。紹介の投稿は1作品につき1回だけで、その後の続報は毎週の「Sharing Saturday」スレッドに書く。技術の話(純粋リデューサ、絵文字の幅の扱い、5.4の移植の仕方)が一番受ける。英語の投稿文はまだ無い
-2. **反応を見てr/roguelikesとShow HN** — どちらも一度きりなので、r/roguelikedevで手応えを確かめてから
+1. **r/ClaudeAIなどAI向けのコミュニティで紹介の投稿** — 「Claude CodeでRogue 5.4を忠実に移植した話」として出す。ルールはまだ確かめていない。英語の投稿文の下書きはr/roguelikedev向けに書いたもの(素材フォルダの`reddit-roguelikedev-draft.txt`)を、AIでの作り方の話に寄せて書き直す
+2. **反応を見てr/roguelikesとShow HN** — どちらも一度きりなので、1.で手応えを確かめてから。どちらもAIで作った作品の扱いを出す前に確かめる
    - r/roguelikes: プレイヤー向け。宣伝の投稿は3か月に1回までのようだ(非公式のミラーで見たルール)。「5.4のルールとバランスのまま」が売り
    - Show HN: 「その場で試せるもの」が条件で、ブラウザ版で満たす。タイトルは`Show HN: `で始め、誇張せず事実だけを書く。AIで作った作品の扱いが議論になっている(まだルールではない)ので、AIで開発したことは隠さず書く
 3. **awesome系のリストにPR** — [rothgar/awesome-tuis](https://github.com/rothgar/awesome-tuis)(Gamesの節。2026-12-09にPR済み。条件は「リポジトリが6か月以上前からある」ことで、CIが判定して満たさないPRを自動で閉じる。各節はアルファベット順)。一行足すPRで載る。ほかに挙げていたigor47/awesome-tuisとlichuanky/awesome-command-line-appsは、どちらも個人のフォークで何年も更新が無く、後者のフォーク元(herrbischoff/awesome-command-line-apps)もアーカイブ済みのため出さない(2026-12-09に確認)
 4. **日本語の技術記事の続き** — Zennやはてなブログ(Rogue 5.4の移植、絵文字の文字幅の問題の避け方など)をXで告知する
 
 ### 時期や条件があるもの
+
+- **r/roguelikedevは出さない**(2026-12-09に判断) — wikiのルール(https://old.reddit.com/r/roguelikedev/wiki/rules )の冒頭に「Primarily AI-developed games please use AI-oriented communities instead」とあり、emoji-rogueは主にClaude Codeで開発しているため当たる。それ以外の決まりは、紹介の投稿は1作品1回までのテキスト投稿、続報は毎週のSharing Saturday、1.0のような節目はもう一度投稿してよい
 
 - **Roguelike Celebration** — ローグライクのカンファレンス。講演の募集は例年4〜7月。「Rogue 5.4を関数型で移植した話」でライトニングトーク(10分)に応募する候補
 - **Inkの「Who's Using Ink」** — 本家は「AIが全部書いたPRは受け付けない」と明記している。スターが集まってから、本人の手で出す

@@ -20,7 +20,7 @@
 2. **反応を見てr/roguelikesとShow HN** — どちらも一度きりなので、r/roguelikedevで手応えを確かめてから
    - r/roguelikes: プレイヤー向け。宣伝の投稿は3か月に1回までのようだ(非公式のミラーで見たルール)。「5.4のルールとバランスのまま」が売り
    - Show HN: 「その場で試せるもの」が条件で、ブラウザ版で満たす。タイトルは`Show HN: `で始め、誇張せず事実だけを書く。AIで作った作品の扱いが議論になっている(まだルールではない)ので、AIで開発したことは隠さず書く
-3. **awesome系のリストにPR** — [rothgar/awesome-tuis](https://github.com/rothgar/awesome-tuis)(Gamesの節。2026-12-09にPR済み。条件は「リポジトリが6か月以上前からある」ことで、CIが判定して満たさないPRを自動で閉じる。各節はアルファベット順)、[igor47/awesome-tuis](https://github.com/igor47/awesome-tuis)、[awesome-command-line-apps](https://github.com/lichuanky/awesome-command-line-apps)。一行足すPRで載る
+3. **awesome系のリストにPR** — [rothgar/awesome-tuis](https://github.com/rothgar/awesome-tuis)(Gamesの節。2026-12-09にPR済み。条件は「リポジトリが6か月以上前からある」ことで、CIが判定して満たさないPRを自動で閉じる。各節はアルファベット順)。一行足すPRで載る。ほかに挙げていたigor47/awesome-tuisとlichuanky/awesome-command-line-appsは、どちらも個人のフォークで何年も更新が無く、後者のフォーク元(herrbischoff/awesome-command-line-apps)もアーカイブ済みのため出さない(2026-12-09に確認)
 4. **日本語の技術記事の続き** — Zennやはてなブログ(Rogue 5.4の移植、絵文字の文字幅の問題の避け方など)をXで告知する
 
 ### 時期や条件があるもの

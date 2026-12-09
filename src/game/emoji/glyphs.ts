@@ -8,9 +8,14 @@ export const TERRAIN_GLYPHS: TileGlyphs = {
 	1: { glyph: "🧱" },
 };
 /* A passage (original Rogue's '#', apart from a room floor's '.'), so two
- * passages side by side never read as a room (本人, 2026-12-01). Single
- * codepoint, emoji presentation (no VS16), EAW Wide, Unicode 5.1. */
-export const PASSAGE_CELL: Cell = { glyph: "⬛" };
+ * passages side by side never read as a room (本人, 2026-12-01). A painted
+ * tile, not an emoji, since 2026-12-09: ⬛ (its first glyph) is also in
+ * Cascadia Mono, Windows Terminal's default font, which drew it as a small
+ * plain square at the left of its two columns (docs/emoji-policy.md's
+ * criterion 5). Brighter than a remembered passage (REMEMBERED_PASSAGE_CELL)
+ * so what is in sight stands out, and clear of the dark backgrounds
+ * terminals start with (#0c0c0c, #181818, #1e1e1e, the browser's #000000). */
+export const PASSAGE_CELL: Cell = { glyph: "　", bg: "#505050" };
 export const FALLBACK_CELL: Cell = { glyph: "⚠️" };
 export const PLAYER_CELL: Cell = { glyph: "🧑" };
 /* Single-codepoint, Unicode 6.0 — inside the "technically stable" emoji

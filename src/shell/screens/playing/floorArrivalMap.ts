@@ -3,8 +3,8 @@ import {
 	REMEMBERED_WALL_CELL,
 	TERRAIN_GLYPHS,
 	UNEXPLORED_CELL,
-} from "../game/emoji/glyphs.ts";
-import type { Cell } from "../renderer/index.ts";
+} from "../../../game/emoji/glyphs.ts";
+import type { Cell } from "../../../renderer/index.ts";
 
 // The map coming in on arriving at a floor (floorArrival.ts): emoji can't
 // fade, so the shown tiles first appear as the shadows the map remembers

@@ -2,11 +2,11 @@ import { Text } from "ink";
 import { render } from "ink-testing-library";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { buildDungeonGameState } from "../../game/initialState.ts";
-import type { GameState } from "../../game/state.ts";
-import { at } from "../../indexing.ts";
-import { formatEvent } from "../i18n/ja/eventMessages.ts";
-import { JA_WORDING } from "../i18n/wording.ts";
+import { buildDungeonGameState } from "../../../game/initialState.ts";
+import type { GameState } from "../../../game/state.ts";
+import { at } from "../../../indexing.ts";
+import { formatEvent } from "../../i18n/ja/eventMessages.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { type GameNotice, GameView, type InventoryView } from "./gameView.tsx";
 
 const state = buildDungeonGameState(80, 24, 1);

@@ -1,7 +1,11 @@
 import { Text } from "ink";
 import type { TerminalProfile } from "../../../renderer/index.ts";
 import type { Wording } from "../../i18n/wording.ts";
-import { type GameNotice, GameView, type InventoryView } from "../gameView.tsx";
+import {
+	type GameNotice,
+	GameView,
+	type InventoryView,
+} from "../playing/gameView.tsx";
 import {
 	calculatePlaybackInterval,
 	type ReplayPlayback,

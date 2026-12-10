@@ -1,14 +1,14 @@
 import { Text } from "ink";
 import type { ReactNode } from "react";
 import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
-import { EventLogOverlay } from "../eventLogOverlay.tsx";
 import { RankingScreen } from "../ranking/rankingScreen.tsx";
 import type { RankingHold } from "../ranking/useRanking.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
+import { EventLogOverlay } from "./playing/eventLogOverlay.tsx";
+import { RunView, type RunViewProps } from "./playing/runView.tsx";
 import { ReplayView } from "./replay/replayView.tsx";
 import type { ReplayHold } from "./replay/useReplayPlayback.ts";
-import { RunView, type RunViewProps } from "./runView.tsx";
 import type { TextPages } from "./textPages/textPages.ts";
 import { renderTextPage } from "./textPages/textPageView.tsx";
 import { LanguageScreen } from "./title/languageScreen.tsx";

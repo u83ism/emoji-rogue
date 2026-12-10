@@ -7,12 +7,12 @@ import {
 	HALLUCINATION_GLYPH,
 	LEVITATION_GLYPH,
 	PARALYSIS_GLYPH,
-} from "../game/emoji/glyphs.ts";
-import { calculatePlayerDefense } from "../game/items/equipment/equipmentStats.ts";
-import type { GameState } from "../game/state.ts";
-import type { HungerStage } from "../game/turnEnd/hunger.ts";
+} from "../../../game/emoji/glyphs.ts";
+import { calculatePlayerDefense } from "../../../game/items/equipment/equipmentStats.ts";
+import type { GameState } from "../../../game/state.ts";
+import type { HungerStage } from "../../../game/turnEnd/hunger.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import { HpGauge } from "./hpGauge.tsx";
-import type { Wording } from "./i18n/wording.ts";
 
 /**
  * The hunger stage by name, as original Rogue's status() shows "Hungry" /

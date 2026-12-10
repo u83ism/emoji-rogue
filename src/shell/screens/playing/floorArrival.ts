@@ -1,4 +1,4 @@
-import { ENEMY_GLYPHS } from "../game/emoji/enemyGlyphs.ts";
+import { ENEMY_GLYPHS } from "../../../game/emoji/enemyGlyphs.ts";
 import {
 	AMULET_CELL,
 	BLINDNESS_GLYPH,
@@ -15,8 +15,8 @@ import {
 	STAIRS_CELL,
 	TERRAIN_GLYPHS,
 	TRAP_CELL,
-} from "../game/emoji/glyphs.ts";
-import { formatGlyphForTerminal } from "../renderer/index.ts";
+} from "../../../game/emoji/glyphs.ts";
+import { formatGlyphForTerminal } from "../../../renderer/index.ts";
 
 // What the screen shows on arriving at a floor (2026-12-07, chosen by the
 // human out of mock-ups in scripts/demo-floor-arrival.ts): the floor's name

@@ -3,8 +3,8 @@ import {
 	REMEMBERED_FLOOR_CELL,
 	REMEMBERED_WALL_CELL,
 	UNEXPLORED_CELL,
-} from "../game/emoji/glyphs.ts";
-import type { Cell } from "../renderer/index.ts";
+} from "../../../game/emoji/glyphs.ts";
+import type { Cell } from "../../../renderer/index.ts";
 import { buildIncomingGrid, mixColor } from "./floorArrivalMap.ts";
 
 const WALL: Cell = { glyph: "🧱" };

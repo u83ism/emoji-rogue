@@ -22,7 +22,6 @@ import {
 	formatGlyphForTerminal,
 	parseTerminalProfile,
 } from "../src/renderer/index.ts";
-import { FADE_FROM_COLOR, mixColor } from "../src/shell/floorArrivalMap.ts";
 import { JA_WORDING } from "../src/shell/i18n/wording.ts";
 import {
 	buildRankingEntry,
@@ -34,6 +33,10 @@ import {
 	buildTombstoneRows,
 	TOMBSTONE_COLUMNS,
 } from "../src/shell/screens/gameEnd/tombstone.ts";
+import {
+	FADE_FROM_COLOR,
+	mixColor,
+} from "../src/shell/screens/playing/floorArrivalMap.ts";
 import { calculateTextWidth } from "../src/shell/screens/textPages/pagination.ts";
 
 const seed = Number(process.argv[2] ?? Date.now());

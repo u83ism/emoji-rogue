@@ -1,7 +1,6 @@
 import { useInput } from "ink";
 import { useState } from "react";
 import { isFullWidthInput, toCommand, toDirection } from "../../game/keymap.ts";
-import { useFloorArrival } from "../floorArrivalView.tsx";
 import { useLanguage } from "../i18n/useLanguage.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
@@ -10,6 +9,7 @@ import { useGameSession } from "../useGameSession.ts";
 import { listGameEndPages, toRevealPlay } from "./gameEnd/gameEndSteps.ts";
 import { useReveal } from "./gameEnd/useReveal.ts";
 import type { Platform } from "./platform.ts";
+import { useFloorArrival } from "./playing/floorArrivalView.tsx";
 import { useReplayPlayback } from "./replay/useReplayPlayback.ts";
 import { toScreenStep } from "./screen.ts";
 import { PLAYING_SCREEN, type Screen, TITLE_SCREEN } from "./screenTypes.ts";

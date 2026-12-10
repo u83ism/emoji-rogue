@@ -1,7 +1,7 @@
-import type { Wording } from "../i18n/wording.ts";
-import type { Session } from "../session.ts";
+import type { Wording } from "../../i18n/wording.ts";
+import type { Session } from "../../session.ts";
+import type { Screen } from "../screenTypes.ts";
 import type { GameNotice } from "./gameView.tsx";
-import type { Screen } from "./screenTypes.ts";
 
 // Which system notices show under a run's log lines (app/session concerns,
 // never game events): split out of screenView.tsx, which keeps picking the

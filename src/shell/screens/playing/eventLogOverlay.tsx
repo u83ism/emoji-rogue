@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
-import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../game/initialState.ts";
-import type { GameState } from "../game/state.ts";
-import type { Wording } from "./i18n/wording.ts";
+import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../../game/initialState.ts";
+import type { GameState } from "../../../game/state.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import { toLogLineStyle } from "./logLines.tsx";
 
 /**

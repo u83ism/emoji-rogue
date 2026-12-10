@@ -1,13 +1,13 @@
 import { Text } from "ink";
 import type { ReactNode } from "react";
-import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
-import type { TerminalProfile } from "../../renderer/index.ts";
-import type { FloorArrivalFrame } from "../floorArrival.ts";
-import type { Wording } from "../i18n/wording.ts";
-import type { Session } from "../session.ts";
+import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../../game/initialState.ts";
+import type { TerminalProfile } from "../../../renderer/index.ts";
+import type { Wording } from "../../i18n/wording.ts";
+import type { Session } from "../../session.ts";
+import type { Screen } from "../screenTypes.ts";
+import type { FloorArrivalFrame } from "./floorArrival.ts";
 import { collectNotices } from "./gameNotices.ts";
 import { GameView, type InventoryView } from "./gameView.tsx";
-import type { Screen } from "./screenTypes.ts";
 
 // The run on screen — the map, the status bar, the log and the notices —
 // with whatever takes the map's place mid-run (the manual, 図鑑, log).

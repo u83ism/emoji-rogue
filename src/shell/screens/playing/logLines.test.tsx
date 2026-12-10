@@ -1,9 +1,9 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { buildEventLog, type GameEvent } from "../game/events.ts";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { GameState } from "../game/state.ts";
-import { JA_WORDING } from "./i18n/wording.ts";
+import { buildEventLog, type GameEvent } from "../../../game/events.ts";
+import { buildArenaGameState } from "../../../game/initialState.ts";
+import type { GameState } from "../../../game/state.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import {
 	calculateInitialRevealed,
 	countNewEvents,

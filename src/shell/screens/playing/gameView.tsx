@@ -1,16 +1,16 @@
 import { Box, Text } from "ink";
 import type { ReactNode } from "react";
-import { buildFrameGrid } from "../../game/emoji/frame.ts";
-import { calculateScore } from "../../game/score.ts";
-import type { GameState } from "../../game/state.ts";
-import { GameScreen, type TerminalProfile } from "../../renderer/index.ts";
-import type { FloorArrivalFrame } from "../floorArrival.ts";
-import { FloorArrivalOverlay } from "../floorArrivalView.tsx";
-import type { Wording } from "../i18n/wording.ts";
-import { InventoryOverlay } from "../inventory/inventoryOverlay.tsx";
-import type { InventoryPhase } from "../inventory/inventoryPhase.ts";
-import { LogLines } from "../logLines.tsx";
-import { StatusBar } from "../statusBar.tsx";
+import { buildFrameGrid } from "../../../game/emoji/frame.ts";
+import { calculateScore } from "../../../game/score.ts";
+import type { GameState } from "../../../game/state.ts";
+import { GameScreen, type TerminalProfile } from "../../../renderer/index.ts";
+import type { Wording } from "../../i18n/wording.ts";
+import { InventoryOverlay } from "../../inventory/inventoryOverlay.tsx";
+import type { InventoryPhase } from "../../inventory/inventoryPhase.ts";
+import type { FloorArrivalFrame } from "./floorArrival.ts";
+import { FloorArrivalOverlay } from "./floorArrivalView.tsx";
+import { LogLines } from "./logLines.tsx";
+import { StatusBar } from "./statusBar.tsx";
 
 // The in-run screen: status bar, map (or the inventory overlay in its
 // place), log lines, score, and system notices. Moved out of main.tsx once

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../game/initialState.ts";
+import { buildArenaGameState } from "../../../game/initialState.ts";
 import {
 	GAME_SAVED_MESSAGE,
 	QUIT_CONFIRM_PROMPT,
 	REST_INTERRUPTED_NOTICE,
 	RUN_ENDED_PROMPT,
-} from "../i18n/ja/systemMessages.ts";
-import { JA_WORDING } from "../i18n/wording.ts";
+} from "../../i18n/ja/systemMessages.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { collectNotices } from "./gameNotices.ts";
 
 const session = { state: buildArenaGameState(9, 3, 1), replay: undefined };

@@ -1,15 +1,15 @@
 import { Text } from "ink";
 import { render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildDungeonGameState } from "../game/initialState.ts";
-import type { GameState } from "../game/state.ts";
+import { buildDungeonGameState } from "../../../game/initialState.ts";
+import type { GameState } from "../../../game/state.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { pickFloorDecoration } from "./floorArrival.ts";
 import {
 	type FloorArrival,
 	FloorArrivalOverlay,
 	useFloorArrival,
 } from "./floorArrivalView.tsx";
-import { JA_WORDING } from "./i18n/wording.ts";
 
 const state: GameState = { ...buildDungeonGameState(80, 24, 42), floor: 5 };
 

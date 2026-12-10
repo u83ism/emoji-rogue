@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import { JA_WORDING } from "./i18n/wording.ts";
+import { buildArenaGameState } from "../../../game/initialState.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { StatusBar } from "./statusBar.tsx";
 
 describe("StatusBar", () => {

@@ -2,9 +2,9 @@ import { Text } from "ink";
 import { render } from "ink-testing-library";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../../game/initialState.ts";
-import { JA_WORDING } from "../i18n/wording.ts";
-import type { Session } from "../session.ts";
+import { buildArenaGameState } from "../../../game/initialState.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
+import type { Session } from "../../session.ts";
 import { RunView } from "./runView.tsx";
 
 const session = { state: buildArenaGameState(9, 3, 1), replay: undefined };

@@ -1,9 +1,9 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import type { GameEvent } from "../game/events.ts";
-import { buildArenaGameState } from "../game/initialState.ts";
+import type { GameEvent } from "../../../game/events.ts";
+import { buildArenaGameState } from "../../../game/initialState.ts";
+import { JA_WORDING } from "../../i18n/wording.ts";
 import { EventLogOverlay } from "./eventLogOverlay.tsx";
-import { JA_WORDING } from "./i18n/wording.ts";
 
 const renderLog = (events: readonly GameEvent[]): string => {
 	const state = { ...buildArenaGameState(9, 3, 1), events };

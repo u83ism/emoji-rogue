@@ -1,8 +1,9 @@
 import { Box, Text } from "ink";
 import { useEffect, useState } from "react";
-import { buildFrameGrid } from "../game/emoji/frame.ts";
-import type { GameState } from "../game/state.ts";
-import { GameScreen, type TerminalProfile } from "../renderer/index.ts";
+import { buildFrameGrid } from "../../../game/emoji/frame.ts";
+import type { GameState } from "../../../game/state.ts";
+import { GameScreen, type TerminalProfile } from "../../../renderer/index.ts";
+import type { Wording } from "../../i18n/wording.ts";
 import {
 	FLOOR_ARRIVAL_MS,
 	type FloorArrivalFrame,
@@ -14,7 +15,6 @@ import {
 	FADE_FROM_COLOR,
 	mixColor,
 } from "./floorArrivalMap.ts";
-import type { Wording } from "./i18n/wording.ts";
 
 // The arrival on a floor drawn in the map's place (floorArrival.ts), and its
 // clock. The clock lives in the shell, like the log's scroll: which floor is

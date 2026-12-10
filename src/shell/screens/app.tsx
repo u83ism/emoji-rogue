@@ -1,6 +1,6 @@
 import { useApp, useInput } from "ink";
 import { useState } from "react";
-import { isFullWidthInput, toAction, toDirection } from "../../game/keymap.ts";
+import { isFullWidthInput, toCommand, toDirection } from "../../game/keymap.ts";
 import { useFloorArrival } from "../floorArrivalView.tsx";
 import { useLanguage } from "../i18n/useLanguage.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
@@ -151,7 +151,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			}
 			return;
 		}
-		const action = toAction(input, key);
+		const action = toCommand(input, key);
 		if (action === undefined) {
 			setShowFullWidthWarning(isFullWidthInput(input));
 			return;

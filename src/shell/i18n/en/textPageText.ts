@@ -40,6 +40,10 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 				"Search",
 				"s (hidden traps, doors and passages in the 8 squares around)",
 			],
+			[
+				"Run",
+				"Shift + h j k l / y u b n (stops at turnings, forks, things and monsters)",
+			],
 			["Go down the stairs", "> (Shift + .)"],
 			["Go up the stairs", "< (Shift + ,), with the Amulet"],
 		],
@@ -59,7 +63,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["Controls", `${MANUAL_KEY} (this screen)`],
 			["Encyclopedia", `${CATALOG_KEY} (monsters, items, traps)`],
-			["Message history", `${LOG_KEY} (Shift + l, the last 20)`],
+			["Message history", `${LOG_KEY} (Shift + m, the last 20)`],
 			["Save and stop", "S (pick it up with Continue next time)"],
 			["Quit", `${QUIT_KEY} (asks first; the game is not saved)`],
 		],

@@ -23,7 +23,7 @@ import { toTitleStep } from "./title/titleSteps.ts";
 
 /**
  * One keypress on `screen`. Undefined only while playing and the key isn't
- * one of the screen keys (`?`, `/`, `L`, `Q`) — the shell then hands it to the
+ * one of the screen keys (`?`, `/`, `M`, `Q`) — the shell then hands it to the
  * game as usual.
  */
 export const toScreenStep = (

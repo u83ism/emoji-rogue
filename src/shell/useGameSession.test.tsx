@@ -1,7 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../game/initialState.ts";
-import type { Enemy, GameState } from "../game/state.ts";
+import type { DashCommand } from "../game/keymap.ts";
+import type { Direction, Enemy, GameState } from "../game/state.ts";
 import { HELD_KEY_INTERVAL_MS } from "./restInterruption.ts";
 import type { Session } from "./session.ts";
 import { type GameSessionHold, useGameSession } from "./useGameSession.ts";
@@ -54,6 +55,11 @@ const mountHook = (initial: Session | undefined) => {
 	return { current, clock, unmount: view.unmount };
 };
 
+const dashCommand = (direction: Direction): DashCommand => ({
+	type: "dash",
+	payload: { direction },
+});
+
 const settle = (): Promise<void> =>
 	new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -88,6 +94,19 @@ describe("useGameSession", () => {
 		/* let go and press again: that rest plays */
 		await rest(66 + HELD_KEY_INTERVAL_MS);
 		expect(turnOf(hook.current())).toBe(start + 2);
+		hook.unmount();
+	});
+
+	it("runs on a fresh Shift press, and drops the held key's repeats", async () => {
+		const quiet = { ...buildArenaGameState(9, 9, 1), stairs: { x: 1, y: 1 } };
+		const hook = mountHook({ state: quiet, replay: undefined });
+		hook.current().performPlayerAction(dashCommand("east"));
+		await settle();
+		expect(hook.current().session?.state.player).toEqual({ x: 7, y: 4 });
+		hook.clock.now = 33;
+		hook.current().performPlayerAction(dashCommand("west"));
+		await settle();
+		expect(hook.current().session?.state.player).toEqual({ x: 7, y: 4 });
 		hook.unmount();
 	});
 

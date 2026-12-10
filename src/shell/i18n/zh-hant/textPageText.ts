@@ -34,6 +34,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			["斜向移動", "y u b n / 數字鍵盤 7 9 1 3"],
 			["等待", ". / 空白鍵（按住可連續休息，看見敵人時一次一回合）"],
 			["搜尋", "s（周圍8格中隱藏的陷阱、暗門、暗道）"],
+			["奔跑", "Shift + h j k l / y u b n（在拐角、岔路、物品和敵人前停下）"],
 			["下樓梯", ">（Shift + .）"],
 			["上樓梯", "<（Shift + ,），需要護符"],
 		],
@@ -53,7 +54,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["操作說明", `${MANUAL_KEY}（本畫面）`],
 			["圖鑑", `${CATALOG_KEY}（敵人、物品、陷阱）`],
-			["查看日誌", `${LOG_KEY}（Shift + l，最近20條）`],
+			["查看日誌", `${LOG_KEY}（Shift + m，最近20條）`],
 			["儲存並中斷", "S（下次啟動時從「繼續」接著玩）"],
 			["放棄", `${QUIT_KEY}（會確認，不會儲存）`],
 		],

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import type { Action } from "../game/state.ts";
+import type { Command } from "../game/keymap.ts";
+import { deriveDashSession } from "./dash.ts";
 import {
 	deriveGatedSession,
 	type GatedSession,
@@ -18,8 +19,12 @@ export type GameSessionHold = {
 	readonly restInterrupted: boolean;
 	/** Replaces the run outright — starting, resuming, ending one. */
 	readonly setSession: (update: SessionUpdate) => void;
-	/** Plays one action from a keypress, timing the press to tell a held key from a fresh one. */
-	readonly performPlayerAction: (action: Action) => void;
+	/**
+	 * Plays one action from a keypress, timing the press to tell a held key
+	 * from a fresh one — or runs (dash.ts), dropping a held key's repeats so
+	 * a run stopped for a reason stays stopped until a fresh press.
+	 */
+	readonly performPlayerAction: (command: Command) => void;
 };
 
 const toGated = (session: Session | undefined): GatedSession | undefined =>
@@ -40,12 +45,26 @@ export const useGameSession = (
 		setGated((current) =>
 			toGated(typeof update === "function" ? update(current?.session) : update),
 		);
-	const performPlayerAction = (action: Action): void => {
+	const readIsHeldKey = (): boolean => {
 		const now = readClock();
 		const isHeldKey = now - lastKeyAt.current < HELD_KEY_INTERVAL_MS;
 		lastKeyAt.current = now;
+		return isHeldKey;
+	};
+	const performPlayerAction = (command: Command): void => {
+		const isHeldKey = readIsHeldKey();
+		if (command.type === "dash") {
+			if (!isHeldKey) {
+				const { direction } = command.payload;
+				setGated(
+					(current) =>
+						current && toGated(deriveDashSession(current.session, direction)),
+				);
+			}
+			return;
+		}
 		setGated(
-			(current) => current && deriveGatedSession(current, action, isHeldKey),
+			(current) => current && deriveGatedSession(current, command, isHeldKey),
 		);
 	};
 	return {

@@ -12,8 +12,8 @@ export type ReturnTarget = "title" | "playing";
 export const MANUAL_KEY = "?";
 export const CATALOG_KEY = "/";
 export const QUIT_KEY = "Q";
-/** Looking back over the log — not original Rogue's ^P, which terminals such as VS Code's take for themselves (本人, 2026-12-06). */
-export const LOG_KEY = "L";
+/** Looking back over the log — not original Rogue's ^P, which terminals such as VS Code's take for themselves (本人, 2026-12-06); moved off `L` when Shift+l became running east, as in the original (本人, 2026-12-11). */
+export const LOG_KEY = "M";
 
 export type Screen =
 	| { readonly kind: "title"; readonly cursor: number }

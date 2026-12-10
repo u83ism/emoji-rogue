@@ -38,6 +38,10 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 				". / スペース(押しっぱなしで続けて休む。敵が見えている間は1回ずつ)",
 			],
 			["探す", "s(周り8マスの隠れた罠・隠し扉・隠し通路)"],
+			[
+				"走る",
+				"Shift + h j k l / y u b n(曲がり角・分かれ道・物・敵の手前で止まる)",
+			],
 			["階段を下りる", ">(Shift + .)"],
 			["階段を上る", "<(Shift + ,)。魔除けが必要"],
 		],
@@ -57,7 +61,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["操作方法", `${MANUAL_KEY}(この画面)`],
 			["図鑑", `${CATALOG_KEY}(敵・アイテム・罠)`],
-			["ログを見返す", `${LOG_KEY}(Shift + l。直近20件)`],
+			["ログを見返す", `${LOG_KEY}(Shift + m。直近20件)`],
 			["セーブして中断", "S(次に起動したとき「つづきから」で再開)"],
 			["やめる", `${QUIT_KEY}(確認あり。セーブはされない)`],
 		],

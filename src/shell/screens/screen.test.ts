@@ -131,7 +131,7 @@ describe("toScreenStep and the log", () => {
 	const log = { kind: "log" } as const;
 
 	it("opens the log on L mid-run", () => {
-		expect(toScreenStep(playing, "L", buildKey(), context)).toEqual({
+		expect(toScreenStep(playing, "M", buildKey(), context)).toEqual({
 			screen: log,
 		});
 	});
@@ -140,7 +140,7 @@ describe("toScreenStep and the log", () => {
 		expect(toScreenStep(log, "", buildKey({ escape: true }), context)).toEqual({
 			screen: playing,
 		});
-		expect(toScreenStep(log, "L", buildKey(), context)).toEqual({
+		expect(toScreenStep(log, "M", buildKey(), context)).toEqual({
 			screen: playing,
 		});
 	});

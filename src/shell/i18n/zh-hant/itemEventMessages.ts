@@ -2,11 +2,7 @@ import { UNARMORED_ARMOR_CLASS } from "../../../game/balance.ts";
 import type { FoodKind, ItemKind } from "../../../game/events.ts";
 import type { ItemAppearances } from "../../../game/items/appearances.ts";
 import type { ItemUseEvent } from "../eventGroups.ts";
-import {
-	ENEMY_NAMES,
-	EQUIPMENT_NAMES,
-	formatItemDisplayName,
-} from "./gameNames.ts";
+import { EQUIPMENT_NAMES, formatItemDisplayName } from "./gameNames.ts";
 import { formatSignedBonus } from "./inventoryText.ts";
 
 /** What a worn ring does, said once the ring is known (a Partial map: ring-equipped never fires for a non-ring kind). */
@@ -73,10 +69,8 @@ export const formatItemUseEvent = (
 			return `喝了${formatKnownItemName("see-invisible-potion")}。能看見隱形的東西了`;
 		case "player-fell-asleep":
 			return `讀了${formatKnownItemName("sleep-scroll")}。睡著了！`;
-		case "monster-created":
-			return event.payload.target === undefined
-				? `讀了${formatKnownItemName("create-monster-scroll")}。遠處傳來微弱的慘叫聲`
-				: `讀了${formatKnownItemName("create-monster-scroll")}。${ENEMY_NAMES[event.payload.target]}出現了！`;
+		case "monster-creation-failed":
+			return `讀了${formatKnownItemName("create-monster-scroll")}。遠處傳來微弱的慘叫聲`;
 		case "hands-glowing":
 			return `讀了${formatKnownItemName("confuse-monster-scroll")}。雙手開始發出紅光`;
 		case "monsters-aggravated":

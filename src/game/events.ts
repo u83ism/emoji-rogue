@@ -541,9 +541,9 @@ export type GameEvent =
 			readonly payload: { readonly turns: number };
 	  }
 	| {
-			/** A create monster scroll bringing a monster next to the player — or, with no room, only "a faint cry" (`target` undefined). */
-			readonly type: "monster-created";
-			readonly payload: { readonly target: EnemyKind | undefined };
+			/** A create monster scroll with no room around the player for its monster: only "a faint cry". One that does make a monster says nothing, as original Rogue's S_CREATE. */
+			readonly type: "monster-creation-failed";
+			readonly payload: Record<string, never>;
 	  }
 	| {
 			/** An aggravate monsters scroll waking every monster on the floor. */
@@ -688,16 +688,6 @@ export type GameEvent =
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** A wand of slow monster slowing its target for good (it acts every other move) — see items/wands/wands.ts. */
-			readonly type: "enemy-slowed";
-			readonly payload: { readonly target: EnemyKind };
-	  }
-	| {
-			/** A wand of slow monster that only took away its hasted target's haste — see items/wands/wands.ts. */
-			readonly type: "enemy-slowed-removed";
-			readonly payload: { readonly target: EnemyKind };
-	  }
-	| {
 			/** A wand's bolt struck a monster — the player's hit (items/wands/boltWands.ts). */
 			readonly type: "bolt-hit";
 			readonly payload: {
@@ -750,26 +740,6 @@ export type GameEvent =
 			/** A wand of light zapped in a corridor: it only glows and fades. */
 			readonly type: "corridor-glowed";
 			readonly payload: Record<string, never>;
-	  }
-	| {
-			/** A wand of polymorph turned a monster, in sight, into another kind. */
-			readonly type: "enemy-polymorphed";
-			readonly payload: { readonly target: EnemyKind };
-	  }
-	| {
-			/** A teleport to wand's bolt brought a monster next to the player. */
-			readonly type: "enemy-pulled";
-			readonly payload: { readonly target: EnemyKind };
-	  }
-	| {
-			/** A haste monster wand's bolt hasted a monster (two moves a turn). */
-			readonly type: "enemy-hasted";
-			readonly payload: { readonly target: EnemyKind };
-	  }
-	| {
-			/** A haste monster wand's bolt took a monster's slow away. */
-			readonly type: "enemy-unslowed";
-			readonly payload: { readonly target: EnemyKind };
 	  }
 	| {
 			/** Drinking a levitation potion — see deriveStatusCountdownTicksState. */
@@ -842,11 +812,6 @@ export type GameEvent =
 			readonly payload: { readonly by: EnemyKind; readonly amount: number };
 	  }
 	| {
-			/** A teleport wand forcibly relocating its target — see teleport.ts's deriveEnemyTeleportState. */
-			readonly type: "enemy-teleported";
-			readonly payload: { readonly target: EnemyKind };
-	  }
-	| {
 			/** A monster hit while the player's hands glowed is confused (Enemy.confused) — see combat/combat.ts's deriveEnemyHitState. */
 			readonly type: "enemy-confused";
 			readonly payload: { readonly target: EnemyName };
@@ -892,9 +857,9 @@ export type GameEvent =
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** A hold monster scroll stopping one monster near the player until it is attacked — see items/scrolls/scrolls.ts. */
-			readonly type: "enemy-held";
-			readonly payload: { readonly target: EnemyKind };
+			/** A hold monster scroll stopping the monsters near the player until they are attacked — one line for them all, naming none, as original Rogue's S_HOLD. See items/scrolls/scrolls.ts. */
+			readonly type: "monsters-held";
+			readonly payload: { readonly count: number };
 	  }
 	| {
 			/** A vampire's or wraith's landed hit draining max HP (and HP) for good — see enemies/abilities/vitalityDrain.ts. */
@@ -912,7 +877,7 @@ export type GameEvent =
 	| {
 			/** A medusa's ranged gaze landing — sets confusedTurnsRemaining, same field as player-confused (the confusion potion) but its own event/flavor text, same "same field, different source" idiom as the sleeping gas trap reusing paralyzedTurnsRemaining. See deriveEnemyTurnState. */
 			readonly type: "player-gazed";
-			readonly payload: { readonly turns: number };
+			readonly payload: { readonly turns: number; readonly by: EnemyName };
 	  }
 	| {
 			/** A poisoned wound (a dart trap's dart, a scorpion's sting) costing strength — see strength.ts's derivePoisonDrain. */
@@ -930,9 +895,9 @@ export type GameEvent =
 			readonly payload: Record<string, never>;
 	  }
 	| {
-			/** An attempt to move away from an adjacent, awake venus-flytrap — the turn is still spent struggling. See nextTurnState.ts's deriveMoveOutcome. */
+			/** An attempt to move away from an adjacent, awake venus-flytrap — the turn is still spent struggling. Names no one, as original Rogue's do_move(). See nextTurnState.ts's deriveMoveOutcome. */
 			readonly type: "player-held";
-			readonly payload: { readonly by: EnemyKind };
+			readonly payload: Record<string, never>;
 	  }
 	| {
 			/** A player melee attack that failed its to-hit roll — no damage, no side effects. See combat.ts's derivePlayerAttackState. */

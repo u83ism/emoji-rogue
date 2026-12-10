@@ -86,9 +86,8 @@ describe("items/wands", () => {
 		expect(next.inventory).toEqual([
 			{ itemId: 1, kind: "slow-wand", charges: 4 },
 		]);
-		expect(next.events).toEqual([
-			{ type: "enemy-slowed", payload: { target: "zombie" } },
-		]);
+		/* do_zap() says nothing of it */
+		expect(next.events).toEqual([]);
 	});
 
 	it("a slow wand on a hasted monster only takes its haste away", () => {
@@ -102,9 +101,7 @@ describe("items/wands", () => {
 			{ type: "use-item", payload: { itemId: 1, direction: "east" } },
 		);
 		expect(next.enemies[0]?.speed).toBe("normal");
-		expect(next.events).toEqual([
-			{ type: "enemy-slowed-removed", payload: { target: "zombie" } },
-		]);
+		expect(next.events).toEqual([]);
 	});
 
 	it("a slow wand's bolt meets the nearer of two monsters in a row", () => {
@@ -119,9 +116,6 @@ describe("items/wands", () => {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
-		expect(next.events).toEqual([
-			{ type: "enemy-slowed", payload: { target: "zombie" } },
-		]);
 		expect(
 			next.enemies.filter((enemy) => enemy.speed !== "normal"),
 		).toHaveLength(1);
@@ -276,15 +270,13 @@ describe("the haste monster wand", () => {
 			zap,
 		);
 		expect(hasted.enemies[0]?.speed).toBe("hasted");
-		expect(hasted.events[0]).toEqual({
-			type: "enemy-hasted",
-			payload: { target: "zombie" },
-		});
+		/* do_zap() says nothing of it */
+		expect(hasted.events).toEqual([]);
 		expect(hasted.identifiedItemKinds).toEqual([]);
 		const slowed = { ...zombie(7, 1), speed: "slowed-acting" as const };
 		const unslowed = deriveNextTurnState({ ...base, enemies: [slowed] }, zap);
 		expect(unslowed.enemies[0]?.speed).toBe("normal");
-		expect(unslowed.events[0]?.type).toBe("enemy-unslowed");
+		expect(unslowed.events).toEqual([]);
 	});
 });
 

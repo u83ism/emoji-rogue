@@ -32,11 +32,7 @@ describe("the teleport to wand", () => {
 			type: "use-item",
 			payload: { itemId: 1, direction: "east" },
 		});
-		expect(next.events[0]).toEqual({
-			type: "enemy-pulled",
-			payload: { target: "zombie" },
-		});
-		/* pulled to (5,1), awake — and it bites in the same turn */
+		/* pulled to (5,1), awake — and it bites in the same turn; the zap itself says nothing (do_zap()) */
 		expect(next.enemies[0]).toMatchObject({ x: 5, y: 1, awake: true });
 		expect(next.identifiedItemKinds).toEqual([]);
 	});

@@ -4,7 +4,7 @@ import {
 	SLEEP_SCROLL_TURNS_MAX,
 	SLEEP_SCROLL_TURNS_MIN,
 } from "../../balance.ts";
-import { buildEventLog, type GameEvent, isFoodKind } from "../../events.ts";
+import { buildEventLog, isFoodKind } from "../../events.ts";
 import {
 	buildSpawnedEnemy,
 	drawEnemyKindForFloor,
@@ -76,16 +76,14 @@ export const deriveUseHoldMonsterScrollState = (
 		return deriveScrollWastedState(state, "hold-monster-scroll");
 	}
 	const targetSet = new Set(targets);
-	const events: GameEvent[] = targets.map((target) => ({
-		type: "enemy-held",
-		payload: { target: target.kind },
-	}));
 	return {
 		...state,
 		enemies: state.enemies.map((enemy) =>
 			targetSet.has(enemy) ? { ...enemy, held: true } : enemy,
 		),
-		events: buildEventLog(state.events, events),
+		events: buildEventLog(state.events, [
+			{ type: "monsters-held", payload: { count: targets.length } },
+		]),
 	};
 };
 
@@ -108,8 +106,9 @@ export const deriveUseSleepScrollState = (state: GameState): GameState => {
 /**
  * Original Rogue's create monster scroll: a new monster of this floor's
  * kinds on one of the free tiles next to the player, each as likely
- * (rnd(++i) == 0), asleep like any newly made monster. With no free tile
- * there is only "a faint cry of anguish in the distance".
+ * (rnd(++i) == 0), asleep like any newly made monster, with no word of it
+ * (the map shows it). With no free tile there is only "a faint cry of
+ * anguish in the distance".
  */
 export const deriveUseCreateMonsterScrollState = (
 	state: GameState,
@@ -133,7 +132,7 @@ export const deriveUseCreateMonsterScrollState = (
 		return {
 			...state,
 			events: buildEventLog(state.events, [
-				{ type: "monster-created", payload: { target: undefined } },
+				{ type: "monster-creation-failed", payload: {} },
 			]),
 		};
 	}
@@ -143,9 +142,6 @@ export const deriveUseCreateMonsterScrollState = (
 		...state,
 		enemies: [...state.enemies, enemy],
 		rng: rng.toState(),
-		events: buildEventLog(state.events, [
-			{ type: "monster-created", payload: { target: kind } },
-		]),
 	};
 };
 

@@ -6,7 +6,7 @@ import {
 import { buildEventLog } from "../../events.ts";
 import { sumRingBonus } from "../../items/equipment/equipmentStats.ts";
 import type { Enemy, GameState } from "../../state.ts";
-import { findPlayerRoom } from "../../vision.ts";
+import { findPlayerRoom, toEnemyName } from "../../vision.ts";
 
 /** Original Rogue's LAMPDIST: how near (squared distance below this) a medusa must be to gaze from the dark. */
 const LAMP_DISTANCE_SQUARED = 3;
@@ -68,7 +68,10 @@ export const deriveMedusaGazeResult = (
 			rng: spread.state,
 			confusedTurnsRemaining: state.confusedTurnsRemaining + turns,
 			events: buildEventLog(state.events, [
-				{ type: "player-gazed", payload: { turns } },
+				{
+					type: "player-gazed",
+					payload: { turns, by: toEnemyName(state, enemy) },
+				},
 			]),
 		},
 		enemy: looked,

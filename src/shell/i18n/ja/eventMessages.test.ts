@@ -306,14 +306,6 @@ describe("formatEvent", () => {
 			],
 			[{ type: "confusion-faded", payload: {} }, "混乱がおさまった"],
 			[
-				{ type: "enemy-slowed", payload: { target: "zombie" } },
-				"杖の力でゾンビの動きが鈍くなった!",
-			],
-			[
-				{ type: "enemy-slowed-removed", payload: { target: "zombie" } },
-				"杖の力でゾンビの素早さが元に戻った",
-			],
-			[
 				{ type: "player-levitated", payload: { turns: 15 } },
 				"浮遊の薬を飲んだ。体がふわりと浮いた!",
 			],
@@ -345,10 +337,6 @@ describe("formatEvent", () => {
 				"オークが金貨を落とした!7ゴールド手に入れた",
 			],
 			[
-				{ type: "enemy-teleported", payload: { target: "zombie" } },
-				"杖の力でゾンビをどこかへ飛ばした!",
-			],
-			[
 				{ type: "ring-equipped", payload: { kind: "stealth-ring" } },
 				"隠密の指輪を身につけた。足音が忍びやかになった!",
 			],
@@ -367,8 +355,12 @@ describe("formatEvent", () => {
 			],
 			[{ type: "hallucination-faded", payload: {} }, "幻覚がおさまった"],
 			[
-				{ type: "enemy-held", payload: { target: "zombie" } },
-				"束縛の巻物を読んだ。ゾンビが動きを止めた!",
+				{ type: "monsters-held", payload: { count: 1 } },
+				"束縛の巻物を読んだ。怪物が動きを止めた!",
+			],
+			[
+				{ type: "monsters-held", payload: { count: 2 } },
+				"束縛の巻物を読んだ。周りの怪物たちが動きを止めた!",
 			],
 			[
 				{
@@ -400,13 +392,14 @@ describe("formatEvent", () => {
 			],
 			[{ type: "ring-hands-full", payload: {} }, "もう両手に指輪をはめている"],
 			[
-				{ type: "player-gazed", payload: { turns: 6 } },
+				{ type: "player-gazed", payload: { turns: 6, by: "medusa" } },
 				"メデューサの視線を受けた。頭がくらくらする!",
 			],
 			[
-				{ type: "player-held", payload: { by: "venus-flytrap" } },
-				"ハエトリソウに捕まっていて動けない!",
+				{ type: "player-gazed", payload: { turns: 6, by: "something" } },
+				"何かの視線を受けた。頭がくらくらする!",
 			],
+			[{ type: "player-held", payload: {} }, "捕まっていて動けない!"],
 		];
 		/* every kind identified: the lines name what was used by its real name */
 		for (const [event, expected] of cases) {

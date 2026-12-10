@@ -76,13 +76,6 @@ describe("teleport wand", () => {
 		expect(moved).toBeDefined();
 		expect(moved?.awake).toBe(true);
 		expect(moved && (moved.x !== target.x || moved.y !== target.y)).toBe(true);
-		expect(
-			next.events.some(
-				(event) =>
-					event.type === "enemy-teleported" &&
-					event.payload.target === "zombie",
-			),
-		).toBe(true);
 	});
 
 	it("never lands the target on another enemy's tile", () => {

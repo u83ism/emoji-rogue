@@ -128,8 +128,6 @@ const EVENTS: readonly GameEvent[] = [
 	{ type: "magic-missile-vanished", payload: { target: "zombie" } },
 	{ type: "player-confused", payload: { turns: 10 } },
 	{ type: "confusion-faded", payload: {} },
-	{ type: "enemy-slowed", payload: { target: "zombie" } },
-	{ type: "enemy-slowed-removed", payload: { target: "zombie" } },
 	{ type: "player-levitated", payload: { turns: 15 } },
 	{ type: "levitation-faded", payload: {} },
 	{ type: "armor-protected", payload: {} },
@@ -140,14 +138,14 @@ const EVENTS: readonly GameEvent[] = [
 	{ type: "player-detected-monsters", payload: { turns: 20 } },
 	{ type: "detect-monsters-faded", payload: {} },
 	{ type: "enemy-gold-drop", payload: { by: "orc", amount: 7 } },
-	{ type: "enemy-teleported", payload: { target: "zombie" } },
 	{ type: "ring-equipped", payload: { kind: "stealth-ring" } },
 	{ type: "enemy-confused", payload: { target: "zombie" } },
 	{ type: "hands-glowing", payload: {} },
 	{ type: "hands-stopped-glowing", payload: {} },
 	{ type: "player-hallucinated", payload: { turns: 20 } },
 	{ type: "hallucination-faded", payload: {} },
-	{ type: "enemy-held", payload: { target: "zombie" } },
+	{ type: "monsters-held", payload: { count: 1 } },
+	{ type: "monsters-held", payload: { count: 3 } },
 	{
 		type: "ring-equipped",
 		payload: { kind: "aggravate-monster-ring" },
@@ -162,8 +160,9 @@ const EVENTS: readonly GameEvent[] = [
 		payload: { direction: "up", reason: "magically-blocked" },
 	},
 	{ type: "ring-hands-full", payload: {} },
-	{ type: "player-gazed", payload: { turns: 6 } },
-	{ type: "player-held", payload: { by: "venus-flytrap" } },
+	{ type: "player-gazed", payload: { turns: 6, by: "medusa" } },
+	{ type: "player-gazed", payload: { turns: 6, by: "something" } },
+	{ type: "player-held", payload: {} },
 ];
 
 const KANA = /[\u3040-\u30ff]/;

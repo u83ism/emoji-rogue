@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stepUniform, toRngState } from "../../../rng.ts";
 import { buildArenaGameState } from "../../initialState.ts";
+import { deriveNextTurnState } from "../../nextTurnState.ts";
 import type { Enemy, Item } from "../../state.ts";
 import { deriveUsePolymorphWandState } from "./polymorphWand.ts";
 
@@ -40,5 +41,27 @@ describe("deriveUsePolymorphWandState", () => {
 			rng = stepUniform(rng).state;
 		}
 		expect(kinds.size).toBeGreaterThan(10);
+	});
+
+	it("says nothing, and is named only when the new monster is seen", () => {
+		const arena = buildArenaGameState(9, 3, 1);
+		const zap = (dark: boolean) =>
+			deriveNextTurnState(
+				{
+					...arena,
+					rooms: arena.rooms.map((room) => ({ ...room, dark })),
+					enemies: [zombie],
+					inventory: [
+						{ itemId: 1, kind: "polymorph-wand" as const, charges: 5 },
+					],
+				},
+				{ type: "use-item", payload: { itemId: 1, direction: "east" } },
+			);
+		/* the reborn monster sleeps, so the turn adds nothing to the log */
+		const lit = zap(false);
+		expect(lit.events).toEqual([]);
+		expect(lit.identifiedItemKinds).toContain("polymorph-wand");
+		/* in a dark room the monster three tiles off stays unseen */
+		expect(zap(true).identifiedItemKinds).not.toContain("polymorph-wand");
 	});
 });

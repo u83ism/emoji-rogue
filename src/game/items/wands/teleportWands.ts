@@ -1,6 +1,5 @@
 import { DIRECTION_VECTORS } from "../../directions.ts";
 import { removeDisguise } from "../../enemies/abilities/xerocDisguise.ts";
-import { buildEventLog } from "../../events.ts";
 import type { Direction, GameState } from "../../state.ts";
 import { deriveEnemyTeleportState } from "../../teleport.ts";
 import { traceFlightStop } from "../throw.ts";
@@ -55,9 +54,6 @@ export const deriveUseTeleportToWandState = (
 				? { ...enemy, ...destination, awake: true, held: false }
 				: enemy,
 		),
-		events: buildEventLog(state.events, [
-			{ type: "enemy-pulled", payload: { target: target.kind } },
-		]),
 	};
 };
 

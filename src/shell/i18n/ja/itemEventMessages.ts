@@ -2,11 +2,7 @@ import { UNARMORED_ARMOR_CLASS } from "../../../game/balance.ts";
 import type { FoodKind, ItemKind } from "../../../game/events.ts";
 import type { ItemAppearances } from "../../../game/items/appearances.ts";
 import type { ItemUseEvent } from "../eventGroups.ts";
-import {
-	ENEMY_NAMES,
-	EQUIPMENT_NAMES,
-	formatItemDisplayName,
-} from "./gameNames.ts";
+import { EQUIPMENT_NAMES, formatItemDisplayName } from "./gameNames.ts";
 import { formatSignedBonus } from "./inventoryText.ts";
 
 /**
@@ -84,10 +80,8 @@ export const formatItemUseEvent = (
 			return `${formatKnownItemName("see-invisible-potion")}を飲んだ。透明なものが見えるようになった`;
 		case "player-fell-asleep":
 			return `${formatKnownItemName("sleep-scroll")}を読んだ。眠り込んでしまった!`;
-		case "monster-created":
-			return event.payload.target === undefined
-				? `${formatKnownItemName("create-monster-scroll")}を読んだ。遠くでかすかな悲鳴が聞こえた`
-				: `${formatKnownItemName("create-monster-scroll")}を読んだ。${ENEMY_NAMES[event.payload.target]}が現れた!`;
+		case "monster-creation-failed":
+			return `${formatKnownItemName("create-monster-scroll")}を読んだ。遠くでかすかな悲鳴が聞こえた`;
 		case "hands-glowing":
 			return `${formatKnownItemName("confuse-monster-scroll")}を読んだ。両手が赤く光りはじめた`;
 		case "monsters-aggravated":

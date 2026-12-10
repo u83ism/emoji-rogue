@@ -151,7 +151,7 @@ const deriveMoveOutcome = (
 			state: {
 				...stateWithRng,
 				events: buildEventLog(stateWithRng.events, [
-					{ type: "player-held", payload: { by: holdingFlytrap.kind } },
+					{ type: "player-held", payload: {} },
 				]),
 			},
 			spent: true,

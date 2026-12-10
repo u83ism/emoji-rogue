@@ -52,7 +52,7 @@ export const formatEvent = (
 		case "strength-restored":
 		case "player-hasted":
 		case "player-fell-asleep":
-		case "monster-created":
+		case "monster-creation-failed":
 		case "monsters-aggravated":
 		case "hands-glowing":
 		case "player-sees-invisible":
@@ -120,8 +120,6 @@ export const formatEvent = (
 			return `魔法の矢は${formatEnemyName(event.payload.target)}に届く前に煙となって消えた`;
 		case "confusion-faded":
 			return "混乱がおさまった";
-		case "enemy-slowed":
-			return `杖の力で${formatEnemyName(event.payload.target)}の動きが鈍くなった!`;
 		case "bolt-hit":
 			return `${BOLT_NAMES[event.payload.kind]}が${formatEnemyName(event.payload.target)}に当たった!${event.payload.damage}のダメージ`;
 		case "bolt-missed":
@@ -132,16 +130,6 @@ export const formatEvent = (
 			return `跳ね返った${BOLT_NAMES[event.payload.kind]}をかわした`;
 		case "player-bolted":
 			return `跳ね返った${BOLT_NAMES[event.payload.kind]}を浴びた!${event.payload.damage}のダメージを受けた`;
-		case "enemy-polymorphed":
-			return `杖の光を浴びた敵が${formatEnemyName(event.payload.target)}に姿を変えた!`;
-		case "enemy-pulled":
-			return `杖の力で${formatEnemyName(event.payload.target)}が目の前に引き寄せられた!`;
-		case "enemy-hasted":
-			return `杖の力で${formatEnemyName(event.payload.target)}が素早くなった!`;
-		case "enemy-unslowed":
-			return `杖の力で${formatEnemyName(event.payload.target)}の動きが元に戻った`;
-		case "enemy-slowed-removed":
-			return `杖の力で${formatEnemyName(event.payload.target)}の素早さが元に戻った`;
 		case "levitation-faded":
 			return "浮遊の効果が切れた";
 		case "blindness-faded":
@@ -158,8 +146,6 @@ export const formatEvent = (
 			return "敵の気配を感じられなくなった";
 		case "enemy-gold-drop":
 			return `${formatEnemyName(event.payload.by)}が金貨を落とした!${event.payload.amount}ゴールド手に入れた`;
-		case "enemy-teleported":
-			return `杖の力で${formatEnemyName(event.payload.target)}をどこかへ飛ばした!`;
 		case "enemy-confused":
 			return `${formatEnemyName(event.payload.target)}は混乱したようだ`;
 		case "player-flamed":
@@ -172,14 +158,14 @@ export const formatEvent = (
 			return "両手の赤い光が消えた";
 		case "hallucination-faded":
 			return "幻覚がおさまった";
-		case "enemy-held":
-			return `${formatItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances)}を読んだ。${formatEnemyName(event.payload.target)}が動きを止めた!`;
+		case "monsters-held" /* one line for them all, as original Rogue's S_HOLD */:
+			return `${formatItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances)}を読んだ。${event.payload.count === 1 ? "怪物" : "周りの怪物たち"}が動きを止めた!`;
 		case "player-drained":
 			return `${formatEnemyName(event.payload.by)}に生命力を吸われ、急に体が弱った。最大HPが${event.payload.maxHpLost}下がった`;
 		case "player-level-drained":
 			return `レベルが${event.payload.level}に下がった`;
 		case "player-gazed":
-			return `${ENEMY_NAMES.medusa}の視線を受けた。頭がくらくらする!`;
+			return `${formatEnemyName(event.payload.by)}の視線を受けた。頭がくらくらする!`;
 		case "player-strength-drained":
 			return `毒が回って力が${event.payload.strengthLost}下がった`;
 		case "player-frozen":
@@ -187,7 +173,7 @@ export const formatEvent = (
 		case "xeroc-revealed":
 			return `待て!${ENEMY_NAMES.xeroc}だ!`;
 		case "player-held":
-			return `${formatEnemyName(event.payload.by)}に捕まっていて動けない!`;
+			return "捕まっていて動けない!";
 		case "player-attack-missed":
 			return `${formatEnemyName(event.payload.target)}への攻撃は外れた`;
 		case "enemy-attack-missed":

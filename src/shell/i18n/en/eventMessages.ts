@@ -45,7 +45,7 @@ const formatEventText = (
 		case "strength-restored":
 		case "player-hasted":
 		case "player-fell-asleep":
-		case "monster-created":
+		case "monster-creation-failed":
 		case "monsters-aggravated":
 		case "hands-glowing":
 		case "player-sees-invisible":
@@ -113,8 +113,6 @@ const formatEventText = (
 			return `The missile vanishes with a puff of smoke before it reaches ${formatEnemyName(event.payload.target)}`;
 		case "confusion-faded":
 			return "You feel less confused now";
-		case "enemy-slowed":
-			return `${formatEnemyName(event.payload.target)} slows down!`;
 		case "bolt-hit":
 			return `The ${BOLT_NAMES[event.payload.kind]} hits ${formatEnemyName(event.payload.target)} for ${event.payload.damage} damage!`;
 		case "bolt-missed":
@@ -125,16 +123,6 @@ const formatEventText = (
 			return `The ${BOLT_NAMES[event.payload.kind]} whizzes by you`;
 		case "player-bolted":
 			return `You are hit by the ${BOLT_NAMES[event.payload.kind]} for ${event.payload.damage} damage!`;
-		case "enemy-polymorphed":
-			return `The monster turns into ${formatEnemyName(event.payload.target)}!`;
-		case "enemy-pulled":
-			return `${formatEnemyName(event.payload.target)} is pulled next to you!`;
-		case "enemy-hasted":
-			return `${formatEnemyName(event.payload.target)} speeds up!`;
-		case "enemy-unslowed":
-			return `${formatEnemyName(event.payload.target)} is no longer slowed`;
-		case "enemy-slowed-removed":
-			return `${formatEnemyName(event.payload.target)} is no longer fast`;
 		case "levitation-faded":
 			return "You float gently to the ground";
 		case "blindness-faded":
@@ -152,8 +140,6 @@ const formatEventText = (
 			return "You no longer sense the monsters";
 		case "enemy-gold-drop":
 			return `${formatEnemyName(event.payload.by)} drops gold! You found ${event.payload.amount} gold pieces`;
-		case "enemy-teleported":
-			return `${formatEnemyName(event.payload.target)} is teleported away!`;
 		case "enemy-confused":
 			return `${formatEnemyName(event.payload.target)} appears confused`;
 		case "player-flamed":
@@ -166,14 +152,14 @@ const formatEventText = (
 			return "Your hands stop glowing red";
 		case "hallucination-faded":
 			return "Everything looks SO boring now.";
-		case "enemy-held":
-			return `You read ${formatWithArticle(formatItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances))}. ${capitalize(formatEnemyName(event.payload.target))} freezes!`;
+		case "monsters-held" /* one line for them all, as original Rogue's S_HOLD */:
+			return `You read ${formatWithArticle(formatItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances))}. ${event.payload.count === 1 ? "The monster freezes" : "The monsters around you freeze"}`;
 		case "player-drained":
 			return `${formatEnemyName(event.payload.by)} drains your life. You suddenly feel weaker (max HP -${event.payload.maxHpLost})`;
 		case "player-level-drained":
 			return `You drop to level ${event.payload.level}`;
 		case "player-gazed":
-			return "The medusa's gaze has confused you";
+			return `${capitalize(formatEnemyName(event.payload.by))}'s gaze has confused you`;
 		case "player-strength-drained":
 			return `You feel a bite in your leg and now feel weaker (strength -${event.payload.strengthLost})`;
 		case "player-frozen":
@@ -181,7 +167,7 @@ const formatEventText = (
 		case "xeroc-revealed":
 			return "Wait! That's a xeroc!";
 		case "player-held":
-			return `You are being held by ${formatEnemyName(event.payload.by)}!`;
+			return "You are being held";
 		case "player-attack-missed":
 			return `You miss ${formatEnemyName(event.payload.target)}`;
 		case "enemy-attack-missed":

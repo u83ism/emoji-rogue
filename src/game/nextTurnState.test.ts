@@ -648,7 +648,7 @@ describe("deriveNextTurnState", () => {
 		expect(next.player).toEqual(state.player); /* did not move */
 		expect(next.playerFood).toBe(state.playerFood - 1); /* the turn was spent */
 		expect(next.events).toEqual([
-			{ type: "player-held", payload: { by: "venus-flytrap" } },
+			{ type: "player-held", payload: {} },
 			/* still adjacent and awake, the flytrap squeezes again — its second bite costs 2 */
 			{ type: "player-hit", payload: { by: "venus-flytrap", damage: 2 } },
 		]);
@@ -785,10 +785,7 @@ describe("deriveNextTurnState", () => {
 		expect(next.floor).toBe(state.floor);
 		expect(next.player).toEqual(state.player);
 		/* the flytrap's own attack roll that follows is seed-dependent — only the hold is asserted */
-		expect(next.events[0]).toEqual({
-			type: "player-held",
-			payload: { by: "venus-flytrap" },
-		});
+		expect(next.events[0]).toEqual({ type: "player-held", payload: {} });
 	});
 
 	it("once the holding flytrap is dead, the player can move away freely", () => {

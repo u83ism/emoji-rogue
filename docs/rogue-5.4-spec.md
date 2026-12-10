@@ -331,6 +331,15 @@ emoji-rogueにも14種すべてがある(マイルストーン120で揃った)�
 - 名前: 冒険の準備の画面で入れる(`GameState.playerName`)。前回の名前が最初から入っていて、空欄なら「名無し」(本家のログイン名の代わり、本人決定)
 - 現代化として変えてよい点(`docs/design.md`のコンセプト方針の範囲で、本人が決める): 文言の日本語化、墓石の絵を絵文字でどう描くか、ゲームを終えずにタイトルへ戻ること(本家はプロセスが終わる)、スコアファイルの置き場所(CLIは`~/.emoji-rogue/`、ブラウザ版はlocalStorage)
 
+## 文言の中の敵の名前 — `fight.c`の`set_mname()`(2026-12-10照合)
+
+- `set_mname()`(`fight.c`:362): プレイヤーから見えず(`see_monst()`)、怪物感知も無ければ「something」(terseなら「it」)。幻覚中は、敵のマスにいま描かれている文字の怪物名(英大文字でなければ26種からランダム)。それ以外は本当の種類の名前
+- 呼ぶのは5か所だけ: `fight()`(`fight.c`:112、プレイヤーの攻撃と「appears confused」)、`attack()`(:171、敵の攻撃)、`killed()`(:691、倒した)、メデューサの凝視(`monsters.c`:247「〜's gaze has confused you」)、ボルトが外れた(`sticks.c`:395「the 〜 whizzes past 〜」)
+- 文言の無いもの: 杖の減速・加速・変身・テレポート・引き寄せ・打ち消し・透明化(`sticks.c`の`do_zap()`、:111〜:227。地図の文字が変わるだけ)。怪物創造の巻物で怪物が出たとき(`scrolls.c`の`S_CREATE`、:122。出せなかったときだけ「you hear a faint cry of anguish in the distance」)
+- 名前を出さないもの: 金縛りの巻物は1行にまとめ、1体なら「the monster freezes」、2体以上なら「the monsters around you freeze」(`scrolls.c`の`S_HOLD`、:98)。ハエトリソウに捕まって動けないときは「you are being held」(`move.c`の`do_move()`、:94。ターンは使う)
+- レプラコーンを倒したときの金貨は文言を出さず、持ち物として床に落ちる(`fight.c`の`killed()`:674と`remove_mon()`:627が`fall()`を呼ぶ。置き場所は`weapons.c`の`fallpos()`:263。周り3×3の床・通路でプレイヤーのいないマスからランダム。無ければ消える)
+- emoji-rogueの対応: 名前はコアの`vision.ts`の`toEnemyName`(幻覚中の偽の姿は地図と同じ`enemies/hallucination.ts`)。マイルストーン148・149で上のとおりにした
+
 ## emoji-rogueに存在せず、本家にも存在しない要素(不思議のダンジョン由来と確認)
 
 ソース全文を確認した範囲で、以下は本家Rogue 5.4のどこにも実装が見当たらない——`docs/idea-memo.md`が「シレン由来」と明記している通り、**本家に一切の precedent がない、完全な移植要素**:

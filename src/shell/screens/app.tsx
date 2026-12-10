@@ -186,9 +186,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			restInterrupted={restInterrupted}
 			arrivalFrame={arrival.frame}
 			pages={pages}
-			ranking={rankingHold.ranking}
-			lastEntry={rankingHold.lastEntry}
-			lastRank={rankingHold.lastRank}
+			ranking={rankingHold}
 			terminalProfile={platform.terminalProfile}
 			wording={wording}
 		/>

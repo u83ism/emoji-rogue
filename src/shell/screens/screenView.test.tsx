@@ -25,8 +25,18 @@ const renderScreen = (screen: Screen, restInterrupted = false): string =>
 			showFullWidthWarning={false}
 			restInterrupted={restInterrupted}
 			arrivalFrame={undefined}
-			ranking={[
-				{
+			ranking={{
+				ranking: [
+					{
+						score: 1234,
+						playerName: "ゆうやみ",
+						outcome: "killed",
+						floor: 12,
+						deathCause: "troll",
+						endedAt: 1,
+					},
+				],
+				lastEntry: {
 					score: 1234,
 					playerName: "ゆうやみ",
 					outcome: "killed",
@@ -34,16 +44,8 @@ const renderScreen = (screen: Screen, restInterrupted = false): string =>
 					deathCause: "troll",
 					endedAt: 1,
 				},
-			]}
-			lastEntry={{
-				score: 1234,
-				playerName: "ゆうやみ",
-				outcome: "killed",
-				floor: 12,
-				deathCause: "troll",
-				endedAt: 1,
+				lastRank: 0,
 			}}
-			lastRank={0}
 			pages={{
 				manual: [[{ text: "マップ", tone: "heading" }]],
 				catalog: [

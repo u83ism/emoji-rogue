@@ -5,8 +5,8 @@ import type { TerminalProfile } from "../../renderer/index.ts";
 import { EventLogOverlay } from "../eventLogOverlay.tsx";
 import type { FloorArrivalFrame } from "../floorArrival.ts";
 import type { Wording } from "../i18n/wording.ts";
-import type { RankingEntry } from "../ranking/ranking.ts";
 import { RankingScreen } from "../ranking/rankingScreen.tsx";
+import type { RankingHold } from "../ranking/useRanking.ts";
 import type { Session } from "../session.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
@@ -44,10 +44,8 @@ export interface ScreenViewProps {
 	/** The arrival on a new floor while it plays (useFloorArrival). */
 	readonly arrivalFrame: FloorArrivalFrame | undefined;
 	readonly pages: TextPages;
-	readonly ranking: readonly RankingEntry[];
-	/** The run that just ended, and where it placed (useRanking). */
-	readonly lastEntry: RankingEntry | undefined;
-	readonly lastRank: number | undefined;
+	/** The ranking, and the run that just ended with where it placed (useRanking). */
+	readonly ranking: Pick<RankingHold, "ranking" | "lastEntry" | "lastRank">;
 	readonly terminalProfile: TerminalProfile;
 	/** The chosen language's words, handed down to every screen. */
 	readonly wording: Wording;
@@ -64,9 +62,7 @@ export const ScreenView = ({
 	restInterrupted,
 	arrivalFrame,
 	pages,
-	ranking,
-	lastEntry,
-	lastRank,
+	ranking: { ranking, lastEntry, lastRank },
 	terminalProfile,
 	wording,
 }: ScreenViewProps) => {

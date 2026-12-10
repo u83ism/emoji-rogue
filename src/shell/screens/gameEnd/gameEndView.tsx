@@ -4,17 +4,20 @@ import type { GameState } from "../../../game/state.ts";
 import type { TerminalProfile } from "../../../renderer/index.ts";
 import type { Wording } from "../../i18n/wording.ts";
 import type { RankingEntry } from "../../ranking/ranking.ts";
+import { calculateTextWidth } from "../textPages/pagination.ts";
 import type { GameEndPage } from "./gameEndSteps.ts";
+import { formatCenteredRevealedText, toReveal } from "./reveal.ts";
+import { SalesPage } from "./salesPage.tsx";
 import {
 	buildGroundRow,
 	buildTombstoneRows,
 	TOMBSTONE_COLUMNS,
 } from "./tombstone.ts";
-import { SalesPage, VictoryPage } from "./victoryPages.tsx";
+import { VictoryPage } from "./victoryPage.tsx";
 
 // Draws one page of a finished run's ending (gameEndSteps.ts lists them)
 // in the map's footprint, the key hint at the bottom like every other
-// full screen.
+// full screen. Each page's words come in from the top-left (reveal.ts).
 
 export interface GameEndViewProps {
 	readonly page: GameEndPage | undefined;
@@ -26,6 +29,8 @@ export interface GameEndViewProps {
 	readonly height: number;
 	readonly terminalProfile: TerminalProfile;
 	readonly wording: Wording;
+	/** How far the page's words are through coming in, 0-1 (useReveal). */
+	readonly revealProgress: number;
 }
 
 /**
@@ -40,11 +45,13 @@ const Tombstone = ({
 	width,
 	terminalProfile,
 	wording,
+	revealProgress,
 }: {
 	readonly entry: RankingEntry;
 	readonly width: number;
 	readonly terminalProfile: TerminalProfile;
 	readonly wording: Wording;
+	readonly revealProgress: number;
 }) => (
 	<Box flexDirection="column" width={width}>
 		<Box
@@ -60,6 +67,7 @@ const Tombstone = ({
 				},
 				terminalProfile,
 				wording,
+				revealProgress,
 			).map((row, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: the stone's rows are fixed and never reordered
 				<Text key={index}>{row}</Text>
@@ -72,19 +80,28 @@ const Tombstone = ({
 const QuitNotice = ({
 	entry,
 	wording,
+	revealProgress,
 }: {
 	readonly entry: RankingEntry;
 	readonly wording: Wording;
-}) => (
-	<Box flexDirection="column" alignItems="center">
-		{wording.gameEndText.formatQuitNotice(entry).map((line) => (
-			<Text key={line}>{line}</Text>
-		))}
-	</Box>
-);
+	readonly revealProgress: number;
+}) => {
+	const lines = wording.gameEndText.formatQuitNotice(entry);
+	const width = Math.max(...lines.map(calculateTextWidth));
+	const reveal = toReveal(revealProgress, { width, height: lines.length });
+	return (
+		<Box flexDirection="column" alignItems="center">
+			{lines.map((line, row) => (
+				<Text key={line}>
+					{formatCenteredRevealedText(line, width, row, reveal)}
+				</Text>
+			))}
+		</Box>
+	);
+};
 
 const renderPage = (props: GameEndViewProps): ReactNode => {
-	const { page, entry, wording } = props;
+	const { page, entry, wording, revealProgress } = props;
 	if (page === undefined || entry === undefined) {
 		return <Text> </Text>;
 	}
@@ -96,20 +113,33 @@ const renderPage = (props: GameEndViewProps): ReactNode => {
 					width={props.width}
 					terminalProfile={props.terminalProfile}
 					wording={wording}
+					revealProgress={revealProgress}
 				/>
 			);
 		case "quit":
-			return <QuitNotice entry={entry} wording={wording} />;
+			return (
+				<QuitNotice
+					entry={entry}
+					wording={wording}
+					revealProgress={revealProgress}
+				/>
+			);
 		case "victory":
 			return (
 				<VictoryPage
 					terminalProfile={props.terminalProfile}
 					wording={wording}
+					revealProgress={revealProgress}
 				/>
 			);
 		case "sales":
 			return (
-				<SalesPage state={props.state} score={entry.score} wording={wording} />
+				<SalesPage
+					state={props.state}
+					score={entry.score}
+					wording={wording}
+					revealProgress={revealProgress}
+				/>
 			);
 	}
 };

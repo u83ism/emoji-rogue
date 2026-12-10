@@ -25,6 +25,7 @@ const renderScreen = (screen: Screen, restInterrupted = false): string =>
 			showFullWidthWarning={false}
 			restInterrupted={restInterrupted}
 			arrivalFrame={undefined}
+			revealProgress={1}
 			ranking={{
 				ranking: [
 					{

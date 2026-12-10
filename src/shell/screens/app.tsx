@@ -1,4 +1,4 @@
-import { useApp, useInput } from "ink";
+import { useInput } from "ink";
 import { useState } from "react";
 import { isFullWidthInput, toCommand, toDirection } from "../../game/keymap.ts";
 import { useFloorArrival } from "../floorArrivalView.tsx";
@@ -7,16 +7,12 @@ import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import { useRanking } from "../ranking/useRanking.ts";
 import { createNewSession, type Session } from "../session.ts";
 import { useGameSession } from "../useGameSession.ts";
-import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
+import { listGameEndPages, toRevealPlay } from "./gameEnd/gameEndSteps.ts";
+import { useReveal } from "./gameEnd/useReveal.ts";
 import type { Platform } from "./platform.ts";
 import { useReplayPlayback } from "./replay/useReplayPlayback.ts";
 import { toScreenStep } from "./screen.ts";
-import {
-	PLAYING_SCREEN,
-	type Screen,
-	type ScreenEffect,
-	TITLE_SCREEN,
-} from "./screenTypes.ts";
+import { PLAYING_SCREEN, type Screen, TITLE_SCREEN } from "./screenTypes.ts";
 import { ScreenView } from "./screenView.tsx";
 import {
 	isTerminalLargeEnough,
@@ -25,6 +21,7 @@ import {
 } from "./terminalFit.tsx";
 import { normalizePlayerName } from "./title/setupSteps.ts";
 import { useRunEnd } from "./useRunEnd.ts";
+import { useScreenEffects } from "./useScreenEffects.ts";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,
 // 図鑑, license), dispatches actions into the pure reducer while a run is on screen,
@@ -33,7 +30,6 @@ import { useRunEnd } from "./useRunEnd.ts";
 // only in the Platform they pass in. All game logic lives in src/game/.
 
 export const App = ({ platform }: { readonly platform: Platform }) => {
-	const { exit } = useApp();
 	const { language, wording, pages, saveLanguage } = useLanguage(platform);
 	const [lastPlayerName, setLastPlayerName] = useState(platform.loadPlayerName);
 	const { session, restInterrupted, setSession, performPlayerAction } =
@@ -62,47 +58,30 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 	const rankingHold = useRanking(platform);
 	const replayHold = useReplayPlayback(platform, screen.kind === "replay");
 	const arrival = useFloorArrival(session?.state);
+	const endingPages = listGameEndPages(rankingHold.lastEntry?.outcome);
+	const reveal = useReveal(toRevealPlay(screen, endingPages));
 	const terminalSize = useTerminalSize();
 	const fits = isTerminalLargeEnough(terminalSize);
 
-	const leave = (): void => {
-		if (platform.leaveTo === "exit") {
-			exit();
-			return;
-		}
-		setSession(undefined);
-		setScreen(TITLE_SCREEN);
-	};
-
-	const performScreenEffect = (effect: ScreenEffect): void => {
-		switch (effect.type) {
-			case "start-run":
-				platform.savePlayerName(effect.playerName);
-				setLastPlayerName(effect.playerName);
-				setSession(createNewSession(effect.seed, effect.playerName));
-				return;
-			case "resume-run":
-				if (savedRun !== undefined) {
-					platform.deleteSave();
-					setSession(savedRun);
-					setSavedRun(undefined);
-				}
-				return;
-			case "quit-run":
-				performPlayerAction({ type: "quit" });
-				return;
-			case "exit-app":
-				leave();
-				return;
-			case "choose-language":
-				saveLanguage(effect.language);
-				return;
-		}
-	};
+	const { leave, performScreenEffect } = useScreenEffects({
+		platform,
+		savedRun,
+		setSavedRun,
+		setScreen,
+		setLastPlayerName,
+		setSession,
+		performPlayerAction,
+		saveLanguage,
+	});
 
 	useInput((input, key) => {
 		/* keys pressed blind, on the "make room" note, are not played */
 		if (!fits) {
+			return;
+		}
+		/* a key pressed while a page's words come in shows them all, not turns the page */
+		if (reveal.progress < 1) {
+			reveal.skip();
 			return;
 		}
 		const state = session?.state;
@@ -141,7 +120,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			catalogPageCount: pages.catalog.length,
 			catalogSectionStarts: pages.catalogSectionStarts,
 			licensePageCount: pages.license.length,
-			gameEndPageCount: listGameEndPages(rankingHold.lastEntry?.outcome).length,
+			gameEndPageCount: endingPages.length,
 		});
 		if (step !== undefined) {
 			setShowFullWidthWarning(false);
@@ -185,6 +164,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			showFullWidthWarning={showFullWidthWarning}
 			restInterrupted={restInterrupted}
 			arrivalFrame={arrival.frame}
+			revealProgress={reveal.progress}
 			pages={pages}
 			ranking={rankingHold}
 			terminalProfile={platform.terminalProfile}

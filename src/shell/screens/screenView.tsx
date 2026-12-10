@@ -1,20 +1,14 @@
 import { Text } from "ink";
 import type { ReactNode } from "react";
 import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../game/initialState.ts";
-import type { TerminalProfile } from "../../renderer/index.ts";
 import { EventLogOverlay } from "../eventLogOverlay.tsx";
-import type { FloorArrivalFrame } from "../floorArrival.ts";
-import type { Wording } from "../i18n/wording.ts";
 import { RankingScreen } from "../ranking/rankingScreen.tsx";
 import type { RankingHold } from "../ranking/useRanking.ts";
-import type { Session } from "../session.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
-import { collectNotices } from "./gameNotices.ts";
-import { GameView, type InventoryView } from "./gameView.tsx";
 import { ReplayView } from "./replay/replayView.tsx";
 import type { ReplayHold } from "./replay/useReplayPlayback.ts";
-import type { Screen } from "./screenTypes.ts";
+import { RunView, type RunViewProps } from "./runView.tsx";
 import type { TextPages } from "./textPages/textPages.ts";
 import { renderTextPage } from "./textPages/textPageView.tsx";
 import { LanguageScreen } from "./title/languageScreen.tsx";
@@ -29,43 +23,24 @@ const MAP_WIDTH = DUNGEON_WIDTH;
 const MAP_HEIGHT = DUNGEON_HEIGHT;
 const PAGE_WIDTH = MAP_WIDTH * 2;
 
-export interface ScreenViewProps {
-	readonly screen: Screen;
-	readonly session: Session | undefined;
-	readonly inventory: InventoryView;
+export interface ScreenViewProps extends RunViewProps {
 	readonly hasSave: boolean;
 	/** The last replay, and the playback of it on the リプレイ screen. */
 	readonly replay: ReplayHold;
 	/** The save file could not be read and was deleted — the title says so. */
 	readonly saveDiscarded: boolean;
-	readonly showFullWidthWarning: boolean;
-	/** A held rest is stopped: an enemy in sight, or a hit (restInterruption.ts). */
-	readonly restInterrupted: boolean;
-	/** The arrival on a new floor while it plays (useFloorArrival). */
-	readonly arrivalFrame: FloorArrivalFrame | undefined;
+	/** How far the ending's page or the ranking is through coming in (useReveal). */
+	readonly revealProgress: number;
 	readonly pages: TextPages;
 	/** The ranking, and the run that just ended with where it placed (useRanking). */
 	readonly ranking: Pick<RankingHold, "ranking" | "lastEntry" | "lastRank">;
-	readonly terminalProfile: TerminalProfile;
-	/** The chosen language's words, handed down to every screen. */
-	readonly wording: Wording;
 }
 
-export const ScreenView = ({
-	screen,
-	session,
-	inventory,
-	hasSave,
-	replay,
-	saveDiscarded,
-	showFullWidthWarning,
-	restInterrupted,
-	arrivalFrame,
-	pages,
-	ranking: { ranking, lastEntry, lastRank },
-	terminalProfile,
-	wording,
-}: ScreenViewProps) => {
+export const ScreenView = (props: ScreenViewProps) => {
+	const { screen, session, hasSave, replay, saveDiscarded, revealProgress } =
+		props;
+	const { pages, terminalProfile, wording } = props;
+	const { ranking, lastEntry, lastRank } = props.ranking;
 	const textPage = renderTextPage(
 		screen,
 		pages,
@@ -77,29 +52,9 @@ export const ScreenView = ({
 		session?.state.seed,
 		wording,
 	);
-	const renderRun = (mapOverlay: ReactNode) =>
-		/* a run is always set up before a run screen is entered */
-		session === undefined ? (
-			<Text> </Text>
-		) : (
-			<GameView
-				state={session.state}
-				inventory={inventory}
-				notices={collectNotices(
-					screen,
-					session,
-					showFullWidthWarning,
-					restInterrupted,
-					wording,
-				)}
-				mapOverlay={mapOverlay}
-				arrivalFrame={arrivalFrame}
-				mapWidth={MAP_WIDTH}
-				mapHeight={MAP_HEIGHT}
-				terminalProfile={terminalProfile}
-				wording={wording}
-			/>
-		);
+	const renderRun = (mapOverlay: ReactNode) => (
+		<RunView {...props} mapOverlay={mapOverlay} />
+	);
 	switch (screen.kind) {
 		case "title":
 			return (
@@ -154,12 +109,14 @@ export const ScreenView = ({
 					height={MAP_HEIGHT}
 					terminalProfile={terminalProfile}
 					wording={wording}
+					revealProgress={revealProgress}
 				/>
 			);
 		}
 		case "ranking":
 			return (
 				<RankingScreen
+					revealProgress={revealProgress}
 					ranking={ranking}
 					highlightedRank={screen.afterRun ? lastRank : undefined}
 					width={PAGE_WIDTH}

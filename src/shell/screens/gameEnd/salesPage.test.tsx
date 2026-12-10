@@ -2,7 +2,7 @@ import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import { buildDungeonGameState } from "../../../game/initialState.ts";
 import { JA_WORDING } from "../../i18n/wording.ts";
-import { listSaleLines, SalesPage, VictoryPage } from "./victoryPages.tsx";
+import { listSaleLines, SalesPage } from "./salesPage.tsx";
 
 const wonState = {
 	...buildDungeonGameState(80, 24, 7),
@@ -21,17 +21,25 @@ describe("listSaleLines", () => {
 	});
 });
 
-describe("VictoryPage / SalesPage", () => {
-	it("congratulates, then shows the total", () => {
-		expect(
-			render(
-				<VictoryPage wording={JA_WORDING} terminalProfile="standard" />,
-			).lastFrame(),
-		).toContain("生還!");
-		expect(
-			render(
-				<SalesPage wording={JA_WORDING} state={wonState} score={2000} />,
-			).lastFrame(),
-		).toContain("合計 2000 ゴールド");
+describe("SalesPage", () => {
+	const renderSales = (revealProgress: number): string =>
+		render(
+			<SalesPage
+				wording={JA_WORDING}
+				state={wonState}
+				score={2000}
+				revealProgress={revealProgress}
+			/>,
+		).lastFrame() ?? "";
+
+	it("shows the total under the list", () => {
+		expect(renderSales(1)).toContain("合計 2000 ゴールド");
+	});
+
+	it("brings the list in from the top-left, the total last", () => {
+		expect(renderSales(0)).not.toMatch(/[^\s]/u);
+		const halfway = renderSales(0.5);
+		expect(halfway).toContain("a)");
+		expect(halfway).not.toContain("合計");
 	});
 });

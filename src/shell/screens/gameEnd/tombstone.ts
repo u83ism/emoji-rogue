@@ -4,6 +4,7 @@ import {
 } from "../../../renderer/index.ts";
 import type { Wording } from "../../i18n/wording.ts";
 import { calculateTextWidth, wrapText } from "../textPages/pagination.ts";
+import { formatRevealedText, toReveal } from "./reveal.ts";
 
 // The tombstone a death ends on — original Rogue's rip[] (rip.c's death()),
 // drawn in emoji tiles like the title's logo (本人, 2026-12-03): a stone of
@@ -66,20 +67,34 @@ const listInscription = (
 	"",
 ];
 
-/** The tombstone as text rows, ready to print one under another. */
+/** Rows of the stone above the words: its top edge and shoulders. */
+const WORDLESS_ROWS = 2;
+
+/**
+ * The tombstone as text rows, ready to print one under another. The stone
+ * stands from the start; the words come in `revealProgress` (0-1) of the
+ * way through their sweep (reveal.ts), the grass row below counted in.
+ */
 export const buildTombstoneRows = (
 	text: TombstoneText,
 	profile: TerminalProfile,
 	wording: Wording,
+	revealProgress = 1,
 ): readonly string[] => {
 	const stone = formatGlyphForTerminal(STONE, profile);
 	const formatStones = (count: number): string => stone.repeat(count);
 	const formatBlanks = (count: number): string => BLANK_CELL.repeat(count);
+	const inscription = listInscription(text, wording);
+	const reveal = toReveal(revealProgress, {
+		width: TOMBSTONE_COLUMNS,
+		height: WORDLESS_ROWS + inscription.length + 1,
+	});
 	return [
 		`${formatBlanks(2)}${formatStones(STONE_CELLS - 4)}${formatBlanks(2)}`,
 		`${formatBlanks(1)}${stone}${formatBlanks(STONE_CELLS - 4)}${stone}${formatBlanks(1)}`,
-		...listInscription(text, wording).map(
-			(line) => `${stone}${centerInside(line)}${stone}`,
+		...inscription.map(
+			(line, index) =>
+				`${stone}${formatRevealedText(centerInside(line), BLANK_CELL.length, WORDLESS_ROWS + index, reveal)}${stone}`,
 		),
 	];
 };

@@ -28,12 +28,12 @@ import {
 	buildRankingEntry,
 	type RankingEntry,
 } from "../src/shell/ranking/ranking.ts";
+import { listSaleLines } from "../src/shell/screens/gameEnd/salesPage.tsx";
 import {
 	buildGroundRow,
 	buildTombstoneRows,
 	TOMBSTONE_COLUMNS,
 } from "../src/shell/screens/gameEnd/tombstone.ts";
-import { listSaleLines } from "../src/shell/screens/gameEnd/victoryPages.tsx";
 import { calculateTextWidth } from "../src/shell/screens/textPages/pagination.ts";
 
 const seed = Number(process.argv[2] ?? Date.now());

@@ -1,4 +1,5 @@
 import { type ItemKind, isWandKind } from "./events.ts";
+import { canNicknameItem } from "./items/nicknames.ts";
 import {
 	IDENTIFY_SCROLL_TARGETS,
 	isIdentifyScrollKind,
@@ -38,14 +39,22 @@ export const filterScrollTargets = (
 export const canThrowItem = (item: HeldItem): boolean =>
 	item.kind === "weapon" && !item.equipped;
 
-/** What can be done with a held item, as the verb menu lists them. */
-export type ItemVerb = "use" | "throw" | "drop";
+/** What can be done with a held item, as the verb menu lists them. "name" gives its kind a nickname (original Rogue's `c`, items/nicknames.ts). */
+export type ItemVerb = "use" | "throw" | "drop" | "name";
 
-/** The verb menu shown after a row is chosen, top to bottom: use, throw (only where canThrowItem allows), drop. */
-export const listItemVerbs = (item: HeldItem): readonly ItemVerb[] => [
+/**
+ * The verb menu shown after a row is chosen, top to bottom: use, throw
+ * (only where canThrowItem allows), drop, and name for a kind still to be
+ * identified (canNicknameItem) — last, so drop stays where it was.
+ */
+export const listItemVerbs = (
+	item: HeldItem,
+	identifiedItemKinds: readonly ItemKind[],
+): readonly ItemVerb[] => [
 	"use",
 	...(canThrowItem(item) ? (["throw"] as const) : []),
 	"drop",
+	...(canNicknameItem(item, identifiedItemKinds) ? (["name"] as const) : []),
 ];
 
 /**

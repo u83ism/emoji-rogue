@@ -34,12 +34,13 @@ const formatItemLabel = (
 		state.identifiedItemKinds,
 		state.appearances,
 		state.knownItemIds,
+		state.itemNicknames,
 	);
 
 /**
  * A row list of held items, column-major: rows past ROWS_PER_COLUMN flow
  * into a second column so a full pack never outgrows the overlay's fixed
- * height. `cursor` indexes `items` (inventorySteps.ts's calculateRowCursor).
+ * height. `cursor` indexes `items` (rowCursor.ts's calculateRowCursor).
  */
 const HeldItemRowList = ({
 	items,
@@ -74,8 +75,8 @@ const HeldItemRowList = ({
  * 70, 不思議のダンジョン style). Every choice is a cursor menu (2026-12-06,
  * replacing the a-z letters): the pack → what to do with the chosen item →
  * for the identify scroll, which potion; a throw or a wand then asks a
- * direction. Which phase is showing lives in the shell (inventoryPhase.ts),
- * never in GameState.
+ * direction, and naming a kind asks for the nickname. Which phase is
+ * showing lives in the shell (inventoryPhase.ts), never in GameState.
  */
 export const InventoryOverlay = ({
 	state,
@@ -112,13 +113,18 @@ export const InventoryOverlay = ({
 			return (
 				<Box flexDirection="column" borderStyle="round">
 					<Text>{formatItemLabel(phase.item, state, wording)}</Text>
-					{listItemVerbs(phase.item).map((verb, index) => (
-						<CursorRow
-							key={verb}
-							text={wording.inventoryText.formatItemVerbLabel(verb, phase.item)}
-							isSelected={index === phase.cursor}
-						/>
-					))}
+					{listItemVerbs(phase.item, state.identifiedItemKinds).map(
+						(verb, index) => (
+							<CursorRow
+								key={verb}
+								text={wording.inventoryText.formatItemVerbLabel(
+									verb,
+									phase.item,
+								)}
+								isSelected={index === phase.cursor}
+							/>
+						),
+					)}
 					<Text dimColor>{systemMessages.ITEM_VERB_HINT}</Text>
 				</Box>
 			);
@@ -134,6 +140,18 @@ export const InventoryOverlay = ({
 						state={state}
 						wording={wording}
 					/>
+				</Box>
+			);
+		case "naming":
+			return (
+				<Box flexDirection="column" borderStyle="round">
+					<Text>{formatItemLabel(phase.verbs.item, state, wording)}</Text>
+					<Text>{systemMessages.NAME_ITEM_PROMPT}</Text>
+					<Text>
+						{"» "}
+						{phase.text}
+						<Text inverse> </Text>
+					</Text>
 				</Box>
 			);
 		case "direction":

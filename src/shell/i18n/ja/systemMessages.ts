@@ -85,3 +85,7 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "階段です。Shift+,(<)で上ります(Shift+.(>)で下ります)"
 		: "階段です。Shift+.(>)で下ります";
 };
+
+/** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
+export const NAME_ITEM_PROMPT =
+	"呼び名を入力してください(Enterで決める・Escで戻る。空にすると呼び名を外します)";

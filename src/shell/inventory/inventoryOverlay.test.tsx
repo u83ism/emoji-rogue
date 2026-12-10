@@ -42,6 +42,27 @@ const verbsFor = (item: HeldItem, cursor = 0): VerbsPhase => ({
 });
 
 describe("InventoryOverlay", () => {
+	it("shows what is typed for a nickname under its prompt", () => {
+		const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
+		const frame = renderOverlay([potion], {
+			kind: "naming",
+			verbs: verbsFor(potion),
+			text: "たぶん回復",
+		});
+		expect(frame).toContain("呼び名を入力してください");
+		expect(frame).toContain("» たぶん回復");
+	});
+
+	it("offers naming among the verbs only while the kind is unknown", () => {
+		const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
+		expect(renderOverlay([potion], verbsFor(potion))).toContain(
+			"なまえをつける",
+		);
+		expect(
+			renderOverlay([potion], verbsFor(potion), ["heal-potion"]),
+		).not.toContain("なまえをつける");
+	});
+
 	it("draws nothing while closed", () => {
 		expect(renderOverlay([], { kind: "closed" })).toBe("");
 	});

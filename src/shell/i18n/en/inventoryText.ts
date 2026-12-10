@@ -7,6 +7,10 @@ import type { ItemKind } from "../../../game/events.ts";
 import type { ItemVerb } from "../../../game/inventoryKeymap.ts";
 import type { ItemAppearances } from "../../../game/items/appearances.ts";
 import { calculateArmorClass } from "../../../game/items/equipment/equipmentStats.ts";
+import {
+	findShownNickname,
+	type ItemNickname,
+} from "../../../game/items/nicknames.ts";
 import type { HeldItem } from "../../../game/state.ts";
 import { EQUIPMENT_NAMES, formatItemDisplayName } from "./gameNames.ts";
 import { INVENTORY_TITLE } from "./systemMessages.ts";
@@ -34,6 +38,7 @@ const formatHeldItemName = (
 	item: HeldItem,
 	identifiedItemKinds: readonly ItemKind[],
 	appearances: ItemAppearances | undefined,
+	itemNicknames: readonly ItemNickname[],
 ): string => {
 	if (item.kind === "weapon") {
 		const name = EQUIPMENT_NAMES[item.weaponKind];
@@ -41,11 +46,14 @@ const formatHeldItemName = (
 	}
 	return item.kind === "armor"
 		? EQUIPMENT_NAMES[item.armorKind]
-		: formatItemDisplayName(
-				item.kind,
-				identifiedItemKinds,
-				undefined,
-				appearances,
+		: formatNicknamedName(
+				formatItemDisplayName(
+					item.kind,
+					identifiedItemKinds,
+					undefined,
+					appearances,
+				),
+				findShownNickname(item.kind, identifiedItemKinds, itemNicknames),
 			);
 };
 
@@ -60,8 +68,14 @@ export const formatHeldItemLabel = (
 	identifiedItemKinds: readonly ItemKind[],
 	appearances?: ItemAppearances,
 	knownItemIds: readonly number[] = [],
+	itemNicknames: readonly ItemNickname[] = [],
 ): string => {
-	const name = formatHeldItemName(item, identifiedItemKinds, appearances);
+	const name = formatHeldItemName(
+		item,
+		identifiedItemKinds,
+		appearances,
+		itemNicknames,
+	);
 	/* a ring's bonus or a wand's charges, once identified (ISKNOW) */
 	const known = !knownItemIds.includes(item.itemId)
 		? undefined
@@ -103,5 +117,13 @@ export const formatItemVerbLabel = (verb: ItemVerb, item: HeldItem): string => {
 			return "Throw";
 		case "drop":
 			return "Drop";
+		case "name":
+			return "Name";
 	}
 };
+
+/** An unidentified kind's look with the player's nickname for it (original Rogue's "called"), or the look alone. */
+export const formatNicknamedName = (
+	name: string,
+	nickname: string | undefined,
+): string => (nickname === undefined ? name : `${name} called ${nickname}`);

@@ -86,3 +86,7 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "There's a staircase here. Shift+, (<) to go up (Shift+. (>) to go down)"
 		: "There's a staircase here. Shift+. (>) to go down";
 };
+
+/** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
+export const NAME_ITEM_PROMPT =
+	"What do you want to call it? (Enter to set, Esc to go back; leave it blank to remove the name)";

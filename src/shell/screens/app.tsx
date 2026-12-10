@@ -97,9 +97,10 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 					input,
 					isReturn: key.return,
 					isEscape: key.escape,
+					isErase: key.backspace || key.delete,
 					direction: toDirection(input, key),
 				},
-				state.inventory,
+				state,
 			);
 			if (action !== undefined) {
 				performPlayerAction(action);

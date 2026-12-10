@@ -76,3 +76,13 @@ export const deriveItemNicknameState = (
 		itemNicknames: withNickname(state.itemNicknames, item.kind, trimmed),
 	};
 };
+
+/** The nickname to show for `kind`: none once the kind is identified — its real name says it all then. */
+export const findShownNickname = (
+	kind: ItemKind,
+	identifiedItemKinds: readonly ItemKind[],
+	nicknames: readonly ItemNickname[],
+): string | undefined =>
+	identifiedItemKinds.includes(kind)
+		? undefined
+		: findItemNickname(nicknames, kind);

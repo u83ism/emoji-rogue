@@ -3,12 +3,13 @@ import type { Direction, HeldItem } from "../../game/state.ts";
 import {
 	CLOSED_INVENTORY,
 	type InventoryKeypress,
+	type InventoryPack,
 	type InventoryPhase,
 	type InventoryStep,
 	OPENED_INVENTORY,
 	type VerbsPhase,
 } from "./inventoryPhase.ts";
-import { calculateRowCursor, toInventoryStep } from "./inventorySteps.ts";
+import { toInventoryStep } from "./inventorySteps.ts";
 
 const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
 const dart: HeldItem = {
@@ -31,6 +32,7 @@ const press = (
 	input: "",
 	isReturn: false,
 	isEscape: false,
+	isErase: false,
 	direction: undefined,
 	...overrides,
 });
@@ -39,6 +41,13 @@ const ESCAPE = press({ isEscape: true });
 const toward = (direction: Direction): InventoryKeypress =>
 	press({ direction });
 
+/** A pack of `inventory`, every kind in it known except the potions, which may be nicknamed. */
+const packOf = (inventory: readonly HeldItem[]): InventoryPack => ({
+	inventory,
+	identifiedItemKinds: ["slow-wand", "identify-potion-scroll"],
+	itemNicknames: [],
+});
+
 /** Feeds the keypresses in order from an opened overlay; returns the last step. */
 const runKeys = (
 	inventory: readonly HeldItem[],
@@ -46,31 +55,10 @@ const runKeys = (
 	from: InventoryPhase = OPENED_INVENTORY,
 ) =>
 	keys.reduce<InventoryStep>(
-		(step, keypress) => toInventoryStep(step.phase, keypress, inventory),
+		(step, keypress) =>
+			toInventoryStep(step.phase, keypress, packOf(inventory)),
 		{ phase: from },
 	);
-
-describe("calculateRowCursor", () => {
-	it("moves one row up or down and stops at the ends", () => {
-		expect(calculateRowCursor(0, "south", 3, 13)).toBe(1);
-		expect(calculateRowCursor(2, "south", 3, 13)).toBe(2);
-		expect(calculateRowCursor(0, "north", 3, 13)).toBe(0);
-	});
-
-	it("jumps a column left or right only when that column has a row", () => {
-		expect(calculateRowCursor(2, "east", 20, 13)).toBe(15);
-		/* the right column is shorter: land on its last row */
-		expect(calculateRowCursor(10, "east", 20, 13)).toBe(19);
-		expect(calculateRowCursor(15, "west", 20, 13)).toBe(2);
-		expect(calculateRowCursor(2, "east", 5, 13)).toBe(2);
-		expect(calculateRowCursor(2, "west", 20, 13)).toBe(2);
-	});
-
-	it("ignores diagonals and keys that are no direction", () => {
-		expect(calculateRowCursor(1, "southeast", 5, 13)).toBe(1);
-		expect(calculateRowCursor(1, undefined, 5, 13)).toBe(1);
-	});
-});
 
 describe("toInventoryStep", () => {
 	it("moves down the pack and opens the verb menu for the row under the cursor", () => {
@@ -96,23 +84,34 @@ describe("toInventoryStep", () => {
 		expect(step.action).toEqual({ type: "drop-item", payload: { itemId: 1 } });
 	});
 
+	it("asks for a nickname with the last verb of a kind still unknown", () => {
+		const step = runKeys(
+			[blindness],
+			[ENTER, toward("south"), toward("south"), ENTER],
+		);
+		expect(step.phase).toMatchObject({ kind: "naming", text: "" });
+	});
+
 	it("asks a direction before throwing, then throws that way", () => {
 		const asked = runKeys([dart], [ENTER, toward("south"), ENTER]);
 		expect(asked.phase.kind).toBe("direction");
 		/* a key that is no direction keeps asking */
-		expect(toInventoryStep(asked.phase, press({ input: "x" }), [dart])).toEqual(
-			{ phase: asked.phase },
-		);
-		expect(toInventoryStep(asked.phase, toward("west"), [dart]).action).toEqual(
-			{ type: "throw-item", payload: { itemId: 2, direction: "west" } },
-		);
+		expect(
+			toInventoryStep(asked.phase, press({ input: "x" }), packOf([dart])),
+		).toEqual({ phase: asked.phase });
+		expect(
+			toInventoryStep(asked.phase, toward("west"), packOf([dart])).action,
+		).toEqual({
+			type: "throw-item",
+			payload: { itemId: 2, direction: "west" },
+		});
 	});
 
 	it("asks a wand's direction on use", () => {
 		const asked = runKeys([wand], [ENTER, ENTER]);
 		expect(asked.phase.kind).toBe("direction");
 		expect(
-			toInventoryStep(asked.phase, toward("northeast"), [wand]).action,
+			toInventoryStep(asked.phase, toward("northeast"), packOf([wand])).action,
 		).toEqual({
 			type: "use-item",
 			payload: { itemId: 3, direction: "northeast" },
@@ -147,14 +146,16 @@ describe("toInventoryStep", () => {
 			listCursor: 1,
 		};
 		expect(
-			toInventoryStep({ kind: "direction", verbs }, ESCAPE, inventory).phase,
+			toInventoryStep({ kind: "direction", verbs }, ESCAPE, packOf(inventory))
+				.phase,
 		).toEqual(verbs);
-		expect(toInventoryStep(verbs, ESCAPE, inventory).phase).toEqual({
+		expect(toInventoryStep(verbs, ESCAPE, packOf(inventory)).phase).toEqual({
 			kind: "list",
 			cursor: 1,
 		});
 		expect(
-			toInventoryStep({ kind: "list", cursor: 1 }, ESCAPE, inventory).phase,
+			toInventoryStep({ kind: "list", cursor: 1 }, ESCAPE, packOf(inventory))
+				.phase,
 		).toEqual(CLOSED_INVENTORY);
 	});
 
@@ -169,7 +170,7 @@ describe("toInventoryStep", () => {
 	});
 
 	it("leaves a closed overlay closed", () => {
-		expect(toInventoryStep(CLOSED_INVENTORY, ENTER, [potion])).toEqual({
+		expect(toInventoryStep(CLOSED_INVENTORY, ENTER, packOf([potion]))).toEqual({
 			phase: CLOSED_INVENTORY,
 		});
 	});

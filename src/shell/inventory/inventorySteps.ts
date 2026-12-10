@@ -7,13 +7,15 @@ import {
 	toItemVerbAction,
 	toTargetedUseAction,
 } from "../../game/inventoryKeymap.ts";
-import type { Action, Direction, HeldItem } from "../../game/state.ts";
+import type { Action, HeldItem } from "../../game/state.ts";
 import { at } from "../../indexing.ts";
 import { clampIndex } from "../screens/screenTypes.ts";
+import { toNamingPhase, toNamingStep } from "./inventoryNaming.ts";
 import {
 	CLOSED_INVENTORY,
 	type DirectionPhase,
 	type InventoryKeypress,
+	type InventoryPack,
 	type InventoryPhase,
 	type InventoryStep,
 	type ListPhase,
@@ -21,55 +23,26 @@ import {
 	type TargetsPhase,
 	type VerbsPhase,
 } from "./inventoryPhase.ts";
+import { calculateRowCursor } from "./rowCursor.ts";
 
 // What one keypress does to the inventory overlay (inventoryPhase.ts):
-// moves a cursor, goes one menu deeper or back, or completes an Action.
-
-/**
- * The cursor after `direction` in a `count`-row list laid out in columns of
- * `rowsPerColumn`: up and down by one row, left and right by a column when
- * that column has a row to land on. Stops at the ends, as the title menu does.
- */
-export const calculateRowCursor = (
-	cursor: number,
-	direction: Direction | undefined,
-	count: number,
-	rowsPerColumn: number,
-): number => {
-	switch (direction) {
-		case "north":
-			return clampIndex(cursor - 1, count);
-		case "south":
-			return clampIndex(cursor + 1, count);
-		case "west":
-			return cursor >= rowsPerColumn ? cursor - rowsPerColumn : cursor;
-		case "east":
-			return cursor < rowsPerColumn && count > rowsPerColumn
-				? clampIndex(cursor + rowsPerColumn, count)
-				: cursor;
-		case "northwest":
-		case "northeast":
-		case "southwest":
-		case "southeast":
-		case undefined:
-			return cursor;
-	}
-};
+// moves a cursor, types a nickname, goes one menu deeper or back, or
+// completes an Action.
 
 const closedWith = (action: Action): InventoryStep => ({
 	phase: CLOSED_INVENTORY,
 	action,
 });
 
-/** Choosing `verb` for the item: dispatch it, or ask for a target or a direction first. */
+/** Choosing `verb` for the item: dispatch it, or ask for a target, a direction or a nickname first. */
 const toVerbStep = (
 	verbs: VerbsPhase,
 	verb: ItemVerb,
-	inventory: readonly HeldItem[],
+	pack: InventoryPack,
 ): InventoryStep => {
 	switch (verb) {
 		case "use": {
-			const candidates = filterScrollTargets(verbs.item.kind, inventory);
+			const candidates = filterScrollTargets(verbs.item.kind, pack.inventory);
 			if (candidates !== undefined && candidates.length > 0) {
 				return { phase: { kind: "targets", verbs, cursor: 0 } };
 			}
@@ -82,6 +55,8 @@ const toVerbStep = (
 			return { phase: { kind: "direction", verbs } };
 		case "drop":
 			return closedWith(toItemVerbAction("drop", verbs.item));
+		case "name":
+			return { phase: toNamingPhase(verbs, pack.itemNicknames) };
 	}
 };
 
@@ -116,17 +91,17 @@ const toListStep = (
 const toVerbsStep = (
 	phase: VerbsPhase,
 	keypress: InventoryKeypress,
-	inventory: readonly HeldItem[],
+	pack: InventoryPack,
 ): InventoryStep => {
 	if (keypress.isEscape) {
 		return { phase: { kind: "list", cursor: phase.listCursor } };
 	}
-	const verbs = listItemVerbs(phase.item);
+	const verbs = listItemVerbs(phase.item, pack.identifiedItemKinds);
 	if (keypress.isReturn) {
 		return toVerbStep(
 			phase,
 			at(verbs, clampIndex(phase.cursor, verbs.length)),
-			inventory,
+			pack,
 		);
 	}
 	const cursor = calculateRowCursor(
@@ -181,18 +156,20 @@ const toDirectionStep = (
 export const toInventoryStep = (
 	phase: InventoryPhase,
 	keypress: InventoryKeypress,
-	inventory: readonly HeldItem[],
+	pack: InventoryPack,
 ): InventoryStep => {
 	switch (phase.kind) {
 		case "closed":
 			return { phase };
 		case "list":
-			return toListStep(phase, keypress, inventory);
+			return toListStep(phase, keypress, pack.inventory);
 		case "verbs":
-			return toVerbsStep(phase, keypress, inventory);
+			return toVerbsStep(phase, keypress, pack);
 		case "targets":
-			return toTargetsStep(phase, keypress, inventory);
+			return toTargetsStep(phase, keypress, pack.inventory);
 		case "direction":
 			return toDirectionStep(phase, keypress);
+		case "naming":
+			return toNamingStep(phase, keypress);
 	}
 };

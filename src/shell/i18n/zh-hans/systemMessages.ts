@@ -78,3 +78,7 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "这里是楼梯。按Shift+,（<）向上（按Shift+.（>）向下）"
 		: "这里是楼梯。按Shift+.（>）向下";
 };
+
+/** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
+export const NAME_ITEM_PROMPT =
+	"请输入称呼（Enter确定，Esc返回；留空则删除称呼）";

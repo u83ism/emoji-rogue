@@ -115,6 +115,19 @@ describe("formatHeldItemLabel", () => {
 		);
 	});
 
+	it("adds the nickname to an unidentified kind's look, and drops it once identified", () => {
+		const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
+		const nicknames = [
+			{ kind: "heal-potion", nickname: "たぶん回復" },
+		] as const;
+		expect(formatHeldItemLabel(potion, [], undefined, [], nicknames)).toBe(
+			"未鑑定の薬「たぶん回復」",
+		);
+		expect(
+			formatHeldItemLabel(potion, ["heal-potion"], undefined, [], nicknames),
+		).toBe("回復薬");
+	});
+
 	it("shows an unidentified potion, ring or wand by its run's color, stone or material", () => {
 		const { appearances } = buildArenaGameState(3, 3, 1);
 		const potion: HeldItem = { itemId: 1, kind: "poison-potion" };

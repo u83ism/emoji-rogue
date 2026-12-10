@@ -8,18 +8,25 @@ import {
 import type { InventoryKeypress } from "./inventoryPhase.ts";
 
 const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
-const inventory = [potion];
+/* the potion's kind is known, so its verbs are use and drop alone */
+const pack = {
+	inventory: [potion],
+	identifiedItemKinds: [potion.kind],
+	itemNicknames: [],
+};
 
 const ENTER: InventoryKeypress = {
 	input: "\r",
 	isReturn: true,
 	isEscape: false,
+	isErase: false,
 	direction: undefined,
 };
 const SOUTH: InventoryKeypress = {
 	input: "j",
 	isReturn: false,
 	isEscape: false,
+	isErase: false,
 	direction: "south",
 };
 
@@ -59,12 +66,12 @@ describe("useInventoryInteraction", () => {
 		const hook = mountHook();
 		hook.current().open();
 		await settle();
-		expect(hook.current().handleInput(ENTER, inventory)).toBeUndefined();
+		expect(hook.current().handleInput(ENTER, pack)).toBeUndefined();
 		await settle();
 		expect(hook.current().phase.kind).toBe("verbs");
-		hook.current().handleInput(SOUTH, inventory);
+		hook.current().handleInput(SOUTH, pack);
 		await settle();
-		expect(hook.current().handleInput(ENTER, inventory)).toEqual({
+		expect(hook.current().handleInput(ENTER, pack)).toEqual({
 			type: "drop-item",
 			payload: { itemId: 1 },
 		});

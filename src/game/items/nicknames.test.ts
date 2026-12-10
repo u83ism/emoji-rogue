@@ -6,6 +6,7 @@ import {
 	canNicknameItem,
 	deriveItemNicknameState,
 	findItemNickname,
+	findShownNickname,
 } from "./nicknames.ts";
 
 const POTION: HeldItem = { itemId: 1, kind: "heal-potion" };
@@ -98,5 +99,16 @@ describe("the name-item action", () => {
 				payload: { itemId: 1, nickname: "A" },
 			}),
 		).toBe(state);
+	});
+});
+
+describe("findShownNickname", () => {
+	it("shows a nickname only while the kind is unidentified", () => {
+		const nicknames = [{ kind: "heal-potion", nickname: "A" }] as const;
+		expect(findShownNickname("heal-potion", [], nicknames)).toBe("A");
+		expect(
+			findShownNickname("heal-potion", ["heal-potion"], nicknames),
+		).toBeUndefined();
+		expect(findShownNickname("poison-potion", [], nicknames)).toBeUndefined();
 	});
 });

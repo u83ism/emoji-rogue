@@ -1,9 +1,9 @@
 import { Box, Text } from "ink";
-import { useEffect, useState } from "react";
 import { buildFrameGrid } from "../../../game/emoji/frame.ts";
 import type { GameState } from "../../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../../renderer/index.ts";
 import type { Wording } from "../../i18n/wording.ts";
+import { useAnimationClock } from "../useAnimationClock.ts";
 import {
 	FLOOR_ARRIVAL_MS,
 	type FloorArrivalFrame,
@@ -16,17 +16,16 @@ import {
 	mixColor,
 } from "./floorArrivalMap.ts";
 
-// The arrival on a floor drawn in the map's place (floorArrival.ts), and its
-// clock. The clock lives in the shell, like the log's scroll: which floor is
-// on screen is compared with the last one, and nothing enters GameState.
+// The arrival on a floor drawn in the map's place (floorArrival.ts), and when
+// it plays — on the clock it shares with the reveal of a finished run's pages
+// (useAnimationClock.ts). Which floor is on screen is compared with the last
+// one, and nothing enters GameState.
 
 const NAME_COLOR = "#f0e6d2";
 /** The title menu's frame color. */
 const FRAME_COLOR = "#78644a";
 /** Emoji can't fade: the decoration comes in once the name is half lit, and goes as it dims. */
 const DECORATION_SHOWN_FROM = 0.5;
-/** The clock's tick while the arrival plays. */
-const TICK_MS = 30;
 
 const FloorName = ({
 	name,
@@ -97,11 +96,6 @@ export const FloorArrivalOverlay = ({
 const toArrivalKey = (state: GameState | undefined): string | undefined =>
 	state === undefined ? undefined : `${state.seed}:${state.floor}`;
 
-interface ArrivalClock {
-	readonly key: string | undefined;
-	readonly startedAt: number;
-}
-
 export interface FloorArrival {
 	/** The arrival's current moment, or undefined while none plays. */
 	readonly frame: FloorArrivalFrame | undefined;
@@ -116,30 +110,9 @@ export interface FloorArrival {
  */
 export const useFloorArrival = (state: GameState | undefined): FloorArrival => {
 	const key = toArrivalKey(state);
-	const [clock, setClock] = useState<ArrivalClock>(() => ({
-		key,
-		startedAt: Date.now(),
-	}));
-	const [now, setNow] = useState(() => Date.now());
-	const current: ArrivalClock =
-		clock.key === key ? clock : { key, startedAt: Date.now() };
-	if (current !== clock) {
-		setClock(current);
-	}
-	const isOver =
-		key === undefined || now - current.startedAt >= FLOOR_ARRIVAL_MS;
-	useEffect(() => {
-		if (isOver) {
-			return;
-		}
-		const timer = setInterval(() => setNow(Date.now()), TICK_MS);
-		return () => clearInterval(timer);
-	}, [isOver]);
+	const { elapsedMs, skip } = useAnimationClock(key, FLOOR_ARRIVAL_MS);
 	return {
-		frame:
-			key === undefined
-				? undefined
-				: toFloorArrivalFrame(now - current.startedAt),
-		skip: () => setClock({ key, startedAt: Number.NEGATIVE_INFINITY }),
+		frame: key === undefined ? undefined : toFloorArrivalFrame(elapsedMs),
+		skip,
 	};
 };

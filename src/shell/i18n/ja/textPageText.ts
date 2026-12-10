@@ -1,5 +1,6 @@
 import {
 	CATALOG_KEY,
+	DISCOVERIES_KEY,
 	LOG_KEY,
 	MANUAL_KEY,
 	QUIT_KEY,
@@ -51,7 +52,11 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["開く・閉じる", "i"],
 			["カーソルを動かす", "↑↓ / j k / テンキーの 8 2(←→で左右の列)"],
-			["決める", "Enter(持ち物 → つかう・なげる・すてる)"],
+			["決める", "Enter(持ち物 → つかう・なげる・すてる・なまえをつける)"],
+			[
+				"呼び名を付ける",
+				"なまえをつける(正体の分からない薬・巻物・指輪・杖に。空にすると外す)",
+			],
 			["杖・投げる方向", "選んだあと方向キー"],
 			["戻る・閉じる", "Esc"],
 		],
@@ -62,6 +67,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			["操作方法", `${MANUAL_KEY}(この画面)`],
 			["図鑑", `${CATALOG_KEY}(敵・アイテム・罠)`],
 			["ログを見返す", `${LOG_KEY}(Shift + m。直近20件)`],
+			["発見の一覧", `${DISCOVERIES_KEY}(Shift + d。正体の分かった物と呼び名)`],
 			["セーブして中断", "S(次に起動したとき「つづきから」で再開)"],
 			["やめる", `${QUIT_KEY}(確認あり。セーブはされない)`],
 		],

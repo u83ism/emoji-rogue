@@ -1,3 +1,4 @@
+import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
 
 // System notices (app/session concerns, never part of GameState), told
@@ -90,3 +91,18 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 /** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
 export const NAME_ITEM_PROMPT =
 	"What do you want to call it? (Enter to set, Esc to go back; leave it blank to remove the name)";
+
+/** The discoveries overlay's title line (DISCOVERIES_KEY, original Rogue's `D`). */
+export const DISCOVERIES_TITLE = "Discoveries (Esc to go back)";
+
+/** Each family's heading in the discoveries overlay. */
+export const DISCOVERY_FAMILY_NAMES: Readonly<Record<DiscoveryFamily, string>> =
+	{
+		potion: "Potions",
+		scroll: "Scrolls",
+		ring: "Rings",
+		wand: "Wands and staffs",
+	};
+
+/** Under a family's heading when nothing of it is known or called yet. */
+export const DISCOVERIES_NONE_MESSAGE = "Nothing yet";

@@ -1,6 +1,7 @@
 import { toGameEndStep } from "./gameEnd/gameEndSteps.ts";
 import {
 	CATALOG_KEY,
+	DISCOVERIES_KEY,
 	LOG_KEY,
 	MANUAL_KEY,
 	PLAYING_SCREEN,
@@ -64,12 +65,19 @@ export const toScreenStep = (
 			if (input === LOG_KEY) {
 				return { screen: { kind: "log" } };
 			}
+			if (input === DISCOVERIES_KEY) {
+				return { screen: { kind: "discoveries" } };
+			}
 			return input === QUIT_KEY
 				? { screen: { kind: "confirming-quit" } }
 				: undefined;
 		case "log":
 			/* any other key stays here: it must not play a turn unseen */
 			return key.escape || input === LOG_KEY
+				? { screen: PLAYING_SCREEN }
+				: { screen };
+		case "discoveries":
+			return key.escape || input === DISCOVERIES_KEY
 				? { screen: PLAYING_SCREEN }
 				: { screen };
 		case "confirming-quit":

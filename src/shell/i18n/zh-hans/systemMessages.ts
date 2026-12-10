@@ -1,3 +1,4 @@
+import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
 
 // System notices (app/session concerns, never part of GameState), in
@@ -82,3 +83,13 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 /** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
 export const NAME_ITEM_PROMPT =
 	"请输入称呼（Enter确定，Esc返回；留空则删除称呼）";
+
+/** The discoveries overlay's title line (DISCOVERIES_KEY, original Rogue's `D`). */
+export const DISCOVERIES_TITLE = "已发现的物品（Esc返回）";
+
+/** Each family's heading in the discoveries overlay. */
+export const DISCOVERY_FAMILY_NAMES: Readonly<Record<DiscoveryFamily, string>> =
+	{ potion: "药水", scroll: "卷轴", ring: "戒指", wand: "魔杖" };
+
+/** Under a family's heading when nothing of it is known or called yet. */
+export const DISCOVERIES_NONE_MESSAGE = "还没有";

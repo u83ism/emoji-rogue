@@ -1,3 +1,4 @@
+import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
 // System notices (app/session concerns, never part of GameState). They speak
 // in polite style to contrast with the plain style of in-world log lines —
@@ -89,3 +90,13 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 /** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
 export const NAME_ITEM_PROMPT =
 	"呼び名を入力してください(Enterで決める・Escで戻る。空にすると呼び名を外します)";
+
+/** The discoveries overlay's title line (DISCOVERIES_KEY, original Rogue's `D`). */
+export const DISCOVERIES_TITLE = "発見の一覧(Escで戻る)";
+
+/** Each family's heading in the discoveries overlay. */
+export const DISCOVERY_FAMILY_NAMES: Readonly<Record<DiscoveryFamily, string>> =
+	{ potion: "薬", scroll: "巻物", ring: "指輪", wand: "杖" };
+
+/** Under a family's heading when nothing of it is known or called yet. */
+export const DISCOVERIES_NONE_MESSAGE = "まだありません";

@@ -5,6 +5,7 @@ import { RankingScreen } from "../ranking/rankingScreen.tsx";
 import type { RankingHold } from "../ranking/useRanking.ts";
 import { listGameEndPages } from "./gameEnd/gameEndSteps.ts";
 import { GameEndView } from "./gameEnd/gameEndView.tsx";
+import { DiscoveriesOverlay } from "./playing/discoveriesOverlay.tsx";
 import { EventLogOverlay } from "./playing/eventLogOverlay.tsx";
 import { RunView, type RunViewProps } from "./playing/runView.tsx";
 import { ReplayView } from "./replay/replayView.tsx";
@@ -16,8 +17,9 @@ import { SetupScreen } from "./title/setupScreen.tsx";
 import { TitleScreen } from "./title/titleScreen.tsx";
 
 // Picks what to draw for the current screen. The title and text screens take
-// the map's footprint (160 × 24); mid-run, the manual, 図鑑 and log take the
-// map's place like the inventory overlay, so the status bar stays put.
+// the map's footprint (160 × 24); mid-run, the manual, 図鑑, log and
+// discoveries take the map's place like the inventory overlay, so the
+// status bar stays put.
 
 const MAP_WIDTH = DUNGEON_WIDTH;
 const MAP_HEIGHT = DUNGEON_HEIGHT;
@@ -93,6 +95,12 @@ export const ScreenView = (props: ScreenViewProps) => {
 		case "log":
 			return renderRun(
 				session && <EventLogOverlay state={session.state} wording={wording} />,
+			);
+		case "discoveries":
+			return renderRun(
+				session && (
+					<DiscoveriesOverlay state={session.state} wording={wording} />
+				),
 			);
 		case "game-end": {
 			const endingPages = listGameEndPages(lastEntry?.outcome);

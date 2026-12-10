@@ -7,6 +7,7 @@ import {
 	deriveItemNicknameState,
 	findItemNickname,
 	findShownNickname,
+	listDiscoveredKinds,
 } from "./nicknames.ts";
 
 const POTION: HeldItem = { itemId: 1, kind: "heal-potion" };
@@ -110,5 +111,33 @@ describe("findShownNickname", () => {
 			findShownNickname("heal-potion", ["heal-potion"], nicknames),
 		).toBeUndefined();
 		expect(findShownNickname("poison-potion", [], nicknames)).toBeUndefined();
+	});
+});
+
+describe("listDiscoveredKinds", () => {
+	it("lists a family's identified kinds in kind order, then its nicknamed ones as named", () => {
+		const state = {
+			identifiedItemKinds: [
+				"poison-potion",
+				"heal-potion",
+				"mapping-scroll",
+			] as const,
+			itemNicknames: [
+				{ kind: "haste-self-potion", nickname: "A" },
+				{ kind: "slow-wand", nickname: "B" },
+				{ kind: "confusion-potion", nickname: "C" },
+				/* named before it was identified: listed once, as identified */
+				{ kind: "heal-potion", nickname: "D" },
+			] as const,
+		};
+		expect(listDiscoveredKinds(state, "potion")).toEqual([
+			"heal-potion",
+			"poison-potion",
+			"haste-self-potion",
+			"confusion-potion",
+		]);
+		expect(listDiscoveredKinds(state, "scroll")).toEqual(["mapping-scroll"]);
+		expect(listDiscoveredKinds(state, "ring")).toEqual([]);
+		expect(listDiscoveredKinds(state, "wand")).toEqual(["slow-wand"]);
 	});
 });

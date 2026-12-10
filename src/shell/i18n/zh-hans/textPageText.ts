@@ -1,5 +1,6 @@
 import {
 	CATALOG_KEY,
+	DISCOVERIES_KEY,
 	LOG_KEY,
 	MANUAL_KEY,
 	QUIT_KEY,
@@ -47,7 +48,8 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["打开、关闭", "i"],
 			["移动光标", "↑↓ / j k / 小键盘 8 2（←→切换左右列）"],
-			["确定", "Enter（物品 → 使用、投掷、丢弃）"],
+			["确定", "Enter（物品 → 使用、投掷、丢弃、命名）"],
+			["命名", "命名（未鉴定的药水、卷轴、戒指、魔杖；留空则删除）"],
 			["魔杖、投掷的方向", "选择后按方向键"],
 			["返回、关闭", "Esc"],
 		],
@@ -58,6 +60,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			["操作说明", `${MANUAL_KEY}（本画面）`],
 			["图鉴", `${CATALOG_KEY}（敌人、物品、陷阱）`],
 			["查看日志", `${LOG_KEY}（Shift + m，最近20条）`],
+			["已发现的物品", `${DISCOVERIES_KEY}（Shift + d，已鉴定和已命名的物品）`],
 			["保存并中断", "S（下次启动时从「继续」接着玩）"],
 			["放弃", `${QUIT_KEY}（会确认，不会保存）`],
 		],

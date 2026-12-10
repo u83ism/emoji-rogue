@@ -154,3 +154,26 @@ describe("toScreenStep and the log", () => {
 		});
 	});
 });
+
+describe("toScreenStep and the discoveries", () => {
+	const playing = { kind: "playing" } as const;
+	const discoveries = { kind: "discoveries" } as const;
+
+	it("opens the discoveries on D mid-run, and goes back on Esc or D", () => {
+		expect(toScreenStep(playing, "D", buildKey(), context)).toEqual({
+			screen: discoveries,
+		});
+		expect(
+			toScreenStep(discoveries, "", buildKey({ escape: true }), context),
+		).toEqual({ screen: playing });
+		expect(toScreenStep(discoveries, "D", buildKey(), context)).toEqual({
+			screen: playing,
+		});
+	});
+
+	it("keeps any other key from playing a turn while they are open", () => {
+		expect(toScreenStep(discoveries, "h", buildKey(), context)).toEqual({
+			screen: discoveries,
+		});
+	});
+});

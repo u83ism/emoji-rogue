@@ -74,6 +74,25 @@ Chromium). On Windows neither exists:
   Platform keeps the real `~/.emoji-rogue/` untouched. Either way, hand the
   interactive check in Windows Terminal to the human and record it as
   pending rather than claiming it was done.
+- **A script that calls Ink's `render` itself** (the `scripts/demo-*.ts`
+  mock-ups): preload `tty-shim.mjs` (next to this file), pipe the keys in
+  late enough for unrun's bundling (~7 s), and read the frame `WAIT` ms
+  after the first key:
+  ```bash
+  (sleep 7; printf "3"; sleep 20) | WAIT=850 FORCE_COLOR=3 \
+    NODE_OPTIONS="--import file:///C:/Users/u83/Documents/repository/emoji-rogue/.claude/skills/verify/tty-shim.mjs" \
+    timeout 25 npx unrun scripts/demo-game-end-fade.ts > out.txt 2>&1
+  ```
+  `FORCE_COLOR=3` keeps the colors, which come out as `38;2;r;g;b` (text)
+  and `48;2;r;g;b` (background) — read brightness from those. Ink redraws
+  only what changed, so text with the escapes stripped can look shifted:
+  trust it for what is shown, not for the column. Worked out by hand over
+  five tries on 2026-12-11.
+- **An animation that hands over to a still screen**: compare its last
+  frame with the screen it hands over to — same colors, same columns. On
+  2026-12-11 a mock-up's fade ended on its own colors and centering, then
+  swapped to the game's page in named yellow one column to the right; only
+  the frames mid-fade had been checked, and the human caught the jump.
 - **Browser**: Playwright with the installed Edge
   (`channel: "msedge"`, `npm install --no-save playwright-core`) — see
   milestone 128 in docs/tasks/game-history.md.

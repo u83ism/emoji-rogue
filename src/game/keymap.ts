@@ -124,9 +124,14 @@ export type DashCommand = {
 /** What a keypress on the map asks for: one action, or a run. */
 export type Command = Action | DashCommand;
 
-/** toAction, plus running: Shift and hjkl/yubn (original Rogue's HJKL/YUBN). */
+/**
+ * toAction, plus running: Shift and hjkl/yubn (original Rogue's HJKL/YUBN),
+ * or Shift and an arrow key — the number pad's too, which with NumLock off
+ * sends the arrows and Home/PageUp/End/PageDown.
+ */
 export const toCommand = (input: string, key: Key): Command | undefined => {
-	const dashDirection = DASH_KEYS[input];
+	const dashDirection =
+		DASH_KEYS[input] ?? (key.shift ? toDirection(input, key) : undefined);
 	return dashDirection === undefined
 		? toAction(input, key)
 		: { type: "dash", payload: { direction: dashDirection } };

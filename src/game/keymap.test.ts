@@ -155,6 +155,25 @@ describe("toCommand", () => {
 		expect(toCommand("N", buildKey())).toEqual(dash("southeast"));
 	});
 
+	it("runs with Shift and an arrow key, or the number pad's Home/PageUp/End/PageDown", () => {
+		expect(toCommand("", buildKey({ shift: true, upArrow: true }))).toEqual(
+			dash("north"),
+		);
+		expect(toCommand("", buildKey({ shift: true, leftArrow: true }))).toEqual(
+			dash("west"),
+		);
+		expect(toCommand("", buildKey({ shift: true, pageDown: true }))).toEqual(
+			dash("southeast"),
+		);
+	});
+
+	it("walks with an arrow key alone", () => {
+		expect(toCommand("", buildKey({ upArrow: true }))).toEqual({
+			type: "move",
+			payload: { direction: "north" },
+		});
+	});
+
 	it("is toAction for every other key", () => {
 		expect(toCommand("l", buildKey())).toEqual(toAction("l", buildKey()));
 		expect(toCommand("S", buildKey())).toEqual({ type: "save" });

@@ -42,7 +42,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			],
 			[
 				"Run",
-				"Shift + h j k l / y u b n (stops at turnings, forks, things and monsters)",
+				"Shift + h j k l / y u b n / Shift + arrows or keypad (stops at turnings, forks, things and monsters)",
 			],
 			["Go down the stairs", "> (Shift + .)"],
 			["Go up the stairs", "< (Shift + ,), with the Amulet"],

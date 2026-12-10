@@ -40,7 +40,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			["探す", "s(周り8マスの隠れた罠・隠し扉・隠し通路)"],
 			[
 				"走る",
-				"Shift + h j k l / y u b n(曲がり角・分かれ道・物・敵の手前で止まる)",
+				"Shift + h j k l / y u b n / Shift + 矢印キー・テンキー(曲がり角・分かれ道・物・敵の手前で止まる)",
 			],
 			["階段を下りる", ">(Shift + .)"],
 			["階段を上る", "<(Shift + ,)。魔除けが必要"],

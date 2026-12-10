@@ -1,4 +1,5 @@
 import { encodePointKey } from "../pointkey.ts";
+import { pickHallucinatedEnemyKind } from "./enemies/hallucination.ts";
 import type { EnemyName } from "./events.ts";
 import type { DungeonRoom, Enemy, GameState, Position } from "./state.ts";
 
@@ -153,12 +154,18 @@ export const canSeeInvisible = (state: GameState): boolean =>
  * How the log names `enemy`, as original Rogue's set_mname(): by its kind
  * when the player can see it (in sight, and a phantom only with see
  * invisible) or monsters are being detected — "something" otherwise, as
- * when blind.
+ * when blind. While hallucinating, by the false monster the map draws there
+ * (set_mname() reads the screen; a disguised xeroc, drawn as a thing, gets a
+ * random monster's name there too).
  */
-export const toEnemyName = (state: GameState, enemy: Enemy): EnemyName =>
-	state.detectMonstersTurnsRemaining > 0 || canSeeEnemy(state, enemy)
-		? enemy.kind
-		: "something";
+export const toEnemyName = (state: GameState, enemy: Enemy): EnemyName => {
+	if (state.detectMonstersTurnsRemaining === 0 && !canSeeEnemy(state, enemy)) {
+		return "something";
+	}
+	return state.hallucinatingTurnsRemaining > 0
+		? pickHallucinatedEnemyKind(enemy, state.turnsOnCurrentFloor)
+		: enemy.kind;
+};
 
 /** Whether the player sees `enemy` — original Rogue's see_monst(): in sight, and a phantom only with see invisible. */
 export const canSeeEnemy = (state: GameState, enemy: Enemy): boolean =>

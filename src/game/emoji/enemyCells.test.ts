@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../indexing.ts";
 import { AMULET_FLOOR } from "../balance.ts";
+import { pickHallucinatedEnemyKind } from "../enemies/hallucination.ts";
 import { buildDungeonGameState } from "../initialState.ts";
 import { type EnemyView, toEnemyCell } from "./enemyCells.ts";
 import { ENEMY_GLYPHS } from "./enemyGlyphs.ts";
@@ -32,6 +33,8 @@ describe("toEnemyCell", () => {
 		const cell = toEnemyCell(enemy, view);
 		expect(Object.values(ENEMY_GLYPHS)).toContainEqual(cell);
 		expect(toEnemyCell(enemy, view)).toEqual(cell);
+		/* the same false monster the log names it by (vision.ts's toEnemyName) */
+		expect(cell).toEqual(ENEMY_GLYPHS[pickHallucinatedEnemyKind(enemy, 5)]);
 	});
 
 	it("changes a hallucinated enemy's look from turn to turn", () => {

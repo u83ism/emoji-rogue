@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { encodePointKey } from "../pointkey.ts";
 import { toRng, toRngState } from "../rng.ts";
 import { PLAYER_MAX_HP, PLAYER_START_STRENGTH } from "./balance.ts";
+import { pickHallucinatedEnemyKind } from "./enemies/hallucination.ts";
 import { buildArenaGameState } from "./initialState.ts";
 import { rollItemAppearances } from "./items/appearances.ts";
 import type { Enemy, GameState } from "./state.ts";
@@ -358,5 +359,23 @@ describe("toEnemyName", () => {
 				monster("zombie", 7, 3),
 			),
 		).toBe("zombie");
+	});
+
+	it("names a seen monster by the false one the map draws while hallucinating, and an unseen one still as something", () => {
+		const hallucinating = {
+			...buildArenaGameState(9, 5, 1),
+			hallucinatingTurnsRemaining: 5,
+			turnsOnCurrentFloor: 3,
+		};
+		/* the zombie at (7,3) is drawn as a hobgoblin this turn: (7*7 + 3*13 + 3) % 26 = 13 */
+		const zombie = monster("zombie", 7, 3);
+		expect(pickHallucinatedEnemyKind(zombie, 3)).toBe("hobgoblin");
+		expect(toEnemyName(hallucinating, zombie)).toBe("hobgoblin");
+		expect(
+			toEnemyName(
+				{ ...hallucinating, blindTurnsRemaining: 5 },
+				monster("zombie", 5, 2),
+			),
+		).toBe("something");
 	});
 });

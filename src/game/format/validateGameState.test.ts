@@ -894,20 +894,12 @@ describe("validateGameState", () => {
 		);
 	});
 
-	it("accepts a well-formed enemy-gold-drop event and rejects broken ones", () => {
-		const result = validateGameState({
-			...buildValidState(),
-			events: [
-				{ type: "enemy-gold-drop", payload: { by: "thief", amount: 5 } },
-			],
-		});
-		expect(result.ok).toBe(true);
-
+	it("rejects the removed enemy-gold-drop event (a thief's gold falls on the floor now)", () => {
 		expectRejected(
 			{
 				...buildValidState(),
 				events: [
-					{ type: "enemy-gold-drop", payload: { by: "orc", amount: 0 } },
+					{ type: "enemy-gold-drop", payload: { by: "thief", amount: 5 } },
 				],
 			},
 			"events",

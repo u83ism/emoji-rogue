@@ -807,11 +807,6 @@ export type GameEvent =
 			readonly payload: { readonly count: number };
 	  }
 	| {
-			/** An orc or thief defeated by any means (melee or wand) drops gold on the spot — see combat.ts's deriveEnemyHitState. */
-			readonly type: "enemy-gold-drop";
-			readonly payload: { readonly by: EnemyKind; readonly amount: number };
-	  }
-	| {
 			/** A monster hit while the player's hands glowed is confused (Enemy.confused) — see combat/combat.ts's deriveEnemyHitState. */
 			readonly type: "enemy-confused";
 			readonly payload: { readonly target: EnemyName };

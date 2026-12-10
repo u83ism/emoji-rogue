@@ -7,7 +7,6 @@ import {
 } from "./itemEventPayloads.ts";
 import {
 	isDeathCause,
-	isEnemyKind,
 	isEnemyName,
 	isNonNegativeInteger,
 	isOneOf,
@@ -115,8 +114,6 @@ const EVENT_PAYLOAD_VALIDATORS: Readonly<
 	"player-leveled-up": (payload) => isPositiveInteger(payload.level),
 	"paralysis-faded": emptyPayload,
 	"detect-monsters-faded": emptyPayload,
-	"enemy-gold-drop": (payload) =>
-		isEnemyKind(payload.by) && isPositiveInteger(payload.amount),
 	"enemy-confused": (payload) => isEnemyName(payload.target),
 	"hands-stopped-glowing": emptyPayload,
 	"secret-door-found": emptyPayload,

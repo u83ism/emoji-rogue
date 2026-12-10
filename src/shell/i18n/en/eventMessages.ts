@@ -138,8 +138,6 @@ const formatEventText = (
 			return "You can move again";
 		case "detect-monsters-faded":
 			return "You no longer sense the monsters";
-		case "enemy-gold-drop":
-			return `${formatEnemyName(event.payload.by)} drops gold! You found ${event.payload.amount} gold pieces`;
 		case "enemy-confused":
 			return `${formatEnemyName(event.payload.target)} appears confused`;
 		case "player-flamed":

@@ -137,7 +137,6 @@ const EVENTS: readonly GameEvent[] = [
 	{ type: "paralysis-faded", payload: {} },
 	{ type: "player-detected-monsters", payload: { turns: 20 } },
 	{ type: "detect-monsters-faded", payload: {} },
-	{ type: "enemy-gold-drop", payload: { by: "orc", amount: 7 } },
 	{ type: "ring-equipped", payload: { kind: "stealth-ring" } },
 	{ type: "enemy-confused", payload: { target: "zombie" } },
 	{ type: "hands-glowing", payload: {} },

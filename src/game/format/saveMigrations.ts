@@ -7,8 +7,8 @@ import { isRecord } from "./primitives.ts";
 // before validateGameState checks it; parseSaveFileContent runs them in a
 // chain from the file's format up to SAVE_FORMAT_VERSION.
 
-/** The wand events original Rogue's do_zap() never words, dropped in format 105. */
-const SILENT_WAND_EVENT_TYPES: readonly string[] = [
+/** The events format 105 no longer has, which original Rogue never words: do_zap()'s for these wands, killed()'s for a leprechaun's gold. */
+const UNWORDED_EVENT_TYPES: readonly string[] = [
 	"enemy-slowed",
 	"enemy-slowed-removed",
 	"enemy-hasted",
@@ -16,6 +16,8 @@ const SILENT_WAND_EVENT_TYPES: readonly string[] = [
 	"enemy-polymorphed",
 	"enemy-pulled",
 	"enemy-teleported",
+	/* not a wand's, but gone in 105 too: a thief's gold falls on the floor, said nothing of */
+	"enemy-gold-drop",
 ];
 
 /** One format-104 log entry as format 105 has it — none, when 105 says nothing of it. */
@@ -24,7 +26,7 @@ const toFormat105Events = (event: unknown): readonly unknown[] => {
 		return [event];
 	}
 	const type = event.type;
-	if (typeof type === "string" && SILENT_WAND_EVENT_TYPES.includes(type)) {
+	if (typeof type === "string" && UNWORDED_EVENT_TYPES.includes(type)) {
 		return [];
 	}
 	switch (type) {
@@ -67,7 +69,8 @@ const mergeHeldRuns = (events: readonly unknown[]): readonly unknown[] =>
 
 /**
  * Format 104 → 105 (2026-12-10, log wording brought to original Rogue's):
- * the wand events do_zap() never words are gone, and so is the create
+ * the wand events do_zap() never words are gone, as is a thief's gold
+ * drop (its gold falls on the floor now) and the create
  * monster scroll's "a monster appears"; the hold monster scroll's line
  * names no one and counts them; the flytrap's hold names no one; the
  * medusa's gaze names the gazer (format 104 only ever logged it seen).

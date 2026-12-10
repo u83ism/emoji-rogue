@@ -144,8 +144,6 @@ export const formatEvent = (
 			return "体が動くようになった";
 		case "detect-monsters-faded":
 			return "敵の気配を感じられなくなった";
-		case "enemy-gold-drop":
-			return `${formatEnemyName(event.payload.by)}が金貨を落とした!${event.payload.amount}ゴールド手に入れた`;
 		case "enemy-confused":
 			return `${formatEnemyName(event.payload.target)}は混乱したようだ`;
 		case "player-flamed":

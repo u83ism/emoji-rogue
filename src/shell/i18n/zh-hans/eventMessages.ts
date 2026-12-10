@@ -136,8 +136,6 @@ export const formatEvent = (
 			return "身体能动了";
 		case "detect-monsters-faded":
 			return "感觉不到敌人的气息了";
-		case "enemy-gold-drop":
-			return `${formatEnemyName(event.payload.by)}掉落了金币！得到了${event.payload.amount}金币`;
 		case "enemy-confused":
 			return `${formatEnemyName(event.payload.target)}似乎陷入了混乱`;
 		case "player-flamed":

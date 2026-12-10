@@ -31,6 +31,7 @@ describe("migrateSaveState", () => {
 				{ type: "enemy-polymorphed", payload: { target: "bat" } },
 				{ type: "enemy-pulled", payload: { target: "zombie" } },
 				{ type: "enemy-teleported", payload: { target: "zombie" } },
+				{ type: "enemy-gold-drop", payload: { by: "thief", amount: 40 } },
 				{ type: "monster-created", payload: { target: "bat" } },
 				{ type: "monster-created", payload: {} },
 				{ type: "enemy-held", payload: { target: "zombie" } },

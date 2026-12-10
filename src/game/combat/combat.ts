@@ -1,63 +1,22 @@
 import type { RngState } from "../../rng.ts";
-import { toRng } from "../../rng.ts";
-import {
-	calculateEnemyLevelBonus,
-	calculatePlayerMagicSaveChancePercent,
-	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
-} from "../balance.ts";
+import { calculateEnemyLevelBonus } from "../balance.ts";
 import { deriveXerocUnmaskingResult } from "../enemies/abilities/xerocDisguise.ts";
-import { deriveCarriedItemsDropState } from "../enemies/enemyPack.ts";
+import {
+	deriveCarriedItemsDropState,
+	deriveThiefGoldDropState,
+} from "../enemies/deathDrops.ts";
 import { calculateEnemyExperienceReward } from "../enemies/enemyStats.ts";
 import { buildEventLog, type GameEvent } from "../events.ts";
-import { drawGoldAmount } from "../floor/rooms.ts";
 import {
 	calculatePlayerDamageBonus,
 	calculatePlayerDamageDice,
 	calculateRingMeleeDamageBonus,
-	sumRingBonus,
 } from "../items/equipment/equipmentStats.ts";
 import type { Enemy, GameState, Position } from "../state.ts";
 import { toEnemyName } from "../vision.ts";
 import { type DamageRoll, rollDamageDice, rollToHit } from "./damage.ts";
 import { deriveExperienceGainState } from "./experience.ts";
 import { calculatePlayerHitChancePercent } from "./hitChance.ts";
-
-/**
- * The gold an orc or thief leaves behind, dropped straight into
- * goldCollected the instant it dies — no GoldPile entity involved, unlike
- * gold found on the floor. An orc drops one gold pile's worth; a thief
- * (original Rogue's leprechaun) drops one too, or
- * THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME of them when the player passes a magic
- * save — but only on the deepest floor reached so far, never while
- * climbing back up (the original's guard against farming them on the way
- * out). Consumes state.rng via the same "temporarily wake a stateful Rng"
- * pattern as teleport.ts's deriveRandomTeleportState.
- */
-const deriveThiefGoldDropState = (state: GameState): GameState => {
-	if (state.floor < state.deepestFloor) {
-		return state;
-	}
-	const rng = toRng(state.rng);
-	const savedAgainstMagic =
-		rng.drawInt(0, 99) <
-		calculatePlayerMagicSaveChancePercent(
-			state.playerLevel,
-			sumRingBonus(state.inventory, "protection-ring"),
-		);
-	const pileCount = savedAgainstMagic ? THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME : 1;
-	let amount = 0;
-	for (let i = 0; i < pileCount; i++) {
-		amount += drawGoldAmount(rng, state.floor);
-	}
-	return {
-		...state,
-		goldCollected: state.goldCollected + amount,
-		rng: rng.toState(),
-		events: buildEventLog(state.events, [
-			{ type: "enemy-gold-drop", payload: { by: "thief", amount } },
-		]),
-	};
-};
 
 /** Whether the two touch, diagonals included (geometry only — directions.ts's isWithinReach also rules out cutting a corner). */
 export const isAdjacent = (left: Position, right: Position): boolean =>
@@ -128,8 +87,12 @@ export const deriveEnemyHitState = (
 			calculateEnemyLevelBonus(state.floor),
 		),
 	);
-	const dropped = deriveCarriedItemsDropState(withExperience, target);
-	return target.kind === "thief" ? deriveThiefGoldDropState(dropped) : dropped;
+	/* the thief's gold goes into its pack last, so it falls first (killed(), remove_mon()) */
+	const withGold =
+		target.kind === "thief"
+			? deriveThiefGoldDropState(withExperience, target)
+			: withExperience;
+	return deriveCarriedItemsDropState(withGold, target);
 };
 
 /**

@@ -333,10 +333,6 @@ describe("formatEvent", () => {
 				"敵の気配を感じられなくなった",
 			],
 			[
-				{ type: "enemy-gold-drop", payload: { by: "orc", amount: 7 } },
-				"オークが金貨を落とした!7ゴールド手に入れた",
-			],
-			[
 				{ type: "ring-equipped", payload: { kind: "stealth-ring" } },
 				"隠密の指輪を身につけた。足音が忍びやかになった!",
 			],

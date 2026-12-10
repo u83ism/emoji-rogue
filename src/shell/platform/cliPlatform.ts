@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { parseTerminalProfile } from "../../renderer/index.ts";
-import { parseSeedArgument } from "../cliArgs.ts";
 import {
 	FALLBACK_LANGUAGE,
 	parseLanguageArgument,
@@ -13,13 +12,14 @@ import {
 	savePlayerName,
 	saveRanking,
 } from "../ranking/rankingFile.ts";
-import { loadReplay, saveReplay } from "../replayFile.ts";
+import { parseSeedArgument } from "./cliArgs.ts";
+import type { Platform } from "./platform.ts";
+import { loadReplay, saveReplay } from "./replayFile.ts";
 import {
 	deleteSavedGame,
 	loadSavedGameState,
 	saveGameState,
-} from "../saveFile.ts";
-import type { Platform } from "./platform.ts";
+} from "./saveFile.ts";
 
 // The CLI's Platform: the terminal app's effects land in files under
 // ~/.emoji-rogue/, and leaving ends the process. Split out of main.tsx

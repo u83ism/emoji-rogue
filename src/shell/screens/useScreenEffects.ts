@@ -1,8 +1,8 @@
 import { useApp } from "ink";
 import type { LanguageHold } from "../i18n/useLanguage.ts";
+import type { Platform } from "../platform/platform.ts";
 import { createNewSession, type Session } from "../session.ts";
 import type { GameSessionHold } from "../useGameSession.ts";
-import type { Platform } from "./platform.ts";
 import { type Screen, type ScreenEffect, TITLE_SCREEN } from "./screenTypes.ts";
 
 // Carries out what a screen step asks for beyond moving to another screen

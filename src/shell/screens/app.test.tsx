@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { SavedRun } from "../../game/format/saveFormat.ts";
+import type { Platform } from "../platform/platform.ts";
 import { App } from "./app.tsx";
-import type { Platform } from "./platform.ts";
 
 const ENTER = "\r";
 

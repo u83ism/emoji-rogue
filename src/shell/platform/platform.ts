@@ -2,8 +2,8 @@ import type { SavedRun } from "../../game/format/saveFormat.ts";
 import type { TerminalProfile } from "../../renderer/index.ts";
 import type { LanguageStore } from "../i18n/useLanguage.ts";
 import type { RankingStore } from "../ranking/useRanking.ts";
-import type { LoadSaveOutcome } from "../saveFile.ts";
-import type { ReplayStore } from "./replay/useReplayPlayback.ts";
+import type { ReplayStore } from "../screens/replay/useReplayPlayback.ts";
+import type { LoadSaveOutcome } from "./saveFile.ts";
 
 // What the terminal app (app.tsx) asks of where it runs. The CLI
 // (src/main.tsx) writes files under ~/.emoji-rogue/ and ends its process;

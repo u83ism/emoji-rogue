@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { render } from "ink";
+import { buildCliPlatform } from "./shell/platform/cliPlatform.ts";
 import { App } from "./shell/screens/app.tsx";
-import { buildCliPlatform } from "./shell/screens/cliPlatform.ts";
 
 // The CLI entry point: the terminal app (shell/screens/app.tsx) on the CLI's
 // Platform (shell/screens/cliPlatform.ts). The browser (web/) runs the same

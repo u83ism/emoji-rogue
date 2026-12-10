@@ -8,15 +8,15 @@ const withEvents = (events: readonly unknown[]) => ({ turn: 3, events });
 describe("migrateSaveState", () => {
 	it("leaves a state of the current format as it is", () => {
 		const state = withEvents([{ type: "player-held", payload: {} }]);
-		expect(migrateSaveState(state, 105, 105)).toEqual({
+		expect(migrateSaveState(state, 106, 106)).toEqual({
 			ok: true,
 			value: state,
 		});
 	});
 
 	it("has no conversion from before 1.0.0, from a newer format or from no number", () => {
-		for (const version of [103, 106, "104", undefined]) {
-			expect(migrateSaveState(withEvents([]), version, 105).ok).toBe(false);
+		for (const version of [103, 107, "104", undefined]) {
+			expect(migrateSaveState(withEvents([]), version, 106).ok).toBe(false);
 		}
 	});
 
@@ -54,6 +54,13 @@ describe("migrateSaveState", () => {
 				{ type: "monsters-held", payload: { count: 1 } },
 				{ type: "player-gazed", payload: { turns: 6, by: "medusa" } },
 			]),
+		});
+	});
+
+	it("gives a format 105 run no nicknames", () => {
+		expect(migrateSaveState(withEvents([]), 105, 106)).toEqual({
+			ok: true,
+			value: { ...withEvents([]), itemNicknames: [] },
 		});
 	});
 

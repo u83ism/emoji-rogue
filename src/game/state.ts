@@ -14,6 +14,7 @@ import type {
 	WeaponKind,
 } from "./events.ts";
 import type { ItemAppearances } from "./items/appearances.ts";
+import type { ItemNickname } from "./items/nicknames.ts";
 import type { HungerStage } from "./turnEnd/hunger.ts";
 
 export type Direction =
@@ -68,6 +69,14 @@ export type Action =
 			readonly payload: {
 				readonly itemId: number;
 				readonly direction: Direction;
+			};
+	  }
+	| {
+			/** Calls held item `itemId`'s kind `nickname` (original Rogue's `c`) — see items/nicknames.ts. Spends no turn; a blank one takes the name away. */
+			readonly type: "name-item";
+			readonly payload: {
+				readonly itemId: number;
+				readonly nickname: string;
 			};
 	  }
 	| { readonly type: "save" }
@@ -404,6 +413,8 @@ export interface GameState {
 	readonly identifiedItemKinds: readonly ItemKind[];
 	/** The items (by itemId) whose own numbers the player knows — original Rogue's ISKNOW: a ring's bonus, a wand's charges, set by an identify scroll (items/scrolls/identifyScrolls.ts). */
 	readonly knownItemIds: readonly number[];
+	/** The player's names for kinds still unidentified (original Rogue's oi_guess), in the order named — see items/nicknames.ts. Shown beside the look until the kind is identified. */
+	readonly itemNicknames: readonly ItemNickname[];
 	/** What a detection showed this turn (SensedItem) — drawn over the map until the next command (deriveNextTurnState clears it). */
 	readonly sensedItems: readonly SensedItem[];
 	readonly goldPiles: readonly GoldPile[];

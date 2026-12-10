@@ -7,12 +7,16 @@ import {
 	STARTING_ARROWS_MIN,
 	WANDERER_DELAY_TURNS,
 } from "./balance.ts";
-import { buildArenaColumns, buildUnexploredColumns } from "./columns.ts";
+import {
+	buildArenaColumns,
+	buildUnexploredColumns,
+	pickArenaStairs,
+} from "./columns.ts";
 import { deriveRoomEntryWakeState } from "./enemies/wakeMonster.ts";
 import { buildFloorLayout } from "./floor/layout.ts";
 import { rollItemAppearances } from "./items/appearances.ts";
 import { buildStartingInventory } from "./items/startingInventory.ts";
-import type { GameState, Position, Stairs } from "./state.ts";
+import type { GameState, Position } from "./state.ts";
 import { drawWandererDelay } from "./turnEnd/wanderer.ts";
 import { deriveExploredState } from "./vision.ts";
 
@@ -56,6 +60,7 @@ const INITIAL_RUN_STATE = {
 	nextItemId: 1,
 	identifiedItemKinds: [],
 	knownItemIds: [],
+	itemNicknames: [],
 	sensedItems: [],
 	goldCollected: 0,
 	floor: 1,
@@ -71,26 +76,6 @@ const INITIAL_RUN_STATE = {
 	events: [],
 	status: "playing",
 } as const satisfies Partial<GameState>;
-
-/**
- * The bottom-right-most floor tile that is not the player's own — a fixed,
- * deterministic staircase spot for the arena fixture. Falls back to the
- * player's tile on a one-tile arena.
- */
-const pickArenaStairs = (
-	terrain: readonly (readonly number[])[],
-	player: Position,
-): Stairs => {
-	for (let x = terrain.length - 1; x >= 0; x--) {
-		const column = terrain[x] ?? [];
-		for (let y = column.length - 1; y >= 0; y--) {
-			if (column[y] === 0 && !(x === player.x && y === player.y)) {
-				return { x, y };
-			}
-		}
-	}
-	return { ...player };
-};
 
 /**
  * An empty arena (floor everywhere, walls on the perimeter) with the player

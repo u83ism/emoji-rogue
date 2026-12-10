@@ -10,7 +10,9 @@
 //
 // The run is the explore-everything bot's (src/bot/) on a fixed seed, cut
 // off while alive, so the save holds a lived-in state: items, identified
-// kinds, enemies met, a floor or two down.
+// kinds, enemies met, a floor or two down. One unidentified kind held at
+// the end is given a nickname (the bot never names anything), so the save
+// holds that too.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { buildInitialBotMemory, decideAction } from "../src/bot/index.ts";
 import { SAVE_FORMAT_VERSION } from "../src/game/format/saveFormat.ts";
@@ -21,6 +23,7 @@ import {
 	DUNGEON_WIDTH,
 	deriveNextTurnState,
 } from "../src/game/index.ts";
+import { canNicknameItem } from "../src/game/items/nicknames.ts";
 import type { Action } from "../src/game/state.ts";
 
 const SEED = 20261209;
@@ -47,6 +50,18 @@ for (let turn = 0; turn < TURNS && state.status === "playing"; turn++) {
 	actions.push(decision.action);
 }
 
+const unidentified = state.inventory.find((item) =>
+	canNicknameItem(item, state.identifiedItemKinds),
+);
+if (unidentified !== undefined) {
+	const naming: Action = {
+		type: "name-item",
+		payload: { itemId: unidentified.itemId, nickname: "たぶん回復" },
+	};
+	state = deriveNextTurnState(state, naming);
+	actions.push(naming);
+}
+
 const content = buildSaveFileContent({
 	state,
 	replay: {
@@ -60,5 +75,5 @@ mkdirSync(FIXTURE_DIRECTORY, { recursive: true });
 /* exactly as the game writes a save; biome.json leaves fixtures/ unformatted */
 writeFileSync(fixturePath, content);
 console.log(
-	`${fixturePath}: floor ${state.floor}, ${actions.length} turns, ${state.inventory.length} items held`,
+	`${fixturePath}: floor ${state.floor}, ${actions.length} turns, ${state.inventory.length} items held, ${state.itemNicknames.length} nicknamed`,
 );

@@ -23,6 +23,7 @@ import {
 	deriveGoldPickupState,
 	deriveItemPickupState,
 } from "./items/inventory/pickups.ts";
+import { deriveItemNicknameState } from "./items/nicknames.ts";
 import { deriveThrowItemState } from "./items/throw.ts";
 import { deriveUseItemState } from "./items/use.ts";
 import { deriveSearchingRingTickState, deriveSearchState } from "./search.ts";
@@ -382,6 +383,15 @@ const deriveActionState = (state: GameState, action: Action): GameState => {
 					action.payload.direction,
 				),
 			);
+		case "name-item":
+			/* naming is not done in the dungeon: no turn passes, and paralysis does not stop it */
+			return state.status === "playing"
+				? deriveItemNicknameState(
+						state,
+						action.payload.itemId,
+						action.payload.nickname,
+					)
+				: state;
 		case "save":
 			/* Only mark the intent — the shell performs the actual file write
 			 * when it observes the "suspended" status. Saving is not a game-world

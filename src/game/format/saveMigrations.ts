@@ -86,9 +86,18 @@ const migrateFormat104 = (state: unknown): unknown => {
 	};
 };
 
+/**
+ * Format 105 → 106 (2026-12-11, original Rogue's `c`): the player's
+ * nicknames for unidentified kinds are new, and a run saved before them has
+ * none.
+ */
+const migrateFormat105 = (state: unknown): unknown =>
+	isRecord(state) ? { ...state, itemNicknames: [] } : state;
+
 /** Each older format's conversion into the next, keyed by the format it reads. */
 const MIGRATIONS: Readonly<Record<number, (state: unknown) => unknown>> = {
 	104: migrateFormat104,
+	105: migrateFormat105,
 };
 
 /**

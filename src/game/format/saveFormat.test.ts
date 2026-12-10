@@ -144,6 +144,7 @@ describe("save file shape guard", () => {
 				nextItemId: "number",
 				identifiedItemKinds: [],
 				knownItemIds: [],
+				itemNicknames: [],
 				sensedItems: [],
 				goldPiles: [{ x: "number", y: "number", amount: "number" }],
 				goldCollected: "number",

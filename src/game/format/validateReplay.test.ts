@@ -13,6 +13,7 @@ const VALID_REPLAY = {
 		{ type: "drop-item", payload: { itemId: 4 } },
 		{ type: "throw-item", payload: { itemId: 5, direction: "north" } },
 		{ type: "search" },
+		{ type: "name-item", payload: { itemId: 6, nickname: "たぶん回復" } },
 		{ type: "descend" },
 		{ type: "save" },
 		{ type: "quit" },

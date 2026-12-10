@@ -45,16 +45,20 @@ const useFrameCount = (): number => {
 	return frameCount;
 };
 
-/** Once the player moves the cursor, the logo stops building and shows whole. */
+/**
+ * Once the player moves the cursor, the logo stops building and shows whole —
+ * from the very frame the cursor moves in, so it is worked out while
+ * rendering, not in an effect a frame later. It stays whole if the cursor
+ * comes back.
+ */
 const useSkippedOnInput = (cursor: number): boolean => {
 	const [initialCursor] = useState(cursor);
 	const [skipped, setSkipped] = useState(false);
-	useEffect(() => {
-		if (cursor !== initialCursor) {
-			setSkipped(true);
-		}
-	}, [cursor, initialCursor]);
-	return skipped;
+	const moved = cursor !== initialCursor;
+	if (moved && !skipped) {
+		setSkipped(true);
+	}
+	return skipped || moved;
 };
 
 /** The selected item's brightness, rising and falling with time. */

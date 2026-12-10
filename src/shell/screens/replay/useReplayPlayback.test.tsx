@@ -52,6 +52,26 @@ describe("useReplayPlayback", () => {
 		view.unmount();
 	});
 
+	it("starts over from the first action each time the screen comes up", async () => {
+		const store: ReplayStore = {
+			loadReplay: () => replay,
+			saveReplay: () => {},
+		};
+		/* the step drawn in each frame Ink writes */
+		const Probe = ({ isWatching }: { readonly isWatching: boolean }) => (
+			<Text>{`step:${useReplayPlayback(store, isWatching).playback?.step}`}</Text>
+		);
+		const view = render(<Probe isWatching />);
+		expect(view.frames[0]).toBe("step:0");
+		await vi.waitFor(() => expect(view.lastFrame()).toBe("step:2"));
+		view.rerender(<Probe isWatching={false} />);
+		const framesBefore = view.frames.length;
+		view.rerender(<Probe isWatching />);
+		/* never a frame of the last viewing's end before it starts over */
+		expect(view.frames.slice(framesBefore)[0]).toBe("step:0");
+		view.unmount();
+	});
+
 	it("starts nothing while the screen is not up", async () => {
 		const { view, latest } = renderHold(
 			{ loadReplay: () => replay, saveReplay: () => {} },

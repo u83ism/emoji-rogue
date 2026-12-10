@@ -43,13 +43,21 @@ export const useReplayPlayback = (
 	const [playback, setPlayback] = useState<ReplayPlayback | undefined>(
 		undefined,
 	);
+	/* what the playback was last started from: coming onto the screen (or a
+	   new replay while on it) starts it over while rendering, so no frame
+	   shows the last viewing — or none — before the first action */
+	const [startedFrom, setStartedFrom] = useState<{
+		readonly isWatching: boolean;
+		readonly replay: Replay | undefined;
+	}>({ isWatching: false, replay });
 	const terminalSize = useTerminalSize();
 	const isActive = isWatching && isTerminalLargeEnough(terminalSize);
-	useEffect(() => {
+	if (startedFrom.isWatching !== isWatching || startedFrom.replay !== replay) {
+		setStartedFrom({ isWatching, replay });
 		if (isWatching) {
 			setPlayback(replay && buildReplayPlayback(replay));
 		}
-	}, [isWatching, replay]);
+	}
 	useInput(
 		(input, key) =>
 			setPlayback(

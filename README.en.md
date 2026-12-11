@@ -74,6 +74,7 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 | Controls | `?` | Takes no turn |
 | Encyclopedia | `/` | Monsters, items and traps. Takes no turn |
 | Message log | `M` (Shift+`m`) | The last 20 messages. Takes no turn |
+| Discoveries | `D` (Shift+`d`) | The potions, scrolls, rings and wands you have identified, and the kinds you have named. Takes no turn |
 | Quit | `Q` | Confirm with `y` to quit to the title (nothing is saved) |
 
 **🎒 Inventory** (up to 26 items, as in the original)
@@ -82,7 +83,7 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 |---|---|---|
 | Open / close | `i` | |
 | Move the cursor | ↑↓ / `j` `k` / keypad `8` `2` | ←→ (`h` `l`) switch columns |
-| Choose | `Enter` | Choosing an item offers Use, Throw and Drop. Only unequipped weapons can be thrown. An identify scroll then asks for its target |
+| Choose | `Enter` | Choosing an item offers Use, Throw and Drop. Only unequipped weapons can be thrown. An identify scroll then asks for its target. An unidentified potion, scroll, ring or wand also offers Name (a name for its kind; takes no turn) |
 | Wand / throw direction | Direction keys | After using a wand or throwing a weapon, choose the direction |
 | Back / close | `Esc` | Back one step |
 

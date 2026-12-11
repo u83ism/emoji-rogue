@@ -1,6 +1,4 @@
-import { useInput } from "ink";
 import { useState } from "react";
-import { isFullWidthInput, toCommand, toDirection } from "../../game/keymap.ts";
 import { useLanguage } from "../i18n/useLanguage.ts";
 import { useInventoryInteraction } from "../inventory/inventoryInteraction.ts";
 import type { Platform } from "../platform/platform.ts";
@@ -12,7 +10,6 @@ import { useReveal } from "./gameEnd/useReveal.ts";
 import { useFloorArrival } from "./playing/floorArrivalView.tsx";
 import { useReplayPlayback } from "./replay/useReplayPlayback.ts";
 import { performRunEnd } from "./runEnd.ts";
-import { toScreenStep } from "./screen.ts";
 import { PLAYING_SCREEN, type Screen, TITLE_SCREEN } from "./screenTypes.ts";
 import { ScreenView } from "./screenView.tsx";
 import {
@@ -21,13 +18,14 @@ import {
 	useTerminalSize,
 } from "./terminalFit.tsx";
 import { normalizePlayerName } from "./title/setupSteps.ts";
+import { useAppInput } from "./useAppInput.ts";
 import { useScreenEffects } from "./useScreenEffects.ts";
 
-// The whole terminal app: reads keys, moves between screens (title, manual,
-// 図鑑, license), dispatches actions into the pure reducer while a run is on screen,
-// and asks the platform to carry out the effects. The CLI (src/main.tsx)
-// and the browser (web/, the same Ink app in a terminal emulator) differ
-// only in the Platform they pass in. All game logic lives in src/game/.
+// The whole terminal app: wires the run, the screens (title, manual, 図鑑,
+// license) and the platform's effects together, and draws them. Where each
+// key goes is useAppInput.ts. The CLI (src/main.tsx) and the browser (web/,
+// the same Ink app in a terminal emulator) differ only in the Platform they
+// pass in. All game logic lives in src/game/.
 
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { language, wording, pages, saveLanguage } = useLanguage(platform);
@@ -93,53 +91,17 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		saveLanguage,
 	});
 
-	useInput((input, key) => {
-		/* keys pressed blind, on the "make room" note, are not played */
-		if (!fits) {
-			return;
-		}
-		/* a key pressed while a page's words come in shows them all, not turns the page */
-		if (reveal.progress < 1) {
-			reveal.skip();
-			return;
-		}
-		const state = session?.state;
-		const isPlaying = screen.kind === "playing" && state !== undefined;
-		/* a key pressed while the map is hidden ends the arrival, not played blind */
-		if (isPlaying && arrival.frame !== undefined) {
-			arrival.skip();
-			return;
-		}
-		/* nothing else is taken until the staircase prompt is answered */
-		if (isPlaying && stairsChoice !== undefined) {
-			handleStairsChoiceKey({
-				direction: toDirection(input, key),
-				isReturn: key.return,
-				isEscape: key.escape,
-			});
-			return;
-		}
-		if (isPlaying && inventory.isOpen) {
-			const action = inventory.handleInput(
-				{
-					input,
-					isReturn: key.return,
-					isEscape: key.escape,
-					isErase: key.backspace || key.delete,
-					direction: toDirection(input, key),
-				},
-				state,
-			);
-			if (action !== undefined) {
-				performPlayerAction(action);
-			}
-			return;
-		}
-		if (isPlaying && input === "i") {
-			inventory.open();
-			return;
-		}
-		const step = toScreenStep(screen, input, key, {
+	useAppInput({
+		fits,
+		reveal,
+		arrival,
+		screen,
+		session,
+		stairsChoice,
+		handleStairsChoiceKey,
+		inventory,
+		performPlayerAction,
+		screenContext: {
 			hasSave: savedRun !== undefined,
 			hasReplay: replayHold.hasReplay,
 			lastPlayerName,
@@ -150,22 +112,10 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			catalogSectionStarts: pages.catalogSectionStarts,
 			licensePageCount: pages.license.length,
 			gameEndPageCount: endingPages.length,
-		});
-		if (step !== undefined) {
-			setShowFullWidthWarning(false);
-			setScreen(step.screen);
-			if (step.effect !== undefined) {
-				performScreenEffect(step.effect);
-			}
-			return;
-		}
-		const action = toCommand(input, key);
-		if (action === undefined) {
-			setShowFullWidthWarning(isFullWidthInput(input));
-			return;
-		}
-		setShowFullWidthWarning(false);
-		performPlayerAction(action);
+		},
+		setScreen,
+		performScreenEffect,
+		setShowFullWidthWarning,
 	});
 
 	if (terminalSize !== undefined && !fits) {

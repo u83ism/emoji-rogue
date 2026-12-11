@@ -1,11 +1,12 @@
 import type { Action, GameState } from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
-import { type BotGoal, SEARCHES_PER_SPOT } from "./goals.ts";
+import type { BotGoal } from "./goals.ts";
 import {
 	type BotKnowledge,
 	buildInitialBotKnowledge,
 	deriveNextBotKnowledge,
 } from "./knowledge.ts";
+import { SEARCHES_PER_SPOT } from "./searchSpots.ts";
 
 /** How many recent player positions to keep for oscillation detection. */
 const RECENT_POSITION_WINDOW = 20;

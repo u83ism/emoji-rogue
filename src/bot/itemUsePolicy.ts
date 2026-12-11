@@ -11,13 +11,12 @@ import {
 	pickWeaponToEquip,
 	RING_PREFERENCE_ORDER,
 } from "./equipmentPolicy.ts";
+import type { BotKnowledge } from "./knowledge.ts";
 import {
 	findHeldKnownItem,
 	findKnownKind,
 	isKnownCursed,
-	isUnidentified,
-} from "./itemKnowledge.ts";
-import type { BotKnowledge } from "./knowledge.ts";
+} from "./knowledge.ts";
 import { shouldKeepBow } from "./rangedPolicy.ts";
 
 /** What to send as the "use-item" action's payload this turn. */
@@ -103,11 +102,14 @@ const decideKnownItemUse = (
 const pickIdentifyTarget = (state: GameState): number | undefined =>
 	(
 		state.inventory.find(
-			(item) => POTION_KINDS.includes(item.kind) && isUnidentified(state, item),
+			(item) =>
+				POTION_KINDS.includes(item.kind) &&
+				findKnownKind(state, item) === undefined,
 		) ??
 		state.inventory.find(
 			(item) =>
-				!SCROLL_KINDS.includes(item.kind) && isUnidentified(state, item),
+				!SCROLL_KINDS.includes(item.kind) &&
+				findKnownKind(state, item) === undefined,
 		) ??
 		state.inventory.find((item) => item.kind === "weapon")
 	)?.itemId;
@@ -150,7 +152,7 @@ const decideIdentifyByUse = (
 	}
 	const unknown = (isCategory: (item: HeldItem) => boolean) =>
 		state.inventory.find(
-			(item) => isCategory(item) && isUnidentified(state, item),
+			(item) => isCategory(item) && findKnownKind(state, item) === undefined,
 		);
 	const scroll = unknown((item) => SCROLL_KINDS.includes(item.kind));
 	if (scroll !== undefined) {

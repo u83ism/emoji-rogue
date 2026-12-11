@@ -6,15 +6,14 @@ import { encodePointKey } from "../pointkey.ts";
 import {
 	chooseGoal,
 	FULLY_EXPLORED_FLOORS,
-	isFrontier,
 	isGoalStillValid,
-	SEARCHES_PER_SPOT,
 } from "./goals.ts";
 import {
 	type BotKnowledge,
 	buildInitialBotKnowledge,
 	deriveNextBotKnowledge,
 } from "./knowledge.ts";
+import { SEARCHES_PER_SPOT } from "./searchSpots.ts";
 
 /** A 9x9 arena, one lit room: the player at (4, 4) sees all of it. */
 const litArena = (): GameState => ({
@@ -111,14 +110,6 @@ describe("chooseGoal", () => {
 		expect(
 			chooseGoal(state, observe(state), new Set([encodePointKey(6, 4)]))?.kind,
 		).toBe("stairs");
-	});
-});
-
-describe("isFrontier", () => {
-	it("is true for seen floor next to unseen ground", () => {
-		const knowledge = observe(darkArena());
-		expect(isFrontier(knowledge, 3, 3)).toBe(true);
-		expect(isFrontier(knowledge, 4, 4)).toBe(false);
 	});
 });
 

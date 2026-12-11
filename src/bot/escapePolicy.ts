@@ -4,7 +4,13 @@ import {
 	DIRECTION_VECTORS,
 } from "../game/directions.ts";
 import { type ItemKind, isWandKind } from "../game/events.ts";
-import type { Action, Direction, GameState, Position } from "../game/state.ts";
+import type {
+	Action,
+	Direction,
+	GameState,
+	HeldItem,
+	Position,
+} from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
 import {
 	calculateEnemyDamagePerTurn,
@@ -13,11 +19,12 @@ import {
 	isFightTooRisky,
 } from "./fightOdds.ts";
 import {
+	type BotKnowledge,
 	findHeldKnownItem,
-	isUnidentified,
+	findKnownKind,
 	mayHaveCharges,
-} from "./itemKnowledge.ts";
-import type { BotKnowledge, SeenEnemy } from "./knowledge.ts";
+	type SeenEnemy,
+} from "./knowledge.ts";
 import { buildStepDistanceMap } from "./pathfinding.ts";
 
 /** What the bot does to get out of a fight it expects to lose. */
@@ -155,7 +162,7 @@ export const decideEscape = (
 	const worst = findWorstOpponent(state, opponents);
 	const direction =
 		worst === undefined ? undefined : toDirection(state.player, worst);
-	const charged = (item: Parameters<typeof isUnidentified>[1]): boolean =>
+	const charged = (item: HeldItem): boolean =>
 		mayHaveCharges(state, item, knowledge.emptyWandIds);
 	const wand = findHeldKnownItem(state, ESCAPE_WAND_KINDS, charged);
 	if (wand !== undefined && direction !== undefined) {
@@ -174,7 +181,9 @@ export const decideEscape = (
 
 	const unknownWand = state.inventory.find(
 		(item) =>
-			isWandKind(item.kind) && isUnidentified(state, item) && charged(item),
+			isWandKind(item.kind) &&
+			findKnownKind(state, item) === undefined &&
+			charged(item),
 	);
 	return unknownWand !== undefined && direction !== undefined
 		? toUseItemDecision(unknownWand.itemId, direction)

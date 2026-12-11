@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../game/initialState.ts";
 import type { Action, Enemy, GameState, Item } from "../game/state.ts";
-import { SEARCHES_PER_SPOT } from "./goals.ts";
 import { buildInitialBotMemory } from "./memory.ts";
 import { decideAction, STAGNATION_QUIT_TURNS } from "./policy.ts";
+import { SEARCHES_PER_SPOT } from "./searchSpots.ts";
 
 const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 

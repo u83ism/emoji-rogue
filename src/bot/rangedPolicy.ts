@@ -9,8 +9,8 @@ import type {
 	Position,
 } from "../game/state.ts";
 import { pickWeaponToEquip } from "./equipmentPolicy.ts";
-import { isKnownCursed } from "./itemKnowledge.ts";
 import type { BotKnowledge, SeenEnemy } from "./knowledge.ts";
+import { isKnownCursed } from "./knowledge.ts";
 
 /** The weapons worth throwing by hand: the ones that need no launcher and hit harder thrown than a punch — best first. */
 const THROW_PREFERENCE_ORDER: readonly WeaponKind[] = [

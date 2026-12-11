@@ -4,6 +4,19 @@
 
 完了したマイルストーンの記録は`docs/tasks/game-history.md`。
 
+## BOTのフォルダ分け(2026-12-12、マイルストーン157)
+
+`src/bot/`のソースが上限の15ファイルになった(`index.ts`含む)。マイルストーン157の途中で、`goals.ts`が200行を超えたため`itemKnowledge.ts`を`knowledge.ts`へまとめて枠を空け、隠し扉探しを`searchSpots.ts`へ分けた。次にファイルを足すには、分け方を本人が決める。AIの案:
+
+- **案A: 平らのまま**(`scripts/structure-exceptions.json`に理由を記録する)。BOTはゲームに出荷しない道具で、ファイル間の行き来が多い
+- **案B: 3つに分ける**
+  - `src/bot/combat/`(既存語彙: ゲーム層の`src/game/combat/`と同じ語)— `fightOdds.ts`・`escapePolicy.ts`・`combatPolicy.ts`・`rangedPolicy.ts`
+  - `src/bot/items/`(既存語彙: `src/game/items/`と同じ語)— `itemUsePolicy.ts`・`equipmentPolicy.ts`
+  - `src/bot/perception/`(AI造語)— `knowledge.ts`・`enemySightings.ts`。「BOTが見て覚えていること」の層
+  - 直下に残す: `policy.ts`・`memory.ts`・`goals.ts`・`searchSpots.ts`・`pathfinding.ts`・`log.ts`・`index.ts`
+
+なお`scripts/check-structure.ts`の行数の検査は`src/game`と`src/shell`だけが対象で、`src/bot`は見ていない(200行のルールは手で守った)。
+
 ## 端末から届くキー(2026-12-11、走るの実装で調べた)
 
 Shift+テンキーで走れるようにしたところ、本人から「NumLockオンだとテンキーだけダメ」。端末がゲームに何を送っているかを`scripts/probe-keys.ts`(押したキーの生のバイト列を出す。`kitty`を付けるとkittyのキーボードの方式を頼む)で見た。本人の端末(VS Codeの端末から`node`で実行)、NumLockオン:

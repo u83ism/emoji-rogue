@@ -54,4 +54,20 @@ describe("HpGauge", () => {
 		expect(frame).toContain("💓 6/12");
 		expect(frame).toContain(`6/12 ${" ".repeat(HP_GAUGE_CELLS)}|`);
 	});
+
+	it("keeps the bar at HP_GAUGE_CELLS cells while a hit's trail shows", () => {
+		const view = render(
+			<Text>
+				<HpGauge hp={12} maxHp={12} />|
+			</Text>,
+		);
+		view.rerender(
+			<Text>
+				<HpGauge hp={3} maxHp={12} />|
+			</Text>,
+		);
+		const frame = view.lastFrame() ?? "";
+		view.unmount();
+		expect(frame).toContain(`3/12 ${" ".repeat(HP_GAUGE_CELLS)}|`);
+	});
 });

@@ -61,6 +61,7 @@ const INITIAL_RUN_STATE = {
 	identifiedItemKinds: [],
 	knownItemIds: [],
 	itemNicknames: [],
+	throwShortcutItemId: undefined,
 	sensedItems: [],
 	goldCollected: 0,
 	floor: 1,

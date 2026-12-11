@@ -159,9 +159,27 @@ describe("InventoryOverlay", () => {
 		const weapon = longSword(false);
 		const frame = renderOverlay([weapon], {
 			kind: "direction",
-			verbs: verbsFor(weapon, 1),
+			item: weapon,
+			back: verbsFor(weapon, 1),
 		});
 		expect(frame).toBe("");
+	});
+});
+
+describe("InventoryOverlay on the t key's list", () => {
+	it("lists the weapons that can be thrown under its prompt", () => {
+		const frame = renderOverlay(
+			[longSword(true), { ...longSword(false), itemId: 2 }],
+			{ kind: "throwables", cursor: 0 },
+		);
+		expect(frame).toContain("どれを投げますか");
+		expect(frame.split("長剣").length).toBe(2);
+	});
+
+	it("says so when nothing can be thrown", () => {
+		expect(
+			renderOverlay([longSword(true)], { kind: "throwables", cursor: 0 }),
+		).toContain("投げられる物を持っていません");
 	});
 });
 
@@ -171,7 +189,7 @@ describe("formatDirectionPrompt", () => {
 	it("names the weapon, then asks which way to throw it", () => {
 		const weapon = longSword(false);
 		const prompt = formatDirectionPrompt(
-			{ kind: "direction", verbs: verbsFor(weapon, 1) },
+			{ kind: "direction", item: weapon, back: verbsFor(weapon, 1) },
 			{ ...state, inventory: [weapon] },
 			JA_WORDING,
 		);
@@ -186,7 +204,7 @@ describe("formatDirectionPrompt", () => {
 			charges: 3,
 		};
 		const prompt = formatDirectionPrompt(
-			{ kind: "direction", verbs: verbsFor(wand, 0) },
+			{ kind: "direction", item: wand, back: verbsFor(wand, 0) },
 			{ ...state, inventory: [wand] },
 			JA_WORDING,
 		);

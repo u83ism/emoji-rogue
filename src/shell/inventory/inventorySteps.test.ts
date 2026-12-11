@@ -46,6 +46,7 @@ const packOf = (inventory: readonly HeldItem[]): InventoryPack => ({
 	inventory,
 	identifiedItemKinds: ["slow-wand", "identify-potion-scroll"],
 	itemNicknames: [],
+	throwShortcutItemId: undefined,
 });
 
 /** Feeds the keypresses in order from an opened overlay; returns the last step. */
@@ -107,6 +108,25 @@ describe("toInventoryStep", () => {
 		});
 	});
 
+	it("registers a weapon for the `t` key, and clears it once registered", () => {
+		expect(
+			runKeys([dart], [ENTER, toward("south"), toward("south"), ENTER]),
+		).toEqual({
+			phase: CLOSED_INVENTORY,
+			action: { type: "register-throw-shortcut", payload: { itemId: 2 } },
+		});
+		const registered = { ...packOf([dart]), throwShortcutItemId: 2 };
+		const verbs: VerbsPhase = {
+			kind: "verbs",
+			item: dart,
+			cursor: 2,
+			listCursor: 0,
+		};
+		expect(toInventoryStep(verbs, ENTER, registered).action).toEqual({
+			type: "clear-throw-shortcut",
+		});
+	});
+
 	it("asks a wand's direction on use", () => {
 		const asked = runKeys([wand], [ENTER, ENTER]);
 		expect(asked.phase.kind).toBe("direction");
@@ -146,8 +166,11 @@ describe("toInventoryStep", () => {
 			listCursor: 1,
 		};
 		expect(
-			toInventoryStep({ kind: "direction", verbs }, ESCAPE, packOf(inventory))
-				.phase,
+			toInventoryStep(
+				{ kind: "direction", item: dart, back: verbs },
+				ESCAPE,
+				packOf(inventory),
+			).phase,
 		).toEqual(verbs);
 		expect(toInventoryStep(verbs, ESCAPE, packOf(inventory)).phase).toEqual({
 			kind: "list",

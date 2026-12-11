@@ -100,8 +100,15 @@ export const formatItemVerbLabel = (verb: ItemVerb, item: HeldItem): string => {
 			return "丢弃";
 		case "name":
 			return "命名";
+		case "register-throw-shortcut":
+			return "设为t键投掷";
+		case "clear-throw-shortcut":
+			return "取消t键投掷";
 	}
 };
+
+/** After the row of the weapon registered for the `t` key's throw shortcut (items/throwShortcut.ts). */
+export const THROW_SHORTCUT_SUFFIX = "（t键投掷）";
 
 /** An unidentified kind's look with the player's nickname for it (original Rogue's "called"), or the look alone. */
 export const formatNicknamedName = (

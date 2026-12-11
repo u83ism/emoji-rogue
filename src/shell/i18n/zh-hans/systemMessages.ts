@@ -61,6 +61,12 @@ export const THROW_DIRECTION_PROMPT =
 export const ZAP_DIRECTION_PROMPT =
 	"往哪个方向挥动？（方向键、hjkl、小键盘，斜向用yubn或7913，Esc返回）";
 
+/** Shown over the list `t` opens when no usable weapon is registered for it. */
+export const THROW_PICK_PROMPT = "投掷哪一个？（Enter确定并设为t键，Esc返回）";
+
+/** Shown by `t` when no held weapon can be thrown. */
+export const NOTHING_TO_THROW_MESSAGE = "没有可以投掷的东西（Esc返回）";
+
 /** Shown while picking which held item a targeted scroll (the identify scroll) applies to. */
 export const ITEM_TARGET_PROMPT = "请选择对象（Enter确定，Esc返回）";
 

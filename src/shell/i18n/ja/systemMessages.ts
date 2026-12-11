@@ -63,6 +63,14 @@ export const THROW_DIRECTION_PROMPT =
 export const ZAP_DIRECTION_PROMPT =
 	"どの方向に振りますか(矢印キー・hjkl・テンキー、斜めはyubnか7913。Escで戻る)";
 
+/** Shown over the list `t` opens when no usable weapon is registered for it. */
+export const THROW_PICK_PROMPT =
+	"どれを投げますか(Enterで決めてtに登録・Escで戻る)";
+
+/** Shown by `t` when no held weapon can be thrown. */
+export const NOTHING_TO_THROW_MESSAGE =
+	"投げられる物を持っていません(Escで戻る)";
+
 /** Shown while picking which held item a targeted scroll (the identify scroll) applies to. */
 export const ITEM_TARGET_PROMPT =
 	"対象を選んでください(Enterで決める・Escで戻る)";

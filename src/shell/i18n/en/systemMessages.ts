@@ -64,6 +64,14 @@ export const THROW_DIRECTION_PROMPT =
 export const ZAP_DIRECTION_PROMPT =
 	"Which direction? (arrow keys, hjkl or the keypad; yubn or 7913 for diagonals; Esc to go back)";
 
+/** Shown over the list `t` opens when no usable weapon is registered for it. */
+export const THROW_PICK_PROMPT =
+	"What do you want to throw? (Enter to choose and set it on t, Esc to go back)";
+
+/** Shown by `t` when no held weapon can be thrown. */
+export const NOTHING_TO_THROW_MESSAGE =
+	"You have nothing to throw (Esc to go back)";
+
 /** Shown while picking which held item a targeted scroll (the identify scroll) applies to. */
 export const ITEM_TARGET_PROMPT =
 	"What do you want identified? (Enter to choose, Esc to go back)";

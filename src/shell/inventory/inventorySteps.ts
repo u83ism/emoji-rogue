@@ -24,6 +24,7 @@ import {
 	type VerbsPhase,
 } from "./inventoryPhase.ts";
 import { calculateRowCursor } from "./rowCursor.ts";
+import { toThrowablesStep } from "./throwShortcutSteps.ts";
 
 // What one keypress does to the inventory overlay (inventoryPhase.ts):
 // moves a cursor, types a nickname, goes one menu deeper or back, or
@@ -47,12 +48,19 @@ const toVerbStep = (
 				return { phase: { kind: "targets", verbs, cursor: 0 } };
 			}
 			if (hasDirectionPrompt(verbs.item)) {
-				return { phase: { kind: "direction", verbs } };
+				return { phase: { kind: "direction", item: verbs.item, back: verbs } };
 			}
 			return closedWith(toItemVerbAction("use", verbs.item));
 		}
 		case "throw":
-			return { phase: { kind: "direction", verbs } };
+			return { phase: { kind: "direction", item: verbs.item, back: verbs } };
+		case "register-throw-shortcut":
+			return closedWith({
+				type: "register-throw-shortcut",
+				payload: { itemId: verbs.item.itemId },
+			});
+		case "clear-throw-shortcut":
+			return closedWith({ type: "clear-throw-shortcut" });
 		case "drop":
 			return closedWith(toItemVerbAction("drop", verbs.item));
 		case "name":
@@ -96,7 +104,11 @@ const toVerbsStep = (
 	if (keypress.isEscape) {
 		return { phase: { kind: "list", cursor: phase.listCursor } };
 	}
-	const verbs = listItemVerbs(phase.item, pack.identifiedItemKinds);
+	const verbs = listItemVerbs(
+		phase.item,
+		pack.identifiedItemKinds,
+		pack.throwShortcutItemId,
+	);
 	if (keypress.isReturn) {
 		return toVerbStep(
 			phase,
@@ -144,12 +156,12 @@ const toDirectionStep = (
 	keypress: InventoryKeypress,
 ): InventoryStep => {
 	if (keypress.isEscape) {
-		return { phase: phase.verbs };
+		return { phase: phase.back };
 	}
 	if (keypress.direction === undefined) {
 		return { phase };
 	}
-	return closedWith(toDirectedAction(phase.verbs.item, keypress.direction));
+	return closedWith(toDirectedAction(phase.item, keypress.direction));
 };
 
 /** The overlay after one keypress, and the action it completed, if any. */
@@ -169,6 +181,8 @@ export const toInventoryStep = (
 			return toTargetsStep(phase, keypress, pack.inventory);
 		case "direction":
 			return toDirectionStep(phase, keypress);
+		case "throwables":
+			return toThrowablesStep(phase, keypress, pack);
 		case "naming":
 			return toNamingStep(phase, keypress);
 	}

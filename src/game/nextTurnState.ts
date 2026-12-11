@@ -25,6 +25,7 @@ import {
 } from "./items/inventory/pickups.ts";
 import { deriveItemNicknameState } from "./items/nicknames.ts";
 import { deriveThrowItemState } from "./items/throw.ts";
+import { deriveThrowShortcutState } from "./items/throwShortcut.ts";
 import { deriveUseItemState } from "./items/use.ts";
 import { deriveSearchingRingTickState, deriveSearchState } from "./search.ts";
 import type { Action, Direction, Enemy, GameState, Position } from "./state.ts";
@@ -390,6 +391,17 @@ const deriveActionState = (state: GameState, action: Action): GameState => {
 						state,
 						action.payload.itemId,
 						action.payload.nickname,
+					)
+				: state;
+		case "register-throw-shortcut":
+		case "clear-throw-shortcut":
+			/* a shortcut of the shell's, not a deed in the dungeon: no turn passes */
+			return state.status === "playing"
+				? deriveThrowShortcutState(
+						state,
+						action.type === "register-throw-shortcut"
+							? action.payload.itemId
+							: undefined,
 					)
 				: state;
 		case "save":

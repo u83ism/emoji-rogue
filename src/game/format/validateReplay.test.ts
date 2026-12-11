@@ -14,6 +14,8 @@ const VALID_REPLAY = {
 		{ type: "throw-item", payload: { itemId: 5, direction: "north" } },
 		{ type: "search" },
 		{ type: "name-item", payload: { itemId: 6, nickname: "たぶん回復" } },
+		{ type: "register-throw-shortcut", payload: { itemId: 5 } },
+		{ type: "clear-throw-shortcut" },
 		{ type: "descend" },
 		{ type: "save" },
 		{ type: "quit" },

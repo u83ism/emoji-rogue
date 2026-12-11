@@ -39,20 +39,35 @@ export const filterScrollTargets = (
 export const canThrowItem = (item: HeldItem): boolean =>
 	item.kind === "weapon" && !item.equipped;
 
-/** What can be done with a held item, as the verb menu lists them. "name" gives its kind a nickname (original Rogue's `c`, items/nicknames.ts). */
-export type ItemVerb = "use" | "throw" | "drop" | "name";
+/** What can be done with a held item, as the verb menu lists them. "name" gives its kind a nickname (original Rogue's `c`, items/nicknames.ts); the throw-shortcut pair sets or clears the `t` key's weapon (items/throwShortcut.ts). */
+export type ItemVerb =
+	| "use"
+	| "throw"
+	| "register-throw-shortcut"
+	| "clear-throw-shortcut"
+	| "drop"
+	| "name";
 
 /**
  * The verb menu shown after a row is chosen, top to bottom: use, throw
- * (only where canThrowItem allows), drop, and name for a kind still to be
- * identified (canNicknameItem) — last, so drop stays where it was.
+ * and the `t` key's registration (only where canThrowItem allows — "clear"
+ * for the weapon `throwShortcutItemId` names), drop, and name for a kind
+ * still to be identified (canNicknameItem) — last, so drop stays where it was.
  */
 export const listItemVerbs = (
 	item: HeldItem,
 	identifiedItemKinds: readonly ItemKind[],
+	throwShortcutItemId: number | undefined,
 ): readonly ItemVerb[] => [
 	"use",
-	...(canThrowItem(item) ? (["throw"] as const) : []),
+	...(canThrowItem(item)
+		? ([
+				"throw",
+				item.itemId === throwShortcutItemId
+					? "clear-throw-shortcut"
+					: "register-throw-shortcut",
+			] as const)
+		: []),
 	"drop",
 	...(canNicknameItem(item, identifiedItemKinds) ? (["name"] as const) : []),
 ];

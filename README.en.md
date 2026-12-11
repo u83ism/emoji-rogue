@@ -85,6 +85,7 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 | Move the cursor | ↑↓ / `j` `k` / keypad `8` `2` | ←→ (`h` `l`) switch columns |
 | Choose | `Enter` | Choosing an item offers Use, Throw and Drop. Only unequipped weapons can be thrown. An identify scroll then asks for its target. An unidentified potion, scroll, ring or wand also offers Name (a name for its kind; takes no turn) |
 | Wand / throw direction | Direction keys | After using a wand or throwing a weapon, the inventory closes back to the map; choose the direction |
+| Set on `t` | `Enter` | An unequipped weapon also offers "Set on t" (its row then reads "(t to throw)"; takes no turn). Pressing `t` on the map then goes straight to choosing the direction to throw it (emoji-rogue's addition, not in the original) |
 | Back / close | `Esc` | Back one step |
 
 Traps you've found are shown as 🪤 and go off every time you step on them.

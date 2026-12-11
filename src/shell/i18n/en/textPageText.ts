@@ -64,6 +64,10 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 				"Name (an unidentified potion, scroll, ring or wand; blank removes it)",
 			],
 			["Aim a wand or a throw", "a direction key after choosing"],
+			[
+				"Throw with t",
+				"Set a weapon on t, then press t on the map to choose a direction and throw it",
+			],
 			["Back / close", "Esc"],
 		],
 	},

@@ -49,6 +49,10 @@ const isAction = (value: unknown): value is Action => {
 				isPositiveInteger(value.payload.itemId) &&
 				isText(value.payload.nickname)
 			);
+		case "register-throw-shortcut":
+			return isRecord(value.payload) && isPositiveInteger(value.payload.itemId);
+		case "clear-throw-shortcut":
+			return true;
 		default:
 			return false;
 	}

@@ -79,6 +79,13 @@ export type Action =
 				readonly nickname: string;
 			};
 	  }
+	| {
+			/** Registers held weapon `itemId` for the `t` key's throw shortcut — see items/throwShortcut.ts. Spends no turn. */
+			readonly type: "register-throw-shortcut";
+			readonly payload: { readonly itemId: number };
+	  }
+	/** Clears the `t` key's throw shortcut. Spends no turn. */
+	| { readonly type: "clear-throw-shortcut" }
 	| { readonly type: "save" }
 	| { readonly type: "quit" };
 
@@ -415,6 +422,8 @@ export interface GameState {
 	readonly knownItemIds: readonly number[];
 	/** The player's names for kinds still unidentified (original Rogue's oi_guess), in the order named — see items/nicknames.ts. Shown beside the look until the kind is identified. */
 	readonly itemNicknames: readonly ItemNickname[];
+	/** The held weapon the `t` key throws (items/throwShortcut.ts) — the developer's addition, not original Rogue's. Undefined when none is registered; may name an item no longer held. */
+	readonly throwShortcutItemId: number | undefined;
 	/** What a detection showed this turn (SensedItem) — drawn over the map until the next command (deriveNextTurnState clears it). */
 	readonly sensedItems: readonly SensedItem[];
 	readonly goldPiles: readonly GoldPile[];

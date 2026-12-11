@@ -45,10 +45,21 @@ export interface NamingPhase {
 /** Display columns a nickname may take — it shares an inventory row (half the map's width) with the item's look. */
 export const NICKNAME_MAX_COLUMNS = 20;
 
-/** The weapon picked to throw, or the wand to zap, waiting for its direction. */
+/**
+ * The weapon picked to throw, or the wand to zap, waiting for its
+ * direction. `back` is where Esc goes: the verb menu it came from, the
+ * `t` key's list, or the map for a registered weapon (throwShortcut.ts).
+ */
 export interface DirectionPhase {
 	readonly kind: "direction";
-	readonly verbs: VerbsPhase;
+	readonly item: HeldItem;
+	readonly back: InventoryPhase;
+}
+
+/** The weapons `t` offers to throw when none usable is registered (items/throwShortcut.ts's filterThrowableItems). */
+export interface ThrowablesPhase {
+	readonly kind: "throwables";
+	readonly cursor: number;
 }
 
 export type InventoryPhase =
@@ -57,6 +68,7 @@ export type InventoryPhase =
 	| VerbsPhase
 	| TargetsPhase
 	| DirectionPhase
+	| ThrowablesPhase
 	| NamingPhase;
 
 export const CLOSED_INVENTORY: InventoryPhase = { kind: "closed" };
@@ -65,7 +77,7 @@ export const OPENED_INVENTORY: InventoryPhase = { kind: "list", cursor: 0 };
 /** What of the run the overlay reads: the pack, and what is known and called of its kinds. */
 export type InventoryPack = Pick<
 	GameState,
-	"inventory" | "identifiedItemKinds" | "itemNicknames"
+	"inventory" | "identifiedItemKinds" | "itemNicknames" | "throwShortcutItemId"
 >;
 
 /** One keypress, as the overlay reads it. */
@@ -81,6 +93,6 @@ export interface InventoryKeypress {
 
 export interface InventoryStep {
 	readonly phase: InventoryPhase;
-	/** Set when the keypress completed an action — the overlay is closed by then. */
+	/** Set when the keypress completed an action — the overlay is closed by then, except after choosing a weapon from the `t` key's list, which registers it and goes on to ask its direction. */
 	readonly action?: Action;
 }

@@ -200,6 +200,16 @@ describe("save file round trip", () => {
 		expect(result).toEqual({ ok: true, value: { state, replay: undefined } });
 	});
 
+	it("keeps the weapon registered for the t key", () => {
+		const state = {
+			...buildDungeonGameState(40, 20, 12345),
+			throwShortcutItemId: 5,
+		};
+		expect(
+			parseSaveFileContent(buildSaveFileContent({ state, replay: undefined })),
+		).toEqual({ ok: true, value: { state, replay: undefined } });
+	});
+
 	it("carries the run's replay so far", () => {
 		const state = buildDungeonGameState(40, 20, 12345);
 		const replay = {

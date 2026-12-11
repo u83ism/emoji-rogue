@@ -119,8 +119,15 @@ export const formatItemVerbLabel = (verb: ItemVerb, item: HeldItem): string => {
 			return "Drop";
 		case "name":
 			return "Name";
+		case "register-throw-shortcut":
+			return "Set on t";
+		case "clear-throw-shortcut":
+			return "Clear from t";
 	}
 };
+
+/** After the row of the weapon registered for the `t` key's throw shortcut (items/throwShortcut.ts). */
+export const THROW_SHORTCUT_SUFFIX = " (t to throw)";
 
 /** An unidentified kind's look with the player's nickname for it (original Rogue's "called"), or the look alone. */
 export const formatNicknamedName = (

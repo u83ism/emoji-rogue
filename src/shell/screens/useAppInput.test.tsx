@@ -26,6 +26,7 @@ const buildHold = (overrides: Partial<AppInputHold> = {}): AppInputHold => ({
 		phase: { kind: "closed" },
 		isOpen: false,
 		open: vi.fn(),
+		openThrowShortcut: vi.fn(),
 		handleInput: vi.fn(),
 	},
 	performPlayerAction: vi.fn(),
@@ -102,11 +103,19 @@ describe("useAppInput", () => {
 				phase: { kind: "closed" },
 				isOpen: true,
 				open: vi.fn(),
+				openThrowShortcut: vi.fn(),
 				handleInput: () => ({ type: "search" }),
 			},
 		});
 		await pressOn(open, "x");
 		expect(open.performPlayerAction).toHaveBeenCalledWith({ type: "search" });
+	});
+
+	it("opens the throw shortcut on t", async () => {
+		const hold = buildHold();
+		await pressOn(hold, "t");
+		expect(hold.inventory.openThrowShortcut).toHaveBeenCalledOnce();
+		expect(hold.performPlayerAction).not.toHaveBeenCalled();
 	});
 
 	it("moves between screens on a screen key", async () => {

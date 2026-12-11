@@ -79,6 +79,10 @@ export const useAppInput = (hold: AppInputHold): void => {
 			hold.inventory.open();
 			return;
 		}
+		if (isPlaying && input === "t") {
+			hold.inventory.openThrowShortcut(state);
+			return;
+		}
 		const step = toScreenStep(hold.screen, input, key, hold.screenContext);
 		if (step !== undefined) {
 			hold.setShowFullWidthWarning(false);

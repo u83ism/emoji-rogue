@@ -13,6 +13,7 @@ const pack = {
 	inventory: [potion],
 	identifiedItemKinds: [potion.kind],
 	itemNicknames: [],
+	throwShortcutItemId: undefined,
 };
 
 const ENTER: InventoryKeypress = {
@@ -52,6 +53,14 @@ const settle = (): Promise<void> =>
 	new Promise((resolve) => setTimeout(resolve, 20));
 
 describe("useInventoryInteraction", () => {
+	it("opens the `t` key's list when no weapon is registered", async () => {
+		const hook = mountHook();
+		hook.current().openThrowShortcut(pack);
+		await settle();
+		expect(hook.current().phase).toEqual({ kind: "throwables", cursor: 0 });
+		hook.unmount();
+	});
+
 	it("opens on the first row", async () => {
 		const hook = mountHook();
 		expect(hook.current().isOpen).toBe(false);

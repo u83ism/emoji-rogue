@@ -149,6 +149,7 @@ const GAME_STATE = objectOf<GameState>({
 	sensedItems,
 	knownItemIds: arrayOf(positive),
 	itemNicknames: checkItemNicknames,
+	throwShortcutItemId: orUndefined(positive),
 	goldPiles: arrayOf(
 		objectOf<GoldPile>({ x: count, y: count, amount: positive }),
 	),

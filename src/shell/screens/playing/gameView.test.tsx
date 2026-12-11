@@ -77,7 +77,7 @@ describe("GameView", () => {
 		const asking = frameOf(
 			{ ...state, inventory: [weapon] },
 			{
-				inventory: { phase: { kind: "direction", verbs } },
+				inventory: { phase: { kind: "direction", item: weapon, back: verbs } },
 				notices: [{ text: "セーブしました", color: "cyan" }],
 			},
 		);

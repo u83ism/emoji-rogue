@@ -106,8 +106,15 @@ export const formatItemVerbLabel = (verb: ItemVerb, item: HeldItem): string => {
 			return "すてる";
 		case "name":
 			return "なまえをつける";
+		case "register-throw-shortcut":
+			return "tに登録する";
+		case "clear-throw-shortcut":
+			return "tの登録を外す";
 	}
 };
+
+/** After the row of the weapon registered for the `t` key's throw shortcut (items/throwShortcut.ts). */
+export const THROW_SHORTCUT_SUFFIX = "(tで投げる)";
 
 /** An unidentified kind's look with the player's nickname for it (original Rogue's "called"), or the look alone. */
 export const formatNicknamedName = (

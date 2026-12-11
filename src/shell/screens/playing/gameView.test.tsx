@@ -62,6 +62,24 @@ describe("GameView", () => {
 		).toContain("セーブしました");
 	});
 
+	it("shows a notice's choices after its text, then the key hint", () => {
+		const frame = frameOf(state, {
+			notices: [
+				{
+					text: "階段です。",
+					color: "cyan",
+					choices: {
+						labels: ["下りる", "下りない"],
+						cursor: 0,
+						hint: "Escで下りない",
+					},
+				},
+			],
+		});
+		expect(frame).toContain("階段です。");
+		expect(frame).toMatch(/下りる.*下りない.*Escで下りない/);
+	});
+
 	it("shows the score summary once the run has ended", () => {
 		const playing = frameOf(state);
 		const ended = frameOf({ ...state, status: "dead" });

@@ -1,6 +1,10 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
+import {
+	buildArenaGameState,
+	DUNGEON_HEIGHT,
+	DUNGEON_WIDTH,
+} from "../game/initialState.ts";
 import type { DashCommand } from "../game/keymap.ts";
 import type { Direction, Enemy, GameState } from "../game/state.ts";
 import { HELD_KEY_INTERVAL_MS } from "./restInterruption.ts";
@@ -34,6 +38,13 @@ const darkArena = (): GameState => {
 		enemies: [zombie],
 	};
 };
+
+/** A lit arena of the real map's size (taking the stairs builds a real floor), the player at (4,4) and the stairs at `stairsX`,4. */
+const stairsArena = (stairsX: number): GameState => ({
+	...buildArenaGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, 1),
+	player: { x: 4, y: 4 },
+	stairs: { x: stairsX, y: 4 },
+});
 
 const mountHook = (initial: Session | undefined) => {
 	const clock = { now: 0 };
@@ -107,6 +118,71 @@ describe("useGameSession", () => {
 		hook.current().performPlayerAction(dashCommand("west"));
 		await settle();
 		expect(hook.current().session?.state.player).toEqual({ x: 7, y: 4 });
+		hook.unmount();
+	});
+
+	it("opens the staircase prompt on walking onto the stairs, and plays nothing until a fresh choice", async () => {
+		const arena = stairsArena(5);
+		const hook = mountHook({ state: arena, replay: undefined });
+		hook.current().performPlayerAction({
+			type: "move",
+			payload: { direction: "east" },
+		});
+		await settle();
+		expect(hook.current().stairsChoice).toEqual({
+			options: ["descend", "stay"],
+			cursor: 0,
+		});
+		/* the walking key's repeats neither walk on nor move the cursor */
+		hook.clock.now = 33;
+		hook.current().performPlayerAction({
+			type: "move",
+			payload: { direction: "east" },
+		});
+		hook.clock.now = 66;
+		hook.current().handleStairsChoiceKey({
+			direction: "east",
+			isReturn: false,
+			isEscape: false,
+		});
+		await settle();
+		expect(hook.current().session?.state.player).toEqual({ x: 5, y: 4 });
+		expect(hook.current().stairsChoice?.cursor).toBe(0);
+		/* a fresh Enter takes the stairs */
+		hook.clock.now = 66 + HELD_KEY_INTERVAL_MS;
+		hook.current().handleStairsChoiceKey({
+			direction: undefined,
+			isReturn: true,
+			isEscape: false,
+		});
+		await settle();
+		expect(hook.current().session?.state.floor).toBe(arena.floor + 1);
+		expect(hook.current().stairsChoice).toBeUndefined();
+		hook.unmount();
+	});
+
+	it("closes the prompt on Esc, staying on the stairs, and opens it after a run onto them", async () => {
+		/* a run stops beside the stairs (do_run()), so this one starts next to them */
+		const arena = stairsArena(5);
+		const hook = mountHook({ state: arena, replay: undefined });
+		hook.current().performPlayerAction(dashCommand("east"));
+		await settle();
+		expect(hook.current().session?.state.player).toEqual({ x: 5, y: 4 });
+		expect(hook.current().stairsChoice?.cursor).toBe(0);
+		hook.clock.now = HELD_KEY_INTERVAL_MS;
+		hook.current().handleStairsChoiceKey({
+			direction: undefined,
+			isReturn: false,
+			isEscape: true,
+		});
+		await settle();
+		expect(hook.current().stairsChoice).toBeUndefined();
+		expect(hook.current().session?.state.floor).toBe(arena.floor);
+		/* waiting on the stairs does not open it again */
+		hook.clock.now = 2 * HELD_KEY_INTERVAL_MS;
+		hook.current().performPlayerAction({ type: "wait" });
+		await settle();
+		expect(hook.current().stairsChoice).toBeUndefined();
 		hook.unmount();
 	});
 

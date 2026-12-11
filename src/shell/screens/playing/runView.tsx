@@ -4,6 +4,7 @@ import { DUNGEON_HEIGHT, DUNGEON_WIDTH } from "../../../game/initialState.ts";
 import type { TerminalProfile } from "../../../renderer/index.ts";
 import type { Wording } from "../../i18n/wording.ts";
 import type { Session } from "../../session.ts";
+import type { StairsChoice } from "../../stairsChoice.ts";
 import type { Screen } from "../screenTypes.ts";
 import type { FloorArrivalFrame } from "./floorArrival.ts";
 import { collectNotices } from "./gameNotices.ts";
@@ -21,6 +22,8 @@ export interface RunViewProps {
 	readonly showFullWidthWarning: boolean;
 	/** A held rest is stopped: an enemy in sight, or a hit (restInterruption.ts). */
 	readonly restInterrupted: boolean;
+	/** The staircase prompt, open after walking onto the stairs (stairsChoice.ts). */
+	readonly stairsChoice: StairsChoice | undefined;
 	/** The arrival on a new floor while it plays (useFloorArrival). */
 	readonly arrivalFrame: FloorArrivalFrame | undefined;
 	readonly terminalProfile: TerminalProfile;
@@ -34,6 +37,7 @@ export const RunView = ({
 	inventory,
 	showFullWidthWarning,
 	restInterrupted,
+	stairsChoice,
 	arrivalFrame,
 	terminalProfile,
 	wording,
@@ -51,6 +55,7 @@ export const RunView = ({
 				session,
 				showFullWidthWarning,
 				restInterrupted,
+				stairsChoice,
 				wording,
 			)}
 			mapOverlay={mapOverlay}

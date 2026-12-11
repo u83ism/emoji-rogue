@@ -24,6 +24,7 @@ const renderScreen = (screen: Screen, restInterrupted = false): string =>
 			saveDiscarded={false}
 			showFullWidthWarning={false}
 			restInterrupted={restInterrupted}
+			stairsChoice={undefined}
 			arrivalFrame={undefined}
 			revealProgress={1}
 			ranking={{

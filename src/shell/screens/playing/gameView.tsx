@@ -21,6 +21,12 @@ import { StatusBar } from "./statusBar.tsx";
 export interface GameNotice {
 	readonly text: string;
 	readonly color: "cyan" | "yellow";
+	/** Options after the text, the one under the cursor drawn inverse, then a key hint (the staircase prompt). */
+	readonly choices?: {
+		readonly labels: readonly string[];
+		readonly cursor: number;
+		readonly hint: string;
+	};
 }
 
 export interface InventoryView {
@@ -106,6 +112,15 @@ export const GameView = ({
 					{notices.map((notice) => (
 						<Text key={notice.text} color={notice.color}>
 							{notice.text}
+							{notice.choices?.labels.map((label, index) => (
+								<Text key={label}>
+									{" "}
+									<Text inverse={index === notice.choices?.cursor}>
+										{` ${label} `}
+									</Text>
+								</Text>
+							))}
+							{notice.choices === undefined ? "" : `  ${notice.choices.hint}`}
 						</Text>
 					))}
 				</Box>

@@ -7,6 +7,13 @@ import {
 	HELD_KEY_INTERVAL_MS,
 } from "./restInterruption.ts";
 import type { Session } from "./session.ts";
+import {
+	isStairsArrival,
+	type StairsChoice,
+	type StairsKeypress,
+	toStairsChoice,
+	toStairsChoiceStep,
+} from "./stairsChoice.ts";
 
 type SessionUpdate =
 	| Session
@@ -25,10 +32,31 @@ export type GameSessionHold = {
 	 * a run stopped for a reason stays stopped until a fresh press.
 	 */
 	readonly performPlayerAction: (command: Command) => void;
+	/** The staircase prompt (stairsChoice.ts), open after walking onto the stairs. */
+	readonly stairsChoice: StairsChoice | undefined;
+	/** One keypress on the open staircase prompt — the only keys taken while it is open. */
+	readonly handleStairsChoiceKey: (keypress: StairsKeypress) => void;
 };
 
-const toGated = (session: Session | undefined): GatedSession | undefined =>
-	session && { session, restInterrupted: false };
+/** The run with its held-rest stop, and the staircase prompt if one is open. */
+type SessionHold = {
+	readonly gated: GatedSession;
+	readonly stairsChoice: StairsChoice | undefined;
+};
+
+const toHold = (session: Session | undefined): SessionHold | undefined =>
+	session && {
+		gated: { session, restInterrupted: false },
+		stairsChoice: undefined,
+	};
+
+/** `hold` moved on to `gated`: the prompt opens if that walked onto the stairs. */
+const withGated = (hold: SessionHold, gated: GatedSession): SessionHold => ({
+	gated,
+	stairsChoice: isStairsArrival(hold.gated.session.state, gated.session.state)
+		? toStairsChoice(gated.session.state)
+		: undefined,
+});
 
 /**
  * The run on screen, with the held-rest stop folded into the same state so
@@ -39,11 +67,13 @@ export const useGameSession = (
 	initial: () => Session | undefined,
 	readClock: () => number = Date.now,
 ): GameSessionHold => {
-	const [gated, setGated] = useState(() => toGated(initial()));
+	const [hold, setHold] = useState(() => toHold(initial()));
 	const lastKeyAt = useRef(Number.NEGATIVE_INFINITY);
 	const setSession = (update: SessionUpdate): void =>
-		setGated((current) =>
-			toGated(typeof update === "function" ? update(current?.session) : update),
+		setHold((current) =>
+			toHold(
+				typeof update === "function" ? update(current?.gated.session) : update,
+			),
 		);
 	const readIsHeldKey = (): boolean => {
 		const now = readClock();
@@ -53,24 +83,54 @@ export const useGameSession = (
 	};
 	const performPlayerAction = (command: Command): void => {
 		const isHeldKey = readIsHeldKey();
+		/* keys piled up behind the frame that opened the prompt are dropped, not played past it */
 		if (command.type === "dash") {
 			if (!isHeldKey) {
 				const { direction } = command.payload;
-				setGated(
-					(current) =>
-						current && toGated(deriveDashSession(current.session, direction)),
+				setHold((current) =>
+					current === undefined || current.stairsChoice !== undefined
+						? current
+						: withGated(current, {
+								session: deriveDashSession(current.gated.session, direction),
+								restInterrupted: false,
+							}),
 				);
 			}
 			return;
 		}
-		setGated(
-			(current) => current && deriveGatedSession(current, command, isHeldKey),
+		setHold((current) =>
+			current === undefined || current.stairsChoice !== undefined
+				? current
+				: withGated(
+						current,
+						deriveGatedSession(current.gated, command, isHeldKey),
+					),
 		);
 	};
+	const handleStairsChoiceKey = (keypress: StairsKeypress): void => {
+		/* the repeats of the key held down onto the stairs neither move the cursor nor choose */
+		if (readIsHeldKey()) {
+			return;
+		}
+		setHold((current) => {
+			if (current?.stairsChoice === undefined) {
+				return current;
+			}
+			const step = toStairsChoiceStep(current.stairsChoice, keypress);
+			return step.action === undefined
+				? { ...current, stairsChoice: step.choice }
+				: {
+						gated: deriveGatedSession(current.gated, step.action, false),
+						stairsChoice: undefined,
+					};
+		});
+	};
 	return {
-		session: gated?.session,
-		restInterrupted: gated?.restInterrupted ?? false,
+		session: hold?.gated.session,
+		restInterrupted: hold?.gated.restInterrupted ?? false,
 		setSession,
 		performPlayerAction,
+		stairsChoice: hold?.stairsChoice,
+		handleStairsChoiceKey,
 	};
 };

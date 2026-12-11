@@ -1,5 +1,6 @@
 import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
+import type { StairsOption } from "../../stairsChoice.ts";
 
 // System notices (app/session concerns, never part of GameState), told
 // apart from the log by speaking to the player directly — see the
@@ -87,6 +88,15 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "There's a staircase here. Shift+, (<) to go up (Shift+. (>) to go down)"
 		: "There's a staircase here. Shift+. (>) to go down";
 };
+
+/** The staircase prompt (shell/stairsChoice.ts), shown in the stairs hint's place after walking onto them: its lead-in, each option, and the keys. */
+export const STAIRS_CHOICE_PROMPT = "There's a staircase here.";
+export const STAIRS_OPTION_LABELS: Readonly<Record<StairsOption, string>> = {
+	descend: "Go down",
+	ascend: "Go up",
+	stay: "Stay",
+};
+export const STAIRS_CHOICE_HINT = "←→ to choose, Enter to take, Esc to stay";
 
 /** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
 export const NAME_ITEM_PROMPT =

@@ -1,5 +1,6 @@
 import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
+import type { StairsOption } from "../../stairsChoice.ts";
 
 // System notices (app/session concerns, never part of GameState), in
 // Simplified Chinese — see the log/notice distinction in docs/tasks/game.md.
@@ -79,6 +80,15 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "这里是楼梯。按Shift+,（<）向上（按Shift+.（>）向下）"
 		: "这里是楼梯。按Shift+.（>）向下";
 };
+
+/** The staircase prompt (shell/stairsChoice.ts), shown in the stairs hint's place after walking onto them: its lead-in, each option, and the keys. */
+export const STAIRS_CHOICE_PROMPT = "这里是楼梯。";
+export const STAIRS_OPTION_LABELS: Readonly<Record<StairsOption, string>> = {
+	descend: "下楼",
+	ascend: "上楼",
+	stay: "不下楼",
+};
+export const STAIRS_CHOICE_HINT = "←→选择，Enter确定，Esc不下楼";
 
 /** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
 export const NAME_ITEM_PROMPT =

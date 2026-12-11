@@ -17,6 +17,7 @@ const renderRun = (shown: Session | undefined, mapOverlay: ReactNode): string =>
 			inventory={{ phase: { kind: "closed" } }}
 			showFullWidthWarning={false}
 			restInterrupted={false}
+			stairsChoice={undefined}
 			arrivalFrame={undefined}
 			terminalProfile="standard"
 			wording={JA_WORDING}

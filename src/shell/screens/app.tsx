@@ -32,18 +32,24 @@ import { useScreenEffects } from "./useScreenEffects.ts";
 export const App = ({ platform }: { readonly platform: Platform }) => {
 	const { language, wording, pages, saveLanguage } = useLanguage(platform);
 	const [lastPlayerName, setLastPlayerName] = useState(platform.loadPlayerName);
-	const { session, restInterrupted, setSession, performPlayerAction } =
-		useGameSession(() =>
-			platform.seed === undefined
-				? undefined
-				: createNewSession(
-						platform.seed,
-						normalizePlayerName(
-							lastPlayerName ?? "",
-							wording.titleText.DEFAULT_PLAYER_NAME,
-						),
+	const {
+		session,
+		restInterrupted,
+		setSession,
+		performPlayerAction,
+		stairsChoice,
+		handleStairsChoiceKey,
+	} = useGameSession(() =>
+		platform.seed === undefined
+			? undefined
+			: createNewSession(
+					platform.seed,
+					normalizePlayerName(
+						lastPlayerName ?? "",
+						wording.titleText.DEFAULT_PLAYER_NAME,
 					),
-		);
+				),
+	);
 	const [screen, setScreen] = useState<Screen>(() =>
 		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
 	);
@@ -89,6 +95,15 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		/* a key pressed while the map is hidden ends the arrival, not played blind */
 		if (isPlaying && arrival.frame !== undefined) {
 			arrival.skip();
+			return;
+		}
+		/* nothing else is taken until the staircase prompt is answered */
+		if (isPlaying && stairsChoice !== undefined) {
+			handleStairsChoiceKey({
+				direction: toDirection(input, key),
+				isReturn: key.return,
+				isEscape: key.escape,
+			});
 			return;
 		}
 		if (isPlaying && inventory.isOpen) {
@@ -164,6 +179,7 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 			saveDiscarded={boot.kind === "corrupted"}
 			showFullWidthWarning={showFullWidthWarning}
 			restInterrupted={restInterrupted}
+			stairsChoice={stairsChoice}
 			arrivalFrame={arrival.frame}
 			revealProgress={reveal.progress}
 			pages={pages}

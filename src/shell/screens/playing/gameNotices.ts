@@ -1,5 +1,6 @@
 import type { Wording } from "../../i18n/wording.ts";
 import type { Session } from "../../session.ts";
+import type { StairsChoice } from "../../stairsChoice.ts";
 import type { Screen } from "../screenTypes.ts";
 import type { GameNotice } from "./gameView.tsx";
 
@@ -7,12 +8,13 @@ import type { GameNotice } from "./gameView.tsx";
 // never game events): split out of screenView.tsx, which keeps picking the
 // screen to draw.
 
-/** The notices for `screen`, top to bottom: the stairs hint, the full-width input warning, a stopped rest, the save, and the quit or run-ended prompt. */
+/** The notices for `screen`, top to bottom: the stairs hint (the staircase prompt while open), the full-width input warning, a stopped rest, the save, and the quit or run-ended prompt. */
 export const collectNotices = (
 	screen: Screen,
 	session: Session,
 	showFullWidthWarning: boolean,
 	restInterrupted: boolean,
+	stairsChoice: StairsChoice | undefined,
 	wording: Wording,
 ): readonly GameNotice[] => {
 	const {
@@ -22,10 +24,28 @@ export const collectNotices = (
 		QUIT_CONFIRM_PROMPT,
 		REST_INTERRUPTED_NOTICE,
 		RUN_ENDED_PROMPT,
+		STAIRS_CHOICE_HINT,
+		STAIRS_CHOICE_PROMPT,
+		STAIRS_OPTION_LABELS,
 	} = wording.systemMessages;
 	const stairsHint = formatStairsHint(session.state);
 	return [
-		...(stairsHint === undefined
+		...(stairsChoice === undefined
+			? []
+			: [
+					{
+						text: STAIRS_CHOICE_PROMPT,
+						color: "cyan" as const,
+						choices: {
+							labels: stairsChoice.options.map(
+								(option) => STAIRS_OPTION_LABELS[option],
+							),
+							cursor: stairsChoice.cursor,
+							hint: STAIRS_CHOICE_HINT,
+						},
+					},
+				]),
+		...(stairsHint === undefined || stairsChoice !== undefined
 			? []
 			: [{ text: stairsHint, color: "cyan" as const }]),
 		...(showFullWidthWarning

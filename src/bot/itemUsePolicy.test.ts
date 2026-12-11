@@ -1,203 +1,105 @@
 import { describe, expect, it } from "vitest";
-import { PLAYER_HUNGER_WARNING_THRESHOLD } from "../game/balance.ts";
 import { buildArenaGameState } from "../game/initialState.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
 import { decideItemToUse } from "./itemUsePolicy.ts";
+import {
+	type BotKnowledge,
+	buildInitialBotKnowledge,
+	type SeenEnemy,
+} from "./knowledge.ts";
 
-const baseState = (): GameState => buildArenaGameState(5, 5, 1);
-
-const consumable = (itemId: number, kind: HeldItem["kind"]): HeldItem =>
-	({ itemId, kind }) as HeldItem;
-
-const armor = (
-	itemId: number,
-	overrides: {
-		readonly equipped?: boolean;
-		readonly rustProtected?: boolean;
-	} = {},
-): HeldItem => ({
-	itemId,
-	kind: "armor",
-	equipped: overrides.equipped ?? false,
-	cursed: false,
-	armorKind: "ring-mail" as const,
-	defenseBonus: 1,
-	rustProtected: overrides.rustProtected ?? false,
+const arena = (): GameState => ({
+	...buildArenaGameState(9, 9, 1),
+	inventory: [],
 });
 
-const weapon = (itemId: number, equipped = false): HeldItem => ({
-	itemId,
-	kind: "weapon",
-	equipped,
-	cursed: false,
-	weaponKind: "long-sword" as const,
-	hitBonus: 1,
-	damageBonus: 1,
-	quantity: 1,
-});
+const calm: BotKnowledge = buildInitialBotKnowledge();
+
+const awakeBat: SeenEnemy = {
+	x: 1,
+	y: 1,
+	kind: "bat",
+	speed: "normal",
+	held: false,
+	cancelled: false,
+	awake: true,
+	stillTurns: 0,
+	damageTaken: 0,
+	estimatedHp: 4.5,
+};
+
+const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
+const scroll: HeldItem = { itemId: 2, kind: "mapping-scroll" };
+const food: HeldItem = { itemId: 3, kind: "food-ration" };
 
 describe("decideItemToUse", () => {
-	it("is undefined with nothing beneficial held", () => {
-		expect(decideItemToUse(baseState())).toBeUndefined();
-	});
-
-	it("uses a mapping scroll before anything else", () => {
+	it("drinks a known healing potion at half HP", () => {
 		const state = {
-			...baseState(),
-			playerHp: 1,
-			inventory: [
-				consumable(1, "heal-potion"),
-				consumable(2, "mapping-scroll"),
-			],
-		};
-		expect(decideItemToUse(state)).toEqual({ itemId: 2 });
-	});
-
-	it("drinks a heal potion once at half HP or lower", () => {
-		const state = {
-			...baseState(),
+			...arena(),
 			playerHp: 5,
-			playerMaxHp: 10,
-			inventory: [consumable(1, "heal-potion")],
+			inventory: [potion],
+			identifiedItemKinds: ["heal-potion" as const],
 		};
-		expect(decideItemToUse(state)).toEqual({ itemId: 1 });
+		expect(decideItemToUse(state, calm)).toEqual({ itemId: 1 });
 	});
 
-	it("does not waste a heal potion above half HP", () => {
+	it("eats once hungry", () => {
 		const state = {
-			...baseState(),
-			playerHp: 6,
-			playerMaxHp: 10,
-			inventory: [consumable(1, "heal-potion")],
+			...arena(),
+			hungerStage: "hungry" as const,
+			inventory: [food],
 		};
-		expect(decideItemToUse(state)).toBeUndefined();
+		expect(decideItemToUse(state, calm)).toEqual({ itemId: 3 });
 	});
 
-	it("eats food once satiety crosses the warning threshold", () => {
-		const state = {
-			...baseState(),
-			playerFood: PLAYER_HUNGER_WARNING_THRESHOLD,
-			inventory: [consumable(1, "food-ration")],
-		};
-		expect(decideItemToUse(state)).toEqual({ itemId: 1 });
+	it("reads an unknown scroll to learn it while safe", () => {
+		const state = { ...arena(), inventory: [scroll] };
+		expect(decideItemToUse(state, calm)).toEqual({ itemId: 2 });
 	});
 
-	it("does not eat while satiety is still comfortably above the threshold", () => {
-		const state = {
-			...baseState(),
-			playerFood: PLAYER_HUNGER_WARNING_THRESHOLD + 1,
-			inventory: [consumable(1, "food-ration")],
-		};
-		expect(decideItemToUse(state)).toBeUndefined();
+	it("points an unknown scroll at an unknown potion, should it be an identify scroll", () => {
+		const state = { ...arena(), inventory: [scroll, potion] };
+		expect(decideItemToUse(state, calm)).toEqual({
+			itemId: 2,
+			targetItemId: 1,
+		});
 	});
 
-	it("equips a permanent-upside potion just sitting in inventory", () => {
-		const state = {
-			...baseState(),
-			inventory: [consumable(1, "gain-strength-potion")],
-		};
-		expect(decideItemToUse(state)).toEqual({ itemId: 1 });
+	it("tries nothing unknown with an awake monster in sight", () => {
+		const state = { ...arena(), inventory: [scroll, potion] };
+		const watched = { ...calm, enemies: [awakeBat] };
+		expect(decideItemToUse(state, watched)).toBeUndefined();
 	});
 
-	it("never proactively drinks a harmful potion", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				consumable(1, "poison-potion"),
-				consumable(2, "confusion-potion"),
-				consumable(3, "blindness-potion"),
-				consumable(4, "hallucination-potion"),
-			],
-		};
-		expect(decideItemToUse(state)).toBeUndefined();
+	it("drinks an unknown potion once there is nothing else to try", () => {
+		const state = { ...arena(), inventory: [potion] };
+		expect(decideItemToUse(state, calm)).toEqual({ itemId: 1 });
 	});
 
-	it("skips a disabled kind and falls through to the next priority item", () => {
-		const state = {
-			...baseState(),
-			inventory: [weapon(1), consumable(2, "gain-strength-potion")],
+	it("takes off a ring that turned out not worth its food", () => {
+		const ring: HeldItem = {
+			itemId: 4,
+			kind: "adornment-ring",
+			cursed: false,
+			equipped: true,
 		};
-		expect(decideItemToUse(state, new Set(["weapon"]))).toEqual({ itemId: 2 });
+		const state = {
+			...arena(),
+			inventory: [ring],
+			identifiedItemKinds: ["adornment-ring" as const],
+		};
+		expect(decideItemToUse(state, calm)).toEqual({ itemId: 4 });
 	});
 
-	it("skips a disabled kind even when it is the only priority-eligible item held", () => {
+	it("does not use a disabled kind", () => {
 		const state = {
-			...baseState(),
-			playerFood: PLAYER_HUNGER_WARNING_THRESHOLD,
-			inventory: [consumable(1, "food-ration")],
+			...arena(),
+			playerHp: 5,
+			inventory: [potion],
+			identifiedItemKinds: ["heal-potion" as const],
 		};
-		expect(decideItemToUse(state, new Set(["food-ration"]))).toBeUndefined();
-	});
-
-	it("frees a cursed equipped item with a held remove-curse scroll", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				{ ...armor(1, { equipped: true }), cursed: true },
-				consumable(2, "remove-curse-scroll"),
-			],
-		};
-		expect(decideItemToUse(state)).toEqual({ itemId: 2 });
-	});
-
-	it("does not waste a remove-curse scroll with nothing cursed equipped", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				armor(1, { equipped: true }),
-				consumable(2, "remove-curse-scroll"),
-			],
-		};
-		expect(decideItemToUse(state)).toBeUndefined();
-	});
-
-	it("reads an enchant-armor scroll once armor is worn", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				armor(1, { equipped: false }),
-				armor(2, { equipped: true }),
-				consumable(3, "enchant-armor-scroll"),
-			],
-		};
-		expect(decideItemToUse(state)).toEqual({ itemId: 3 });
-	});
-
-	it("holds onto an enchant-armor scroll while the armor is only carried", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				armor(1, { equipped: false }),
-				consumable(2, "enchant-armor-scroll"),
-			],
-		};
-		expect(decideItemToUse(state)?.itemId).not.toBe(2);
-	});
-
-	it("holds onto an enchant-weapon scroll with no weapon wielded", () => {
-		const state = {
-			...baseState(),
-			inventory: [consumable(1, "enchant-weapon-scroll")],
-		};
-		expect(decideItemToUse(state)).toBeUndefined();
-	});
-
-	it("does not re-target already rust-protected armor with a protect-armor scroll", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				armor(1, { equipped: true, rustProtected: true }),
-				consumable(2, "protect-armor-scroll"),
-			],
-		};
-		expect(decideItemToUse(state)).toBeUndefined();
-	});
-
-	it("equips a newly found, strictly better weapon", () => {
-		const state = {
-			...baseState(),
-			inventory: [weapon(1)],
-		};
-		expect(decideItemToUse(state)).toEqual({ itemId: 1 });
+		expect(
+			decideItemToUse(state, calm, new Set(["heal-potion"])),
+		).toBeUndefined();
 	});
 });

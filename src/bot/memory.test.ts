@@ -11,23 +11,42 @@ const baseState = (): GameState => buildArenaGameState(9, 9, 1);
 
 describe("buildInitialBotMemory", () => {
 	it("starts on floor 1 with no goal, blacklist, history or stagnation", () => {
-		expect(buildInitialBotMemory()).toEqual({
+		expect(buildInitialBotMemory()).toMatchObject({
 			floor: 1,
 			goal: undefined,
 			blacklistedGoals: new Set(),
 			recentPositionKeys: [],
 			lastProgressSignature: "",
 			stagnantTurns: 0,
+			lastAction: undefined,
 		});
 	});
 });
 
 describe("deriveNextBotMemory", () => {
-	it("appends the current position and resets the stagnation counter on the first turn", () => {
+	it("appends where a step led and resets the stagnation counter on the first turn", () => {
 		const state = { ...baseState(), player: { x: 4, y: 4 } };
-		const memory = deriveNextBotMemory(state, buildInitialBotMemory());
+		const memory = deriveNextBotMemory(state, {
+			...buildInitialBotMemory(),
+			lastAction: { type: "move", payload: { direction: "north" } },
+		});
 		expect(memory.recentPositionKeys).toEqual(["4,4"]);
 		expect(memory.stagnantTurns).toBe(0);
+	});
+
+	it("does not count standing still as a visit", () => {
+		const state = { ...baseState(), player: { x: 4, y: 4 } };
+		const memory = deriveNextBotMemory(state, {
+			...buildInitialBotMemory(),
+			lastAction: { type: "search" },
+		});
+		expect(memory.recentPositionKeys).toEqual([]);
+	});
+
+	it("sees the floor around the player", () => {
+		const state = { ...baseState(), player: { x: 4, y: 4 } };
+		const memory = deriveNextBotMemory(state, buildInitialBotMemory());
+		expect(memory.knowledge.knownTerrain[4]?.[3]).toBe(0);
 	});
 
 	it("increments stagnantTurns when nothing measurable has changed", () => {

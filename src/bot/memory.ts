@@ -1,6 +1,11 @@
-import type { GameState } from "../game/state.ts";
+import type { Action, GameState } from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
-import type { BotGoal } from "./goals.ts";
+import { type BotGoal, SEARCHES_PER_SPOT } from "./goals.ts";
+import {
+	type BotKnowledge,
+	buildInitialBotKnowledge,
+	deriveNextBotKnowledge,
+} from "./knowledge.ts";
 
 /** How many recent player positions to keep for oscillation detection. */
 const RECENT_POSITION_WINDOW = 20;
@@ -12,11 +17,15 @@ export interface BotMemory {
 	readonly goal: BotGoal | undefined;
 	/** Goal tiles to skip on this floor — set by the policy when a goal turns out to be a dead end. */
 	readonly blacklistedGoals: ReadonlySet<string>;
-	/** Point keys of the last few turns' positions, oldest first, reset on every floor change. */
+	/** Point keys of where the last few steps led, oldest first, reset on every floor change. */
 	readonly recentPositionKeys: readonly string[];
 	readonly lastProgressSignature: string;
 	/** Consecutive turns with no measurable progress at all — see buildProgressSignature. */
 	readonly stagnantTurns: number;
+	/** What the bot has seen (knowledge.ts) — the only view of the game its decisions read. */
+	readonly knowledge: BotKnowledge;
+	/** The action the bot chose last turn — how the knowledge counts searches and fizzled wands. */
+	readonly lastAction: Action | undefined;
 }
 
 export const buildInitialBotMemory = (): BotMemory => ({
@@ -26,39 +35,51 @@ export const buildInitialBotMemory = (): BotMemory => ({
 	recentPositionKeys: [],
 	lastProgressSignature: "",
 	stagnantTurns: 0,
+	knowledge: buildInitialBotKnowledge(),
+	lastAction: undefined,
 });
 
-const countExploredCells = (state: GameState): number =>
-	state.explored.reduce(
+const countSeenCells = (knowledge: BotKnowledge): number =>
+	knowledge.seen.reduce(
 		(total, column) => total + column.filter(Boolean).length,
 		0,
 	);
 
+/** Searches made, counting at most SEARCHES_PER_SPOT from one tile — more than that from the same spot is going nowhere. */
+const countSearches = (knowledge: BotKnowledge): number =>
+	[...knowledge.searchCounts.values()].reduce(
+		(total, count) => total + Math.min(count, SEARCHES_PER_SPOT),
+		0,
+	);
+
 /**
- * A cheap fingerprint of "has anything the run cares about changed": floor
- * depth, what is left lying around, inventory size, gold, the amulet,
- * experience, HP (resting to heal is progress — see combatPolicy.ts's
- * shouldRestToHeal), and how much of the map has been seen. Two turns with the
+ * A cheap fingerprint of "has anything the run cares about changed", from
+ * what the player can see: floor depth, the loot remembered, the pack,
+ * gold, the amulet, experience, HP (resting to heal is progress), how much
+ * of the map has been seen and how much searching done. Two turns with the
  * same signature mean the run is not moving forward by any measure, whether
  * that is a policy bug looping in place or a genuine dead end.
  */
-const buildProgressSignature = (state: GameState): string =>
+const buildProgressSignature = (
+	state: GameState,
+	knowledge: BotKnowledge,
+): string =>
 	[
 		state.floor,
-		state.items.length,
-		state.goldPiles.length,
+		knowledge.loot.size,
 		state.inventory.length,
 		state.goldCollected,
 		state.hasAmulet,
 		state.playerExperience,
 		state.playerHp,
-		countExploredCells(state),
+		countSeenCells(knowledge),
+		countSearches(knowledge),
 	].join("|");
 
 /**
- * Carries BotMemory forward by one turn: resets everything floor-scoped
- * (goal, blacklist, position history) when the floor changed since last
- * turn, and updates the stagnation counter.
+ * Carries BotMemory forward by one turn: the knowledge updated with what is
+ * in sight now, everything floor-scoped (goal, blacklist, position history)
+ * reset when the floor changed since last turn, and the stagnation counter.
  */
 export const deriveNextBotMemory = (
 	state: GameState,
@@ -66,13 +87,22 @@ export const deriveNextBotMemory = (
 ): BotMemory => {
 	const floorChanged = state.floor !== previousMemory.floor;
 	const positionKey = encodePointKey(state.player.x, state.player.y);
+	/* only a step counts — standing still on purpose (resting, searching)
+	 * is not circling */
 	const recentPositionKeys = floorChanged
 		? [positionKey]
-		: [...previousMemory.recentPositionKeys, positionKey].slice(
-				-RECENT_POSITION_WINDOW,
-			);
+		: previousMemory.lastAction?.type === "move"
+			? [...previousMemory.recentPositionKeys, positionKey].slice(
+					-RECENT_POSITION_WINDOW,
+				)
+			: previousMemory.recentPositionKeys;
+	const knowledge = deriveNextBotKnowledge(
+		state,
+		previousMemory.knowledge,
+		previousMemory.lastAction,
+	);
 
-	const signature = buildProgressSignature(state);
+	const signature = buildProgressSignature(state, knowledge);
 	const stagnantTurns =
 		signature === previousMemory.lastProgressSignature
 			? previousMemory.stagnantTurns + 1
@@ -87,6 +117,8 @@ export const deriveNextBotMemory = (
 		recentPositionKeys,
 		lastProgressSignature: signature,
 		stagnantTurns,
+		knowledge,
+		lastAction: previousMemory.lastAction,
 	};
 };
 

@@ -1,7 +1,11 @@
 import { type ItemKind, isRingKind, type RingKind } from "../game/events.ts";
-import { WEAPON_STATS } from "../game/items/equipment/equipmentKinds.ts";
-import { calculateArmorClass } from "../game/items/equipment/equipmentStats.ts";
+import {
+	ARMOR_STATS,
+	WEAPON_STATS,
+} from "../game/items/equipment/equipmentKinds.ts";
 import type { GameState, HeldItem } from "../game/state.ts";
+import { findKnownKind, isKnownCursed } from "./itemKnowledge.ts";
+import type { BotKnowledge } from "./knowledge.ts";
 
 type WeaponItem = Extract<HeldItem, { kind: "weapon" }>;
 type ArmorItem = Extract<HeldItem, { kind: "armor" }>;
@@ -14,14 +18,14 @@ const isArmorItem = (item: HeldItem): item is ArmorItem =>
 const isRingItem = (item: HeldItem): item is RingItem => isRingKind(item.kind);
 
 /**
- * Best-first ring preference: sustenance first (the food economy is the
- * dominant killer — see docs/tasks/game-notes.md's balance notes), then
- * regeneration (passive combat sustain), then the rings that help a fight,
- * then the stealth utility ring. Aggravate monster and teleportation are
- * deliberately absent (always cursed, and harmful), as is adornment (does
- * nothing).
+ * The rings worth wearing once known, best first: slow digestion first (the
+ * food economy is the dominant killer — see docs/tasks/game-notes.md's
+ * balance notes), then regeneration, then the rings that help a fight, then
+ * the stealth utility ring. Any other ring (teleportation, aggravate
+ * monster, adornment, searching, see invisible) only costs food, so the bot
+ * takes it off once it shows what it is (identifyPolicy in itemUsePolicy.ts).
  */
-const RING_PREFERENCE_ORDER: readonly ItemKind[] = [
+export const RING_PREFERENCE_ORDER: readonly ItemKind[] = [
 	"sustenance-ring",
 	"regeneration-ring",
 	"protection-ring",
@@ -33,24 +37,34 @@ const RING_PREFERENCE_ORDER: readonly ItemKind[] = [
 	"stealth-ring",
 ];
 
-/** A weapon's average damage per hit (dice mean + its own damageBonus) plus its hitBonus — a rough single score, good enough to rank a long sword over a dagger. */
-const calculateWeaponScore = (weapon: WeaponItem): number => {
+/**
+ * A weapon's average damage per hit when wielded, plus its own bonuses only
+ * once they are known (GameState.knownItemIds) — an unidentified one is
+ * taken at face value. A launcher or missile scores its feeble wielded dice.
+ */
+const calculateWeaponScore = (state: GameState, weapon: WeaponItem): number => {
 	const dice = WEAPON_STATS[weapon.weaponKind].damageDice;
+	const known = state.knownItemIds.includes(weapon.itemId);
 	return (
-		(dice.count * (dice.sides + 1)) / 2 + weapon.damageBonus + weapon.hitBonus
+		(dice.count * (dice.sides + 1)) / 2 +
+		(known ? weapon.damageBonus + weapon.hitBonus : 0)
 	);
 };
 
-/** Higher is better: the negated armor class the armor gives. */
-const calculateArmorScore = (armor: ArmorItem): number =>
-	-calculateArmorClass(armor);
+/** Higher is better: the negated armor class — the one it showed while worn if it has been, its kind's own otherwise. */
+const calculateArmorScore = (
+	knowledge: BotKnowledge,
+	armor: ArmorItem,
+): number =>
+	-(
+		knowledge.wornArmorClasses.get(armor.itemId) ??
+		ARMOR_STATS[armor.armorKind].armorClass
+	);
 
 /**
- * The itemId of a weapon worth equipping this turn, if any: the best-scoring
- * held-but-unequipped weapon, only when it beats (or nothing beats) whatever
- * weapon is currently equipped — weapons/armor/rings toggle equip state rather
- * than being consumed (see items/equipment/equipment.ts), so blindly re-using an
- * already-equipped one would unequip it instead of helping.
+ * The itemId of a weapon worth wielding this turn, if any: the best-scoring
+ * unwielded one, when it beats what is wielded — unless what is wielded has
+ * shown its curse (it cannot be let go, equipment.ts).
  */
 export const pickWeaponToEquip = (
 	state: GameState,
@@ -61,36 +75,32 @@ export const pickWeaponToEquip = (
 	}
 	const weapons = state.inventory.filter(isWeaponItem);
 	const equipped = weapons.find((weapon) => weapon.equipped);
-	/* a cursed weapon in hand cannot be swapped away (equipment.ts) */
-	if (equipped?.cursed === true) {
+	if (equipped !== undefined && isKnownCursed(equipped)) {
 		return undefined;
 	}
-	const bestUnequipped = weapons
+	const score = (weapon: WeaponItem): number =>
+		calculateWeaponScore(state, weapon);
+	const best = weapons
 		.filter((weapon) => !weapon.equipped)
-		.sort(
-			(left, right) => calculateWeaponScore(right) - calculateWeaponScore(left),
-		)
+		.sort((left, right) => score(right) - score(left))
 		.at(0);
-	if (bestUnequipped === undefined) {
+	if (best === undefined) {
 		return undefined;
 	}
-	if (
-		equipped !== undefined &&
-		calculateWeaponScore(equipped) >= calculateWeaponScore(bestUnequipped)
-	) {
-		return undefined;
-	}
-	return bestUnequipped.itemId;
+	return equipped !== undefined && score(equipped) >= score(best)
+		? undefined
+		: best.itemId;
 };
 
 /**
- * Same idea as pickWeaponToEquip, ranking by the armor class each armor
- * gives — except that armor cannot be put on over armor (original Rogue's
- * wear()), so a better one first takes the worn one off: this returns the
- * worn armor's itemId, and the next turn's call the better one's.
+ * Same idea for armor, ranked by calculateArmorScore — except that armor
+ * cannot go on over armor (original Rogue's wear()), so a better one first
+ * takes the worn one off: this returns the worn armor's itemId, and the next
+ * turn's call the better one's.
  */
 export const pickArmorToEquip = (
 	state: GameState,
+	knowledge: BotKnowledge,
 	disabledKinds: ReadonlySet<ItemKind>,
 ): number | undefined => {
 	if (disabledKinds.has("armor")) {
@@ -98,33 +108,29 @@ export const pickArmorToEquip = (
 	}
 	const armors = state.inventory.filter(isArmorItem);
 	const equipped = armors.find((armor) => armor.equipped);
-	if (equipped?.cursed === true) {
+	if (equipped !== undefined && isKnownCursed(equipped)) {
 		return undefined;
 	}
-	const bestUnequipped = armors
+	const score = (armor: ArmorItem): number =>
+		calculateArmorScore(knowledge, armor);
+	const best = armors
 		.filter((armor) => !armor.equipped)
-		.sort(
-			(left, right) => calculateArmorScore(right) - calculateArmorScore(left),
-		)
+		.sort((left, right) => score(right) - score(left))
 		.at(0);
-	if (bestUnequipped === undefined) {
+	if (best === undefined) {
 		return undefined;
 	}
-	if (
-		equipped !== undefined &&
-		calculateArmorScore(equipped) >= calculateArmorScore(bestUnequipped)
-	) {
+	if (equipped !== undefined && score(equipped) >= score(best)) {
 		return undefined;
 	}
-	return (equipped ?? bestUnequipped).itemId;
+	return (equipped ?? best).itemId;
 };
 
 /**
- * The itemId of a ring worth putting on this turn, if any: while a hand is
- * free, the best-ranked held-but-unworn ring by RING_PREFERENCE_ORDER —
- * never one already cursed with a negative value, and never a second of a
- * kind already worn. The bot reads the real kind and curse off the state,
- * so it never risks an unknown ring.
+ * The itemId of a known ring worth putting on this turn, if any: while a
+ * hand is free, the best-ranked held-but-unworn ring by
+ * RING_PREFERENCE_ORDER, never a second of a kind already worn.
+ * Unidentified rings are tried on by itemUsePolicy.ts instead.
  */
 export const pickRingToEquip = (
 	state: GameState,
@@ -135,19 +141,18 @@ export const pickRingToEquip = (
 	if (worn.length >= 2) {
 		return undefined;
 	}
+	const rank = (ring: RingItem): number => {
+		const kind = findKnownKind(state, ring);
+		return kind === undefined ? -1 : RING_PREFERENCE_ORDER.indexOf(kind);
+	};
 	const candidates = rings
 		.filter(
 			(ring) =>
 				!ring.equipped &&
-				!ring.cursed &&
 				!disabledKinds.has(ring.kind) &&
-				RING_PREFERENCE_ORDER.includes(ring.kind) &&
+				rank(ring) >= 0 &&
 				!worn.some((other) => other.kind === ring.kind),
 		)
-		.sort(
-			(left, right) =>
-				RING_PREFERENCE_ORDER.indexOf(left.kind) -
-				RING_PREFERENCE_ORDER.indexOf(right.kind),
-		);
+		.sort((left, right) => rank(left) - rank(right));
 	return candidates.at(0)?.itemId;
 };

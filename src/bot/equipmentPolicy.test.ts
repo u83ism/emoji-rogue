@@ -6,148 +6,125 @@ import {
 	pickRingToEquip,
 	pickWeaponToEquip,
 } from "./equipmentPolicy.ts";
+import { buildInitialBotKnowledge } from "./knowledge.ts";
 
-const baseState = (): GameState => buildArenaGameState(5, 5, 1);
+const arena = (): GameState => buildArenaGameState(9, 9, 1);
 
 const weapon = (
 	itemId: number,
-	attackBonus: number,
-	equipped = false,
+	weaponKind: "mace" | "long-sword" | "dagger",
+	extra: Partial<Extract<HeldItem, { kind: "weapon" }>> = {},
 ): HeldItem => ({
 	itemId,
 	kind: "weapon",
-	equipped,
+	weaponKind,
+	hitBonus: 0,
+	damageBonus: 0,
 	cursed: false,
-	weaponKind: "long-sword" as const,
-	hitBonus: attackBonus,
-	damageBonus: attackBonus,
+	equipped: false,
 	quantity: 1,
+	...extra,
 });
 
 const armor = (
 	itemId: number,
-	defenseBonus: number,
-	equipped = false,
+	armorKind: "ring-mail" | "plate-mail",
+	extra: Partial<Extract<HeldItem, { kind: "armor" }>> = {},
 ): HeldItem => ({
 	itemId,
 	kind: "armor",
-	equipped,
+	armorKind,
+	defenseBonus: 0,
 	cursed: false,
-	armorKind: "ring-mail" as const,
-	defenseBonus,
+	equipped: false,
 	rustProtected: false,
+	...extra,
 });
 
-const ring = (
-	itemId: number,
-	kind:
-		| "regeneration-ring"
-		| "sustenance-ring"
-		| "stealth-ring"
-		| "aggravate-monster-ring",
-	equipped = false,
-): HeldItem => ({ itemId, kind, equipped, cursed: false });
-
-const noDisabled = new Set<never>();
-
 describe("pickWeaponToEquip", () => {
-	it("equips the only held weapon when none is equipped", () => {
-		const state = { ...baseState(), inventory: [weapon(1, 1)] };
-		expect(pickWeaponToEquip(state, noDisabled)).toBe(1);
-	});
-
-	it("does not re-equip the weapon already worn", () => {
-		const state = { ...baseState(), inventory: [weapon(1, 1, true)] };
-		expect(pickWeaponToEquip(state, noDisabled)).toBeUndefined();
-	});
-
-	it("swaps to a strictly better held weapon", () => {
+	it("wields the weapon with the bigger dice", () => {
 		const state = {
-			...baseState(),
-			inventory: [weapon(1, 1, true), weapon(2, 3)],
+			...arena(),
+			inventory: [
+				weapon(1, "mace", { equipped: true }),
+				weapon(2, "long-sword"),
+			],
 		};
-		expect(pickWeaponToEquip(state, noDisabled)).toBe(2);
+		expect(pickWeaponToEquip(state, new Set())).toBe(2);
 	});
 
-	it("does not swap to a worse or equal weapon", () => {
+	it("does not count a bonus it cannot know", () => {
 		const state = {
-			...baseState(),
-			inventory: [weapon(1, 3, true), weapon(2, 1)],
+			...arena(),
+			inventory: [
+				weapon(1, "long-sword", { equipped: true }),
+				weapon(2, "dagger", { hitBonus: 9, damageBonus: 9 }),
+			],
 		};
-		expect(pickWeaponToEquip(state, noDisabled)).toBeUndefined();
+		expect(pickWeaponToEquip(state, new Set())).toBeUndefined();
 	});
 
-	it("is disabled by the balance-experiment knob", () => {
-		const state = { ...baseState(), inventory: [weapon(1, 1)] };
-		expect(pickWeaponToEquip(state, new Set(["weapon"]))).toBeUndefined();
+	it("keeps a wielded weapon whose curse showed", () => {
+		const state = {
+			...arena(),
+			inventory: [
+				weapon(1, "dagger", { equipped: true, cursed: true }),
+				weapon(2, "long-sword"),
+			],
+		};
+		expect(pickWeaponToEquip(state, new Set())).toBeUndefined();
 	});
 });
 
 describe("pickArmorToEquip", () => {
-	it("equips the only held armor when none is equipped", () => {
-		const state = { ...baseState(), inventory: [armor(1, 1)] };
-		expect(pickArmorToEquip(state, noDisabled)).toBe(1);
+	it("takes off the worn armor first to put on a better kind", () => {
+		const state = {
+			...arena(),
+			inventory: [
+				armor(1, "ring-mail", { equipped: true }),
+				armor(2, "plate-mail"),
+			],
+		};
+		expect(pickArmorToEquip(state, buildInitialBotKnowledge(), new Set())).toBe(
+			1,
+		);
 	});
 
-	it("takes the worn armor off first when strictly better armor is held — armor cannot go on over armor", () => {
+	it("goes by the armor class an armor showed while worn", () => {
 		const state = {
-			...baseState(),
-			inventory: [armor(1, 1, true), armor(2, 2)],
+			...arena(),
+			inventory: [
+				armor(1, "ring-mail", { equipped: true }),
+				armor(2, "plate-mail"),
+			],
 		};
-		expect(pickArmorToEquip(state, noDisabled)).toBe(1);
-		const takenOff = { ...state, inventory: [armor(1, 1), armor(2, 2)] };
-		expect(pickArmorToEquip(takenOff, noDisabled)).toBe(2);
+		const knowledge = {
+			...buildInitialBotKnowledge(),
+			wornArmorClasses: new Map([[2, 9]]),
+		};
+		expect(pickArmorToEquip(state, knowledge, new Set())).toBeUndefined();
 	});
 });
 
 describe("pickRingToEquip", () => {
-	it("equips the only held ring when none is equipped", () => {
-		const state = {
-			...baseState(),
-			inventory: [ring(1, "regeneration-ring")],
-		};
-		expect(pickRingToEquip(state, noDisabled)).toBe(1);
+	const ring: HeldItem = {
+		itemId: 7,
+		kind: "regeneration-ring",
+		cursed: false,
+		equipped: false,
+	};
+
+	it("leaves an unidentified ring to be tried out elsewhere", () => {
+		const state = { ...arena(), inventory: [ring] };
+		expect(pickRingToEquip(state, new Set())).toBeUndefined();
 	});
 
-	it("never equips a ring of aggravate monster", () => {
+	it("puts on a known ring worth wearing", () => {
 		const state = {
-			...baseState(),
-			inventory: [ring(1, "aggravate-monster-ring")],
+			...arena(),
+			inventory: [ring],
+			identifiedItemKinds: ["regeneration-ring" as const],
 		};
-		expect(pickRingToEquip(state, noDisabled)).toBeUndefined();
-	});
-
-	it("prefers sustenance over regeneration", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				ring(1, "regeneration-ring", true),
-				ring(2, "sustenance-ring"),
-			],
-		};
-		expect(pickRingToEquip(state, noDisabled)).toBe(2);
-	});
-
-	it("puts a second ring on the free hand", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				ring(1, "sustenance-ring", true),
-				ring(2, "regeneration-ring"),
-			],
-		};
-		expect(pickRingToEquip(state, noDisabled)).toBe(2);
-	});
-
-	it("stops at two rings, one per hand", () => {
-		const state = {
-			...baseState(),
-			inventory: [
-				ring(1, "regeneration-ring", true),
-				ring(2, "sustenance-ring", true),
-				ring(3, "stealth-ring"),
-			],
-		};
-		expect(pickRingToEquip(state, noDisabled)).toBeUndefined();
+		expect(pickRingToEquip(state, new Set())).toBe(7);
 	});
 });

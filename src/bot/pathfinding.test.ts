@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { findNearestReachableTarget } from "./pathfinding.ts";
+import {
+	buildStepDistanceMap,
+	findNearestReachableTarget,
+} from "./pathfinding.ts";
 
 /** Builds a column-major terrain grid from rows of '#' (wall) / '.' (floor), one string per row (y), left to right (x). */
 const buildTerrain = (rows: readonly string[]): number[][] => {
@@ -77,5 +80,38 @@ describe("findNearestReachableTarget", () => {
 			(x, y) => x === 0 && y === 0,
 		);
 		expect(result).toBeUndefined();
+	});
+});
+
+describe("findNearestReachableTarget diagonals", () => {
+	it("steps diagonally when that is shortest", () => {
+		const terrain = buildTerrain(["...", "...", "..."]);
+		const result = findNearestReachableTarget(
+			terrain,
+			{ x: 0, y: 0 },
+			(x, y) => x === 2 && y === 2,
+		);
+		expect(result?.nextStep).toEqual({ x: 1, y: 1 });
+	});
+
+	it("does not cut a corner", () => {
+		const terrain = buildTerrain([".#", ".."]);
+		const result = findNearestReachableTarget(
+			terrain,
+			{ x: 0, y: 0 },
+			(x, y) => x === 1 && y === 1,
+		);
+		expect(result?.nextStep).toEqual({ x: 0, y: 1 });
+	});
+});
+
+describe("buildStepDistanceMap", () => {
+	it("counts the steps to every reachable floor tile", () => {
+		const terrain = buildTerrain(["...#.", "....."]);
+		const distances = buildStepDistanceMap(terrain, { x: 0, y: 0 });
+		expect(distances.get("2,1")).toBe(2);
+		/* round the wall, as cutting its corner is not allowed */
+		expect(distances.get("4,0")).toBe(5);
+		expect(distances.has("3,0")).toBe(false);
 	});
 });

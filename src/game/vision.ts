@@ -87,9 +87,8 @@ export const deriveExploredState = (state: GameState): GameState => {
 };
 
 /**
- * Every enemy currently in the player's field of view — the shared basis for
- * both the single-target wands/scrolls (see findNearestVisibleEnemy) and the
- * area-effect hold monster scroll (items/scrolls/scrolls.ts).
+ * Every enemy currently in the player's field of view — its tile in sight
+ * (computePlayerVisiblePoints), or anywhere in the maze the player is in.
  */
 export const findVisibleEnemies = (state: GameState): readonly Enemy[] => {
 	const visiblePoints = computePlayerVisiblePoints(state);
@@ -113,30 +112,6 @@ const isInPlayerMaze = (state: GameState, position: Position): boolean => {
 		state.blindTurnsRemaining === 0 &&
 		findRoomAt(state.rooms, position) === room
 	);
-};
-
-/**
- * The closest (Manhattan distance) enemy currently in the player's field of
- * view, or undefined if none are visible — what the bot aims its missiles at
- * (bot/combatPolicy.ts). The player's own wands and missiles are aimed by
- * direction (throw.ts's traceFlightStop).
- */
-export const findNearestVisibleEnemy = (
-	state: GameState,
-): Enemy | undefined => {
-	const visibleEnemies = findVisibleEnemies(state);
-	return visibleEnemies.reduce<Enemy | undefined>((closest, candidate) => {
-		if (closest === undefined) {
-			return candidate;
-		}
-		const candidateDistance =
-			Math.abs(candidate.x - state.player.x) +
-			Math.abs(candidate.y - state.player.y);
-		const closestDistance =
-			Math.abs(closest.x - state.player.x) +
-			Math.abs(closest.y - state.player.y);
-		return candidateDistance < closestDistance ? candidate : closest;
-	}, undefined);
 };
 
 /**

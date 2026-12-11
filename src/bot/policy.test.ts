@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildArenaGameState } from "../game/initialState.ts";
 import type { Action, Enemy, GameState, Item } from "../game/state.ts";
+import { SEARCHES_PER_SPOT } from "./goals.ts";
 import { buildInitialBotMemory } from "./memory.ts";
 import { decideAction, STAGNATION_QUIT_TURNS } from "./policy.ts";
 
@@ -54,6 +55,7 @@ describe("decideAction", () => {
 			...baseState(),
 			playerHp: 1,
 			inventory: [{ itemId: 1, kind: "heal-potion" as const }],
+			identifiedItemKinds: ["heal-potion" as const],
 		};
 		const { action } = decideAction(state, buildInitialBotMemory());
 		expect(action).toEqual({
@@ -66,7 +68,7 @@ describe("decideAction", () => {
 		const state = {
 			...baseState(),
 			items: [weaponAt(8, 8)],
-			enemies: [enemyAt(4, 3)],
+			enemies: [{ ...enemyAt(4, 3), kind: "bat" as const }],
 		};
 		const { action } = decideAction(state, buildInitialBotMemory());
 		expect(action).toEqual({ type: "move", payload: { direction: "north" } });
@@ -105,7 +107,12 @@ describe("decideAction", () => {
 
 		let memory = buildInitialBotMemory();
 		let action: Action | undefined;
-		for (let turn = 0; turn < STAGNATION_QUIT_TURNS + 1; turn++) {
+		/* the first searches out of the cell still count as progress (memory.ts) */
+		for (
+			let turn = 0;
+			turn < STAGNATION_QUIT_TURNS + SEARCHES_PER_SPOT + 1;
+			turn++
+		) {
 			({ action, memory } = decideAction(state, memory));
 		}
 		expect(action).toEqual({ type: "quit" });
@@ -117,14 +124,15 @@ describe("decideAction", () => {
 			items: [weaponAt(4, 2)],
 			playerHp: 1,
 			inventory: [{ itemId: 1, kind: "heal-potion" as const }],
+			identifiedItemKinds: ["heal-potion" as const],
 		};
 		const { action } = decideAction(
 			state,
 			buildInitialBotMemory(),
 			new Set(["heal-potion"]),
 		);
-		/* not the potion — with nothing awake nearby, the wounded bot rests instead */
-		expect(action).toEqual({ type: "wait" });
+		/* not the potion — with nothing awake nearby, the wounded bot rests (by searching) instead */
+		expect(action).toEqual({ type: "search" });
 	});
 
 	it("rests while wounded and unthreatened, then goes back to its goal once healed", () => {
@@ -134,7 +142,7 @@ describe("decideAction", () => {
 			playerHp: 1,
 		};
 		expect(decideAction(wounded, buildInitialBotMemory()).action).toEqual({
-			type: "wait",
+			type: "search",
 		});
 		const healed = { ...wounded, playerHp: wounded.playerMaxHp };
 		expect(decideAction(healed, buildInitialBotMemory()).action).toEqual({

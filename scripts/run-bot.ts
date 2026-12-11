@@ -1,4 +1,4 @@
-// Headless autoplay: runs the explore-everything bot (src/bot/) against a
+// Headless autoplay: runs the bot (src/bot/ — it plays from what the player can see) against a
 // real dungeon run via the pure reducer, logging every turn as JSONL for
 // offline analysis. Run:
 //

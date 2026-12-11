@@ -1,4 +1,4 @@
-import type { Action, GameState } from "../game/state.ts";
+import type { Action, Direction, GameState } from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
 import type { BotGoal } from "./goals.ts";
 import {
@@ -27,6 +27,8 @@ export interface BotMemory {
 	readonly knowledge: BotKnowledge;
 	/** The action the bot chose last turn — how the knowledge counts searches and fizzled wands. */
 	readonly lastAction: Action | undefined;
+	/** The way the bot paces while blind (combatPolicy.ts's decideBlindStep), kept from turn to turn. */
+	readonly blindDirection: Direction | undefined;
 }
 
 export const buildInitialBotMemory = (): BotMemory => ({
@@ -38,6 +40,7 @@ export const buildInitialBotMemory = (): BotMemory => ({
 	stagnantTurns: 0,
 	knowledge: buildInitialBotKnowledge(),
 	lastAction: undefined,
+	blindDirection: undefined,
 });
 
 const countSeenCells = (knowledge: BotKnowledge): number =>
@@ -133,6 +136,8 @@ export const deriveNextBotMemory = (
 		stagnantTurns,
 		knowledge,
 		lastAction: previousMemory.lastAction,
+		blindDirection:
+			state.blindTurnsRemaining > 0 ? previousMemory.blindDirection : undefined,
 	};
 };
 

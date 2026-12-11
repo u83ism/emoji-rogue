@@ -3,6 +3,7 @@ import type { ItemKind } from "../game/events.ts";
 import type { Action, Direction, GameState, Position } from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
 import {
+	decideBlindStep,
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
 } from "./combat/combatPolicy.ts";
@@ -72,14 +73,8 @@ const decideGoalStep = (state: GameState, memory: BotMemory): BotDecision => {
 			chosen === undefined ? new Set<string>() : blacklistedGoals,
 	};
 
-	/* blind, nothing new can be seen — wait it out where it stands; and a
-	 * goal reached with nothing new to see (an edge of the map seen while
-	 * blind) is simply dropped */
-	if (
-		goal === undefined ||
-		state.blindTurnsRemaining > 0 ||
-		(goal.kind !== "stairs" && isAt(state, goal))
-	) {
+	/* a goal reached with nothing new to see there is simply dropped */
+	if (goal === undefined || (goal.kind !== "stairs" && isAt(state, goal))) {
 		return {
 			action: { type: "search" },
 			memory: goal?.kind === "search" ? next : { ...next, goal: undefined },
@@ -160,6 +155,13 @@ const decideWithMemory = (
 		if (itemToUse !== undefined) {
 			return { action: { type: "use-item", payload: itemToUse }, memory };
 		}
+	}
+	if (state.blindTurnsRemaining > 0) {
+		const blind = decideBlindStep(state, knowledge, memory.blindDirection);
+		return {
+			action: blind.action,
+			memory: { ...memory, blindDirection: blind.direction },
+		};
 	}
 	const attackDirection = findAdjacentEnemyDirection(state, knowledge);
 	if (attackDirection !== undefined) {

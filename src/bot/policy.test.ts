@@ -151,14 +151,26 @@ describe("decideAction", () => {
 		});
 	});
 
-	it("waits out blindness where it stands", () => {
+	it("paces the floor it has seen while blind, not making for its goal", () => {
 		const state = {
 			...baseState(),
 			items: [weaponAt(4, 2)],
 			blindTurnsRemaining: 30,
 		};
-		expect(decideAction(state, buildInitialBotMemory()).action).toEqual({
-			type: "search",
+		const { action, memory } = decideAction(state, buildInitialBotMemory());
+		expect(action.type).toBe("move");
+		expect(memory.blindDirection).toBeDefined();
+	});
+
+	it("keeps pacing the same way while blind", () => {
+		const state = { ...baseState(), blindTurnsRemaining: 30 };
+		const memory = {
+			...buildInitialBotMemory(),
+			blindDirection: "west" as const,
+		};
+		expect(decideAction(state, memory).action).toEqual({
+			type: "move",
+			payload: { direction: "west" },
 		});
 	});
 

@@ -4,7 +4,7 @@ import {
 	DIRECTION_VECTORS,
 	isWithinReach,
 } from "../../game/directions.ts";
-import type { Direction, GameState } from "../../game/state.ts";
+import type { Action, Direction, GameState } from "../../game/state.ts";
 import type { BotKnowledge } from "../perception/knowledge.ts";
 import { isFightTooRisky } from "./fightOdds.ts";
 
@@ -59,4 +59,53 @@ export const findAdjacentEnemyDirection = (
 			canStepBetween(state.terrain, state.player, target)
 		);
 	});
+};
+
+const OPPOSITE: Readonly<Record<Direction, Direction>> = {
+	north: "south",
+	south: "north",
+	west: "east",
+	east: "west",
+	northwest: "southeast",
+	southeast: "northwest",
+	northeast: "southwest",
+	southwest: "northeast",
+};
+
+/** What the bot does while blind: its action, and the way it is pacing. */
+export interface BlindDecision {
+	readonly action: Action;
+	readonly direction: Direction | undefined;
+}
+
+/**
+ * A blind player's way of fighting what it cannot see: pace back and forth
+ * along the floor it saw before going blind — on in `direction` while the
+ * way is open, back the other way at a wall. A step onto an unseen monster
+ * is a blow, so a monster in the way gets struck until it falls, and the
+ * pacing goes on. With no known floor around, it waits where it stands.
+ */
+export const decideBlindStep = (
+	state: GameState,
+	knowledge: BotKnowledge,
+	direction: Direction | undefined,
+): BlindDecision => {
+	const isOpen = (candidate: Direction): boolean => {
+		const [dx, dy] = DIRECTION_VECTORS[candidate];
+		const tile = { x: state.player.x + dx, y: state.player.y + dy };
+		return (
+			knowledge.knownTerrain[tile.x]?.[tile.y] === 0 &&
+			canStepBetween(knowledge.knownTerrain, state.player, tile)
+		);
+	};
+	const next = [
+		...(direction === undefined ? [] : [direction, OPPOSITE[direction]]),
+		...DIRECTION_VALUES,
+	].find(isOpen);
+	return next === undefined
+		? { action: { type: "search" }, direction: undefined }
+		: {
+				action: { type: "move", payload: { direction: next } },
+				direction: next,
+			};
 };

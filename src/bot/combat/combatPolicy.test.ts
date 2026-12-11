@@ -8,6 +8,7 @@ import {
 	type SeenEnemy,
 } from "../perception/knowledge.ts";
 import {
+	decideBlindStep,
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
 } from "./combatPolicy.ts";
@@ -98,5 +99,34 @@ describe("shouldRestToHeal", () => {
 	it("does not rest when weak with hunger", () => {
 		const state = { ...arena(), playerHp: 3, hungerStage: "weak" as const };
 		expect(shouldRestToHeal(state, knowing(state, []))).toBe(false);
+	});
+});
+
+describe("decideBlindStep", () => {
+	it("goes on the way it was pacing while that way is open", () => {
+		const state = arena();
+		expect(decideBlindStep(state, knowing(state, []), "east")).toEqual({
+			action: { type: "move", payload: { direction: "east" } },
+			direction: "east",
+		});
+	});
+
+	it("turns back at a wall", () => {
+		const state = { ...arena(), player: { x: 7, y: 4 } };
+		expect(decideBlindStep(state, knowing(state, []), "east").direction).toBe(
+			"west",
+		);
+	});
+
+	it("waits with no known floor around", () => {
+		const state = arena();
+		const knowledge = {
+			...knowing(state, []),
+			knownTerrain: state.terrain.map((column) => column.map(() => 1)),
+		};
+		expect(decideBlindStep(state, knowledge, undefined)).toEqual({
+			action: { type: "search" },
+			direction: undefined,
+		});
 	});
 });

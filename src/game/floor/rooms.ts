@@ -1,4 +1,4 @@
-import type { Rng } from "../../rng.ts";
+import { drawIsWithinPercent, type Rng } from "../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	GOLD_AMOUNT_MIN,
@@ -63,7 +63,7 @@ export const drawRoomContents = (
 	for (const room of rooms) {
 		const isInThisRoom = (tile: Position): boolean => isInsideRoom(room, tile);
 		const goldRollLanded =
-			rng.drawInt(0, 99) < ROOM_GOLD_CHANCE_PERCENT && placesGold;
+			drawIsWithinPercent(rng, ROOM_GOLD_CHANCE_PERCENT) && placesGold;
 		const goldTile = goldRollLanded
 			? drawSpawnTileWhere(pool, rng, isInThisRoom)
 			: undefined;
@@ -75,7 +75,7 @@ export const drawRoomContents = (
 			goldTile !== undefined
 				? ROOM_ENEMY_CHANCE_PERCENT_WITH_GOLD
 				: ROOM_ENEMY_CHANCE_PERCENT_WITHOUT_GOLD;
-		if (rng.drawInt(0, 99) >= enemyChancePercent) {
+		if (!drawIsWithinPercent(rng, enemyChancePercent)) {
 			continue;
 		}
 		const enemyTile = drawSpawnTileWhere(pool, rng, isInThisRoom);

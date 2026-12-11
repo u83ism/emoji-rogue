@@ -1,4 +1,4 @@
-import { stepUniform } from "../../../rng.ts";
+import { rollIsWithinPercent, stepUniform } from "../../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculateMagicSaveChancePercent,
@@ -73,12 +73,15 @@ export const deriveBoltState = (
 		if (!reachesPlayer && monster !== undefined) {
 			reachesPlayer = true;
 			changed = !changed;
-			const save = stepUniform(state.rng);
-			state = { ...state, rng: save.state };
 			const level =
 				ENEMY_STATS[monster.kind].level + calculateEnemyLevelBonus(state.floor);
+			const save = rollIsWithinPercent(
+				state.rng,
+				calculateMagicSaveChancePercent(level),
+			);
+			state = { ...state, rng: save.state };
 			const name = toEnemyName(state, monster);
-			if (save.value * 100 < calculateMagicSaveChancePercent(level)) {
+			if (save.isWithin) {
 				state = deriveStateWithEvents(
 					{
 						...state,
@@ -112,15 +115,15 @@ export const deriveBoltState = (
 		) {
 			reachesPlayer = false;
 			changed = !changed;
-			const save = stepUniform(state.rng);
-			state = { ...state, rng: save.state };
-			const dodges =
-				save.value * 100 <
+			const save = rollIsWithinPercent(
+				state.rng,
 				calculatePlayerMagicSaveChancePercent(
 					state.playerLevel,
 					sumRingBonus(state.inventory, "protection-ring"),
-				);
-			if (dodges) {
+				),
+			);
+			state = { ...state, rng: save.state };
+			if (save.isWithin) {
 				state = deriveStateWithEvents(state, [
 					{ type: "bolt-dodged", payload: { kind } },
 				]);

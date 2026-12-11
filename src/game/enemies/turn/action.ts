@@ -1,4 +1,4 @@
-import { stepUniform } from "../../../rng.ts";
+import { rollIsWithinPercent, stepUniform } from "../../../rng.ts";
 import { isWithinReach } from "../../directions.ts";
 import type { Enemy, GameState } from "../../state.ts";
 import { deriveDragonFlameResult } from "../abilities/dragonFlame.ts";
@@ -63,8 +63,8 @@ export const deriveEnemyActionResult = (
 	if (erraticChancePercent === undefined) {
 		return deriveIntendedActionResult(state, enemy, actor, progress, occupied);
 	}
-	const erraticRoll = stepUniform(progress.rng);
-	if (erraticRoll.value >= erraticChancePercent / 100) {
+	const erraticRoll = rollIsWithinPercent(progress.rng, erraticChancePercent);
+	if (!erraticRoll.isWithin) {
 		return deriveIntendedActionResult(
 			state,
 			enemy,

@@ -1,4 +1,4 @@
-import { type RngState, stepUniform, toRng } from "../../rng.ts";
+import { type RngState, rollIsWithinPercent, toRng } from "../../rng.ts";
 
 export interface DamageRoll {
 	readonly damage: number;
@@ -18,8 +18,8 @@ export interface HitRoll {
 
 /** A d100-style to-hit check: hits when the roll falls under `hitChancePercent`. */
 export const rollToHit = (rng: RngState, hitChancePercent: number): HitRoll => {
-	const roll = stepUniform(rng);
-	return { hit: roll.value < hitChancePercent / 100, rng: roll.state };
+	const roll = rollIsWithinPercent(rng, hitChancePercent);
+	return { hit: roll.isWithin, rng: roll.state };
 };
 
 /**

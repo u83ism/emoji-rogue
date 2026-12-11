@@ -1,4 +1,4 @@
-import { stepUniform } from "../../../rng.ts";
+import { rollIsWithinPercent, stepUniform } from "../../../rng.ts";
 import {
 	CONFUSION_POTION_DURATION,
 	calculatePlayerMagicSaveChancePercent,
@@ -45,14 +45,14 @@ export const deriveMedusaGazeResult = (
 		return { state, enemy };
 	}
 	const looked = { ...enemy, gazeUsed: true };
-	const save = stepUniform(state.rng);
-	if (
-		save.value * 100 <
+	const save = rollIsWithinPercent(
+		state.rng,
 		calculatePlayerMagicSaveChancePercent(
 			state.playerLevel,
 			sumRingBonus(state.inventory, "protection-ring"),
-		)
-	) {
+		),
+	);
+	if (save.isWithin) {
 		return { state: { ...state, rng: save.state }, enemy: looked };
 	}
 	/* spread(HUHDURATION): 20 - 20/20 + rnd(20/10) */

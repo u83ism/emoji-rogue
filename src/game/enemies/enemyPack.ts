@@ -1,4 +1,4 @@
-import type { Rng } from "../../rng.ts";
+import { drawIsWithinPercent, type Rng } from "../../rng.ts";
 import type { EnemyKind } from "../events.ts";
 import type { Enemy, GameState, Position } from "../state.ts";
 import { canSeeEnemy, findPlayerRoom, findRoomAt } from "../vision.ts";
@@ -33,7 +33,7 @@ export const rollIsCarryingItem = (
 	restocks: boolean,
 ): boolean => {
 	const carryPercent = ENEMY_CARRY_PERCENT[kind] ?? 0;
-	return restocks && carryPercent > 0 && rng.drawInt(0, 99) < carryPercent;
+	return restocks && carryPercent > 0 && drawIsWithinPercent(rng, carryPercent);
 };
 
 /**
@@ -66,7 +66,7 @@ export const findItemGoal = (
 		) {
 			continue;
 		}
-		if (rng.drawInt(0, 99) >= carryPercent) {
+		if (!drawIsWithinPercent(rng, carryPercent)) {
 			continue;
 		}
 		const taken = state.enemies.some(

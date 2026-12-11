@@ -1,4 +1,4 @@
-import { toRng } from "../../rng.ts";
+import { drawIsWithinPercent, toRng } from "../../rng.ts";
 import {
 	FAINT_CHANCE_PERCENT,
 	FAINT_TURNS_MAX,
@@ -47,7 +47,7 @@ const deriveStarvationTurnState = (state: GameState): GameState => {
 		return { ...state, playerFood };
 	}
 	const rng = toRng(state.rng);
-	if (rng.drawInt(0, 99) >= FAINT_CHANCE_PERCENT) {
+	if (!drawIsWithinPercent(rng, FAINT_CHANCE_PERCENT)) {
 		return { ...state, playerFood, rng: rng.toState() };
 	}
 	const turns = rng.drawInt(FAINT_TURNS_MIN, FAINT_TURNS_MAX);

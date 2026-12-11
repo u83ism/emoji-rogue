@@ -82,3 +82,25 @@ export const toRng = (state: RngState): Rng => {
 		toState: () => current,
 	};
 };
+
+/** The outcome of a percent roll and the state after its one draw. */
+export interface PercentRoll {
+	readonly isWithin: boolean;
+	readonly state: RngState;
+}
+
+/**
+ * Original Rogue's `rnd(100) < percent`: one draw, true on `percent` of the
+ * 100 faces. Pure — the same state gives the same outcome.
+ */
+export const rollIsWithinPercent = (
+	state: RngState,
+	percent: number,
+): PercentRoll => {
+	const step = stepUniform(state);
+	return { isWithin: step.value * 100 < percent, state: step.state };
+};
+
+/** rollIsWithinPercent drawn from a stream: one draw from `rng`. */
+export const drawIsWithinPercent = (rng: Rng, percent: number): boolean =>
+	rng.drawInt(0, 99) < percent;

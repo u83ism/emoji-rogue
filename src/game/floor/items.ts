@@ -1,4 +1,4 @@
-import type { Rng } from "../../rng.ts";
+import { drawIsWithinPercent, type Rng } from "../../rng.ts";
 import {
 	FOOD_DROUGHT_FLOOR_LIMIT,
 	ITEM_DRAW_ATTEMPTS_PER_FLOOR,
@@ -72,7 +72,7 @@ export const drawFloorItems = (
 		placesItems && attempt < ITEM_DRAW_ATTEMPTS_PER_FLOOR;
 		attempt++
 	) {
-		if (rng.drawInt(0, 99) >= ITEM_DRAW_CHANCE_PERCENT) {
+		if (!drawIsWithinPercent(rng, ITEM_DRAW_CHANCE_PERCENT)) {
 			continue;
 		}
 		const kind = drawItemKind(rng, floorsWithoutFood);

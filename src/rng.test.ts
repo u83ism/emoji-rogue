@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { stepUniform, toRng, toRngState } from "./rng.ts";
+import {
+	drawIsWithinPercent,
+	rollIsWithinPercent,
+	stepUniform,
+	toRng,
+	toRngState,
+} from "./rng.ts";
 
 const drawValues = (seed: number, count: number): number[] => {
 	let state = toRngState(seed);
@@ -85,5 +91,40 @@ describe("toRng", () => {
 		const second = toRng(toRngState(7));
 		first.drawInt(0, 99);
 		expect(second.toState()).toEqual(toRngState(7));
+	});
+});
+
+describe("rollIsWithinPercent", () => {
+	it("is rnd(100) < percent: the same outcome as drawInt(0, 99), on one draw", () => {
+		for (let seed = 1; seed <= 50; seed++) {
+			for (const percent of [0, 1, 5, 20, 33, 50, 99, 100]) {
+				const state = toRngState(seed);
+				const roll = rollIsWithinPercent(state, percent);
+				expect(roll.isWithin).toBe(toRng(state).drawInt(0, 99) < percent);
+				expect(roll.state).toEqual(stepUniform(state).state);
+			}
+		}
+	});
+
+	it("never passes at 0 percent and always passes at 100", () => {
+		let state = toRngState(7);
+		for (let i = 0; i < 200; i++) {
+			expect(rollIsWithinPercent(state, 0).isWithin).toBe(false);
+			expect(rollIsWithinPercent(state, 100).isWithin).toBe(true);
+			state = stepUniform(state).state;
+		}
+	});
+});
+
+describe("drawIsWithinPercent", () => {
+	it("gives the same outcomes as rollIsWithinPercent, drawing once each", () => {
+		const stream = toRng(toRngState(3));
+		let state = toRngState(3);
+		for (let i = 0; i < 100; i++) {
+			const roll = rollIsWithinPercent(state, 30);
+			expect(drawIsWithinPercent(stream, 30)).toBe(roll.isWithin);
+			state = roll.state;
+		}
+		expect(stream.toState()).toEqual(state);
 	});
 });

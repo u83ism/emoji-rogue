@@ -1,7 +1,11 @@
 // A dragon's flame in flight (dragonFlame.ts breathes it): where it bounces,
 // whom it reaches, and what it does to them.
 
-import { type RngState, stepUniform } from "../../../rng.ts";
+import {
+	type RngState,
+	rollIsWithinPercent,
+	stepUniform,
+} from "../../../rng.ts";
 import {
 	calculateEnemyLevelBonus,
 	calculateMagicSaveChancePercent,
@@ -76,11 +80,14 @@ export const deriveFlameFlightProgress = (
 		if (!reachesPlayer && monster !== undefined) {
 			reachesPlayer = true;
 			changed = !changed;
-			const save = stepUniform(progress.rng);
-			progress = { ...progress, rng: save.state };
 			const level =
 				ENEMY_STATS[monster.kind].level + calculateEnemyLevelBonus(state.floor);
-			if (save.value * 100 < calculateMagicSaveChancePercent(level)) {
+			const save = rollIsWithinPercent(
+				progress.rng,
+				calculateMagicSaveChancePercent(level),
+			);
+			progress = { ...progress, rng: save.state };
+			if (save.isWithin) {
 				continue;
 			}
 			if (monster.kind === "dragon") {
@@ -110,15 +117,15 @@ export const deriveFlameFlightProgress = (
 		) {
 			reachesPlayer = false;
 			changed = !changed;
-			const save = stepUniform(progress.rng);
-			progress = { ...progress, rng: save.state };
-			const dodges =
-				save.value * 100 <
+			const save = rollIsWithinPercent(
+				progress.rng,
 				calculatePlayerMagicSaveChancePercent(
 					progress.playerLevel,
 					sumRingBonus(progress.inventory, "protection-ring"),
-				);
-			if (dodges) {
+				),
+			);
+			progress = { ...progress, rng: save.state };
+			if (save.isWithin) {
 				events.push({ type: "flame-dodged", payload: {} });
 				continue;
 			}

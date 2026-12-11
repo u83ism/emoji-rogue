@@ -1,4 +1,4 @@
-import { type Rng, toRng } from "../../rng.ts";
+import { drawIsWithinPercent, type Rng, toRng } from "../../rng.ts";
 import {
 	calculatePlayerMagicSaveChancePercent,
 	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
@@ -109,12 +109,13 @@ export const deriveThiefGoldDropState = (
 		return { ...state, rng: rng.toState() };
 	}
 	let amount = drawGoldAmount(rng, state.floor);
-	const savedAgainstMagic =
-		rng.drawInt(0, 99) <
+	const savedAgainstMagic = drawIsWithinPercent(
+		rng,
 		calculatePlayerMagicSaveChancePercent(
 			state.playerLevel,
 			sumRingBonus(state.inventory, "protection-ring"),
-		);
+		),
+	);
 	if (savedAgainstMagic) {
 		for (let i = 1; i < THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME; i++) {
 			amount += drawGoldAmount(rng, state.floor);

@@ -47,6 +47,10 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			],
 			["Go down the stairs", "> (Shift + .)"],
 			["Go up the stairs", "< (Shift + ,), with the Amulet"],
+			[
+				"On the stairs",
+				"Walking onto them asks: ←→ to choose, Enter to take, Esc to stay",
+			],
 		],
 	},
 	{

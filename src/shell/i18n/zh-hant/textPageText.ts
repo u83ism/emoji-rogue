@@ -41,6 +41,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			],
 			["下樓梯", ">（Shift + .）"],
 			["上樓梯", "<（Shift + ,），需要護符"],
+			["走上樓梯時", "←→選擇是否下樓，Enter確定（Esc不下樓）"],
 		],
 	},
 	{

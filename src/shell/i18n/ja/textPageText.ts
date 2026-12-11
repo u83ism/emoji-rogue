@@ -45,6 +45,7 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 			],
 			["階段を下りる", ">(Shift + .)"],
 			["階段を上る", "<(Shift + ,)。魔除けが必要"],
+			["階段に乗ったとき", "←→で下りる・下りないを選んでEnter(Escで下りない)"],
 		],
 	},
 	{

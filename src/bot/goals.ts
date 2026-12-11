@@ -16,8 +16,15 @@ export interface BotGoal {
 	readonly y: number;
 }
 
-/** Searches spent on one spot before trying another — a secret door turns up 1 time in 5 (search.ts), so ten find one 89% of the time. */
+/**
+ * Searches spent on one spot in a round before trying another — a secret
+ * door turns up 1 time in 5 (search.ts), so ten find one 89% of the time.
+ * Once every spot has had its round, the next round starts.
+ */
 export const SEARCHES_PER_SPOT = 10;
+
+/** How much a spot's score shrinks with every round already spent on it (scoreSearchSpot). */
+const SEARCH_ROUND_DISCOUNT = 4;
 
 const NEIGHBOR_OFFSETS: readonly (readonly [number, number])[] = [
 	[-1, -1],
@@ -85,21 +92,22 @@ const countUnseenBeyond = (
 
 /**
  * How promising (x, y) is as a place to search for a secret door or passage
- * — 0 when it is not floor or is searched out. A wall with unseen ground
- * past it scores by how much; a dead end (one way out) scores double, as a
- * corridor rarely ends for nothing.
+ * — 0 when it is not floor. A wall with unseen ground past it scores by how
+ * much; a dead end (one way out) scores double, as a corridor rarely ends
+ * for nothing; every round of searches already spent there divides the
+ * score by SEARCH_ROUND_DISCOUNT more, so a fresh spot comes first.
  */
 const scoreSearchSpot = (
 	knowledge: BotKnowledge,
 	x: number,
 	y: number,
 ): number => {
-	if (
-		!isKnownFloor(knowledge, x, y) ||
-		(knowledge.searchCounts.get(encodePointKey(x, y)) ?? 0) >= SEARCHES_PER_SPOT
-	) {
+	if (!isKnownFloor(knowledge, x, y)) {
 		return 0;
 	}
+	const rounds = Math.floor(
+		(knowledge.searchCounts.get(encodePointKey(x, y)) ?? 0) / SEARCHES_PER_SPOT,
+	);
 	const beyond = ORTHOGONAL_OFFSETS.filter(
 		([dx, dy]) => !isKnownFloor(knowledge, x + dx, y + dy),
 	).reduce(
@@ -110,7 +118,9 @@ const scoreSearchSpot = (
 	const exits = NEIGHBOR_OFFSETS.filter(([dx, dy]) =>
 		isKnownFloor(knowledge, x + dx, y + dy),
 	).length;
-	return exits === 1 ? beyond * 2 : beyond;
+	return (
+		(exits === 1 ? beyond * 2 : beyond) / (1 + SEARCH_ROUND_DISCOUNT * rounds)
+	);
 };
 
 /** Steps of walking that cost as much as one point of a search spot's score. */
@@ -198,10 +208,11 @@ export const isGoalStillValid = (
 			return isFrontier(knowledge, goal.x, goal.y);
 		case "stairs":
 			return true;
-		case "search":
-			return (
-				(knowledge.searchCounts.get(encodePointKey(goal.x, goal.y)) ?? 0) <
-				SEARCHES_PER_SPOT
-			);
+		case "search": {
+			/* until this round's searches are spent */
+			const count =
+				knowledge.searchCounts.get(encodePointKey(goal.x, goal.y)) ?? 0;
+			return count === 0 || count % SEARCHES_PER_SPOT !== 0;
+		}
 	}
 };

@@ -45,10 +45,14 @@ const countSeenCells = (knowledge: BotKnowledge): number =>
 		0,
 	);
 
-/** Searches made, counting at most SEARCHES_PER_SPOT from one tile — more than that from the same spot is going nowhere. */
+/** Rounds of search (goals.ts) one tile counts toward progress — past that, searching the same spot again is going nowhere. */
+const PROGRESS_SEARCH_ROUNDS = 3;
+
+/** Searches made, counting at most PROGRESS_SEARCH_ROUNDS rounds from one tile. */
 const countSearches = (knowledge: BotKnowledge): number =>
 	[...knowledge.searchCounts.values()].reduce(
-		(total, count) => total + Math.min(count, SEARCHES_PER_SPOT),
+		(total, count) =>
+			total + Math.min(count, SEARCHES_PER_SPOT * PROGRESS_SEARCH_ROUNDS),
 		0,
 	);
 
@@ -87,11 +91,14 @@ export const deriveNextBotMemory = (
 ): BotMemory => {
 	const floorChanged = state.floor !== previousMemory.floor;
 	const positionKey = encodePointKey(state.player.x, state.player.y);
-	/* only a step counts — standing still on purpose (resting, searching)
-	 * is not circling */
+	/* only a step that got somewhere counts — standing still on purpose
+	 * (resting, searching) or swinging at a monster is not circling */
+	const stepped =
+		previousMemory.lastAction?.type === "move" &&
+		previousMemory.recentPositionKeys.at(-1) !== positionKey;
 	const recentPositionKeys = floorChanged
 		? [positionKey]
-		: previousMemory.lastAction?.type === "move"
+		: stepped
 			? [...previousMemory.recentPositionKeys, positionKey].slice(
 					-RECENT_POSITION_WINDOW,
 				)
@@ -103,8 +110,11 @@ export const deriveNextBotMemory = (
 	);
 
 	const signature = buildProgressSignature(state, knowledge);
+	/* blind or laid out, waiting is all there is to do — not a stall */
+	const incapacitated =
+		state.blindTurnsRemaining > 0 || state.paralyzedTurnsRemaining > 0;
 	const stagnantTurns =
-		signature === previousMemory.lastProgressSignature
+		signature === previousMemory.lastProgressSignature && !incapacitated
 			? previousMemory.stagnantTurns + 1
 			: 0;
 

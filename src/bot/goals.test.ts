@@ -109,7 +109,7 @@ describe("isGoalStillValid", () => {
 		).toBe(false);
 	});
 
-	it("drops a search spot once searched out", () => {
+	it("drops a search spot once this round's searches are spent", () => {
 		const state = litArena();
 		const knowledge = {
 			...observe(state),

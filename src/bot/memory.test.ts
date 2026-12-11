@@ -43,6 +43,22 @@ describe("deriveNextBotMemory", () => {
 		expect(memory.recentPositionKeys).toEqual([]);
 	});
 
+	it("does not count a swing that left the player in place as a visit", () => {
+		const state = { ...baseState(), player: { x: 4, y: 4 } };
+		const memory = deriveNextBotMemory(state, {
+			...buildInitialBotMemory(),
+			recentPositionKeys: ["4,4"],
+			lastAction: { type: "move", payload: { direction: "north" } },
+		});
+		expect(memory.recentPositionKeys).toEqual(["4,4"]);
+	});
+
+	it("does not count turns spent blind toward giving up", () => {
+		const state = { ...baseState(), blindTurnsRemaining: 5 };
+		const first = deriveNextBotMemory(state, buildInitialBotMemory());
+		expect(deriveNextBotMemory(state, first).stagnantTurns).toBe(0);
+	});
+
 	it("sees the floor around the player", () => {
 		const state = { ...baseState(), player: { x: 4, y: 4 } };
 		const memory = deriveNextBotMemory(state, buildInitialBotMemory());

@@ -110,7 +110,7 @@ describe("decideAction", () => {
 		/* the first searches out of the cell still count as progress (memory.ts) */
 		for (
 			let turn = 0;
-			turn < STAGNATION_QUIT_TURNS + SEARCHES_PER_SPOT + 1;
+			turn < STAGNATION_QUIT_TURNS + SEARCHES_PER_SPOT * 3 + 1;
 			turn++
 		) {
 			({ action, memory } = decideAction(state, memory));

@@ -6,7 +6,11 @@ import {
 } from "../../game/inventoryKeymap.ts";
 import type { GameState, HeldItem } from "../../game/state.ts";
 import type { Wording } from "../i18n/wording.ts";
-import { type InventoryPhase, ROWS_PER_COLUMN } from "./inventoryPhase.ts";
+import {
+	type DirectionPhase,
+	type InventoryPhase,
+	ROWS_PER_COLUMN,
+} from "./inventoryPhase.ts";
 
 const CURSOR_COLOR = "cyanBright";
 
@@ -74,8 +78,9 @@ const HeldItemRowList = ({
  * The held-items panel opened with `i`. Shown INSTEAD of the map (milestone
  * 70, 不思議のダンジョン style). Every choice is a cursor menu (2026-12-06,
  * replacing the a-z letters): the pack → what to do with the chosen item →
- * for the identify scroll, which potion; a throw or a wand then asks a
- * direction, and naming a kind asks for the nickname. Which phase is
+ * for the identify scroll, which potion; naming a kind asks for the
+ * nickname. A throw or a wand then asks a direction with the map back on
+ * screen (formatDirectionPrompt). Which phase is
  * showing lives in the shell (inventoryPhase.ts), never in GameState.
  */
 export const InventoryOverlay = ({
@@ -155,15 +160,25 @@ export const InventoryOverlay = ({
 				</Box>
 			);
 		case "direction":
-			return (
-				<Box flexDirection="column" borderStyle="round">
-					<Text>{formatItemLabel(phase.verbs.item, state, wording)}</Text>
-					<Text>
-						{hasDirectionPrompt(phase.verbs.item)
-							? systemMessages.ZAP_DIRECTION_PROMPT
-							: systemMessages.THROW_DIRECTION_PROMPT}
-					</Text>
-				</Box>
-			);
+			// The map stays on screen while a direction is asked (2026-12-12):
+			// gameView.tsx shows formatDirectionPrompt as a notice instead.
+			return null;
 	}
+};
+
+/**
+ * The one-line prompt while a throw or a zap waits for its direction: the
+ * item, then which way. Drawn under the map rather than over it, so the
+ * monsters stay in sight (game.md, 投げる操作で敵の位置が見えない).
+ */
+export const formatDirectionPrompt = (
+	phase: DirectionPhase,
+	state: GameState,
+	wording: Wording,
+): string => {
+	const { item } = phase.verbs;
+	const prompt = hasDirectionPrompt(item)
+		? wording.systemMessages.ZAP_DIRECTION_PROMPT
+		: wording.systemMessages.THROW_DIRECTION_PROMPT;
+	return `${formatItemLabel(item, state, wording)} ${prompt}`;
 };

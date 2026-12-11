@@ -3,7 +3,7 @@ import { render } from "ink-testing-library";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { buildDungeonGameState } from "../../../game/initialState.ts";
-import type { GameState } from "../../../game/state.ts";
+import type { GameState, HeldItem } from "../../../game/state.ts";
 import { at } from "../../../indexing.ts";
 import { formatEvent } from "../../i18n/ja/eventMessages.ts";
 import { JA_WORDING } from "../../i18n/wording.ts";
@@ -54,6 +54,36 @@ describe("GameView", () => {
 		expect(frameOf(state, { mapOverlay: <Text>OVERLAY-HERE</Text> })).toContain(
 			"OVERLAY-HERE",
 		);
+	});
+
+	it("keeps the map in view while a throw asks its direction", () => {
+		const weapon: HeldItem = {
+			itemId: 1,
+			kind: "weapon",
+			equipped: false,
+			cursed: false,
+			weaponKind: "dagger",
+			hitBonus: 0,
+			damageBonus: 0,
+			quantity: 2,
+		};
+		const verbs = {
+			kind: "verbs" as const,
+			item: weapon,
+			cursor: 1,
+			listCursor: 0,
+		};
+		const map = frameOf(state);
+		const asking = frameOf(
+			{ ...state, inventory: [weapon] },
+			{
+				inventory: { phase: { kind: "direction", verbs } },
+				notices: [{ text: "セーブしました", color: "cyan" }],
+			},
+		);
+		expect(asking).toContain(at(map.split("\n"), 2));
+		expect(asking).toMatch(/どの方向に投げますか[\s\S]*セーブしました/);
+		expect(asking).not.toContain("持ち物(");
 	});
 
 	it("shows system notices", () => {

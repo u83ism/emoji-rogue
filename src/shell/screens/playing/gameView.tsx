@@ -5,7 +5,10 @@ import { calculateScore } from "../../../game/score.ts";
 import type { GameState } from "../../../game/state.ts";
 import { GameScreen, type TerminalProfile } from "../../../renderer/index.ts";
 import type { Wording } from "../../i18n/wording.ts";
-import { InventoryOverlay } from "../../inventory/inventoryOverlay.tsx";
+import {
+	formatDirectionPrompt,
+	InventoryOverlay,
+} from "../../inventory/inventoryOverlay.tsx";
 import type { InventoryPhase } from "../../inventory/inventoryPhase.ts";
 import type { FloorArrivalFrame } from "./floorArrival.ts";
 import { FloorArrivalOverlay } from "./floorArrivalView.tsx";
@@ -58,24 +61,34 @@ export const GameView = ({
 	terminalProfile,
 	wording,
 }: GameViewProps) => {
+	const { phase } = inventory;
+	// Asking a direction keeps the map in view, the prompt above the other notices.
+	const isPanelOpen = phase.kind !== "closed" && phase.kind !== "direction";
+	const shownNotices: readonly GameNotice[] =
+		phase.kind === "direction"
+			? [
+					{
+						text: formatDirectionPrompt(phase, state, wording),
+						color: "cyan",
+					},
+					...notices,
+				]
+			: notices;
 	return (
 		<Box flexDirection="column">
 			{/* Status above the map, ログ類 below — the 不思議のダンジョン layout
 			 * ratified in milestone 68. The inventory panel replaces the map
 			 * while open (milestone 70), pinned to the map's height so the
-			 * status bar and log lines never shift. */}
+			 * status bar and log lines never shift — except while a throw or a
+			 * zap asks its direction, when the map comes back (2026-12-12). */}
 			<StatusBar state={state} wording={wording} />
-			{inventory.phase.kind !== "closed" ? (
+			{isPanelOpen ? (
 				/* Pinned to the map's exact footprint (width AND height): a
 				 * full-terminal-width border row is exactly as wide as the
 				 * viewport, and one mis-measured column there wraps the line
 				 * and scrolls the status bar off the top. */
 				<Box height={mapHeight} width={mapWidth * 2} flexDirection="column">
-					<InventoryOverlay
-						state={state}
-						phase={inventory.phase}
-						wording={wording}
-					/>
+					<InventoryOverlay state={state} phase={phase} wording={wording} />
 				</Box>
 			) : mapOverlay !== undefined ? (
 				mapOverlay
@@ -107,9 +120,9 @@ export const GameView = ({
 				</Text>
 			)}
 			{/* kept visually apart from the log by a blank line */}
-			{notices.length > 0 && (
+			{shownNotices.length > 0 && (
 				<Box marginTop={1} flexDirection="column">
-					{notices.map((notice) => (
+					{shownNotices.map((notice) => (
 						<Text key={notice.text} color={notice.color}>
 							{notice.text}
 							{notice.choices?.labels.map((label, index) => (

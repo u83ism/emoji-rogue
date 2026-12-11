@@ -71,8 +71,16 @@ describe("decideItemToUse", () => {
 		expect(decideItemToUse(state, watched)).toBeUndefined();
 	});
 
-	it("drinks an unknown potion once there is nothing else to try", () => {
+	it("does not drink a lone unknown potion to learn it", () => {
 		const state = { ...arena(), inventory: [potion] };
+		expect(decideItemToUse(state, calm)).toBeUndefined();
+	});
+
+	it("drinks an unknown potion when two of its look are held", () => {
+		const state = {
+			...arena(),
+			inventory: [potion, { itemId: 9, kind: "heal-potion" as const }],
+		};
 		expect(decideItemToUse(state, calm)).toEqual({ itemId: 1 });
 	});
 

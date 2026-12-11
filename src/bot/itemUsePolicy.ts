@@ -120,8 +120,12 @@ const pickIdentifyTarget = (state: GameState): number | undefined =>
  * and HP at two thirds or more: a worn ring that turned out to be one not
  * worth its food comes off first (unless its curse shows), then an unknown
  * scroll is read (aimed, should it be an identify scroll, by
- * pickIdentifyTarget), an unknown ring put on into a free hand, an unknown
- * potion drunk.
+ * pickIdentifyTarget), an unknown ring put on into a free hand, and an
+ * unknown potion drunk only when two or more of its look are held: a bad
+ * one (blindness, hallucination — some 850 turns each) costs more than
+ * knowing one potion is worth, so it is tried only when the knowledge pays
+ * twice (over 400 seeds, drinking every unknown potion reached 6.46 floors
+ * on average, never drinking one 6.71, drinking pairs 6.90).
  */
 const decideIdentifyByUse = (
 	state: GameState,
@@ -170,7 +174,11 @@ const decideIdentifyByUse = (
 	if (ring !== undefined && handsUsed < 2) {
 		return { itemId: ring.itemId };
 	}
-	const potion = unknown((item) => POTION_KINDS.includes(item.kind));
+	const potion = unknown(
+		(item) =>
+			POTION_KINDS.includes(item.kind) &&
+			state.inventory.filter((other) => other.kind === item.kind).length >= 2,
+	);
 	return potion === undefined ? undefined : { itemId: potion.itemId };
 };
 

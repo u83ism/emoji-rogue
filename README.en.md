@@ -68,7 +68,7 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 | Rest | `.` / Space | Adjacent monsters still attack. Hold to keep resting; it stops while a monster is in view or after you lose HP; then each press rests for one turn only |
 | Search | `s` | Searches the 8 squares around you for hidden traps, doors and passages; one search may not find them. Deeper levels hide more. Held down, it stops like resting while a monster is in view |
 | Run | Shift+`h` `j` `k` `l` / `y` `u` `b` `n` / Shift+arrow keys or keypad | Keeps walking that way. With NumLock on, Shift and the keypad cannot run (Windows sends a plain arrow, Shift taken off). Stops at turnings, forks, doors, stairs and things, when a monster comes into view and when you lose HP. The same as walking step by step: the rules do not change |
-| Go down stairs | `>` (Shift+`.`) | On the stairs 🔽 |
+| Go down stairs | `>` (Shift+`.`) | On the stairs 🔽. Walking onto them asks whether to go down: ←→ to choose, Enter to take, Esc to stay |
 | Go up stairs | `<` (Shift+`,`) | Only while carrying the Amulet 🧿 |
 | Save | `S` | Save and quit; resume from Continue next time |
 | Controls | `?` | Takes no turn |

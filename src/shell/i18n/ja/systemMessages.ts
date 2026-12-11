@@ -95,7 +95,7 @@ export const STAIRS_OPTION_LABELS: Readonly<Record<StairsOption, string>> = {
 	ascend: "上る",
 	stay: "下りない",
 };
-export const STAIRS_CHOICE_HINT = "←→で選んでEnter・Escで下りない";
+export const STAIRS_CHOICE_HINT = "←→:選ぶ  Enter:決める  Esc:やめる";
 
 /** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
 export const NAME_ITEM_PROMPT =

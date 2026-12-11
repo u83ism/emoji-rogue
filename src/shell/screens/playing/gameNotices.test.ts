@@ -56,7 +56,7 @@ describe("collectNotices", () => {
 				choices: {
 					labels: ["下りる", "下りない"],
 					cursor: 1,
-					hint: "←→で選んでEnter・Escで下りない",
+					hint: "←→:選ぶ  Enter:決める  Esc:やめる",
 				},
 			},
 		]);

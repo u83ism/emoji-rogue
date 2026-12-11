@@ -1,6 +1,6 @@
 ---
 name: develop
-description: Spec check → implement → test (if logic involved) → update progress docs. Use for a single, focused development task in this repo (e.g. "convert MinHeap to a factory function", "add a test file for util.ts").
+description: Spec check → implement → test (if logic involved) → update progress docs. Use for every development task in this repo that changes code, whatever its size — an item from docs/tasks/game.md ("これを実装お願いします"), a feature, a fix, a refactor (e.g. "add original Rogue's D command", "convert MinHeap to a factory function").
 ---
 
 1. **Prep**: read `docs/architecture.md` (codebase reading guide, including its dev-command pitfalls),
@@ -13,6 +13,10 @@ description: Spec check → implement → test (if logic involved) → update pr
    too. (2026-12-02: `find_floor()` places the items, the amulet, the traps, the stairs and the player;
    only the player had been ported, and the items sat in corridors 30% of the time until a review
    measured it — docs/review-2026-12-02.md.)
+   If the implementation would depart from the original in any way — even only in how it draws on the
+   rng — ask the human before implementing it, with the reason; a departure is the human's to decide
+   (`docs/design.md`'s コンセプト方針), never something to report afterwards. (2026-12-11: the AI chose
+   not to shuffle `D`'s list on the rng and only said so in the completion report.)
 3. **Test**: if the change involves logic (not pure config/docs), write or update the corresponding
    `foo.test.ts` and run `npm test` — for a few files, `npm test -- <path>`. Skip only for changes that
    touch no logic. (`npm test` copes with a lower-case drive letter by itself since 2026-12-02; `npx vitest`
@@ -40,3 +44,7 @@ description: Spec check → implement → test (if logic involved) → update pr
    that documentation in the same task. Deliberately phrased abstractly: the point is "docs must not lie
    about the current state", not a fixed file list. (This step exists because the codebase reading guide
    still said "the game layer does not exist yet" 61 milestones after it started existing.)
+   For a change to a command or anything else the player sees, check at least
+   `docs/rogue-5.4-differences.md`, the key tables of `README.md` and `README.en.md`, and the in-game
+   manual (`src/shell/i18n/*/textPageText.ts`). (2026-12-11: `c` and `D` were added, but the
+   differences document still listed them as missing and the READMEs had no row for them.)

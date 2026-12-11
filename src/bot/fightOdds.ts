@@ -172,9 +172,9 @@ export const calculateEnemyMaxDamagePerTurn = (
 	return perAction * Math.ceil(ACTIONS_PER_TURN[enemy.speed]);
 };
 
-/** The bot backs off once a fight is expected to cost more than this share of its current HP (numerator / denominator). */
+/** The bot backs off once a fight is expected to cost more than this share of its current HP (numerator / denominator) — all of it: a half (or a third) had it run from fights it would have won, and fare worse over 400 seeds. */
 const RISK_HP_NUMERATOR = 1;
-const RISK_HP_DENOMINATOR = 2;
+const RISK_HP_DENOMINATOR = 1;
 
 /**
  * Whether fighting `opponents` to the death is too risky: it is expected to

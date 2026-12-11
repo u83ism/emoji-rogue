@@ -151,6 +151,17 @@ describe("decideAction", () => {
 		});
 	});
 
+	it("waits out blindness where it stands", () => {
+		const state = {
+			...baseState(),
+			items: [weaponAt(4, 2)],
+			blindTurnsRemaining: 30,
+		};
+		expect(decideAction(state, buildInitialBotMemory()).action).toEqual({
+			type: "search",
+		});
+	});
+
 	it("keeps pursuing the same committed goal across turns instead of re-choosing it", () => {
 		const state = {
 			...baseState(),

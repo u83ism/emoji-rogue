@@ -59,6 +59,15 @@ describe("deriveNextBotMemory", () => {
 		expect(deriveNextBotMemory(state, first).stagnantTurns).toBe(0);
 	});
 
+	it("forgets the blacklist once more of the map comes into sight", () => {
+		const state = { ...baseState(), player: { x: 4, y: 4 } };
+		const memory = deriveNextBotMemory(state, {
+			...buildInitialBotMemory(),
+			blacklistedGoals: new Set(["2,2"]),
+		});
+		expect(memory.blacklistedGoals.size).toBe(0);
+	});
+
 	it("sees the floor around the player", () => {
 		const state = { ...baseState(), player: { x: 4, y: 4 } };
 		const memory = deriveNextBotMemory(state, buildInitialBotMemory());

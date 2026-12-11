@@ -15,7 +15,7 @@ const REPEAT_VISIT_THRESHOLD = 6;
 export interface BotMemory {
 	readonly floor: number;
 	readonly goal: BotGoal | undefined;
-	/** Goal tiles to skip on this floor — set by the policy when a goal turns out to be a dead end. */
+	/** Goal tiles to skip on this floor — set by the policy when a goal turns out to be a dead end, cleared whenever more of the map comes into sight. */
 	readonly blacklistedGoals: ReadonlySet<string>;
 	/** Point keys of where the last few steps led, oldest first, reset on every floor change. */
 	readonly recentPositionKeys: readonly string[];
@@ -121,9 +121,12 @@ export const deriveNextBotMemory = (
 	return {
 		floor: state.floor,
 		goal: floorChanged ? undefined : previousMemory.goal,
-		blacklistedGoals: floorChanged
-			? new Set()
-			: previousMemory.blacklistedGoals,
+		/* a wider map may open a way to a goal given up on */
+		blacklistedGoals:
+			floorChanged ||
+			countSeenCells(knowledge) !== countSeenCells(previousMemory.knowledge)
+				? new Set()
+				: previousMemory.blacklistedGoals,
 		recentPositionKeys,
 		lastProgressSignature: signature,
 		stagnantTurns,

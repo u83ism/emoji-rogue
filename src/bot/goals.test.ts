@@ -82,6 +82,20 @@ describe("chooseGoal", () => {
 		expect(chooseGoal(state, knowledge, new Set())?.kind).toBe("search");
 	});
 
+	it("does not head for stairs it cannot walk to", () => {
+		/* the stairs were seen, but a wall now stands between them and the player */
+		const arena = litArena();
+		const state = {
+			...arena,
+			terrain: arena.terrain.map((column, x) =>
+				x === 6 ? column.map(() => 1) : column,
+			),
+		};
+		expect(chooseGoal(state, observe(state), new Set())?.kind).not.toBe(
+			"stairs",
+		);
+	});
+
 	it("skips blacklisted loot", () => {
 		const state = {
 			...litArena(),

@@ -72,8 +72,18 @@ const decideGoalStep = (state: GameState, memory: BotMemory): BotDecision => {
 			chosen === undefined ? new Set<string>() : blacklistedGoals,
 	};
 
-	if (goal === undefined || (goal.kind === "search" && isAt(state, goal))) {
-		return { action: { type: "search" }, memory: next };
+	/* blind, nothing new can be seen — wait it out where it stands; and a
+	 * goal reached with nothing new to see (an edge of the map seen while
+	 * blind) is simply dropped */
+	if (
+		goal === undefined ||
+		state.blindTurnsRemaining > 0 ||
+		(goal.kind !== "stairs" && isAt(state, goal))
+	) {
+		return {
+			action: { type: "search" },
+			memory: goal?.kind === "search" ? next : { ...next, goal: undefined },
+		};
 	}
 	if (goal.kind === "stairs" && isAt(state, goal)) {
 		/* levitating, the stairs can't be taken, so wait it out */

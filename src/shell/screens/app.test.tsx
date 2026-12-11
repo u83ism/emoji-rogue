@@ -78,6 +78,17 @@ describe("App", () => {
 		view.unmount();
 	});
 
+	it("on a platform that exits, S saves and shows セーブしました before the app ends", async () => {
+		const { platform, saves } = buildPlatform("exit");
+		const view = render(<App platform={platform} />);
+		await skipArrival(view.stdin);
+		await press(view.stdin, "S");
+		expect(saves).toHaveLength(1);
+		const frames = view.frames.filter((frame) => frame.trim() !== "");
+		expect(frames.at(-1)).toContain("セーブしました");
+		view.unmount();
+	});
+
 	it("shows the floor's name as the run comes on screen, and a key ends it without being played", async () => {
 		const { platform, saves } = buildPlatform("title");
 		const view = render(<App platform={platform} />);

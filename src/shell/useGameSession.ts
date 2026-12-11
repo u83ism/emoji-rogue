@@ -50,6 +50,14 @@ const toHold = (session: Session | undefined): SessionHold | undefined =>
 		stairsChoice: undefined,
 	};
 
+/** Whether going from `before` to `after` stopped the run: died, won, suspended or quit. */
+const isRunEnd = (
+	before: SessionHold | undefined,
+	after: SessionHold,
+): boolean =>
+	before?.gated.session.state.status === "playing" &&
+	after.gated.session.state.status !== "playing";
+
 /** `hold` moved on to `gated`: the prompt opens if that walked onto the stairs. */
 const withGated = (hold: SessionHold, gated: GatedSession): SessionHold => ({
 	gated,
@@ -59,18 +67,33 @@ const withGated = (hold: SessionHold, gated: GatedSession): SessionHold => ({
 });
 
 /**
- * The run on screen, with the held-rest stop folded into the same state so
- * keys piled up behind a slow frame each see the turn before them. The
- * clock is a parameter so the tests can step it.
+ * The run on screen, with the held-rest stop folded into the same state.
+ * Each key works out the next state from the one the key before it left
+ * (`latest`), so keys piled up behind a slow frame each see the turn before
+ * them, and the key that stops the run hands it to `onRunEnd` there and
+ * then (runEnd.ts). The clock is a parameter so the tests can step it.
  */
 export const useGameSession = (
 	initial: () => Session | undefined,
+	onRunEnd: (run: Session) => void,
 	readClock: () => number = Date.now,
 ): GameSessionHold => {
 	const [hold, setHold] = useState(() => toHold(initial()));
+	const latest = useRef(hold);
 	const lastKeyAt = useRef(Number.NEGATIVE_INFINITY);
+	const updateHold = (
+		derive: (current: SessionHold | undefined) => SessionHold | undefined,
+	): void => {
+		const before = latest.current;
+		const after = derive(before);
+		latest.current = after;
+		setHold(after);
+		if (after !== undefined && isRunEnd(before, after)) {
+			onRunEnd(after.gated.session);
+		}
+	};
 	const setSession = (update: SessionUpdate): void =>
-		setHold((current) =>
+		updateHold((current) =>
 			toHold(
 				typeof update === "function" ? update(current?.gated.session) : update,
 			),
@@ -87,7 +110,7 @@ export const useGameSession = (
 		if (command.type === "dash") {
 			if (!isHeldKey) {
 				const { direction } = command.payload;
-				setHold((current) =>
+				updateHold((current) =>
 					current === undefined || current.stairsChoice !== undefined
 						? current
 						: withGated(current, {
@@ -98,7 +121,7 @@ export const useGameSession = (
 			}
 			return;
 		}
-		setHold((current) =>
+		updateHold((current) =>
 			current === undefined || current.stairsChoice !== undefined
 				? current
 				: withGated(
@@ -112,7 +135,7 @@ export const useGameSession = (
 		if (readIsHeldKey()) {
 			return;
 		}
-		setHold((current) => {
+		updateHold((current) => {
 			if (current?.stairsChoice === undefined) {
 				return current;
 			}

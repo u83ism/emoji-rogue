@@ -1,10 +1,8 @@
-import { Text } from "ink";
-import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { buildDungeonGameState } from "../../game/initialState.ts";
 import type { GameStatus } from "../../game/state.ts";
 import type { Session } from "../session.ts";
-import { type RunEndEffects, useRunEnd } from "./useRunEnd.ts";
+import { performRunEnd, type RunEndEffects } from "./runEnd.ts";
 
 const playing: Session = {
 	state: buildDungeonGameState(80, 24, 42),
@@ -24,30 +22,17 @@ const buildEffects = () => ({
 	showRunEnded: vi.fn<RunEndEffects["showRunEnded"]>(),
 });
 
-const Probe = ({
-	session,
-	effects,
-}: {
-	readonly session: Session | undefined;
-	readonly effects: RunEndEffects;
-}) => {
-	useRunEnd(session, effects);
-	return <Text>probe</Text>;
-};
-
-describe("useRunEnd", () => {
-	it("does nothing while the run is playing", () => {
+describe("performRunEnd", () => {
+	it("does nothing for a run still playing", () => {
 		const effects = buildEffects();
-		render(<Probe session={playing} effects={effects} />).unmount();
+		performRunEnd(playing, effects);
 		expect(effects.saveGame).not.toHaveBeenCalled();
 		expect(effects.saveRunToRanking).not.toHaveBeenCalled();
 	});
 
 	it("saves a suspended run as still playing, then leaves", () => {
 		const effects = buildEffects();
-		render(
-			<Probe session={withStatus("suspended")} effects={effects} />,
-		).unmount();
+		performRunEnd(withStatus("suspended"), effects);
 		expect(effects.saveGame).toHaveBeenCalledWith(playing);
 		expect(effects.leave).toHaveBeenCalledOnce();
 		expect(effects.saveRunToRanking).not.toHaveBeenCalled();
@@ -56,7 +41,7 @@ describe("useRunEnd", () => {
 	it("keeps a finished run's replay, ranks it and shows its end", () => {
 		const effects = buildEffects();
 		const dead = withStatus("dead");
-		render(<Probe session={dead} effects={effects} />).unmount();
+		performRunEnd(dead, effects);
 		expect(effects.saveReplay).toHaveBeenCalledWith(dead.replay);
 		expect(effects.saveRunToRanking).toHaveBeenCalledWith(dead.state);
 		expect(effects.showRunEnded).toHaveBeenCalledOnce();
@@ -64,9 +49,7 @@ describe("useRunEnd", () => {
 
 	it("leaves a quit run to the ranking already on its way", () => {
 		const effects = buildEffects();
-		render(
-			<Probe session={withStatus("exited")} effects={effects} />,
-		).unmount();
+		performRunEnd(withStatus("exited"), effects);
 		expect(effects.saveRunToRanking).toHaveBeenCalledOnce();
 		expect(effects.showRunEnded).not.toHaveBeenCalled();
 	});

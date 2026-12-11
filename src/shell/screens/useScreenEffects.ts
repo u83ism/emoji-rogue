@@ -31,10 +31,11 @@ export interface ScreenEffects {
 }
 
 export const useScreenEffects = (hold: ScreenEffectsHold): ScreenEffects => {
-	const { exit } = useApp();
+	const { exit, waitUntilRenderFlush } = useApp();
 	const leave = (): void => {
 		if (hold.platform.leaveTo === "exit") {
-			exit();
+			/* the frame the key just set up (セーブしました on a suspend) is drawn before the app ends */
+			void waitUntilRenderFlush().then(() => exit());
 			return;
 		}
 		hold.setSession(undefined);

@@ -49,9 +49,11 @@ const stairsArena = (stairsX: number): GameState => ({
 const mountHook = (initial: Session | undefined) => {
 	const clock = { now: 0 };
 	const latest: { current?: GameSessionHold } = {};
+	const endedRuns: Session[] = [];
 	const Probe = (): null => {
 		latest.current = useGameSession(
 			() => initial,
+			(run) => endedRuns.push(run),
 			() => clock.now,
 		);
 		return null;
@@ -63,7 +65,7 @@ const mountHook = (initial: Session | undefined) => {
 		}
 		return latest.current;
 	};
-	return { current, clock, unmount: view.unmount };
+	return { current, clock, endedRuns, unmount: view.unmount };
 };
 
 const dashCommand = (direction: Direction): DashCommand => ({
@@ -183,6 +185,30 @@ describe("useGameSession", () => {
 		hook.current().performPlayerAction({ type: "wait" });
 		await settle();
 		expect(hook.current().stairsChoice).toBeUndefined();
+		hook.unmount();
+	});
+
+	it("plays keys piled up behind a frame, each on the turn the one before it left", async () => {
+		const hook = mountHook({ state: darkArena(), replay: undefined });
+		const start = turnOf(hook.current());
+		const { performPlayerAction } = hook.current();
+		performPlayerAction({ type: "search" });
+		hook.clock.now = HELD_KEY_INTERVAL_MS;
+		performPlayerAction({ type: "search" });
+		await settle();
+		expect(turnOf(hook.current())).toBe(start + 2);
+		hook.unmount();
+	});
+
+	it("hands the run to onRunEnd once, from the key that stopped it", async () => {
+		const hook = mountHook({ state: darkArena(), replay: undefined });
+		const { performPlayerAction } = hook.current();
+		performPlayerAction({ type: "quit" });
+		expect(hook.endedRuns.map((run) => run.state.status)).toEqual(["exited"]);
+		hook.clock.now = HELD_KEY_INTERVAL_MS;
+		performPlayerAction({ type: "search" });
+		await settle();
+		expect(hook.endedRuns).toHaveLength(1);
 		hook.unmount();
 	});
 

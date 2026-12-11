@@ -11,6 +11,7 @@ import { listGameEndPages, toRevealPlay } from "./gameEnd/gameEndSteps.ts";
 import { useReveal } from "./gameEnd/useReveal.ts";
 import { useFloorArrival } from "./playing/floorArrivalView.tsx";
 import { useReplayPlayback } from "./replay/useReplayPlayback.ts";
+import { performRunEnd } from "./runEnd.ts";
 import { toScreenStep } from "./screen.ts";
 import { PLAYING_SCREEN, type Screen, TITLE_SCREEN } from "./screenTypes.ts";
 import { ScreenView } from "./screenView.tsx";
@@ -20,7 +21,6 @@ import {
 	useTerminalSize,
 } from "./terminalFit.tsx";
 import { normalizePlayerName } from "./title/setupSteps.ts";
-import { useRunEnd } from "./useRunEnd.ts";
 import { useScreenEffects } from "./useScreenEffects.ts";
 
 // The whole terminal app: reads keys, moves between screens (title, manual,
@@ -39,16 +39,29 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		performPlayerAction,
 		stairsChoice,
 		handleStairsChoiceKey,
-	} = useGameSession(() =>
-		platform.seed === undefined
-			? undefined
-			: createNewSession(
-					platform.seed,
-					normalizePlayerName(
-						lastPlayerName ?? "",
-						wording.titleText.DEFAULT_PLAYER_NAME,
+	} = useGameSession(
+		() =>
+			platform.seed === undefined
+				? undefined
+				: createNewSession(
+						platform.seed,
+						normalizePlayerName(
+							lastPlayerName ?? "",
+							wording.titleText.DEFAULT_PLAYER_NAME,
+						),
 					),
-				),
+		/* called from a key handler, once this render has set up everything it uses */
+		(run) =>
+			performRunEnd(run, {
+				saveGame: (saved) => {
+					platform.saveGame(saved);
+					setSavedRun(saved);
+				},
+				leave,
+				saveReplay: replayHold.saveReplay,
+				saveRunToRanking: rankingHold.saveRunToRanking,
+				showRunEnded: () => setScreen({ kind: "run-ended" }),
+			}),
 	);
 	const [screen, setScreen] = useState<Screen>(() =>
 		session === undefined ? TITLE_SCREEN : PLAYING_SCREEN,
@@ -153,17 +166,6 @@ export const App = ({ platform }: { readonly platform: Platform }) => {
 		}
 		setShowFullWidthWarning(false);
 		performPlayerAction(action);
-	});
-
-	useRunEnd(session, {
-		saveGame: (run) => {
-			platform.saveGame(run);
-			setSavedRun(run);
-		},
-		leave,
-		saveReplay: replayHold.saveReplay,
-		saveRunToRanking: rankingHold.saveRunToRanking,
-		showRunEnded: () => setScreen({ kind: "run-ended" }),
 	});
 
 	if (terminalSize !== undefined && !fits) {

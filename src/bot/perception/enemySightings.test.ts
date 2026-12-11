@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { Enemy, GameState } from "../game/state.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { Enemy, GameState } from "../../game/state.ts";
 import { deriveSeenEnemies, type SeenEnemy } from "./enemySightings.ts";
 
 const arena = (): GameState => buildArenaGameState(9, 9, 1);

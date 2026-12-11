@@ -3,11 +3,16 @@ import {
 	IDENTIFIABLE_ITEM_KINDS,
 	type ItemKind,
 	isWandKind,
-} from "../game/events.ts";
-import { calculateArmorClass } from "../game/items/equipment/equipmentStats.ts";
-import type { Action, GameState, HeldItem, Position } from "../game/state.ts";
-import { computePlayerVisiblePoints } from "../game/vision.ts";
-import { encodePointKey } from "../pointkey.ts";
+} from "../../game/events.ts";
+import { calculateArmorClass } from "../../game/items/equipment/equipmentStats.ts";
+import type {
+	Action,
+	GameState,
+	HeldItem,
+	Position,
+} from "../../game/state.ts";
+import { computePlayerVisiblePoints } from "../../game/vision.ts";
+import { encodePointKey } from "../../pointkey.ts";
 import { deriveSeenEnemies, type SeenEnemy } from "./enemySightings.ts";
 
 export type { SeenEnemy } from "./enemySightings.ts";

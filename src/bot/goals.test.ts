@@ -12,7 +12,7 @@ import {
 	type BotKnowledge,
 	buildInitialBotKnowledge,
 	deriveNextBotKnowledge,
-} from "./knowledge.ts";
+} from "./perception/knowledge.ts";
 import { SEARCHES_PER_SPOT } from "./searchSpots.ts";
 
 /** A 9x9 arena, one lit room: the player at (4, 4) sees all of it. */

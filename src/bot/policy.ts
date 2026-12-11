@@ -5,18 +5,18 @@ import { encodePointKey } from "../pointkey.ts";
 import {
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
-} from "./combatPolicy.ts";
-import { decideEscape } from "./escapePolicy.ts";
-import { findAwakeEnemiesWithinReach } from "./fightOdds.ts";
+} from "./combat/combatPolicy.ts";
+import { decideEscape } from "./combat/escapePolicy.ts";
+import { findAwakeEnemiesWithinReach } from "./combat/fightOdds.ts";
+import { decideRangedAttack } from "./combat/rangedPolicy.ts";
 import { type BotGoal, chooseGoal, isGoalStillValid } from "./goals.ts";
-import { decideItemToUse } from "./itemUsePolicy.ts";
+import { decideItemToUse } from "./items/itemUsePolicy.ts";
 import {
 	type BotMemory,
 	deriveNextBotMemory,
 	isCyclingInPlace,
 } from "./memory.ts";
 import { findNearestReachableTarget } from "./pathfinding.ts";
-import { decideRangedAttack } from "./rangedPolicy.ts";
 
 /**
  * Consecutive no-progress turns (see memory.ts's signature) before the bot

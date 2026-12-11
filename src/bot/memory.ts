@@ -5,7 +5,7 @@ import {
 	type BotKnowledge,
 	buildInitialBotKnowledge,
 	deriveNextBotKnowledge,
-} from "./knowledge.ts";
+} from "./perception/knowledge.ts";
 import { SEARCHES_PER_SPOT } from "./searchSpots.ts";
 
 /** How many recent player positions to keep for oscillation detection. */

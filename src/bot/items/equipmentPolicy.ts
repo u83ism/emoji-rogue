@@ -1,11 +1,11 @@
-import { type ItemKind, isRingKind, type RingKind } from "../game/events.ts";
+import { type ItemKind, isRingKind, type RingKind } from "../../game/events.ts";
 import {
 	ARMOR_STATS,
 	WEAPON_STATS,
-} from "../game/items/equipment/equipmentKinds.ts";
-import type { GameState, HeldItem } from "../game/state.ts";
-import type { BotKnowledge } from "./knowledge.ts";
-import { findKnownKind, isKnownCursed } from "./knowledge.ts";
+} from "../../game/items/equipment/equipmentKinds.ts";
+import type { GameState, HeldItem } from "../../game/state.ts";
+import type { BotKnowledge } from "../perception/knowledge.ts";
+import { findKnownKind, isKnownCursed } from "../perception/knowledge.ts";
 
 type WeaponItem = Extract<HeldItem, { kind: "weapon" }>;
 type ArmorItem = Extract<HeldItem, { kind: "armor" }>;

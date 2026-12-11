@@ -1,8 +1,8 @@
 import { INVENTORY_CAPACITY } from "../game/balance.ts";
 import type { GameState, Position } from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
-import type { BotKnowledge } from "./knowledge.ts";
 import { findNearestReachableTarget } from "./pathfinding.ts";
+import type { BotKnowledge } from "./perception/knowledge.ts";
 import {
 	findSearchSpot,
 	isFrontier,

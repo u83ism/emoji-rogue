@@ -7,7 +7,7 @@ import {
 	type BotKnowledge,
 	buildInitialBotKnowledge,
 	deriveNextBotKnowledge,
-} from "./knowledge.ts";
+} from "./perception/knowledge.ts";
 import {
 	findSearchSpot,
 	isFrontier,

@@ -1,21 +1,21 @@
 import {
 	calculateEnemyLevelBonus,
 	HIT_CHANCE_PERCENT_PER_POINT,
-} from "../game/balance.ts";
-import type { DamageDice } from "../game/combat/damage.ts";
-import { calculateEnemyHitChancePercent } from "../game/combat/hitChance.ts";
+} from "../../game/balance.ts";
+import type { DamageDice } from "../../game/combat/damage.ts";
+import { calculateEnemyHitChancePercent } from "../../game/combat/hitChance.ts";
 import {
 	calculateStrengthDamageBonus,
 	calculateStrengthHitBonus,
-} from "../game/combat/strength.ts";
-import { isWithinReach } from "../game/directions.ts";
-import { ENEMY_STATS } from "../game/enemies/enemyStats.ts";
+} from "../../game/combat/strength.ts";
+import { isWithinReach } from "../../game/directions.ts";
+import { ENEMY_STATS } from "../../game/enemies/enemyStats.ts";
 import {
 	calculatePlayerDamageDice,
 	findEquippedWeapon,
-} from "../game/items/equipment/equipmentStats.ts";
-import type { EnemySpeed, GameState } from "../game/state.ts";
-import type { BotKnowledge, SeenEnemy } from "./knowledge.ts";
+} from "../../game/items/equipment/equipmentStats.ts";
+import type { EnemySpeed, GameState } from "../../game/state.ts";
+import type { BotKnowledge, SeenEnemy } from "../perception/knowledge.ts";
 
 /** How many times an enemy acts per player turn, by its speed (original Rogue's ISHASTE/ISSLOW). */
 const ACTIONS_PER_TURN: Readonly<Record<EnemySpeed, number>> = {

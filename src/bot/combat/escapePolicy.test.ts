@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { GameState, HeldItem } from "../game/state.ts";
-import { decideEscape } from "./escapePolicy.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { GameState, HeldItem } from "../../game/state.ts";
 import {
 	type BotKnowledge,
 	buildInitialBotKnowledge,
 	deriveNextBotKnowledge,
 	type SeenEnemy,
-} from "./knowledge.ts";
+} from "../perception/knowledge.ts";
+import { decideEscape } from "./escapePolicy.ts";
 
 /** The arena with the player at (4, 4) down to 3 HP — any hobgoblin next to it is a deadly fight. */
 const arena = (): GameState => ({

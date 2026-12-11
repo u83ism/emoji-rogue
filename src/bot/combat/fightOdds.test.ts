@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { GameState } from "../game/state.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { GameState } from "../../game/state.ts";
+import {
+	buildInitialBotKnowledge,
+	type SeenEnemy,
+} from "../perception/knowledge.ts";
 import {
 	calculateEnemyDamagePerTurn,
 	calculateEnemyMaxDamagePerTurn,
@@ -9,7 +13,6 @@ import {
 	findAwakeEnemiesWithinReach,
 	isFightTooRisky,
 } from "./fightOdds.ts";
-import { buildInitialBotKnowledge, type SeenEnemy } from "./knowledge.ts";
 
 const arena = (): GameState => buildArenaGameState(9, 9, 1);
 

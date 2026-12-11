@@ -3,21 +3,21 @@ import {
 	isRingKind,
 	POTION_KINDS,
 	SCROLL_KIND_VALUES,
-} from "../game/events.ts";
-import type { GameState, HeldItem } from "../game/state.ts";
+} from "../../game/events.ts";
+import type { GameState, HeldItem } from "../../game/state.ts";
+import { shouldKeepBow } from "../combat/rangedPolicy.ts";
+import type { BotKnowledge } from "../perception/knowledge.ts";
+import {
+	findHeldKnownItem,
+	findKnownKind,
+	isKnownCursed,
+} from "../perception/knowledge.ts";
 import {
 	pickArmorToEquip,
 	pickRingToEquip,
 	pickWeaponToEquip,
 	RING_PREFERENCE_ORDER,
 } from "./equipmentPolicy.ts";
-import type { BotKnowledge } from "./knowledge.ts";
-import {
-	findHeldKnownItem,
-	findKnownKind,
-	isKnownCursed,
-} from "./knowledge.ts";
-import { shouldKeepBow } from "./rangedPolicy.ts";
 
 /** What to send as the "use-item" action's payload this turn. */
 export interface ItemUseDecision {

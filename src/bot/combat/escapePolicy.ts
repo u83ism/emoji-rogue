@@ -2,30 +2,30 @@ import {
 	canStepBetween,
 	DIRECTION_VALUES,
 	DIRECTION_VECTORS,
-} from "../game/directions.ts";
-import { type ItemKind, isWandKind } from "../game/events.ts";
+} from "../../game/directions.ts";
+import { type ItemKind, isWandKind } from "../../game/events.ts";
 import type {
 	Action,
 	Direction,
 	GameState,
 	HeldItem,
 	Position,
-} from "../game/state.ts";
-import { encodePointKey } from "../pointkey.ts";
-import {
-	calculateEnemyDamagePerTurn,
-	calculateTurnsToDefeat,
-	findAwakeEnemiesWithinReach,
-	isFightTooRisky,
-} from "./fightOdds.ts";
+} from "../../game/state.ts";
+import { encodePointKey } from "../../pointkey.ts";
+import { buildStepDistanceMap } from "../pathfinding.ts";
 import {
 	type BotKnowledge,
 	findHeldKnownItem,
 	findKnownKind,
 	mayHaveCharges,
 	type SeenEnemy,
-} from "./knowledge.ts";
-import { buildStepDistanceMap } from "./pathfinding.ts";
+} from "../perception/knowledge.ts";
+import {
+	calculateEnemyDamagePerTurn,
+	calculateTurnsToDefeat,
+	findAwakeEnemiesWithinReach,
+	isFightTooRisky,
+} from "./fightOdds.ts";
 
 /** What the bot does to get out of a fight it expects to lose. */
 export interface EscapeDecision {

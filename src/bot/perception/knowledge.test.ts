@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { GameState, HeldItem } from "../game/state.ts";
-import { deriveExploredState } from "../game/vision.ts";
-import { encodePointKey } from "../pointkey.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { GameState, HeldItem } from "../../game/state.ts";
+import { deriveExploredState } from "../../game/vision.ts";
+import { encodePointKey } from "../../pointkey.ts";
 import {
 	type BotKnowledge,
 	buildInitialBotKnowledge,

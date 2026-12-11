@@ -6,7 +6,7 @@
 
 ## BOTのフォルダ分け(2026-12-12、マイルストーン157)
 
-`src/bot/`のソースが上限の15ファイルになった(`index.ts`含む)。マイルストーン157の途中で、`goals.ts`が200行を超えたため`itemKnowledge.ts`を`knowledge.ts`へまとめて枠を空け、隠し扉探しを`searchSpots.ts`へ分けた。次にファイルを足すには、分け方を本人が決める。AIの案:
+`src/bot/`のソースが上限の15ファイルになった(`index.ts`含む)。マイルストーン157の途中で、`goals.ts`が200行を超えたため`itemKnowledge.ts`を`knowledge.ts`へまとめて枠を空け、隠し扉探しを`searchSpots.ts`へ分けた。次にファイルを足すには、分け方を本人が決める。AIの案(2026-12-12、本人が案Bに決め、そのとおりに分けた。`perception`の名前も含めて承認):
 
 - **案A: 平らのまま**(`scripts/structure-exceptions.json`に理由を記録する)。BOTはゲームに出荷しない道具で、ファイル間の行き来が多い
 - **案B: 3つに分ける**

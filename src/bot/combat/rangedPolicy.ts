@@ -1,16 +1,16 @@
-import { DIRECTION_VALUES, DIRECTION_VECTORS } from "../game/directions.ts";
-import type { WeaponKind } from "../game/events.ts";
-import { findEquippedWeapon } from "../game/items/equipment/equipmentStats.ts";
+import { DIRECTION_VALUES, DIRECTION_VECTORS } from "../../game/directions.ts";
+import type { WeaponKind } from "../../game/events.ts";
+import { findEquippedWeapon } from "../../game/items/equipment/equipmentStats.ts";
 import type {
 	Action,
 	Direction,
 	GameState,
 	HeldItem,
 	Position,
-} from "../game/state.ts";
-import { pickWeaponToEquip } from "./equipmentPolicy.ts";
-import type { BotKnowledge, SeenEnemy } from "./knowledge.ts";
-import { isKnownCursed } from "./knowledge.ts";
+} from "../../game/state.ts";
+import { pickWeaponToEquip } from "../items/equipmentPolicy.ts";
+import type { BotKnowledge, SeenEnemy } from "../perception/knowledge.ts";
+import { isKnownCursed } from "../perception/knowledge.ts";
 
 /** The weapons worth throwing by hand: the ones that need no launcher and hit harder thrown than a punch — best first. */
 const THROW_PREFERENCE_ORDER: readonly WeaponKind[] = [

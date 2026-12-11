@@ -3,10 +3,10 @@ import {
 	DIRECTION_VALUES,
 	DIRECTION_VECTORS,
 	isWithinReach,
-} from "../game/directions.ts";
-import type { Direction, GameState } from "../game/state.ts";
+} from "../../game/directions.ts";
+import type { Direction, GameState } from "../../game/state.ts";
+import type { BotKnowledge } from "../perception/knowledge.ts";
 import { isFightTooRisky } from "./fightOdds.ts";
-import type { BotKnowledge } from "./knowledge.ts";
 
 /** The bot stops to heal while its HP is below this share of max HP (numerator / denominator). */
 const REST_HP_NUMERATOR = 2;

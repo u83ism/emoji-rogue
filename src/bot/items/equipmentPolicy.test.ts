@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildArenaGameState } from "../game/initialState.ts";
-import type { GameState, HeldItem } from "../game/state.ts";
+import { buildArenaGameState } from "../../game/initialState.ts";
+import type { GameState, HeldItem } from "../../game/state.ts";
+import { buildInitialBotKnowledge } from "../perception/knowledge.ts";
 import {
 	pickArmorToEquip,
 	pickRingToEquip,
 	pickWeaponToEquip,
 } from "./equipmentPolicy.ts";
-import { buildInitialBotKnowledge } from "./knowledge.ts";
 
 const arena = (): GameState => buildArenaGameState(9, 9, 1);
 

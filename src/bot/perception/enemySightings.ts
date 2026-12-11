@@ -1,12 +1,12 @@
-import { calculateEnemyLevelBonus } from "../game/balance.ts";
-import { ENEMY_STATS } from "../game/enemies/enemyStats.ts";
-import type { EnemyKind, EnemyName, GameEvent } from "../game/events.ts";
-import type { EnemySpeed, GameState, Position } from "../game/state.ts";
+import { calculateEnemyLevelBonus } from "../../game/balance.ts";
+import { ENEMY_STATS } from "../../game/enemies/enemyStats.ts";
+import type { EnemyKind, EnemyName, GameEvent } from "../../game/events.ts";
+import type { EnemySpeed, GameState, Position } from "../../game/state.ts";
 import {
 	canSeeInvisible,
 	findVisibleEnemies,
 	toEnemyName,
-} from "../game/vision.ts";
+} from "../../game/vision.ts";
 
 /**
  * A monster as the player sees it: where it is, what it looks like, and

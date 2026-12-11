@@ -1,7 +1,7 @@
 import type { Position } from "../game/state.ts";
 import { decodePointKey, encodePointKey } from "../pointkey.ts";
-import type { BotKnowledge } from "./knowledge.ts";
 import { buildStepDistanceMap } from "./pathfinding.ts";
+import type { BotKnowledge } from "./perception/knowledge.ts";
 
 // Where on the map seen so far more of the floor may yet turn up: its edges
 // (isFrontier), and the walls worth searching for a secret door or passage

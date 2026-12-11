@@ -3,6 +3,7 @@
 	"entry": [
 		"scripts/check-structure.ts!",
 		"scripts/check-tests.ts!",
+		"scripts/check-format-versions.ts!",
 		"scripts/convert-zh-hant.ts!",
 		"scripts/create-save-fixture.ts!",
 		"scripts/demo-floor-arrival.ts!",

@@ -3,8 +3,10 @@
 // save from 1.0.0 on still loads (decided 2026-12-09). Run once each time
 // SAVE_FORMAT_VERSION goes up — after writing the conversion from the
 // previous format — and commit the file. It never overwrites one: a
-// fixture is what a player's file of that format looked like, and changing
-// it would hide the very break it is there to catch. Run:
+// released fixture is what a player's file of that format looked like, and
+// changing it would hide the very break it is there to catch. Only a format
+// not yet released (one main does not have) may still change: delete its
+// fixture and run this again. Run:
 //
 //   npx unrun scripts/create-save-fixture.ts
 //

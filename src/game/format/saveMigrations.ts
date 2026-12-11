@@ -68,36 +68,32 @@ const mergeHeldRuns = (events: readonly unknown[]): readonly unknown[] =>
 	}, []);
 
 /**
- * Format 104 → 105 (2026-12-10, log wording brought to original Rogue's):
- * the wand events do_zap() never words are gone, as is a thief's gold
- * drop (its gold falls on the floor now) and the create
- * monster scroll's "a monster appears"; the hold monster scroll's line
- * names no one and counts them; the flytrap's hold names no one; the
+ * Format 104 → 105 (the release after 1.0.0). Log wording brought to
+ * original Rogue's (2026-12-10): the wand events do_zap() never words are
+ * gone, as is a thief's gold drop (its gold falls on the floor now) and the
+ * create monster scroll's "a monster appears"; the hold monster scroll's
+ * line names no one and counts them; the flytrap's hold names no one; the
  * medusa's gaze names the gazer (format 104 only ever logged it seen).
+ * And the player's nicknames for unidentified kinds (2026-12-11, original
+ * Rogue's `c`) are new: a run saved before them has none.
  */
 const migrateFormat104 = (state: unknown): unknown => {
-	if (!isRecord(state) || !Array.isArray(state.events)) {
+	if (!isRecord(state)) {
 		return state;
 	}
-	const events: readonly unknown[] = state.events;
+	const events: unknown = state.events;
 	return {
 		...state,
-		events: mergeHeldRuns(events.flatMap(toFormat105Events)),
+		...(Array.isArray(events)
+			? { events: mergeHeldRuns(events.flatMap(toFormat105Events)) }
+			: {}),
+		itemNicknames: [],
 	};
 };
-
-/**
- * Format 105 → 106 (2026-12-11, original Rogue's `c`): the player's
- * nicknames for unidentified kinds are new, and a run saved before them has
- * none.
- */
-const migrateFormat105 = (state: unknown): unknown =>
-	isRecord(state) ? { ...state, itemNicknames: [] } : state;
 
 /** Each older format's conversion into the next, keyed by the format it reads. */
 const MIGRATIONS: Readonly<Record<number, (state: unknown) => unknown>> = {
 	104: migrateFormat104,
-	105: migrateFormat105,
 };
 
 /**

@@ -53,7 +53,7 @@ const chebyshevDistance = (left: Position, right: Position): number =>
 /** The damage the new log entries say the player dealt to a monster that looks like `name`. */
 const sumDamageDealt = (
 	newEvents: readonly GameEvent[],
-	name: EnemyName,
+	name: EnemyName | undefined,
 ): number =>
 	newEvents.reduce((total, event) => {
 		switch (event.type) {
@@ -61,7 +61,7 @@ const sumDamageDealt = (
 			case "missile-hit":
 			case "wand-struck":
 			case "bolt-hit":
-				return event.payload.target === name
+				return name === undefined || event.payload.target === name
 					? total + event.payload.damage
 					: total;
 			default:
@@ -69,14 +69,17 @@ const sumDamageDealt = (
 		}
 	}, 0);
 
-/** Whether the new log entries show a monster that looks like `name` fighting the player. */
-const hasFought = (newEvents: readonly GameEvent[], name: EnemyName): boolean =>
+/** Whether the new log entries show a monster that looks like `name` (any, when undefined) fighting the player. */
+const hasFought = (
+	newEvents: readonly GameEvent[],
+	name: EnemyName | undefined,
+): boolean =>
 	newEvents.some(
 		(event) =>
 			((event.type === "player-hit" || event.type === "enemy-attack-missed") &&
-				event.payload.by === name) ||
+				(name === undefined || event.payload.by === name)) ||
 			((event.type === "enemy-hit" || event.type === "player-attack-missed") &&
-				event.payload.target === name),
+				(name === undefined || event.payload.target === name)),
 	);
 
 /**
@@ -84,6 +87,8 @@ const hasFought = (newEvents: readonly GameEvent[], name: EnemyName): boolean =>
  * same look from last turn (within two tiles — a hasted one moves twice):
  * moving or fighting marks it awake, and the damage the log reports for it
  * is added to what it has taken. A disguised xeroc is not seen as a monster.
+ * While hallucinating, every monster looks like a different one each turn,
+ * so sightings are matched by place alone and any log entry may be its.
  */
 export const deriveSeenEnemies = (
 	state: GameState,
@@ -92,6 +97,7 @@ export const deriveSeenEnemies = (
 ): readonly SeenEnemy[] => {
 	const unmatched = [...previous];
 	const seesInvisible = canSeeInvisible(state);
+	const hallucinating = state.hallucinatingTurnsRemaining > 0;
 	return findVisibleEnemies(state)
 		.filter(
 			(enemy) =>
@@ -105,7 +111,8 @@ export const deriveSeenEnemies = (
 			const candidates = unmatched
 				.filter(
 					(sighting) =>
-						sighting.kind === kind && chebyshevDistance(sighting, enemy) <= 2,
+						(hallucinating || sighting.kind === kind) &&
+						chebyshevDistance(sighting, enemy) <= 2,
 				)
 				.sort(
 					(first, second) =>
@@ -118,11 +125,12 @@ export const deriveSeenEnemies = (
 			const moved =
 				match !== undefined && (match.x !== enemy.x || match.y !== enemy.y);
 			const nextToPlayer = chebyshevDistance(enemy, state.player) === 1;
-			const fought = nextToPlayer && hasFought(newEvents, kind);
+			const logName = hallucinating ? undefined : kind;
+			const fought = nextToPlayer && hasFought(newEvents, logName);
 			const damageTaken =
 				(match?.damageTaken ?? 0) +
 				(nextToPlayer || match !== undefined
-					? sumDamageDealt(newEvents, kind)
+					? sumDamageDealt(newEvents, logName)
 					: 0);
 			return [
 				{

@@ -18,6 +18,7 @@ import {
 	isUnidentified,
 } from "./itemKnowledge.ts";
 import type { BotKnowledge } from "./knowledge.ts";
+import { shouldKeepBow } from "./rangedPolicy.ts";
 
 /** What to send as the "use-item" action's payload this turn. */
 export interface ItemUseDecision {
@@ -62,7 +63,9 @@ const decideKnownItemUse = (
 			: undefined;
 		return item === undefined ? undefined : { itemId: item.itemId };
 	};
-	const weapon = pickWeaponToEquip(state, disabledKinds);
+	const weapon = shouldKeepBow(state, knowledge)
+		? undefined
+		: pickWeaponToEquip(state, disabledKinds);
 	const armor = pickArmorToEquip(state, knowledge, disabledKinds);
 	const ring = pickRingToEquip(state, disabledKinds);
 	return (

@@ -38,13 +38,14 @@ export const RING_PREFERENCE_ORDER: readonly ItemKind[] = [
 ];
 
 /**
- * A weapon's average damage per hit when wielded, plus its own bonuses only
- * once they are known (GameState.knownItemIds) — an unidentified one is
- * taken at face value. A launcher or missile scores its feeble wielded dice.
+ * A weapon's average damage per hit when wielded, plus its own bonuses
+ * only where the player can see them: wielded (the inventory shows them) or
+ * identified (GameState.knownItemIds) — any other is taken at face value. A
+ * launcher or missile scores its feeble wielded dice.
  */
 const calculateWeaponScore = (state: GameState, weapon: WeaponItem): number => {
 	const dice = WEAPON_STATS[weapon.weaponKind].damageDice;
-	const known = state.knownItemIds.includes(weapon.itemId);
+	const known = weapon.equipped || state.knownItemIds.includes(weapon.itemId);
 	return (
 		(dice.count * (dice.sides + 1)) / 2 +
 		(known ? weapon.damageBonus + weapon.hitBonus : 0)

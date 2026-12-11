@@ -3,7 +3,6 @@ import type { ItemKind } from "../game/events.ts";
 import type { Action, Direction, GameState, Position } from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
 import {
-	decideWeaponToThrow,
 	findAdjacentEnemyDirection,
 	shouldRestToHeal,
 } from "./combatPolicy.ts";
@@ -17,6 +16,7 @@ import {
 	isCyclingInPlace,
 } from "./memory.ts";
 import { findNearestReachableTarget } from "./pathfinding.ts";
+import { decideRangedAttack } from "./rangedPolicy.ts";
 
 /**
  * Consecutive no-progress turns (see memory.ts's signature) before the bot
@@ -117,9 +117,10 @@ const decideGoalStep = (state: GameState, memory: BotMemory): BotDecision => {
  *     with no measurable progress at all — the backstop for a policy bug.
  *  2. Paralyzed: wait, same as any action would resolve to.
  *  3. Get out of a fight expected to cost too much HP (escapePolicy.ts).
- *  4. Out of any fight, use a held item worth using (itemUsePolicy.ts) —
+ *  4. Shoot or throw at an awake monster, or switch weapons for it
+ *     (rangedPolicy.ts).
+ *  5. Out of any fight, use a held item worth using (itemUsePolicy.ts) —
  *     identifying unknown ones by trying them while it is safe.
- *  5. Throw a missile at an awake monster still closing in.
  *  6. Strike a monster within reach.
  *  7. Rest (by searching) while wounded and nothing awake is in sight.
  *  8. Otherwise walk toward the current goal (decideGoalStep).
@@ -140,15 +141,15 @@ const decideWithMemory = (
 	if (escapeDecision !== undefined) {
 		return { action: escapeDecision.action, memory };
 	}
+	const ranged = decideRangedAttack(state, knowledge);
+	if (ranged !== undefined) {
+		return { action: ranged.action, memory };
+	}
 	if (findAwakeEnemiesWithinReach(state, knowledge).length === 0) {
 		const itemToUse = decideItemToUse(state, knowledge, disabledItemKinds);
 		if (itemToUse !== undefined) {
 			return { action: { type: "use-item", payload: itemToUse }, memory };
 		}
-	}
-	const weaponToThrow = decideWeaponToThrow(state, knowledge);
-	if (weaponToThrow !== undefined) {
-		return { action: { type: "throw-item", payload: weaponToThrow }, memory };
 	}
 	const attackDirection = findAdjacentEnemyDirection(state, knowledge);
 	if (attackDirection !== undefined) {

@@ -47,6 +47,19 @@ describe("calculateEnemyMaxDamagePerTurn", () => {
 	});
 });
 
+describe("an ice monster", () => {
+	it("is always too risky to fight, though it deals no damage", () => {
+		const ice = seen({ kind: "ice-monster" });
+		expect(calculateEnemyDamagePerTurn(arena(), ice)).toBeGreaterThan(0);
+		expect(isFightTooRisky(arena(), [ice])).toBe(true);
+	});
+
+	it("is harmless once cancelled", () => {
+		const ice = seen({ kind: "ice-monster", cancelled: true });
+		expect(isFightTooRisky(arena(), [ice])).toBe(false);
+	});
+});
+
 describe("calculateTurnsToDefeat", () => {
 	it("grows with the monster's estimated HP", () => {
 		const few = calculateTurnsToDefeat(arena(), seen({ estimatedHp: 2 }));

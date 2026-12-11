@@ -25,6 +25,18 @@ const ACTIONS_PER_TURN: Readonly<Record<EnemySpeed, number>> = {
 	"slowed-resting": 0.5,
 };
 
+/**
+ * The share of max HP one landed freeze is counted as. An ice monster deals
+ * no damage, but every hit freezes the player 2-3 more turns during which it
+ * keeps striking, and past 50 frozen turns the player dies
+ * (iceMonsterFreeze.ts) — a chain no amount of HP outlasts.
+ */
+const FREEZE_HP_SHARE = 1 / 4;
+
+/** Whether `enemy` is an ice monster still able to freeze (not cancelled). */
+const isFreezing = (enemy: SeenEnemy): boolean =>
+	enemy.kind === "ice-monster" && !enemy.cancelled;
+
 const calculateAverageRoll = (dice: DamageDice): number =>
 	(dice.count * (dice.sides + 1)) / 2;
 
@@ -34,7 +46,8 @@ const calculateAverageRoll = (dice: DamageDice): number =>
  * often it acts. A held monster (hold monster scroll) does nothing. The
  * venus-flytrap's 0x0 row hides its real attack, the hold that bites for
  * flytrapHoldDamage and grows by one with every landed bite — counted here
- * as the current bite plus one more per turn at its hit chance.
+ * as the current bite plus one more per turn at its hit chance. The ice
+ * monster's freeze counts as FREEZE_HP_SHARE of max HP per hit.
  */
 export const calculateEnemyDamagePerTurn = (
 	state: GameState,
@@ -50,6 +63,14 @@ export const calculateEnemyDamagePerTurn = (
 			calculateEnemyLevelBonus(state.floor),
 			state.playerRunFlag,
 		) / 100;
+	if (isFreezing(enemy)) {
+		return (
+			hitShare(enemy.kind) *
+			state.playerMaxHp *
+			FREEZE_HP_SHARE *
+			ACTIONS_PER_TURN[enemy.speed]
+		);
+	}
 	const perAction =
 		enemy.kind === "venus-flytrap" && !enemy.cancelled
 			? state.flytrapHoldDamage + hitShare(enemy.kind)
@@ -64,18 +85,14 @@ export const calculateEnemyDamagePerTurn = (
 /**
  * The turns the player is expected to need to kill `enemy` in melee
  * (Infinity when no swing can land): combat/hitChance.ts's swing and the
- * wielded weapon's dice, counting the weapon's own bonuses only once they
- * are known (an identify weapon scroll — GameState.knownItemIds).
+ * wielded weapon's dice and bonuses (the inventory shows a wielded
+ * weapon's).
  */
 export const calculateTurnsToDefeat = (
 	state: GameState,
 	enemy: SeenEnemy,
 ): number => {
-	const weapon = findEquippedWeapon(state.inventory);
-	const known =
-		weapon !== undefined && state.knownItemIds.includes(weapon.itemId)
-			? weapon
-			: undefined;
+	const known = findEquippedWeapon(state.inventory);
 	const hitPoints =
 		state.playerLevel +
 		ENEMY_STATS[enemy.kind].armorClass -
@@ -131,7 +148,9 @@ export const calculateExpectedFightDamage = (
 /**
  * The most HP `enemy` can take off the player in one turn: every attack
  * landing for its top roll, as often as it acts (a slowed one still acts on
- * some turns). The flytrap's next bite is its hold damage plus one.
+ * some turns). The flytrap's next bite is its hold damage plus one; an ice
+ * monster's freeze can start the chain that kills, so it counts as all the
+ * HP the player has.
  */
 export const calculateEnemyMaxDamagePerTurn = (
 	state: GameState,
@@ -139,6 +158,9 @@ export const calculateEnemyMaxDamagePerTurn = (
 ): number => {
 	if (enemy.held) {
 		return 0;
+	}
+	if (isFreezing(enemy)) {
+		return state.playerHp;
 	}
 	const perAction =
 		enemy.kind === "venus-flytrap" && !enemy.cancelled

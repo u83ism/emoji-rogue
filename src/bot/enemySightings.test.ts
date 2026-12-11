@@ -62,6 +62,20 @@ describe("deriveSeenEnemies", () => {
 		expect(still?.awake).toBe(false);
 	});
 
+	it("follows a monster by place while hallucinating, as its look keeps changing", () => {
+		const state = {
+			...arena(),
+			hallucinatingTurnsRemaining: 50,
+			enemies: [enemyAt(6, 6)],
+		};
+		const first = see(state);
+		const [later] = see(
+			{ ...state, turnsOnCurrentFloor: state.turnsOnCurrentFloor + 1 },
+			first.map((sighting) => ({ ...sighting, awake: true })),
+		);
+		expect(later?.awake).toBe(true);
+	});
+
 	it("subtracts the damage the log reports and marks the target awake", () => {
 		const state = { ...arena(), enemies: [enemyAt(5, 5)] };
 		const first = see(state);

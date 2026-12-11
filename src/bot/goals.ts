@@ -123,6 +123,16 @@ const scoreSearchSpot = (
 	);
 };
 
+/**
+ * The floors the bot explores to the last corner before taking the stairs;
+ * below them it goes down as soon as it has found the stairs (and picked up
+ * the loot in sight). Walking every floor out costs food and meets the
+ * wandering monsters — over 400 seeds (and again over 400 others) going down
+ * early from the third floor on reached about 0.7 floors deeper on average
+ * than exploring every floor, and more than going down early everywhere.
+ */
+export const FULLY_EXPLORED_FLOORS = 2;
+
 /** Steps of walking that cost as much as one point of a search spot's score. */
 const SEARCH_WALK_STEPS_PER_POINT = 2;
 
@@ -158,8 +168,9 @@ const findSearchSpot = (
 
 /**
  * Picks the next destination from what the bot has seen: the nearest
- * remembered loot (gold always, an item while the pack has room), then the
- * nearest edge of the seen map, then the stairs once seen and walkable to,
+ * remembered loot (gold always, an item while the pack has room), then —
+ * below the FULLY_EXPLORED_FLOORS — the stairs once seen and walkable to,
+ * then the nearest edge of the seen map, then the stairs anyway,
  * and with the floor seen out and no way to the stairs (not found, or cut
  * off — after a teleport, say), a spot to search for a secret door or
  * passage. Undefined when there is nothing left to do at all.
@@ -185,15 +196,18 @@ export const chooseGoal = (
 	if (loot !== undefined) {
 		return { kind: "loot", x: loot.x, y: loot.y };
 	}
-	const frontier = find((x, y) => usable(x, y) && isFrontier(knowledge, x, y));
-	if (frontier !== undefined) {
-		return { kind: "explore", x: frontier.x, y: frontier.y };
-	}
 	const stairs = knowledge.stairs;
 	const stairsReachable =
 		stairs !== undefined &&
 		((state.player.x === stairs.x && state.player.y === stairs.y) ||
 			find((x, y) => x === stairs.x && y === stairs.y) !== undefined);
+	if (stairsReachable && state.floor > FULLY_EXPLORED_FLOORS) {
+		return { kind: "stairs", ...stairs };
+	}
+	const frontier = find((x, y) => usable(x, y) && isFrontier(knowledge, x, y));
+	if (frontier !== undefined) {
+		return { kind: "explore", x: frontier.x, y: frontier.y };
+	}
 	if (stairsReachable) {
 		return { kind: "stairs", ...stairs };
 	}

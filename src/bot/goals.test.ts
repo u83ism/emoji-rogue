@@ -5,6 +5,7 @@ import { deriveExploredState } from "../game/vision.ts";
 import { encodePointKey } from "../pointkey.ts";
 import {
 	chooseGoal,
+	FULLY_EXPLORED_FLOORS,
 	isFrontier,
 	isGoalStillValid,
 	SEARCHES_PER_SPOT,
@@ -50,6 +51,12 @@ describe("chooseGoal", () => {
 	it("explores the edge of what it has seen before the stairs", () => {
 		const state = darkArena();
 		expect(chooseGoal(state, observe(state), new Set())?.kind).toBe("explore");
+	});
+
+	it("below the fully explored floors, takes the stairs as soon as they are found", () => {
+		const state = { ...darkArena(), floor: FULLY_EXPLORED_FLOORS + 1 };
+		const knowledge = { ...observe(state), stairs: { x: 5, y: 5 } };
+		expect(chooseGoal(state, knowledge, new Set())?.kind).toBe("stairs");
 	});
 
 	it("takes the stairs once the floor is seen out", () => {

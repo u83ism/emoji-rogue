@@ -119,6 +119,7 @@ npx vite preview --config web/vite.config.ts
 
 ## 📚 ドキュメント
 
+- [CHANGELOG.md](CHANGELOG.md) — 版ごとの変更履歴(日本語・英語)
 - [docs/architecture.md](docs/architecture.md) — コードベースの読み方
 - [docs/design.md](docs/design.md) — 製品コンセプトと絵文字方針
 - [docs/rogue-5.4-differences.md](docs/rogue-5.4-differences.md) — Rogue 5.4との違い(遊ぶ人向けのまとめ)

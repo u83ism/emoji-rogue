@@ -3,6 +3,10 @@
 // generator). Re-exports the shell's wording (src/shell/i18n/) too, so an
 // embedder has a single import source instead of reaching into src/game/'s
 // internals or past it into the shell.
+//
+// Internal: published under the package's "./game" export only so the
+// scripts can share it. Its shape may change in any release — the version
+// number promises nothing about it (decided 2026-12-12, for 1.1.0).
 
 export type { Cell } from "../renderer/index.ts";
 export { buildCatalogMarkdown } from "../shell/catalog/catalog.ts";

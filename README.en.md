@@ -123,6 +123,7 @@ The catalog of monsters, items and traps is at `catalog.en.html` beside the game
 
 Developer documents are in Japanese.
 
+- [CHANGELOG.md](CHANGELOG.md) — what changed in each release (Japanese and English)
 - [docs/architecture.md](docs/architecture.md) — how to read the codebase
 - [docs/design.md](docs/design.md) — product concept and emoji policy
 - [docs/rogue-5.4-differences.md](docs/rogue-5.4-differences.md) — differences from Rogue 5.4 (for players)

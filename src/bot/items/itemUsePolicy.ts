@@ -6,12 +6,12 @@ import {
 } from "../../game/events.ts";
 import type { GameState, HeldItem } from "../../game/state.ts";
 import { shouldKeepBow } from "../combat/rangedPolicy.ts";
-import type { BotKnowledge } from "../perception/knowledge.ts";
 import {
 	findHeldKnownItem,
 	findKnownKind,
 	isKnownCursed,
-} from "../perception/knowledge.ts";
+} from "../perception/itemKnowledge.ts";
+import type { BotKnowledge } from "../perception/knowledge.ts";
 import {
 	pickArmorToEquip,
 	pickRingToEquip,

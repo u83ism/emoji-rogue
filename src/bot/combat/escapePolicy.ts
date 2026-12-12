@@ -14,12 +14,11 @@ import type {
 import { encodePointKey } from "../../pointkey.ts";
 import { buildStepDistanceMap } from "../pathfinding.ts";
 import {
-	type BotKnowledge,
 	findHeldKnownItem,
 	findKnownKind,
 	mayHaveCharges,
-	type SeenEnemy,
-} from "../perception/knowledge.ts";
+} from "../perception/itemKnowledge.ts";
+import type { BotKnowledge, SeenEnemy } from "../perception/knowledge.ts";
 import {
 	calculateEnemyDamagePerTurn,
 	calculateTurnsToDefeat,

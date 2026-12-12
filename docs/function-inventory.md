@@ -1,6 +1,6 @@
 # 関数名の棚卸し
 
-`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 2ed18b31 時点。
+`src/`のテスト以外の、名前の付いた関数を全部集め、名前ではなく本体の中身で「純粋/副作用あり」に分けた一覧。命名の規約(`.claude/rules/functional-style.md`)を見直す材料。**生成物なので手で直さない**(`npm run docs:functions`、`review-function-names`スキル)。コミット 8a9355b4 時点。
 
 ## 判定の仕方
 
@@ -22,7 +22,7 @@
 
 ## 全体
 
-全971個。純粋910・外側を書き換え4・副作用21・フック14・画面の状態8・副作用(間接)14。
+全981個。純粋919・外側を書き換え4・副作用21・フック14・画面の状態9・副作用(間接)14。
 
 ## 規約との食い違い(3)
 
@@ -36,12 +36,12 @@
 
 | 動詞 | 個数 | 内訳 |
 |---|---|---|
-| `format` | 183 | 純粋183 |
-| `derive` | 124 | 純粋124 |
-| `is` | 122 | 純粋122 |
-| `to` | 65 | 純粋65 |
+| `format` | 185 | 純粋185 |
+| `derive` | 125 | 純粋125 |
+| `is` | 123 | 純粋123 |
+| `to` | 67 | 純粋67 |
 | `calculate` | 49 | 純粋49 |
-| `find` | 48 | 純粋48 |
+| `find` | 49 | 純粋49 |
 | `build` | 45 | 純粋45 |
 | `(コンポーネント名)` | 33 | 純粋29・フック4 |
 | `draw` | 32 | 純粋30・外側を書き換え2 |
@@ -51,10 +51,10 @@
 | `save` | 14 | 副作用6・画面の状態3・副作用(間接)5 |
 | `pick` | 13 | 純粋13 |
 | `load` | 10 | 副作用5・副作用(間接)5 |
+| `decide` | 9 | 純粋9 |
 | `has` | 9 | 純粋9 |
 | `list` | 9 | 純粋9 |
 | `parse` | 9 | 純粋9 |
-| `decide` | 8 | 純粋8 |
 | `can` | 6 | 純粋6 |
 | `remove` | 6 | 純粋6 |
 | `with` | 5 | 純粋5 |
@@ -73,10 +73,12 @@
 | `dice` | 2 | 純粋2 |
 | `dig` | 2 | 純粋2 |
 | `encode` | 2 | 純粋2 |
+| `filter` | 2 | 純粋2 |
 | `handle` | 2 | 画面の状態1・純粋1 |
 | `migrate` | 2 | 純粋2 |
 | `move` | 2 | 純粋2 |
 | `normalize` | 2 | 純粋2 |
+| `open` | 2 | 画面の状態2 |
 | `pad` | 2 | 純粋2 |
 | `should` | 2 | 純粋2 |
 | `split` | 2 | 純粋2 |
@@ -104,7 +106,6 @@
 | `empty` | 1 | 純粋1 |
 | `err` | 1 | 純粋1 |
 | `escape` | 1 | 純粋1 |
-| `filter` | 1 | 純粋1 |
 | `grid` | 1 | 純粋1 |
 | `group` | 1 | 純粋1 |
 | `guarded` | 1 | 純粋1 |
@@ -125,7 +126,6 @@
 | `never` | 1 | 純粋1 |
 | `object` | 1 | 純粋1 |
 | `ok` | 1 | 純粋1 |
-| `open` | 1 | 画面の状態1 |
 | `optional` | 1 | 純粋1 |
 | `or` | 1 | 純粋1 |
 | `paginate` | 1 | 純粋1 |
@@ -167,7 +167,7 @@
 
 ## 一覧(動詞ごと)
 
-### `format` (183)
+### `format` (185)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -195,6 +195,7 @@
 | `formatDeathPhrase` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/gameEndText.ts:25](../src/shell/i18n/zh-hans/gameEndText.ts#L25) |
 | `formatDeathPhrase` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/gameEndText.ts:25](../src/shell/i18n/zh-hant/gameEndText.ts#L25) |
 | `formatDice` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/equipmentSection.ts:21](../src/shell/catalog/equipmentSection.ts#L21) |
+| `formatDirectionPrompt` | 純粋 |  | `string` | 公開 | [src/shell/inventory/inventoryOverlay.tsx:133](../src/shell/inventory/inventoryOverlay.tsx#L133) |
 | `formatDungeonEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/dungeonEventMessages.ts:90](../src/shell/i18n/en/dungeonEventMessages.ts#L90) |
 | `formatDungeonEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/dungeonEventMessages.ts:55](../src/shell/i18n/ja/dungeonEventMessages.ts#L55) |
 | `formatDungeonEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/dungeonEventMessages.ts:51](../src/shell/i18n/zh-hans/dungeonEventMessages.ts#L51) |
@@ -247,7 +248,7 @@
 | `formatItemDisplayName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/gameNames.ts:176](../src/shell/i18n/ja/gameNames.ts#L176) |
 | `formatItemDisplayName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/gameNames.ts:167](../src/shell/i18n/zh-hans/gameNames.ts#L167) |
 | `formatItemDisplayName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/gameNames.ts:167](../src/shell/i18n/zh-hant/gameNames.ts#L167) |
-| `formatItemLabel` | 純粋 |  | `string` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:27](../src/shell/inventory/inventoryOverlay.tsx#L27) |
+| `formatItemLabel` | 純粋 |  | `string` | 公開 | [src/shell/inventory/heldItemRows.tsx:28](../src/shell/inventory/heldItemRows.tsx#L28) |
 | `formatItemUseEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/itemEventMessages.ts:40](../src/shell/i18n/en/itemEventMessages.ts#L40) |
 | `formatItemUseEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/itemEventMessages.ts:46](../src/shell/i18n/ja/itemEventMessages.ts#L46) |
 | `formatItemUseEvent` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/itemEventMessages.ts:35](../src/shell/i18n/zh-hans/itemEventMessages.ts#L35) |
@@ -270,10 +271,10 @@
 | `formatNameHint` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/titleText.ts:37](../src/shell/i18n/zh-hans/titleText.ts#L37) |
 | `formatNameHint` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/titleText.ts:37](../src/shell/i18n/zh-hant/titleText.ts#L37) |
 | `formatNavigation` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:69](../src/shell/catalog/catalogHtml.ts#L69) |
-| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/inventoryText.ts:126](../src/shell/i18n/en/inventoryText.ts#L126) |
-| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/inventoryText.ts:113](../src/shell/i18n/ja/inventoryText.ts#L113) |
-| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/inventoryText.ts:107](../src/shell/i18n/zh-hans/inventoryText.ts#L107) |
-| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/inventoryText.ts:107](../src/shell/i18n/zh-hant/inventoryText.ts#L107) |
+| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/inventoryText.ts:133](../src/shell/i18n/en/inventoryText.ts#L133) |
+| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/inventoryText.ts:120](../src/shell/i18n/ja/inventoryText.ts#L120) |
+| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/inventoryText.ts:114](../src/shell/i18n/zh-hans/inventoryText.ts#L114) |
+| `formatNicknamedName` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/inventoryText.ts:114](../src/shell/i18n/zh-hant/inventoryText.ts#L114) |
 | `formatPageLabel` | 純粋 |  | `string \| undefined` | ファイル内 | [src/shell/screens/textPages/textPageView.tsx:20](../src/shell/screens/textPages/textPageView.tsx#L20) |
 | `formatPayloadItem` | 純粋 |  | `string` | 内側(formatItemUseEvent) | [src/shell/i18n/en/itemEventMessages.ts:50](../src/shell/i18n/en/itemEventMessages.ts#L50) |
 | `formatPlayerStrength` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/statusText.ts:18](../src/shell/i18n/en/statusText.ts#L18) |
@@ -293,6 +294,7 @@
 | `formatReplayNotice` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hant/systemMessages.ts:30](../src/shell/i18n/zh-hant/systemMessages.ts#L30) |
 | `formatRevealedText` | 純粋 |  | `string` | 公開 | [src/shell/screens/gameEnd/reveal.ts:47](../src/shell/screens/gameEnd/reveal.ts#L47) |
 | `formatRow` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/textPages/manualPages.ts:27](../src/shell/screens/textPages/manualPages.ts#L27) |
+| `formatRowLabel` | 純粋 |  | `string` | ファイル内 | [src/shell/inventory/heldItemRows.tsx:42](../src/shell/inventory/heldItemRows.tsx#L42) |
 | `formatRunEnd` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/gameEndText.ts:36](../src/shell/i18n/en/gameEndText.ts#L36) |
 | `formatRunEnd` | 純粋 |  | `string` | 公開 | [src/shell/i18n/ja/gameEndText.ts:35](../src/shell/i18n/ja/gameEndText.ts#L35) |
 | `formatRunEnd` | 純粋 |  | `string` | 公開 | [src/shell/i18n/zh-hans/gameEndText.ts:35](../src/shell/i18n/zh-hans/gameEndText.ts#L35) |
@@ -325,10 +327,10 @@
 | `formatStack` | 純粋 |  | `-` | メソッド | [src/shell/i18n/ja/catalog/catalogText.ts:93](../src/shell/i18n/ja/catalog/catalogText.ts#L93) |
 | `formatStack` | 純粋 |  | `-` | メソッド | [src/shell/i18n/zh-hans/catalog/catalogText.ts:83](../src/shell/i18n/zh-hans/catalog/catalogText.ts#L83) |
 | `formatStack` | 純粋 |  | `-` | メソッド | [src/shell/i18n/zh-hant/catalog/catalogText.ts:83](../src/shell/i18n/zh-hant/catalog/catalogText.ts#L83) |
-| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/en/systemMessages.ts:79](../src/shell/i18n/en/systemMessages.ts#L79) |
-| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/ja/systemMessages.ts:78](../src/shell/i18n/ja/systemMessages.ts#L78) |
-| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/zh-hans/systemMessages.ts:71](../src/shell/i18n/zh-hans/systemMessages.ts#L71) |
-| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/zh-hant/systemMessages.ts:71](../src/shell/i18n/zh-hant/systemMessages.ts#L71) |
+| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/en/systemMessages.ts:87](../src/shell/i18n/en/systemMessages.ts#L87) |
+| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/ja/systemMessages.ts:86](../src/shell/i18n/ja/systemMessages.ts#L86) |
+| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/zh-hans/systemMessages.ts:77](../src/shell/i18n/zh-hans/systemMessages.ts#L77) |
+| `formatStairsHint` | 純粋 |  | `string \| undefined` | 公開 | [src/shell/i18n/zh-hant/systemMessages.ts:77](../src/shell/i18n/zh-hant/systemMessages.ts#L77) |
 | `formatStones` | 純粋 |  | `string` | 内側(buildTombstoneRows) | [src/shell/screens/gameEnd/tombstone.ts:85](../src/shell/screens/gameEnd/tombstone.ts#L85) |
 | `formatTable` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:33](../src/shell/catalog/catalogHtml.ts#L33) |
 | `formatTable` | 純粋 |  | `readonly string[]` | ファイル内 | [src/shell/i18n/glossary.ts:67](../src/shell/i18n/glossary.ts#L67) |
@@ -355,11 +357,11 @@
 | `formatWeaponBonus` | 純粋 |  | `string` | ファイル内 | [src/shell/i18n/zh-hant/inventoryText.ts:29](../src/shell/i18n/zh-hant/inventoryText.ts#L29) |
 | `formatWithArticle` | 純粋 |  | `string` | 公開 | [src/shell/i18n/en/gameNames.ts:149](../src/shell/i18n/en/gameNames.ts#L149) |
 
-### `derive` (124)
+### `derive` (125)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `deriveActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:302](../src/game/nextTurnState.ts#L302) |
+| `deriveActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:303](../src/game/nextTurnState.ts#L303) |
 | `deriveAdjacentActionResult` | 純粋 |  | `EnemyActionResult` | 公開 | [src/game/enemies/turn/adjacentAction.ts:166](../src/game/enemies/turn/adjacentAction.ts#L166) |
 | `deriveAmuletPickupState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/pickups.ts:83](../src/game/items/inventory/pickups.ts#L83) |
 | `deriveArmorRust` | 純粋 |  | `ArmorRust` | 公開 | [src/game/items/equipment/armorRust.ts:24](../src/game/items/equipment/armorRust.ts#L24) |
@@ -390,7 +392,7 @@
 | `deriveFlameStrikesState` | 純粋 |  | `GameState` | ファイル内 | [src/game/enemies/enemies.ts:174](../src/game/enemies/enemies.ts#L174) |
 | `deriveFleeingTheftResult` | 純粋 |  | `FleeingTheftResult` | 公開 | [src/game/enemies/abilities/enemyFlee.ts:85](../src/game/enemies/abilities/enemyFlee.ts#L85) |
 | `deriveFloorTransitionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/floor/transitions.ts:20](../src/game/floor/transitions.ts#L20) |
-| `deriveFloorTurnCounterTickState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:182](../src/game/nextTurnState.ts#L182) |
+| `deriveFloorTurnCounterTickState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:183](../src/game/nextTurnState.ts#L183) |
 | `deriveFlytrapAttackResult` | 純粋 |  | `FlytrapAttackResult` | 公開 | [src/game/enemies/abilities/flytrapHold.ts:24](../src/game/enemies/abilities/flytrapHold.ts#L24) |
 | `deriveGatedSession` | 純粋 |  | `GatedSession` | 公開 | [src/shell/restInterruption.ts:50](../src/shell/restInterruption.ts#L50) |
 | `deriveGoldPickupState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/pickups.ts:106](../src/game/items/inventory/pickups.ts#L106) |
@@ -399,7 +401,7 @@
 | `deriveHungerTickState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/hunger.ts:85](../src/game/turnEnd/hunger.ts#L85) |
 | `deriveIceMonsterAttackResult` | 純粋 |  | `IceMonsterAttackResult` | 公開 | [src/game/enemies/abilities/iceMonsterFreeze.ts:27](../src/game/enemies/abilities/iceMonsterFreeze.ts#L27) |
 | `deriveIntendedActionResult` | 純粋 |  | `EnemyActionResult` | ファイル内 | [src/game/enemies/turn/action.ts:89](../src/game/enemies/turn/action.ts#L89) |
-| `deriveItemActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:228](../src/game/nextTurnState.ts#L228) |
+| `deriveItemActionState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:229](../src/game/nextTurnState.ts#L229) |
 | `deriveItemDropState` | 純粋 |  | `GameState` | 公開 | [src/game/items/inventory/drop.ts:58](../src/game/items/inventory/drop.ts#L58) |
 | `deriveItemEffectState` | 純粋 |  | `GameState` | 公開 | [src/game/items/itemEffect.ts:60](../src/game/items/itemEffect.ts#L60) |
 | `deriveItemNicknameState` | 純粋 |  | `GameState` | 公開 | [src/game/items/nicknames.ts:68](../src/game/items/nicknames.ts#L68) |
@@ -407,20 +409,20 @@
 | `deriveLevelsGainedState` | 純粋 |  | `GameState` | ファイル内 | [src/game/combat/experience.ts:15](../src/game/combat/experience.ts#L15) |
 | `deriveLevelUpState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/experience.ts:71](../src/game/combat/experience.ts#L71) |
 | `deriveLookWakeState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/wakeMonster.ts:151](../src/game/enemies/wakeMonster.ts#L151) |
-| `deriveLoot` | 純粋 |  | `ReadonlyMap<string, LootKind>` | ファイル内 | [src/bot/perception/knowledge.ts:58](../src/bot/perception/knowledge.ts#L58) |
+| `deriveLoot` | 純粋 |  | `ReadonlyMap<string, LootKind>` | ファイル内 | [src/bot/perception/knowledge.ts:48](../src/bot/perception/knowledge.ts#L48) |
 | `deriveMagicDetectionPotionState` | 純粋 |  | `GameState` | 公開 | [src/game/items/potions/magicDetection.ts:24](../src/game/items/potions/magicDetection.ts#L24) |
 | `deriveMagicMissileWandStrikeState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/wands.ts:66](../src/game/items/wands/wands.ts#L66) |
 | `deriveMedusaGazeResult` | 純粋 |  | `MedusaGazeResult` | 公開 | [src/game/enemies/abilities/medusaGaze.ts:26](../src/game/enemies/abilities/medusaGaze.ts#L26) |
 | `deriveMissedArrowDropState` | 純粋 |  | `GameState` | ファイル内 | [src/game/traps/trapEffects.ts:17](../src/game/traps/trapEffects.ts#L17) |
 | `deriveMissileLandingState` | 純粋 |  | `GameState` | 公開 | [src/game/items/missileLanding.ts:46](../src/game/items/missileLanding.ts#L46) |
-| `deriveMoveOutcome` | 純粋 |  | `MoveOutcome` | ファイル内 | [src/game/nextTurnState.ts:111](../src/game/nextTurnState.ts#L111) |
-| `deriveNextBotKnowledge` | 純粋 |  | `BotKnowledge` | 公開 | [src/bot/perception/knowledge.ts:94](../src/bot/perception/knowledge.ts#L94) |
-| `deriveNextBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:89](../src/bot/memory.ts#L89) |
+| `deriveMoveOutcome` | 純粋 |  | `MoveOutcome` | ファイル内 | [src/game/nextTurnState.ts:112](../src/game/nextTurnState.ts#L112) |
+| `deriveNextBotKnowledge` | 純粋 |  | `BotKnowledge` | 公開 | [src/bot/perception/knowledge.ts:84](../src/bot/perception/knowledge.ts#L84) |
+| `deriveNextBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:92](../src/bot/memory.ts#L92) |
 | `deriveNextReplayPlayback` | 純粋 |  | `ReplayPlayback` | 公開 | [src/shell/screens/replay/replayPlayback.ts:41](../src/shell/screens/replay/replayPlayback.ts#L41) |
 | `deriveNextSession` | 純粋 |  | `Session` | 公開 | [src/shell/session.ts:51](../src/shell/session.ts#L51) |
-| `deriveNextTurnState` | 純粋 |  | `GameState` | 公開 | [src/game/nextTurnState.ts:414](../src/game/nextTurnState.ts#L414) |
+| `deriveNextTurnState` | 純粋 |  | `GameState` | 公開 | [src/game/nextTurnState.ts:426](../src/game/nextTurnState.ts#L426) |
 | `derivePlayerAttackState` | 純粋 |  | `GameState` | 公開 | [src/game/combat/combat.ts:122](../src/game/combat/combat.ts#L122) |
-| `derivePlayerTurnEndState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:214](../src/game/nextTurnState.ts#L214) |
+| `derivePlayerTurnEndState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:215](../src/game/nextTurnState.ts#L215) |
 | `derivePoisonDrain` | 純粋 |  | `PoisonDrain` | 公開 | [src/game/combat/strength.ts:49](../src/game/combat/strength.ts#L49) |
 | `deriveRandomTeleportState` | 純粋 |  | `GameState` | 公開 | [src/game/teleport.ts:43](../src/game/teleport.ts#L43) |
 | `deriveRegenerationTickState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/regeneration.ts:25](../src/game/turnEnd/regeneration.ts#L25) |
@@ -431,7 +433,7 @@
 | `deriveSearchingRingTickState` | 純粋 |  | `GameState` | 公開 | [src/game/search.ts:88](../src/game/search.ts#L88) |
 | `deriveSearchState` | 純粋 |  | `GameState` | 公開 | [src/game/search.ts:31](../src/game/search.ts#L31) |
 | `deriveSeenEnemies` | 純粋 |  | `readonly SeenEnemy[]` | 公開 | [src/bot/perception/enemySightings.ts:93](../src/bot/perception/enemySightings.ts#L93) |
-| `deriveStairsState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:278](../src/game/nextTurnState.ts#L278) |
+| `deriveStairsState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:279](../src/game/nextTurnState.ts#L279) |
 | `deriveStarvationTurnState` | 純粋 |  | `GameState` | ファイル内 | [src/game/turnEnd/hunger.ts:34](../src/game/turnEnd/hunger.ts#L34) |
 | `deriveStateWithEvents` | 純粋 |  | `GameState` | 公開 | [src/game/events.ts:926](../src/game/events.ts#L926) |
 | `deriveStatusCountdownTicksState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/statusCountdowns.ts:70](../src/game/turnEnd/statusCountdowns.ts#L70) |
@@ -439,12 +441,13 @@
 | `deriveTeleportationRingTickState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/ringTeleport.ts:14](../src/game/turnEnd/ringTeleport.ts#L14) |
 | `deriveThiefGoldDropState` | 純粋 |  | `GameState` | 公開 | [src/game/enemies/deathDrops.ts:100](../src/game/enemies/deathDrops.ts#L100) |
 | `deriveThrowItemState` | 純粋 |  | `GameState` | 公開 | [src/game/items/throw.ts:66](../src/game/items/throw.ts#L66) |
+| `deriveThrowShortcutState` | 純粋 |  | `GameState` | 公開 | [src/game/items/throwShortcut.ts:15](../src/game/items/throwShortcut.ts#L15) |
 | `deriveTimedPotionState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/statusCountdowns.ts:137](../src/game/turnEnd/statusCountdowns.ts#L137) |
 | `deriveToggleArmorEquipState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipment.ts:127](../src/game/items/equipment/equipment.ts#L127) |
 | `deriveToggleRingEquipState` | 純粋 |  | `GameState` | 公開 | [src/game/items/rings/rings.ts:71](../src/game/items/rings/rings.ts#L71) |
 | `deriveToggleWeaponEquipState` | 純粋 |  | `GameState` | 公開 | [src/game/items/equipment/equipment.ts:49](../src/game/items/equipment/equipment.ts#L49) |
 | `deriveTrapTriggerState` | 純粋 |  | `GameState` | 公開 | [src/game/traps/trapTrigger.ts:58](../src/game/traps/trapTrigger.ts#L58) |
-| `deriveTurnEndTicksState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:195](../src/game/nextTurnState.ts#L195) |
+| `deriveTurnEndTicksState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:196](../src/game/nextTurnState.ts#L196) |
 | `deriveUseAggravateMonstersScrollState` | 純粋 |  | `GameState` | 公開 | [src/game/items/scrolls/scrolls.ts:149](../src/game/items/scrolls/scrolls.ts#L149) |
 | `deriveUseCancellationWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/teleportWands.ts:86](../src/game/items/wands/teleportWands.ts#L86) |
 | `deriveUseColdWandState` | 純粋 |  | `GameState` | 公開 | [src/game/items/wands/boltWands.ts:158](../src/game/items/wands/boltWands.ts#L158) |
@@ -480,11 +483,11 @@
 | `deriveWakeRollsState` | 純粋 |  | `GameState` | ファイル内 | [src/game/enemies/wakeMonster.ts:89](../src/game/enemies/wakeMonster.ts#L89) |
 | `deriveWandererTickState` | 純粋 |  | `GameState` | 公開 | [src/game/turnEnd/wanderer.ts:73](../src/game/turnEnd/wanderer.ts#L73) |
 | `deriveWanderStep` | 純粋 |  | `WanderStep` | 公開 | [src/game/enemies/turn/enemyMovement.ts:139](../src/game/enemies/turn/enemyMovement.ts#L139) |
-| `deriveWearArmorState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:254](../src/game/nextTurnState.ts#L254) |
+| `deriveWearArmorState` | 純粋 |  | `GameState` | ファイル内 | [src/game/nextTurnState.ts:255](../src/game/nextTurnState.ts#L255) |
 | `deriveXerocRevealResult` | 純粋 |  | `XerocRevealResult` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:103](../src/game/enemies/abilities/xerocDisguise.ts#L103) |
 | `deriveXerocUnmaskingResult` | 純粋 |  | `XerocUnmaskingResult` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:62](../src/game/enemies/abilities/xerocDisguise.ts#L62) |
 
-### `is` (122)
+### `is` (123)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -493,7 +496,7 @@
 | `isAppearances` | 純粋 |  | `value is ItemAppearances` | 公開 | [src/game/format/appearanceCheck.ts:59](../src/game/format/appearanceCheck.ts#L59) |
 | `isArmorItem` | 純粋 |  | `item is ArmorItem` | ファイル内 | [src/bot/items/equipmentPolicy.ts:16](../src/bot/items/equipmentPolicy.ts#L16) |
 | `isAround` | 純粋 |  | `boolean` | ファイル内 | [src/game/search.ts:15](../src/game/search.ts#L15) |
-| `isAt` | 純粋 |  | `boolean` | ファイル内 | [src/bot/policy.ts:39](../src/bot/policy.ts#L39) |
+| `isAt` | 純粋 |  | `boolean` | ファイル内 | [src/bot/policy.ts:40](../src/bot/policy.ts#L40) |
 | `isAt` | 純粋 |  | `boolean` | 内側(isBareFloor) | [src/game/enemies/deathDrops.ts:31](../src/game/enemies/deathDrops.ts#L31) |
 | `isAt` | 純粋 |  | `-` | ファイル内 | [src/shell/dash.ts:24](../src/shell/dash.ts#L24) |
 | `isBareFloor` | 純粋 |  | `boolean` | ファイル内 | [src/game/enemies/deathDrops.ts:30](../src/game/enemies/deathDrops.ts#L30) |
@@ -502,7 +505,7 @@
 | `isBooleanValue` | 純粋 |  | `value is boolean` | 公開 | [src/game/format/primitives.ts:31](../src/game/format/primitives.ts#L31) |
 | `isConsumableKind` | 純粋 |  | `kind is ConsumableKind` | 公開 | [src/game/items/itemShape.ts:41](../src/game/items/itemShape.ts#L41) |
 | `isCorridor` | 純粋 |  | `boolean` | 内側(buildPassageMap) | [src/game/floor/passages.ts:78](../src/game/floor/passages.ts#L78) |
-| `isCyclingInPlace` | 純粋 |  | `boolean` | 公開 | [src/bot/memory.ts:144](../src/bot/memory.ts#L144) |
+| `isCyclingInPlace` | 純粋 |  | `boolean` | 公開 | [src/bot/memory.ts:149](../src/bot/memory.ts#L149) |
 | `isDashStopped` | 純粋 |  | `boolean` | 公開 | [src/shell/dash.ts:136](../src/shell/dash.ts#L136) |
 | `isDeathCause` | 純粋 |  | `value is DeathCause` | 公開 | [src/game/format/primitives.ts:52](../src/game/format/primitives.ts#L52) |
 | `isDescription` | 純粋 |  | `boolean` | 内側(toEntry) | [src/shell/catalog/catalogEntries.ts:48](../src/shell/catalog/catalogEntries.ts#L48) |
@@ -523,7 +526,7 @@
 | `isFloor` | 純粋 |  | `boolean` | ファイル内 | [src/game/enemies/wakeMonster.ts:142](../src/game/enemies/wakeMonster.ts#L142) |
 | `isFloor` | 純粋 |  | `boolean` | ファイル内 | [src/game/floor/passages.ts:23](../src/game/floor/passages.ts#L23) |
 | `isFloor` | 純粋 |  | `boolean` | ファイル内 | [src/game/items/wands/boltWands.ts:19](../src/game/items/wands/boltWands.ts#L19) |
-| `isFloor` | 純粋 |  | `boolean` | ファイル内 | [src/game/nextTurnState.ts:47](../src/game/nextTurnState.ts#L47) |
+| `isFloor` | 純粋 |  | `boolean` | ファイル内 | [src/game/nextTurnState.ts:48](../src/game/nextTurnState.ts#L48) |
 | `isFloorTile` | 純粋 |  | `boolean` | ファイル内 | [src/bot/pathfinding.ts:16](../src/bot/pathfinding.ts#L16) |
 | `isFoodKind` | 純粋 |  | `kind is FoodKind` | 公開 | [src/game/events.ts:150](../src/game/events.ts#L150) |
 | `isForgotten` | 純粋 |  | `boolean` | 内側(deriveExploredState) | [src/game/vision.ts:65](../src/game/vision.ts#L65) |
@@ -546,7 +549,7 @@
 | `isItemEventPayload` | 純粋 |  | `boolean` | 公開 | [src/game/format/itemEventPayloads.ts:27](../src/game/format/itemEventPayloads.ts#L27) |
 | `isItemKind` | 純粋 |  | `value is ItemKind` | 公開 | [src/game/format/primitives.ts:49](../src/game/format/primitives.ts#L49) |
 | `isKindRevealedByUse` | 純粋 |  | `boolean` | 公開 | [src/game/items/identification.ts:106](../src/game/items/identification.ts#L106) |
-| `isKnownCursed` | 純粋 |  | `boolean` | 公開 | [src/bot/perception/knowledge.ts:188](../src/bot/perception/knowledge.ts#L188) |
+| `isKnownCursed` | 純粋 |  | `boolean` | 公開 | [src/bot/perception/itemKnowledge.ts:48](../src/bot/perception/itemKnowledge.ts#L48) |
 | `isKnownFloor` | 純粋 |  | `boolean` | ファイル内 | [src/bot/searchSpots.ts:38](../src/bot/searchSpots.ts#L38) |
 | `isLootGoal` | 純粋 |  | `boolean` | ファイル内 | [src/bot/goals.ts:21](../src/bot/goals.ts#L21) |
 | `isMagicFloorItem` | 純粋 |  | `boolean` | ファイル内 | [src/game/items/potions/magicDetection.ts:8](../src/game/items/potions/magicDetection.ts#L8) |
@@ -569,6 +572,7 @@
 | `isOneOf` | 純粋 |  | `value is Member` | 公開 | [src/game/format/primitives.ts:38](../src/game/format/primitives.ts#L38) |
 | `isOnFloor` | 純粋 |  | `boolean` | 内側(findMisplacedField) | [src/game/format/crossFieldChecks.ts:12](../src/game/format/crossFieldChecks.ts#L12) |
 | `isOnStairs` | 純粋 |  | `boolean` | ファイル内 | [src/shell/stairsChoice.ts:32](../src/shell/stairsChoice.ts#L32) |
+| `isOpen` | 純粋 |  | `boolean` | 内側(decideBlindStep) | [src/bot/combat/combatPolicy.ts:93](../src/bot/combat/combatPolicy.ts#L93) |
 | `isOpen` | 純粋 |  | `boolean` | ファイル内 | [src/shell/dash.ts:29](../src/shell/dash.ts#L29) |
 | `isOutside` | 純粋 |  | `boolean` | 内側(findRoomExits) | [src/game/floor/passages.ts:35](../src/game/floor/passages.ts#L35) |
 | `isPassable` | 純粋 |  | `boolean` | 内側(findNearestReachableTarget) | [src/bot/pathfinding.ts:39](../src/bot/pathfinding.ts#L39) |
@@ -611,7 +615,7 @@
 | `isWornRing` | 純粋 |  | `item is RingItem` | ファイル内 | [src/game/items/rings/rings.ts:15](../src/game/items/rings/rings.ts#L15) |
 | `isXerocUnmasked` | 純粋 |  | `boolean` | 公開 | [src/game/enemies/abilities/xerocDisguise.ts:39](../src/game/enemies/abilities/xerocDisguise.ts#L39) |
 
-### `to` (65)
+### `to` (67)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -623,10 +627,10 @@
 | `toColumnLeft` | 純粋 |  | `number` | 内側(SalesPage) | [src/shell/screens/gameEnd/salesPage.tsx:91](../src/shell/screens/gameEnd/salesPage.tsx#L91) |
 | `toCommand` | 純粋 |  | `Command \| undefined` | 公開 | [src/game/keymap.ts:132](../src/game/keymap.ts#L132) |
 | `toDeathGlyph` | 純粋 |  | `string` | ファイル内 | [src/shell/ranking/rankingGlyphs.ts:29](../src/shell/ranking/rankingGlyphs.ts#L29) |
-| `toDirectedAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:79](../src/game/inventoryKeymap.ts#L79) |
-| `toDirection` | 純粋 |  | `Direction \| undefined` | ファイル内 | [src/bot/combat/escapePolicy.ts:62](../src/bot/combat/escapePolicy.ts#L62) |
+| `toDirectedAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:94](../src/game/inventoryKeymap.ts#L94) |
+| `toDirection` | 純粋 |  | `Direction \| undefined` | ファイル内 | [src/bot/combat/escapePolicy.ts:61](../src/bot/combat/escapePolicy.ts#L61) |
 | `toDirection` | 純粋 |  | `Direction \| undefined` | 公開 | [src/game/keymap.ts:43](../src/game/keymap.ts#L43) |
-| `toDirectionStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:142](../src/shell/inventory/inventorySteps.ts#L142) |
+| `toDirectionStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:154](../src/shell/inventory/inventorySteps.ts#L154) |
 | `toEnemyCell` | 純粋 |  | `Cell` | 公開 | [src/game/emoji/enemyCells.ts:55](../src/game/emoji/enemyCells.ts#L55) |
 | `toEnemyName` | 純粋 |  | `EnemyName` | 公開 | [src/game/vision.ts:136](../src/game/vision.ts#L136) |
 | `toEntry` | 純粋 |  | `CatalogEntry` | ファイル内 | [src/shell/catalog/catalogEntries.ts:43](../src/shell/catalog/catalogEntries.ts#L43) |
@@ -639,16 +643,16 @@
 | `toHold` | 純粋 |  | `SessionHold \| undefined` | ファイル内 | [src/shell/useGameSession.ts:47](../src/shell/useGameSession.ts#L47) |
 | `toHpColor` | 純粋 |  | `string` | 公開 | [src/shell/screens/playing/hpGauge.tsx:25](../src/shell/screens/playing/hpGauge.tsx#L25) |
 | `toInventoryLetter` | 純粋 |  | `string` | 公開 | [src/game/inventoryKeymap.ts:19](../src/game/inventoryKeymap.ts#L19) |
-| `toInventoryStep` | 純粋 |  | `InventoryStep` | 公開 | [src/shell/inventory/inventorySteps.ts:156](../src/shell/inventory/inventorySteps.ts#L156) |
+| `toInventoryStep` | 純粋 |  | `InventoryStep` | 公開 | [src/shell/inventory/inventorySteps.ts:168](../src/shell/inventory/inventorySteps.ts#L168) |
 | `toItemCategory` | 純粋 |  | `ItemCategory` | 公開 | [src/shell/catalog/catalogText.ts:41](../src/shell/catalog/catalogText.ts#L41) |
 | `toItemDrawShare` | 純粋 |  | `SpawnInfo` | 公開 | [src/shell/catalog/catalogData.ts:15](../src/shell/catalog/catalogData.ts#L15) |
 | `toItemEventPayload` | 純粋 |  | `{ readonly kind: ItemKind; readonly variant?: EquipmentVariant }` | 公開 | [src/game/items/equipment/equipmentKinds.ts:125](../src/game/items/equipment/equipmentKinds.ts#L125) |
 | `toItemShape` | 純粋 |  | `FloorItemView["shape"]` | 公開 | [src/game/items/itemShape.ts:31](../src/game/items/itemShape.ts#L31) |
-| `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:66](../src/game/inventoryKeymap.ts#L66) |
+| `toItemVerbAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:81](../src/game/inventoryKeymap.ts#L81) |
 | `toLanguage` | 純粋 |  | `Language \| undefined` | 公開 | [src/shell/i18n/language.ts:18](../src/shell/i18n/language.ts#L18) |
 | `toLanguageStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/title/languageSteps.ts:13](../src/shell/screens/title/languageSteps.ts#L13) |
 | `toLetterShape` | 純粋 |  | `LetterShape` | ファイル内 | [src/shell/screens/title/titleLogo.ts:51](../src/shell/screens/title/titleLogo.ts#L51) |
-| `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:63](../src/shell/inventory/inventorySteps.ts#L63) |
+| `toListStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:71](../src/shell/inventory/inventorySteps.ts#L71) |
 | `toLogLineStyle` | 純粋 |  | `{ readonly color?: string; readonly bold?: boolean }` | 公開 | [src/shell/screens/playing/logLines.tsx:26](../src/shell/screens/playing/logLines.tsx#L26) |
 | `toNamingPhase` | 純粋 |  | `NamingPhase` | 公開 | [src/shell/inventory/inventoryNaming.ts:19](../src/shell/inventory/inventoryNaming.ts#L19) |
 | `toNamingStep` | 純粋 |  | `InventoryStep` | 公開 | [src/shell/inventory/inventoryNaming.ts:29](../src/shell/inventory/inventoryNaming.ts#L29) |
@@ -673,13 +677,15 @@
 | `toStairsChoice` | 純粋 |  | `StairsChoice` | 公開 | [src/shell/stairsChoice.ts:58](../src/shell/stairsChoice.ts#L58) |
 | `toStairsChoiceStep` | 純粋 |  | `StairsChoiceStep` | 公開 | [src/shell/stairsChoice.ts:93](../src/shell/stairsChoice.ts#L93) |
 | `toState` | 純粋 |  | `-` | メソッド | [src/rng.ts:82](../src/rng.ts#L82) |
-| `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:88](../src/game/inventoryKeymap.ts#L88) |
-| `toTargetsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:116](../src/shell/inventory/inventorySteps.ts#L116) |
+| `toTargetedUseAction` | 純粋 |  | `Action` | 公開 | [src/game/inventoryKeymap.ts:103](../src/game/inventoryKeymap.ts#L103) |
+| `toTargetsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:128](../src/shell/inventory/inventorySteps.ts#L128) |
 | `toTextPageStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/textPages/textPageSteps.ts:86](../src/shell/screens/textPages/textPageSteps.ts#L86) |
+| `toThrowablesStep` | 純粋 |  | `InventoryStep` | 公開 | [src/shell/inventory/throwShortcutSteps.ts:30](../src/shell/inventory/throwShortcutSteps.ts#L30) |
+| `toThrowShortcutPhase` | 純粋 |  | `InventoryPhase` | 公開 | [src/shell/inventory/throwShortcutSteps.ts:22](../src/shell/inventory/throwShortcutSteps.ts#L22) |
 | `toTitleStep` | 純粋 |  | `ScreenStep` | 公開 | [src/shell/screens/title/titleSteps.ts:42](../src/shell/screens/title/titleSteps.ts#L42) |
-| `toUseItemDecision` | 純粋 |  | `EscapeDecision` | ファイル内 | [src/bot/combat/escapePolicy.ts:130](../src/bot/combat/escapePolicy.ts#L130) |
-| `toVerbsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:91](../src/shell/inventory/inventorySteps.ts#L91) |
-| `toVerbStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:38](../src/shell/inventory/inventorySteps.ts#L38) |
+| `toUseItemDecision` | 純粋 |  | `EscapeDecision` | ファイル内 | [src/bot/combat/escapePolicy.ts:129](../src/bot/combat/escapePolicy.ts#L129) |
+| `toVerbsStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:99](../src/shell/inventory/inventorySteps.ts#L99) |
+| `toVerbStep` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:39](../src/shell/inventory/inventorySteps.ts#L39) |
 
 ### `calculate` (49)
 
@@ -735,7 +741,7 @@
 | `calculateTurnsToDefeat` | 純粋 |  | `number` | 公開 | [src/bot/combat/fightOdds.ts:91](../src/bot/combat/fightOdds.ts#L91) |
 | `calculateWeaponScore` | 純粋 |  | `number` | ファイル内 | [src/bot/items/equipmentPolicy.ts:46](../src/bot/items/equipmentPolicy.ts#L46) |
 
-### `find` (48)
+### `find` (49)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
@@ -750,21 +756,21 @@
 | `findChaseTarget` | 純粋 |  | `Position` | ファイル内 | [src/game/enemies/turn/enemyMovement.ts:40](../src/game/enemies/turn/enemyMovement.ts#L40) |
 | `findClearThrowDirection` | 純粋 |  | `Direction \| undefined` | ファイル内 | [src/bot/combat/rangedPolicy.ts:43](../src/bot/combat/rangedPolicy.ts#L43) |
 | `findDeathCause` | 純粋 |  | `DeathCause \| undefined` | ファイル内 | [src/shell/ranking/ranking.ts:29](../src/shell/ranking/ranking.ts#L29) |
-| `findDirection` | 純粋 |  | `Direction \| undefined` | ファイル内 | [src/bot/policy.ts:28](../src/bot/policy.ts#L28) |
+| `findDirection` | 純粋 |  | `Direction \| undefined` | ファイル内 | [src/bot/policy.ts:29](../src/bot/policy.ts#L29) |
 | `findDoorCorridor` | 純粋 |  | `number \| undefined` | 公開 | [src/game/floor/passages.ts:162](../src/game/floor/passages.ts#L162) |
 | `findDrainees` | 純粋 |  | `readonly Enemy[]` | ファイル内 | [src/game/items/wands/drainWand.ts:19](../src/game/items/wands/drainWand.ts#L19) |
-| `findEnemyAt` | 純粋 |  | `Enemy \| undefined` | ファイル内 | [src/game/nextTurnState.ts:39](../src/game/nextTurnState.ts#L39) |
+| `findEnemyAt` | 純粋 |  | `Enemy \| undefined` | ファイル内 | [src/game/nextTurnState.ts:40](../src/game/nextTurnState.ts#L40) |
 | `findEquippedArmor` | 純粋 |  | `ArmorItem \| undefined` | ファイル内 | [src/game/items/equipment/equipmentScrolls.ts:23](../src/game/items/equipment/equipmentScrolls.ts#L23) |
 | `findEquippedArmor` | 純粋 |  | `ArmorItem \| undefined` | 公開 | [src/game/items/equipment/equipmentStats.ts:15](../src/game/items/equipment/equipmentStats.ts#L15) |
 | `findEquippedWeapon` | 純粋 |  | `WeaponItem \| undefined` | ファイル内 | [src/game/items/equipment/equipmentScrolls.ts:18](../src/game/items/equipment/equipmentScrolls.ts#L18) |
 | `findEquippedWeapon` | 純粋 |  | `WeaponItem \| undefined` | 公開 | [src/game/items/equipment/equipmentStats.ts:22](../src/game/items/equipment/equipmentStats.ts#L22) |
-| `findFleeAction` | 純粋 |  | `Action \| undefined` | ファイル内 | [src/bot/combat/escapePolicy.ts:88](../src/bot/combat/escapePolicy.ts#L88) |
-| `findHeldKnownItem` | 純粋 |  | `HeldItem \| undefined` | 公開 | [src/bot/perception/knowledge.ts:168](../src/bot/perception/knowledge.ts#L168) |
+| `findFleeAction` | 純粋 |  | `Action \| undefined` | ファイル内 | [src/bot/combat/escapePolicy.ts:87](../src/bot/combat/escapePolicy.ts#L87) |
+| `findHeldKnownItem` | 純粋 |  | `HeldItem \| undefined` | 公開 | [src/bot/perception/itemKnowledge.ts:28](../src/bot/perception/itemKnowledge.ts#L28) |
 | `findHeldWeapon` | 純粋 |  | `Extract<HeldItem, { kind: "weapon" }> \| undefined` | ファイル内 | [src/bot/combat/rangedPolicy.ts:88](../src/bot/combat/rangedPolicy.ts#L88) |
-| `findHoldingFlytrap` | 純粋 |  | `Enemy \| undefined` | ファイル内 | [src/game/nextTurnState.ts:55](../src/game/nextTurnState.ts#L55) |
+| `findHoldingFlytrap` | 純粋 |  | `Enemy \| undefined` | ファイル内 | [src/game/nextTurnState.ts:56](../src/game/nextTurnState.ts#L56) |
 | `findItemGoal` | 純粋 |  | `Position \| undefined` | 公開 | [src/game/enemies/enemyPack.ts:47](../src/game/enemies/enemyPack.ts#L47) |
 | `findItemNickname` | 純粋 |  | `string \| undefined` | 公開 | [src/game/items/nicknames.ts:36](../src/game/items/nicknames.ts#L36) |
-| `findKnownKind` | 純粋 |  | `ItemKind \| undefined` | 公開 | [src/bot/perception/knowledge.ts:158](../src/bot/perception/knowledge.ts#L158) |
+| `findKnownKind` | 純粋 |  | `ItemKind \| undefined` | 公開 | [src/bot/perception/itemKnowledge.ts:18](../src/bot/perception/itemKnowledge.ts#L18) |
 | `findLanguage` | 純粋 |  | `Language \| undefined` | 公開 | [src/shell/i18n/language.ts:36](../src/shell/i18n/language.ts#L36) |
 | `findLevelAfterDrain` | 純粋 |  | `{ readonly level: number; readonly experience: number } \| undefined` | ファイル内 | [src/game/enemies/abilities/vitalityDrain.ts:37](../src/game/enemies/abilities/vitalityDrain.ts#L37) |
 | `findMisplacedField` | 純粋 |  | `string \| undefined` | 公開 | [src/game/format/crossFieldChecks.ts:8](../src/game/format/crossFieldChecks.ts#L8) |
@@ -783,24 +789,25 @@
 | `findShownNickname` | 純粋 |  | `string \| undefined` | 公開 | [src/game/items/nicknames.ts:88](../src/game/items/nicknames.ts#L88) |
 | `findStackTarget` | 純粋 |  | `Extract<HeldItem, { kind: "weapon" }> \| undefined` | 公開 | [src/game/items/inventory/inventory.ts:10](../src/game/items/inventory/inventory.ts#L10) |
 | `findStairsRefusal` | 純粋 |  | `StairsRefusal \| undefined` | 公開 | [src/game/floor/transitions.ts:73](../src/game/floor/transitions.ts#L73) |
+| `findThrowShortcutItem` | 純粋 |  | `HeldItem \| undefined` | 公開 | [src/game/items/throwShortcut.ts:32](../src/game/items/throwShortcut.ts#L32) |
 | `findVisibleEnemies` | 純粋 |  | `readonly Enemy[]` | 公開 | [src/game/vision.ts:93](../src/game/vision.ts#L93) |
 | `findWornAddStrengthBonuses` | 純粋 |  | `readonly number[]` | 公開 | [src/game/combat/strength.ts:81](../src/game/combat/strength.ts#L81) |
 | `findWornRings` | 純粋 |  | `readonly RingItem[]` | 公開 | [src/game/items/rings/rings.ts:22](../src/game/items/rings/rings.ts#L22) |
-| `findWorstOpponent` | 純粋 |  | `SeenEnemy \| undefined` | ファイル内 | [src/bot/combat/escapePolicy.ts:69](../src/bot/combat/escapePolicy.ts#L69) |
+| `findWorstOpponent` | 純粋 |  | `SeenEnemy \| undefined` | ファイル内 | [src/bot/combat/escapePolicy.ts:68](../src/bot/combat/escapePolicy.ts#L68) |
 
 ### `build` (45)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `buildArenaColumns` | 純粋 |  | `number[][]` | 公開 | [src/game/columns.ts:7](../src/game/columns.ts#L7) |
-| `buildArenaGameState` | 純粋 |  | `GameState` | 公開 | [src/game/initialState.ts:85](../src/game/initialState.ts#L85) |
+| `buildArenaGameState` | 純粋 |  | `GameState` | 公開 | [src/game/initialState.ts:86](../src/game/initialState.ts#L86) |
 | `buildBanner` | 純粋 |  | `string` | ファイル内 | [src/shell/screens/gameEnd/victoryPage.tsx:18](../src/shell/screens/gameEnd/victoryPage.tsx#L18) |
 | `buildCatalogHtml` | 純粋 |  | `string` | 公開 | [src/shell/catalog/catalogHtml.ts:96](../src/shell/catalog/catalogHtml.ts#L96) |
 | `buildCatalogMarkdown` | 純粋 |  | `string` | 公開 | [src/shell/catalog/catalog.ts:68](../src/shell/catalog/catalog.ts#L68) |
 | `buildCatalogPages` | 純粋 |  | `readonly CatalogPage[]` | 公開 | [src/shell/screens/textPages/catalogPages.ts:100](../src/shell/screens/textPages/catalogPages.ts#L100) |
 | `buildCatalogSections` | 純粋 |  | `readonly CatalogSection[]` | 公開 | [src/shell/catalog/catalogEntries.ts:114](../src/shell/catalog/catalogEntries.ts#L114) |
 | `buildCliPlatform` | 純粋 |  | `Platform` | 公開 | [src/shell/platform/cliPlatform.ts:34](../src/shell/platform/cliPlatform.ts#L34) |
-| `buildDungeonGameState` | 純粋 |  | `GameState` | 公開 | [src/game/initialState.ts:136](../src/game/initialState.ts#L136) |
+| `buildDungeonGameState` | 純粋 |  | `GameState` | 公開 | [src/game/initialState.ts:137](../src/game/initialState.ts#L137) |
 | `buildEmptyColumns` | 純粋 |  | `number[][]` | 公開 | [src/game/columns.ts:14](../src/game/columns.ts#L14) |
 | `buildEnemySection` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:35](../src/shell/catalog/catalog.ts#L35) |
 | `buildEquipmentSection` | 純粋 |  | `string` | 公開 | [src/shell/catalog/equipmentSection.ts:50](../src/shell/catalog/equipmentSection.ts#L50) |
@@ -812,13 +819,13 @@
 | `buildGlossaryMarkdown` | 純粋 |  | `string` | 公開 | [src/shell/i18n/glossary.ts:126](../src/shell/i18n/glossary.ts#L126) |
 | `buildGroundRow` | 純粋 |  | `string` | 公開 | [src/shell/screens/gameEnd/tombstone.ts:103](../src/shell/screens/gameEnd/tombstone.ts#L103) |
 | `buildIncomingGrid` | 純粋 |  | `Cell[][]` | 公開 | [src/shell/screens/playing/floorArrivalMap.ts:83](../src/shell/screens/playing/floorArrivalMap.ts#L83) |
-| `buildInitialBotKnowledge` | 純粋 |  | `BotKnowledge` | 公開 | [src/bot/perception/knowledge.ts:44](../src/bot/perception/knowledge.ts#L44) |
-| `buildInitialBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:32](../src/bot/memory.ts#L32) |
+| `buildInitialBotKnowledge` | 純粋 |  | `BotKnowledge` | 公開 | [src/bot/perception/knowledge.ts:34](../src/bot/perception/knowledge.ts#L34) |
+| `buildInitialBotMemory` | 純粋 |  | `BotMemory` | 公開 | [src/bot/memory.ts:34](../src/bot/memory.ts#L34) |
 | `buildItemSection` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalog.ts:45](../src/shell/catalog/catalog.ts#L45) |
 | `buildLicensePages` | 純粋 |  | `readonly (readonly PageLine[])[]` | 公開 | [src/shell/screens/textPages/licensePages.ts:26](../src/shell/screens/textPages/licensePages.ts#L26) |
 | `buildManualPages` | 純粋 |  | `readonly (readonly PageLine[])[]` | 公開 | [src/shell/screens/textPages/manualPages.ts:31](../src/shell/screens/textPages/manualPages.ts#L31) |
 | `buildPassageMap` | 純粋 |  | `PassageMap` | 公開 | [src/game/floor/passages.ts:75](../src/game/floor/passages.ts#L75) |
-| `buildProgressSignature` | 純粋 |  | `string` | ファイル内 | [src/bot/memory.ts:68](../src/bot/memory.ts#L68) |
+| `buildProgressSignature` | 純粋 |  | `string` | ファイル内 | [src/bot/memory.ts:71](../src/bot/memory.ts#L71) |
 | `buildRankingContent` | 純粋 |  | `string` | 公開 | [src/shell/ranking/rankingFormat.ts:25](../src/shell/ranking/rankingFormat.ts#L25) |
 | `buildRankingEntry` | 純粋 |  | `RankingEntry \| undefined` | 公開 | [src/shell/ranking/ranking.ts:52](../src/shell/ranking/ranking.ts#L52) |
 | `buildReplayFileContent` | 純粋 |  | `string` | 公開 | [src/game/format/replayFormat.ts:17](../src/game/format/replayFormat.ts#L17) |
@@ -847,18 +854,18 @@
 | `LogLines` | フック | useLogScroll | `-` | 公開 | [src/shell/screens/playing/logLines.tsx:140](../src/shell/screens/playing/logLines.tsx#L140) |
 | `TitleScreen` | フック | useFrameCount, useSkippedOnInput | `-` | 公開 | [src/shell/screens/title/titleScreen.tsx:75](../src/shell/screens/title/titleScreen.tsx#L75) |
 | `CatalogCover` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/textPages/textPage.tsx:89](../src/shell/screens/textPages/textPage.tsx#L89) |
-| `CursorRow` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:14](../src/shell/inventory/inventoryOverlay.tsx#L14) |
+| `CursorRow` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventory/heldItemRows.tsx:14](../src/shell/inventory/heldItemRows.tsx#L14) |
 | `DiscoveriesOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/playing/discoveriesOverlay.tsx:28](../src/shell/screens/playing/discoveriesOverlay.tsx#L28) |
 | `EventLogOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/playing/eventLogOverlay.tsx:15](../src/shell/screens/playing/eventLogOverlay.tsx#L15) |
 | `FloorArrivalOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/playing/floorArrivalView.tsx:55](../src/shell/screens/playing/floorArrivalView.tsx#L55) |
 | `FloorName` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/playing/floorArrivalView.tsx:30](../src/shell/screens/playing/floorArrivalView.tsx#L30) |
 | `GameEndView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/gameEnd/gameEndView.tsx:147](../src/shell/screens/gameEnd/gameEndView.tsx#L147) |
 | `GameScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/GameScreen.tsx:15](../src/renderer/GameScreen.tsx#L15) |
-| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/playing/gameView.tsx:50](../src/shell/screens/playing/gameView.tsx#L50) |
-| `HeldItemRowList` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/inventory/inventoryOverlay.tsx:45](../src/shell/inventory/inventoryOverlay.tsx#L45) |
+| `GameView` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/playing/gameView.tsx:53](../src/shell/screens/playing/gameView.tsx#L53) |
+| `HeldItemRowList` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventory/heldItemRows.tsx:56](../src/shell/inventory/heldItemRows.tsx#L56) |
 | `HungerStageLabel` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/playing/statusBar.tsx:34](../src/shell/screens/playing/statusBar.tsx#L34) |
 | `InputLine` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/title/setupScreen.tsx:21](../src/shell/screens/title/setupScreen.tsx#L21) |
-| `InventoryOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventory/inventoryOverlay.tsx:81](../src/shell/inventory/inventoryOverlay.tsx#L81) |
+| `InventoryOverlay` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/inventory/inventoryOverlay.tsx:26](../src/shell/inventory/inventoryOverlay.tsx#L26) |
 | `LanguageScreen` | 純粋 | JSXを返す | `-` | 公開 | [src/shell/screens/title/languageScreen.tsx:22](../src/shell/screens/title/languageScreen.tsx#L22) |
 | `MapRow` | 純粋 | JSXを返す | `-` | 公開 | [src/renderer/MapRow.tsx:28](../src/renderer/MapRow.tsx#L28) |
 | `QuitNotice` | 純粋 | JSXを返す | `-` | ファイル内 | [src/shell/screens/gameEnd/gameEndView.tsx:80](../src/shell/screens/gameEnd/gameEndView.tsx#L80) |
@@ -942,7 +949,7 @@
 | `useAppInput` | フック | useInput | `void` | 公開 | [src/shell/screens/useAppInput.ts:35](../src/shell/screens/useAppInput.ts#L35) |
 | `useFloorArrival` | フック | useAnimationClock | `FloorArrival` | 公開 | [src/shell/screens/playing/floorArrivalView.tsx:111](../src/shell/screens/playing/floorArrivalView.tsx#L111) |
 | `useHpTrailCells` | フック | useState, useAnimationClock | `number` | 公開 | [src/shell/screens/playing/hpTrail.ts:52](../src/shell/screens/playing/hpTrail.ts#L52) |
-| `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventory/inventoryInteraction.ts:33](../src/shell/inventory/inventoryInteraction.ts#L33) |
+| `useInventoryInteraction` | フック | useState | `InventoryInteraction` | 公開 | [src/shell/inventory/inventoryInteraction.ts:36](../src/shell/inventory/inventoryInteraction.ts#L36) |
 | `useLanguage` | フック | useState, useMemo | `LanguageHold` | 公開 | [src/shell/i18n/useLanguage.ts:29](../src/shell/i18n/useLanguage.ts#L29) |
 | `useRanking` | フック | useState | `RankingHold` | 公開 | [src/shell/ranking/useRanking.ts:28](../src/shell/ranking/useRanking.ts#L28) |
 | `useReveal` | フック | useAnimationClock | `RevealProgress` | 公開 | [src/shell/screens/gameEnd/useReveal.ts:15](../src/shell/screens/gameEnd/useReveal.ts#L15) |
@@ -969,8 +976,8 @@
 | `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/screens/playing/statusBar.tsx:101](../src/shell/screens/playing/statusBar.tsx#L101) |
 | `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/screens/playing/statusBar.tsx:108](../src/shell/screens/playing/statusBar.tsx#L108) |
 | `countRemainingTurns` | 純粋 |  | `-` | メソッド | [src/shell/screens/playing/statusBar.tsx:114](../src/shell/screens/playing/statusBar.tsx#L114) |
-| `countSearches` | 純粋 |  | `number` | ファイル内 | [src/bot/memory.ts:53](../src/bot/memory.ts#L53) |
-| `countSeenCells` | 純粋 |  | `number` | ファイル内 | [src/bot/memory.ts:43](../src/bot/memory.ts#L43) |
+| `countSearches` | 純粋 |  | `number` | ファイル内 | [src/bot/memory.ts:56](../src/bot/memory.ts#L56) |
+| `countSeenCells` | 純粋 |  | `number` | ファイル内 | [src/bot/memory.ts:46](../src/bot/memory.ts#L46) |
 | `countSeenEnemies` | 純粋 |  | `number` | ファイル内 | [src/shell/dash.ts:129](../src/shell/dash.ts#L129) |
 | `countUnseenBeyond` | 純粋 |  | `number` | ファイル内 | [src/bot/searchSpots.ts:54](../src/bot/searchSpots.ts#L54) |
 
@@ -1000,7 +1007,7 @@
 | `pickArenaStairs` | 純粋 |  | `Stairs` | 公開 | [src/game/columns.ts:38](../src/game/columns.ts#L38) |
 | `pickArmorToEquip` | 純粋 |  | `number \| undefined` | 公開 | [src/bot/items/equipmentPolicy.ts:102](../src/bot/items/equipmentPolicy.ts#L102) |
 | `pickByWeight` | 純粋 |  | `Entry` | 公開 | [src/game/floor/spawnTable.ts:132](../src/game/floor/spawnTable.ts#L132) |
-| `pickConfusedStep` | 純粋 |  | `{ readonly target: Position \| undefined; readonly state: GameState }` | ファイル内 | [src/game/nextTurnState.ts:76](../src/game/nextTurnState.ts#L76) |
+| `pickConfusedStep` | 純粋 |  | `{ readonly target: Position \| undefined; readonly state: GameState }` | ファイル内 | [src/game/nextTurnState.ts:77](../src/game/nextTurnState.ts#L77) |
 | `pickFallPosition` | 純粋 |  | `Position \| undefined` | ファイル内 | [src/game/enemies/deathDrops.ts:50](../src/game/enemies/deathDrops.ts#L50) |
 | `pickFloorDecoration` | 純粋 |  | `string` | 公開 | [src/shell/screens/playing/floorArrival.ts:105](../src/shell/screens/playing/floorArrival.ts#L105) |
 | `pickHallucinated` | 純粋 |  | `T` | 公開 | [src/game/enemies/hallucination.ts:16](../src/game/enemies/hallucination.ts#L16) |
@@ -1026,11 +1033,25 @@
 | `loadReplay` | 副作用(間接) | 呼ぶ: loadReplay | `-` | メソッド | [src/shell/platform/cliPlatform.ts:52](../src/shell/platform/cliPlatform.ts#L52) |
 | `loadSave` | 副作用(間接) | 呼ぶ: loadSavedGameState | `-` | メソッド | [src/shell/platform/cliPlatform.ts:49](../src/shell/platform/cliPlatform.ts#L49) |
 
+### `decide` (9)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `decideAction` | 純粋 |  | `BotDecision` | 公開 | [src/bot/policy.ts:186](../src/bot/policy.ts#L186) |
+| `decideBlindStep` | 純粋 |  | `BlindDecision` | 公開 | [src/bot/combat/combatPolicy.ts:88](../src/bot/combat/combatPolicy.ts#L88) |
+| `decideEscape` | 純粋 |  | `EscapeDecision \| undefined` | 公開 | [src/bot/combat/escapePolicy.ts:147](../src/bot/combat/escapePolicy.ts#L147) |
+| `decideGoalStep` | 純粋 |  | `BotDecision` | ファイル内 | [src/bot/policy.ts:49](../src/bot/policy.ts#L49) |
+| `decideIdentifyByUse` | 純粋 |  | `ItemUseDecision \| undefined` | ファイル内 | [src/bot/items/itemUsePolicy.ts:130](../src/bot/items/itemUsePolicy.ts#L130) |
+| `decideItemToUse` | 純粋 |  | `ItemUseDecision \| undefined` | 公開 | [src/bot/items/itemUsePolicy.ts:193](../src/bot/items/itemUsePolicy.ts#L193) |
+| `decideKnownItemUse` | 純粋 |  | `ItemUseDecision \| undefined` | ファイル内 | [src/bot/items/itemUsePolicy.ts:48](../src/bot/items/itemUsePolicy.ts#L48) |
+| `decideRangedAttack` | 純粋 |  | `RangedDecision \| undefined` | 公開 | [src/bot/combat/rangedPolicy.ts:128](../src/bot/combat/rangedPolicy.ts#L128) |
+| `decideWithMemory` | 純粋 |  | `BotDecision` | ファイル内 | [src/bot/policy.ts:133](../src/bot/policy.ts#L133) |
+
 ### `has` (9)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `hasDirectionPrompt` | 純粋 |  | `boolean` | 公開 | [src/game/inventoryKeymap.ts:75](../src/game/inventoryKeymap.ts#L75) |
+| `hasDirectionPrompt` | 純粋 |  | `boolean` | 公開 | [src/game/inventoryKeymap.ts:90](../src/game/inventoryKeymap.ts#L90) |
 | `hasEquippedRing` | 純粋 |  | `boolean` | 公開 | [src/game/items/rings/rings.ts:27](../src/game/items/rings/rings.ts#L27) |
 | `hasFought` | 純粋 |  | `boolean` | ファイル内 | [src/bot/perception/enemySightings.ts:73](../src/bot/perception/enemySightings.ts#L73) |
 | `hasItemIdentity` | 純粋 |  | `kind is EquipmentItemKind \| WandKind` | 公開 | [src/game/events.ts:221](../src/game/events.ts#L221) |
@@ -1049,7 +1070,7 @@
 | `listGameEndPages` | 純粋 |  | `readonly GameEndPage[]` | 公開 | [src/shell/screens/gameEnd/gameEndSteps.ts:18](../src/shell/screens/gameEnd/gameEndSteps.ts#L18) |
 | `listInscription` | 純粋 |  | `readonly string[]` | ファイル内 | [src/shell/screens/gameEnd/tombstone.ts:54](../src/shell/screens/gameEnd/tombstone.ts#L54) |
 | `listItemSales` | 純粋 |  | `readonly ItemSale[]` | 公開 | [src/game/score.ts:22](../src/game/score.ts#L22) |
-| `listItemVerbs` | 純粋 |  | `readonly ItemVerb[]` | 公開 | [src/game/inventoryKeymap.ts:50](../src/game/inventoryKeymap.ts#L50) |
+| `listItemVerbs` | 純粋 |  | `readonly ItemVerb[]` | 公開 | [src/game/inventoryKeymap.ts:57](../src/game/inventoryKeymap.ts#L57) |
 | `listLogLines` | 純粋 |  | `readonly LogLine[]` | 公開 | [src/shell/screens/playing/logLines.tsx:68](../src/shell/screens/playing/logLines.tsx#L68) |
 | `listSaleLines` | 純粋 |  | `readonly string[]` | 公開 | [src/shell/screens/gameEnd/salesPage.tsx:27](../src/shell/screens/gameEnd/salesPage.tsx#L27) |
 | `listTitleMenu` | 純粋 |  | `readonly TitleMenuItem[]` | 公開 | [src/shell/screens/title/titleSteps.ts:27](../src/shell/screens/title/titleSteps.ts#L27) |
@@ -1067,19 +1088,6 @@
 | `parseSeedArgument` | 純粋 |  | `number \| undefined` | 公開 | [src/shell/platform/cliArgs.ts:10](../src/shell/platform/cliArgs.ts#L10) |
 | `parseSeedText` | 純粋 |  | `number \| undefined \| null` | 公開 | [src/shell/screens/title/setupSteps.ts:41](../src/shell/screens/title/setupSteps.ts#L41) |
 | `parseTerminalProfile` | 純粋 |  | `TerminalProfile` | 公開 | [src/renderer/terminalProfile.ts:57](../src/renderer/terminalProfile.ts#L57) |
-
-### `decide` (8)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `decideAction` | 純粋 |  | `BotDecision` | 公開 | [src/bot/policy.ts:184](../src/bot/policy.ts#L184) |
-| `decideEscape` | 純粋 |  | `EscapeDecision \| undefined` | 公開 | [src/bot/combat/escapePolicy.ts:148](../src/bot/combat/escapePolicy.ts#L148) |
-| `decideGoalStep` | 純粋 |  | `BotDecision` | ファイル内 | [src/bot/policy.ts:48](../src/bot/policy.ts#L48) |
-| `decideIdentifyByUse` | 純粋 |  | `ItemUseDecision \| undefined` | ファイル内 | [src/bot/items/itemUsePolicy.ts:130](../src/bot/items/itemUsePolicy.ts#L130) |
-| `decideItemToUse` | 純粋 |  | `ItemUseDecision \| undefined` | 公開 | [src/bot/items/itemUsePolicy.ts:193](../src/bot/items/itemUsePolicy.ts#L193) |
-| `decideKnownItemUse` | 純粋 |  | `ItemUseDecision \| undefined` | ファイル内 | [src/bot/items/itemUsePolicy.ts:48](../src/bot/items/itemUsePolicy.ts#L48) |
-| `decideRangedAttack` | 純粋 |  | `RangedDecision \| undefined` | 公開 | [src/bot/combat/rangedPolicy.ts:128](../src/bot/combat/rangedPolicy.ts#L128) |
-| `decideWithMemory` | 純粋 |  | `BotDecision` | ファイル内 | [src/bot/policy.ts:138](../src/bot/policy.ts#L138) |
 
 ### `can` (6)
 
@@ -1226,11 +1234,18 @@
 | `encodePairKey` | 純粋 |  | `string` | 内側(drawLevelPassages) | [src/game/floor/terrain/levelPassages.ts:143](../src/game/floor/terrain/levelPassages.ts#L143) |
 | `encodePointKey` | 純粋 |  | `string` | 公開 | [src/pointkey.ts:7](../src/pointkey.ts#L7) |
 
+### `filter` (2)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `filterScrollTargets` | 純粋 |  | `readonly HeldItem[] \| undefined` | 公開 | [src/game/inventoryKeymap.ts:30](../src/game/inventoryKeymap.ts#L30) |
+| `filterThrowableItems` | 純粋 |  | `readonly HeldItem[]` | 公開 | [src/game/items/throwShortcut.ts:42](../src/game/items/throwShortcut.ts#L42) |
+
 ### `handle` (2)
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `handleInput` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventory/inventoryInteraction.ts:39](../src/shell/inventory/inventoryInteraction.ts#L39) |
+| `handleInput` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventory/inventoryInteraction.ts:43](../src/shell/inventory/inventoryInteraction.ts#L43) |
 | `handleStairsChoiceKey` | 純粋 |  | `void` | 内側(useGameSession) | [src/shell/useGameSession.ts:133](../src/shell/useGameSession.ts#L133) |
 
 ### `migrate` (2)
@@ -1253,6 +1268,13 @@
 |---|---|---|---|---|---|
 | `normalizePlayerName` | 純粋 |  | `string` | 公開 | [src/shell/screens/title/setupSteps.ts:50](../src/shell/screens/title/setupSteps.ts#L50) |
 | `normalizeSeed` | 純粋 |  | `number` | ファイル内 | [src/rng.ts:30](../src/rng.ts#L30) |
+
+### `open` (2)
+
+| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
+|---|---|---|---|---|---|
+| `open` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventory/inventoryInteraction.ts:41](../src/shell/inventory/inventoryInteraction.ts#L41) |
+| `openThrowShortcut` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventory/inventoryInteraction.ts:42](../src/shell/inventory/inventoryInteraction.ts#L42) |
 
 ### `pad` (2)
 
@@ -1286,8 +1308,8 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `validateGameState` | 純粋 |  | `Result<GameState, string>` | 公開 | [src/game/format/validateGameState.ts:188](../src/game/format/validateGameState.ts#L188) |
-| `validateReplay` | 純粋 |  | `Result<Replay, string>` | 公開 | [src/game/format/validateReplay.ts:63](../src/game/format/validateReplay.ts#L63) |
+| `validateGameState` | 純粋 |  | `Result<GameState, string>` | 公開 | [src/game/format/validateGameState.ts:189](../src/game/format/validateGameState.ts#L189) |
+| `validateReplay` | 純粋 |  | `Result<Replay, string>` | 公開 | [src/game/format/validateReplay.ts:67](../src/game/format/validateReplay.ts#L67) |
 
 ### `view` (2)
 
@@ -1355,7 +1377,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `charged` | 純粋 |  | `boolean` | 内側(decideEscape) | [src/bot/combat/escapePolicy.ts:165](../src/bot/combat/escapePolicy.ts#L165) |
+| `charged` | 純粋 |  | `boolean` | 内側(decideEscape) | [src/bot/combat/escapePolicy.ts:164](../src/bot/combat/escapePolicy.ts#L164) |
 
 ### `chebyshev` (1)
 
@@ -1379,7 +1401,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `closedWith` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:32](../src/shell/inventory/inventorySteps.ts#L32) |
+| `closedWith` | 純粋 |  | `InventoryStep` | ファイル内 | [src/shell/inventory/inventorySteps.ts:33](../src/shell/inventory/inventorySteps.ts#L33) |
 
 ### `compute` (1)
 
@@ -1422,12 +1444,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `escapeHtml` | 純粋 |  | `string` | ファイル内 | [src/shell/catalog/catalogHtml.ts:16](../src/shell/catalog/catalogHtml.ts#L16) |
-
-### `filter` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `filterScrollTargets` | 純粋 |  | `readonly HeldItem[] \| undefined` | 公開 | [src/game/inventoryKeymap.ts:30](../src/game/inventoryKeymap.ts#L30) |
 
 ### `grid` (1)
 
@@ -1517,7 +1533,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `mayHaveCharges` | 純粋 |  | `boolean` | 公開 | [src/bot/perception/knowledge.ts:192](../src/bot/perception/knowledge.ts#L192) |
+| `mayHaveCharges` | 純粋 |  | `boolean` | 公開 | [src/bot/perception/itemKnowledge.ts:52](../src/bot/perception/itemKnowledge.ts#L52) |
 
 ### `merge` (1)
 
@@ -1548,12 +1564,6 @@
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
 | `ok` | 純粋 |  | `Result<T, never>` | 公開 | [src/result.ts:12](../src/result.ts#L12) |
-
-### `open` (1)
-
-| 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
-|---|---|---|---|---|---|
-| `open` | 画面の状態 | setPhase | `-` | メソッド | [src/shell/inventory/inventoryInteraction.ts:38](../src/shell/inventory/inventoryInteraction.ts#L38) |
 
 ### `optional` (1)
 
@@ -1601,7 +1611,7 @@
 
 | 名前 | 判定 | 根拠 | 戻り値 | 範囲 | 場所 |
 |---|---|---|---|---|---|
-| `remember` | 純粋 |  | `void` | 内側(deriveLoot) | [src/bot/perception/knowledge.ts:64](../src/bot/perception/knowledge.ts#L64) |
+| `remember` | 純粋 |  | `void` | 内側(deriveLoot) | [src/bot/perception/knowledge.ts:54](../src/bot/perception/knowledge.ts#L54) |
 
 ### `replace` (1)
 

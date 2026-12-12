@@ -4,8 +4,8 @@ import {
 	WEAPON_STATS,
 } from "../../game/items/equipment/equipmentKinds.ts";
 import type { GameState, HeldItem } from "../../game/state.ts";
+import { findKnownKind, isKnownCursed } from "../perception/itemKnowledge.ts";
 import type { BotKnowledge } from "../perception/knowledge.ts";
-import { findKnownKind, isKnownCursed } from "../perception/knowledge.ts";
 
 type WeaponItem = Extract<HeldItem, { kind: "weapon" }>;
 type ArmorItem = Extract<HeldItem, { kind: "armor" }>;

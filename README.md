@@ -18,7 +18,7 @@
 
 ## 🧭 現在の状態
 
-ほぼ完成していて、今はUX(見た目・操作感・分かりやすさ)のブラッシュアップに力を入れています。ルールとバランスは原作Rogue 5.4のまま(`lcn2/rogue5.4`のソースで確認)で、見た目と操作感とコードだけを現代化しています。本家と違うところ(名前や絵文字を当て替えた敵、操作の違い、本家に無い機能など)は [docs/rogue-5.4-differences.md](docs/rogue-5.4-differences.md) にまとめています。進捗は [docs/tasks/game.md](docs/tasks/game.md)、敵・アイテム・罠の数値の全一覧は [docs/catalog.md](docs/catalog.md)(Web版: [カタログ](https://emoji-rogue-497.pages.dev/demo/catalog.html))を参照。
+完成しています。ルールとバランスは原作Rogue 5.4のまま(`lcn2/rogue5.4`のソースで確認)で、見た目と操作感とコードだけを現代化しています。本家と違うところ(名前や絵文字を当て替えた敵、操作の違い、本家に無い機能など)は [docs/rogue-5.4-differences.md](docs/rogue-5.4-differences.md) にまとめています。これからの改善の予定は [docs/tasks/game.md](docs/tasks/game.md)、敵・アイテム・罠の数値の全一覧は [docs/catalog.md](docs/catalog.md)(Web版: [カタログ](https://emoji-rogue-497.pages.dev/demo/catalog.html))を参照。
 
 - 🧿 **目的**: 26階から下にあるイェンダーの魔除け🧿を手に入れ、地上まで持ち帰ると勝利🎉。階段🔽は1つで上り下りの両方に使い、上るには魔除けが要る。ダンジョンに底は無く、27階からは敵が強くなる
 - 🧱 **ダンジョン**: 原作と同じ3×3の部屋割りと通路(部屋はマスごとに収まり、ときどき部屋の代わりに通路の合流点がある)。明るい部屋は入ると全体が見え、暗い部屋と通路は周りだけ(深い階ほど暗い部屋が多い)。暗い部屋は出ると床の記憶が消える。深い階には隠し扉・隠し通路がある

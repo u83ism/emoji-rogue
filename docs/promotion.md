@@ -10,7 +10,7 @@
 - npm公開(`npx emoji-rogue`で起動。1.1.0が`latest`(2026-12-12)、0.1.0は非推奨。版ごとの変更はリポジトリの`CHANGELOG.md`とGitHubのRelease)
 - READMEの冒頭にGIF、言語の項目に日本語のプレイ画面(`docs/media/`)
 - Qiitaの技術記事
-- RogueBasinのゲームのページ、トップページの新作告知、JavaScriptのページの一覧
+- RogueBasinのゲームのページ、トップページの新作告知(Newsのページ)、JavaScriptのページの一覧、Recently Updated Roguelikesの表(1.1.0から)
 - itch.ioにブラウザ版を登録(HTML5、AI生成の申告はText & DialogとCode)
 - rothgar/awesome-tuisのGamesの節に1行足すPR(マージ待ち)
 
@@ -55,6 +55,7 @@
 - `emoji-rogue-web-1.0.0.zip` — itch.ioに上げたブラウザ版
 - `emoji-rogue-web-1.1.0.zip` — itch.ioに上げた1.1.0のブラウザ版
 - `roguebasin-draft.txt` / `itch-draft.txt` — 各ページに貼った文の下書き
+- `roguebasin-draft-1.1.0.txt` — 1.1.0のときにRogueBasinに貼った文(版を上げるときの手順の見本: Newsは1ゲーム1行で前の行は`Old news/2026`へ移す、Recently Updated Roguelikesの行、ゲームのページの版と日付)
 
 ## 公開している場所
 
@@ -79,3 +80,4 @@
 | 2026-12-12 | npm | https://www.npmjs.com/package/emoji-rogue | 1.1.0を公開(npmのページのREADMEにGIFとitch.ioのリンクが載った) |
 | 2026-12-12 | GitHub | https://github.com/u83ism/emoji-rogue/releases/tag/v1.1.0 | 1.1.0のRelease(CHANGELOG.mdの1.1.0の項目) |
 | 2026-12-12 | itch.io | https://u83ism.itch.io/emoji-rogue | ブラウザ版を1.1.0に上げ直した(`emoji-rogue-web-1.1.0.zip`) |
+| 2026-12-12 | RogueBasin | https://www.roguebasin.com/index.php?title=News | 1.1.0をNewsに告知し、1.0.0の行を`Old news/2026`へ移した。Recently Updated Roguelikesに行を足し、ゲームのページの版を1.1.0にした |

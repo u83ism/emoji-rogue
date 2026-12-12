@@ -15,7 +15,7 @@ import type {
 	Trap,
 } from "../state.ts";
 import { HUNGER_STAGES } from "../turnEnd/hunger.ts";
-import { isAppearances } from "./appearanceCheck.ts";
+import { checkItemNicknames, isAppearances } from "./appearanceCheck.ts";
 import { findMisplacedField } from "./crossFieldChecks.ts";
 import { isGameEvent } from "./eventPayloads.ts";
 import { checkFloorItem, checkHeldItem } from "./itemChecks.ts";
@@ -25,6 +25,7 @@ import {
 	isFiniteNumber,
 	isItemKind,
 	isOneOf,
+	isText,
 	isTrapKind,
 } from "./primitives.ts";
 import {
@@ -129,9 +130,7 @@ const GAME_STATE = objectOf<GameState>({
 	hallucinatingTurnsRemaining: count,
 	floor: positive,
 	deepestFloor: positive,
-	playerName: guarded(
-		(value: unknown): value is string => typeof value === "string",
-	),
+	playerName: guarded(isText),
 	seed: guarded(isFiniteNumber),
 	turnsOnCurrentFloor: count,
 	wandererDelayTurns: count,
@@ -149,6 +148,8 @@ const GAME_STATE = objectOf<GameState>({
 	identifiedItemKinds: arrayOf(guarded(isItemKind)),
 	sensedItems,
 	knownItemIds: arrayOf(positive),
+	itemNicknames: checkItemNicknames,
+	throwShortcutItemId: orUndefined(positive),
 	goldPiles: arrayOf(
 		objectOf<GoldPile>({ x: count, y: count, amount: positive }),
 	),

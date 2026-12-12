@@ -4,7 +4,10 @@ import { INVENTORY_CAPACITY } from "../../game/balance.ts";
 import { buildArenaGameState } from "../../game/initialState.ts";
 import type { HeldItem } from "../../game/state.ts";
 import { JA_WORDING } from "../i18n/wording.ts";
-import { InventoryOverlay } from "./inventoryOverlay.tsx";
+import {
+	formatDirectionPrompt,
+	InventoryOverlay,
+} from "./inventoryOverlay.tsx";
 import type { InventoryPhase, VerbsPhase } from "./inventoryPhase.ts";
 
 const longSword = (equipped: boolean): HeldItem => ({
@@ -42,6 +45,27 @@ const verbsFor = (item: HeldItem, cursor = 0): VerbsPhase => ({
 });
 
 describe("InventoryOverlay", () => {
+	it("shows what is typed for a nickname under its prompt", () => {
+		const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
+		const frame = renderOverlay([potion], {
+			kind: "naming",
+			verbs: verbsFor(potion),
+			text: "たぶん回復",
+		});
+		expect(frame).toContain("呼び名を入力してください");
+		expect(frame).toContain("» たぶん回復");
+	});
+
+	it("offers naming among the verbs only while the kind is unknown", () => {
+		const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
+		expect(renderOverlay([potion], verbsFor(potion))).toContain(
+			"なまえをつける",
+		);
+		expect(
+			renderOverlay([potion], verbsFor(potion), ["heal-potion"]),
+		).not.toContain("なまえをつける");
+	});
+
 	it("draws nothing while closed", () => {
 		expect(renderOverlay([], { kind: "closed" })).toBe("");
 	});
@@ -131,12 +155,59 @@ describe("InventoryOverlay", () => {
 		expect(frame).not.toContain("持ち物(");
 	});
 
-	it("asks which way to throw once throw is chosen", () => {
+	it("draws nothing while a direction is asked, leaving the map in view", () => {
 		const weapon = longSword(false);
 		const frame = renderOverlay([weapon], {
 			kind: "direction",
-			verbs: verbsFor(weapon, 1),
+			item: weapon,
+			back: verbsFor(weapon, 1),
 		});
-		expect(frame).toContain("どの方向に投げますか");
+		expect(frame).toBe("");
+	});
+});
+
+describe("InventoryOverlay on the t key's list", () => {
+	it("lists the weapons that can be thrown under its prompt", () => {
+		const frame = renderOverlay(
+			[longSword(true), { ...longSword(false), itemId: 2 }],
+			{ kind: "throwables", cursor: 0 },
+		);
+		expect(frame).toContain("どれを投げますか");
+		expect(frame.split("長剣").length).toBe(2);
+	});
+
+	it("says so when nothing can be thrown", () => {
+		expect(
+			renderOverlay([longSword(true)], { kind: "throwables", cursor: 0 }),
+		).toContain("投げられる物を持っていません");
+	});
+});
+
+describe("formatDirectionPrompt", () => {
+	const state = buildArenaGameState(9, 3, 1);
+
+	it("names the weapon, then asks which way to throw it", () => {
+		const weapon = longSword(false);
+		const prompt = formatDirectionPrompt(
+			{ kind: "direction", item: weapon, back: verbsFor(weapon, 1) },
+			{ ...state, inventory: [weapon] },
+			JA_WORDING,
+		);
+		expect(prompt).toContain("長剣");
+		expect(prompt).toContain("どの方向に投げますか");
+	});
+
+	it("asks which way to zap for a wand", () => {
+		const wand: HeldItem = {
+			itemId: 3,
+			kind: "magic-missile-wand",
+			charges: 3,
+		};
+		const prompt = formatDirectionPrompt(
+			{ kind: "direction", item: wand, back: verbsFor(wand, 0) },
+			{ ...state, inventory: [wand] },
+			JA_WORDING,
+		);
+		expect(prompt).toContain("どの方向に振りますか");
 	});
 });

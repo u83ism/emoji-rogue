@@ -9,7 +9,7 @@ import {
 	type WandKind,
 } from "../events.ts";
 import type { GameState } from "../state.ts";
-import { findPlayerRoom } from "../vision.ts";
+import { canSeeEnemy, findPlayerRoom } from "../vision.ts";
 
 /** Whether drinking or reading one shows what it was, judged from the state before and after. */
 type Reveal = (before: GameState, after: GameState) => boolean;
@@ -74,9 +74,12 @@ const WAND_REVEALS: Readonly<Record<WandKind, Reveal>> = {
 	"slow-wand": never,
 	"teleport-wand": never,
 	"magic-missile-wand": always,
-	/* do_zap(): oi_know |= see_monst() — named when the change was seen */
-	"polymorph-wand": (_before, after) =>
-		after.events.at(-1)?.type === "enemy-polymorphed",
+	/* do_zap(): oi_know |= see_monst() — named when the monster made anew is seen */
+	"polymorph-wand": (before, after) =>
+		after.enemies.some(
+			(enemy, index) =>
+				enemy !== before.enemies[index] && canSeeEnemy(after, enemy),
+		),
 	"cancellation-wand": never,
 	"invisibility-wand": never,
 	"drain-life-wand": never,

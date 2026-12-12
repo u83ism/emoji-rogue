@@ -99,8 +99,5 @@ export const deriveEnemyTeleportState = (
 				: enemy,
 		),
 		rng: rng.toState(),
-		events: buildEventLog(state.events, [
-			{ type: "enemy-teleported", payload: { target: target.kind } },
-		]),
 	};
 };

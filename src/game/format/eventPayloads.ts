@@ -7,7 +7,6 @@ import {
 } from "./itemEventPayloads.ts";
 import {
 	isDeathCause,
-	isEnemyKind,
 	isEnemyName,
 	isNonNegativeInteger,
 	isOneOf,
@@ -75,8 +74,9 @@ const EVENT_PAYLOAD_VALIDATORS: Readonly<
 		(payload.by === "vampire" || payload.by === "wraith") &&
 		isPositiveInteger(payload.maxHpLost),
 	"player-level-drained": (payload) => isPositiveInteger(payload.level),
-	"player-gazed": (payload) => isPositiveInteger(payload.turns),
-	"player-held": (payload) => isEnemyKind(payload.by),
+	"player-gazed": (payload) =>
+		isPositiveInteger(payload.turns) && isEnemyName(payload.by),
+	"player-held": emptyPayload,
 	"player-frozen": (payload) => isPositiveInteger(payload.turns),
 	"xeroc-revealed": emptyPayload,
 	"player-strength-drained": (payload) =>
@@ -93,11 +93,6 @@ const EVENT_PAYLOAD_VALIDATORS: Readonly<
 		isEnemyName(payload.target) && isPositiveInteger(payload.damage),
 	"magic-missile-vanished": (payload) => isEnemyName(payload.target),
 	"confusion-faded": emptyPayload,
-	"enemy-slowed": (payload) => isEnemyKind(payload.target),
-	"enemy-slowed-removed": (payload) => isEnemyKind(payload.target),
-	"enemy-hasted": (payload) => isEnemyKind(payload.target),
-	"enemy-pulled": (payload) => isEnemyKind(payload.target),
-	"enemy-polymorphed": (payload) => isEnemyKind(payload.target),
 	"room-lit": emptyPayload,
 	tingling: emptyPayload,
 	"life-drained": (payload) => isPositiveInteger(payload.lost),
@@ -114,15 +109,11 @@ const EVENT_PAYLOAD_VALIDATORS: Readonly<
 	"player-bolted": (payload) =>
 		isBoltKind(payload.kind) && isPositiveInteger(payload.damage),
 	"corridor-glowed": emptyPayload,
-	"enemy-unslowed": (payload) => isEnemyKind(payload.target),
 	"levitation-faded": emptyPayload,
 	"blindness-faded": emptyPayload,
 	"player-leveled-up": (payload) => isPositiveInteger(payload.level),
 	"paralysis-faded": emptyPayload,
 	"detect-monsters-faded": emptyPayload,
-	"enemy-gold-drop": (payload) =>
-		isEnemyKind(payload.by) && isPositiveInteger(payload.amount),
-	"enemy-teleported": (payload) => isEnemyKind(payload.target),
 	"enemy-confused": (payload) => isEnemyName(payload.target),
 	"hands-stopped-glowing": emptyPayload,
 	"secret-door-found": emptyPayload,
@@ -131,7 +122,7 @@ const EVENT_PAYLOAD_VALIDATORS: Readonly<
 	"enemy-flamed": (payload) =>
 		isEnemyName(payload.target) && isPositiveInteger(payload.damage),
 	"hallucination-faded": emptyPayload,
-	"enemy-held": (payload) => isEnemyKind(payload.target),
+	"monsters-held": (payload) => isPositiveInteger(payload.count),
 	"player-attack-missed": (payload) => isEnemyName(payload.target),
 	"enemy-attack-missed": (payload) => isEnemyName(payload.by),
 };

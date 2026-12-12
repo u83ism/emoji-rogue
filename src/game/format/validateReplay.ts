@@ -1,7 +1,12 @@
 import { err, ok, type Result } from "../../result.ts";
 import { DIRECTION_VALUES } from "../directions.ts";
 import type { Action, Direction } from "../state.ts";
-import { isFiniteNumber, isPositiveInteger, isRecord } from "./primitives.ts";
+import {
+	isFiniteNumber,
+	isPositiveInteger,
+	isRecord,
+	isText,
+} from "./primitives.ts";
 import type { Replay } from "./replay.ts";
 
 const isDirection = (value: unknown): value is Direction =>
@@ -38,6 +43,16 @@ const isAction = (value: unknown): value is Action => {
 				isPositiveInteger(value.payload.itemId) &&
 				isDirection(value.payload.direction)
 			);
+		case "name-item":
+			return (
+				isRecord(value.payload) &&
+				isPositiveInteger(value.payload.itemId) &&
+				isText(value.payload.nickname)
+			);
+		case "register-throw-shortcut":
+			return isRecord(value.payload) && isPositiveInteger(value.payload.itemId);
+		case "clear-throw-shortcut":
+			return true;
 		default:
 			return false;
 	}

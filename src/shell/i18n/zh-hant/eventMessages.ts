@@ -44,7 +44,7 @@ export const formatEvent = (
 		case "strength-restored":
 		case "player-hasted":
 		case "player-fell-asleep":
-		case "monster-created":
+		case "monster-creation-failed":
 		case "monsters-aggravated":
 		case "hands-glowing":
 		case "player-sees-invisible":
@@ -112,8 +112,6 @@ export const formatEvent = (
 			return `魔法飛彈在擊中${formatEnemyName(event.payload.target)}之前化作一縷煙消失了`;
 		case "confusion-faded":
 			return "不再混亂了";
-		case "enemy-slowed":
-			return `魔杖之力讓${formatEnemyName(event.payload.target)}的動作變慢了！`;
 		case "bolt-hit":
 			return `${BOLT_NAMES[event.payload.kind]}擊中了${formatEnemyName(event.payload.target)}！造成${event.payload.damage}點傷害`;
 		case "bolt-missed":
@@ -124,16 +122,6 @@ export const formatEvent = (
 			return `躲開了彈回的${BOLT_NAMES[event.payload.kind]}`;
 		case "player-bolted":
 			return `被彈回的${BOLT_NAMES[event.payload.kind]}擊中！受到${event.payload.damage}點傷害`;
-		case "enemy-polymorphed":
-			return `被魔杖之光照到的敵人變成了${formatEnemyName(event.payload.target)}！`;
-		case "enemy-pulled":
-			return `魔杖之力把${formatEnemyName(event.payload.target)}拉到了眼前！`;
-		case "enemy-hasted":
-			return `魔杖之力讓${formatEnemyName(event.payload.target)}變快了！`;
-		case "enemy-unslowed":
-			return `魔杖之力讓${formatEnemyName(event.payload.target)}的動作恢復了`;
-		case "enemy-slowed-removed":
-			return `魔杖之力讓${formatEnemyName(event.payload.target)}的速度恢復了`;
 		case "levitation-faded":
 			return "漂浮的效果消失了";
 		case "blindness-faded":
@@ -148,10 +136,6 @@ export const formatEvent = (
 			return "身體能動了";
 		case "detect-monsters-faded":
 			return "感覺不到敵人的氣息了";
-		case "enemy-gold-drop":
-			return `${formatEnemyName(event.payload.by)}掉落了金幣！得到了${event.payload.amount}金幣`;
-		case "enemy-teleported":
-			return `魔杖之力把${formatEnemyName(event.payload.target)}送到了別處！`;
 		case "enemy-confused":
 			return `${formatEnemyName(event.payload.target)}似乎陷入了混亂`;
 		case "player-flamed":
@@ -164,14 +148,14 @@ export const formatEvent = (
 			return "雙手的紅光消失了";
 		case "hallucination-faded":
 			return "幻覺消退了";
-		case "enemy-held":
-			return `讀了${formatItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances)}。${formatEnemyName(event.payload.target)}停止了行動！`;
+		case "monsters-held" /* one line for them all, as original Rogue's S_HOLD */:
+			return `讀了${formatItemDisplayName("hold-monster-scroll", identifiedItemKinds, undefined, appearances)}。${event.payload.count === 1 ? "怪物" : "周圍的怪物們"}停止了行動！`;
 		case "player-drained":
 			return `被${formatEnemyName(event.payload.by)}吸走了生命力，身體一下子虛弱了。最大HP下降了${event.payload.maxHpLost}`;
 		case "player-level-drained":
 			return `等級降到了${event.payload.level}`;
 		case "player-gazed":
-			return `受到了${ENEMY_NAMES.medusa}的凝視。頭暈目眩！`;
+			return `受到了${formatEnemyName(event.payload.by)}的凝視。頭暈目眩！`;
 		case "player-strength-drained":
 			return `毒性發作，力量下降了${event.payload.strengthLost}`;
 		case "player-frozen":
@@ -179,7 +163,7 @@ export const formatEvent = (
 		case "xeroc-revealed":
 			return `等等！是${ENEMY_NAMES.xeroc}！`;
 		case "player-held":
-			return `被${formatEnemyName(event.payload.by)}抓住，動彈不得！`;
+			return "被抓住了，動彈不得！";
 		case "player-attack-missed":
 			return `沒有打中${formatEnemyName(event.payload.target)}`;
 		case "enemy-attack-missed":

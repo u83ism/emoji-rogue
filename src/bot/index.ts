@@ -2,7 +2,7 @@
 // from src/game/index.ts because this is a dev/analysis tool, not part of
 // the shipped game.
 
-export { findAdjacentEnemyDirection } from "./combatPolicy.ts";
+export { findAdjacentEnemyDirection } from "./combat/combatPolicy.ts";
 export type { BotGoal, BotGoalKind } from "./goals.ts";
 export type { TurnLogEntry } from "./log.ts";
 export { buildTurnLogEntry } from "./log.ts";

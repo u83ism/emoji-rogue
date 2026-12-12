@@ -23,7 +23,9 @@ import {
 	deriveGoldPickupState,
 	deriveItemPickupState,
 } from "./items/inventory/pickups.ts";
+import { deriveItemNicknameState } from "./items/nicknames.ts";
 import { deriveThrowItemState } from "./items/throw.ts";
+import { deriveThrowShortcutState } from "./items/throwShortcut.ts";
 import { deriveUseItemState } from "./items/use.ts";
 import { deriveSearchingRingTickState, deriveSearchState } from "./search.ts";
 import type { Action, Direction, Enemy, GameState, Position } from "./state.ts";
@@ -151,7 +153,7 @@ const deriveMoveOutcome = (
 			state: {
 				...stateWithRng,
 				events: buildEventLog(stateWithRng.events, [
-					{ type: "player-held", payload: { by: holdingFlytrap.kind } },
+					{ type: "player-held", payload: {} },
 				]),
 			},
 			spent: true,
@@ -382,6 +384,26 @@ const deriveActionState = (state: GameState, action: Action): GameState => {
 					action.payload.direction,
 				),
 			);
+		case "name-item":
+			/* naming is not done in the dungeon: no turn passes, and paralysis does not stop it */
+			return state.status === "playing"
+				? deriveItemNicknameState(
+						state,
+						action.payload.itemId,
+						action.payload.nickname,
+					)
+				: state;
+		case "register-throw-shortcut":
+		case "clear-throw-shortcut":
+			/* a shortcut of the shell's, not a deed in the dungeon: no turn passes */
+			return state.status === "playing"
+				? deriveThrowShortcutState(
+						state,
+						action.type === "register-throw-shortcut"
+							? action.payload.itemId
+							: undefined,
+					)
+				: state;
 		case "save":
 			/* Only mark the intent — the shell performs the actual file write
 			 * when it observes the "suspended" status. Saving is not a game-world

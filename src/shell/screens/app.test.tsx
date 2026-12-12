@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { SavedRun } from "../../game/format/saveFormat.ts";
+import type { Platform } from "../platform/platform.ts";
 import { App } from "./app.tsx";
-import type { Platform } from "./platform.ts";
 
 const ENTER = "\r";
 
@@ -43,6 +43,10 @@ const press = async (
 const skipArrival = (stdin: { write: (data: string) => void }) =>
 	press(stdin, " ");
 
+/** The ending's pages and the ranking after a run bring their words in (gameEnd/reveal.ts); a key shows them all. */
+const skipReveal = (stdin: { write: (data: string) => void }) =>
+	press(stdin, " ");
+
 describe("App", () => {
 	it("starts the seeded dungeon right away, skipping the title", () => {
 		const { platform } = buildPlatform("exit");
@@ -71,6 +75,17 @@ describe("App", () => {
 		await vi.waitFor(() =>
 			expect(view.lastFrame()).not.toContain("つづきから"),
 		);
+		view.unmount();
+	});
+
+	it("on a platform that exits, S saves and shows セーブしました before the app ends", async () => {
+		const { platform, saves } = buildPlatform("exit");
+		const view = render(<App platform={platform} />);
+		await skipArrival(view.stdin);
+		await press(view.stdin, "S");
+		expect(saves).toHaveLength(1);
+		const frames = view.frames.filter((frame) => frame.trim() !== "");
+		expect(frames.at(-1)).toContain("セーブしました");
 		view.unmount();
 	});
 
@@ -175,13 +190,17 @@ describe("App", () => {
 		await skipArrival(view.stdin);
 		await press(view.stdin, "Q");
 		await press(view.stdin, "y");
+		/* the key hint stands from the start; the page's words come in */
 		await vi.waitFor(() =>
-			expect(view.lastFrame()).toContain("B1Fで冒険をやめた"),
+			expect(view.lastFrame()).toContain("何かキーを押すとランキングへ"),
 		);
+		await skipReveal(view.stdin);
+		expect(view.lastFrame()).toContain("B1Fで冒険をやめた");
 		/* a run with no gold scores 0, which never ranks */
 		expect(rankings).toEqual([[]]);
 		await press(view.stdin, ENTER);
-		await vi.waitFor(() => expect(view.lastFrame()).toContain("ランキング"));
+		await vi.waitFor(() => expect(view.lastFrame()).toContain("🏆 ランキング"));
+		await skipReveal(view.stdin);
 		await press(view.stdin, ENTER);
 		await vi.waitFor(() => expect(view.lastFrame()).toContain("はじめから"));
 		view.unmount();

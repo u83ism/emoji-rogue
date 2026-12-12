@@ -18,6 +18,19 @@ const ARROWS: HeldItem = {
 };
 
 describe("formatHeldItemLabel", () => {
+	it("says what an unidentified kind is called", () => {
+		const nicknames = [{ kind: "slow-wand", nickname: "maybe slow" }] as const;
+		expect(
+			formatHeldItemLabel(
+				{ itemId: 2, kind: "slow-wand", charges: 3 },
+				[],
+				undefined,
+				[],
+				nicknames,
+			),
+		).toMatch(/ called maybe slow$/);
+	});
+
 	it("counts a stack, and shows known numbers in brackets", () => {
 		expect(formatHeldItemLabel(ARROWS, [])).toBe("12 arrows");
 		expect(formatHeldItemLabel(ARROWS, [], undefined, [1])).toBe(

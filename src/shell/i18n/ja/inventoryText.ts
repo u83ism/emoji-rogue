@@ -7,6 +7,10 @@ import type { ItemKind } from "../../../game/events.ts";
 import type { ItemVerb } from "../../../game/inventoryKeymap.ts";
 import type { ItemAppearances } from "../../../game/items/appearances.ts";
 import { calculateArmorClass } from "../../../game/items/equipment/equipmentStats.ts";
+import {
+	findShownNickname,
+	type ItemNickname,
+} from "../../../game/items/nicknames.ts";
 import type { HeldItem } from "../../../game/state.ts";
 import { EQUIPMENT_NAMES, formatItemDisplayName } from "./gameNames.ts";
 import { INVENTORY_TITLE } from "./systemMessages.ts";
@@ -37,17 +41,21 @@ export const formatHeldItemLabel = (
 	identifiedItemKinds: readonly ItemKind[],
 	appearances?: ItemAppearances,
 	knownItemIds: readonly number[] = [],
+	itemNicknames: readonly ItemNickname[] = [],
 ): string => {
 	const name =
 		item.kind === "weapon"
 			? `${EQUIPMENT_NAMES[item.weaponKind]}${item.quantity > 1 ? `×${item.quantity}` : ""}`
 			: item.kind === "armor"
 				? EQUIPMENT_NAMES[item.armorKind]
-				: formatItemDisplayName(
-						item.kind,
-						identifiedItemKinds,
-						undefined,
-						appearances,
+				: formatNicknamedName(
+						formatItemDisplayName(
+							item.kind,
+							identifiedItemKinds,
+							undefined,
+							appearances,
+						),
+						findShownNickname(item.kind, identifiedItemKinds, itemNicknames),
 					);
 	/* a ring's bonus or a wand's charges, once identified (ISKNOW) */
 	const known = !knownItemIds.includes(item.itemId)
@@ -96,5 +104,20 @@ export const formatItemVerbLabel = (verb: ItemVerb, item: HeldItem): string => {
 			return "なげる";
 		case "drop":
 			return "すてる";
+		case "name":
+			return "なまえをつける";
+		case "register-throw-shortcut":
+			return "tに登録する";
+		case "clear-throw-shortcut":
+			return "tの登録を外す";
 	}
 };
+
+/** After the row of the weapon registered for the `t` key's throw shortcut (items/throwShortcut.ts). */
+export const THROW_SHORTCUT_SUFFIX = "(tで投げる)";
+
+/** An unidentified kind's look with the player's nickname for it (original Rogue's "called"), or the look alone. */
+export const formatNicknamedName = (
+	name: string,
+	nickname: string | undefined,
+): string => (nickname === undefined ? name : `${name}「${nickname}」`);

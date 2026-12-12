@@ -54,7 +54,7 @@ export type ItemUseEvent = Extract<
 			| "strength-restored"
 			| "player-hasted"
 			| "player-fell-asleep"
-			| "monster-created"
+			| "monster-creation-failed"
 			| "monsters-aggravated"
 			| "hands-glowing"
 			| "player-sees-invisible"

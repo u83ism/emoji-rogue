@@ -6,4 +6,4 @@
  * 1.0.0). A save carries it for reference only — saves stay readable across
  * releases (saveFormat.test.ts's fixtures).
  */
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0";

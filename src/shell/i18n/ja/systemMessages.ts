@@ -1,4 +1,6 @@
+import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
+import type { StairsOption } from "../../stairsChoice.ts";
 // System notices (app/session concerns, never part of GameState). They speak
 // in polite style to contrast with the plain style of in-world log lines —
 // see the log/notice distinction in docs/tasks/game.md.
@@ -61,6 +63,14 @@ export const THROW_DIRECTION_PROMPT =
 export const ZAP_DIRECTION_PROMPT =
 	"どの方向に振りますか(矢印キー・hjkl・テンキー、斜めはyubnか7913。Escで戻る)";
 
+/** Shown over the list `t` opens when no usable weapon is registered for it. */
+export const THROW_PICK_PROMPT =
+	"どれを投げますか(Enterで決めてtに登録・Escで戻る)";
+
+/** Shown by `t` when no held weapon can be thrown. */
+export const NOTHING_TO_THROW_MESSAGE =
+	"投げられる物を持っていません(Escで戻る)";
+
 /** Shown while picking which held item a targeted scroll (the identify scroll) applies to. */
 export const ITEM_TARGET_PROMPT =
 	"対象を選んでください(Enterで決める・Escで戻る)";
@@ -85,3 +95,26 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "階段です。Shift+,(<)で上ります(Shift+.(>)で下ります)"
 		: "階段です。Shift+.(>)で下ります";
 };
+
+/** The staircase prompt (shell/stairsChoice.ts), shown in the stairs hint's place after walking onto them: its lead-in, each option, and the keys. */
+export const STAIRS_CHOICE_PROMPT = "階段です。";
+export const STAIRS_OPTION_LABELS: Readonly<Record<StairsOption, string>> = {
+	descend: "下りる",
+	ascend: "上る",
+	stay: "下りない",
+};
+export const STAIRS_CHOICE_HINT = "←→:選ぶ  Enter:決める  Esc:やめる";
+
+/** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
+export const NAME_ITEM_PROMPT =
+	"呼び名を入力してください(Enterで決める・Escで戻る。空にすると呼び名を外します)";
+
+/** The discoveries overlay's title line (DISCOVERIES_KEY, original Rogue's `D`). */
+export const DISCOVERIES_TITLE = "発見の一覧(Escで戻る)";
+
+/** Each family's heading in the discoveries overlay. */
+export const DISCOVERY_FAMILY_NAMES: Readonly<Record<DiscoveryFamily, string>> =
+	{ potion: "薬", scroll: "巻物", ring: "指輪", wand: "杖" };
+
+/** Under a family's heading when nothing of it is known or called yet. */
+export const DISCOVERIES_NONE_MESSAGE = "まだありません";

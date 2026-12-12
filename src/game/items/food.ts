@@ -1,4 +1,4 @@
-import { stepUniform } from "../../rng.ts";
+import { rollIsWithinPercent, stepUniform } from "../../rng.ts";
 import {
 	FOOD_AWFUL_CHANCE_PERCENT,
 	FOOD_RATION_RESTORE_MAX,
@@ -35,10 +35,10 @@ export const deriveUseFoodState = (
 	);
 	/* the fruit is always yummy: only a ration rolls its taste */
 	const tasteRoll =
-		kind === "food-ration" ? stepUniform(roll.state) : undefined;
-	const awful =
-		tasteRoll !== undefined &&
-		tasteRoll.value * 100 < FOOD_AWFUL_CHANCE_PERCENT;
+		kind === "food-ration"
+			? rollIsWithinPercent(roll.state, FOOD_AWFUL_CHANCE_PERCENT)
+			: undefined;
+	const awful = tasteRoll?.isWithin === true;
 	const eaten: GameState = {
 		...state,
 		playerFood,

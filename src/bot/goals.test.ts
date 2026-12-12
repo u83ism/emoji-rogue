@@ -1,183 +1,141 @@
 import { describe, expect, it } from "vitest";
-import {
-	INVENTORY_CAPACITY,
-	PLAYER_HUNGER_WARNING_THRESHOLD,
-} from "../game/balance.ts";
 import { buildArenaGameState } from "../game/initialState.ts";
-import type { GameState, Item } from "../game/state.ts";
-import { chooseGoal, findSecretSearchStep, isGoalStillValid } from "./goals.ts";
+import type { GameState } from "../game/state.ts";
+import { deriveExploredState } from "../game/vision.ts";
+import { encodePointKey } from "../pointkey.ts";
+import {
+	chooseGoal,
+	FULLY_EXPLORED_FLOORS,
+	isGoalStillValid,
+} from "./goals.ts";
+import {
+	type BotKnowledge,
+	buildInitialBotKnowledge,
+	deriveNextBotKnowledge,
+} from "./perception/knowledge.ts";
+import { SEARCHES_PER_SPOT } from "./searchSpots.ts";
 
-const baseState = (): GameState => buildArenaGameState(9, 9, 1);
-
-const weaponAt = (x: number, y: number): Item => ({
-	x,
-	y,
-	kind: "weapon",
-	identity: {
-		itemId: 1,
-		cursed: false,
-		weaponKind: "long-sword" as const,
-		hitBonus: 1,
-		damageBonus: 1,
-		quantity: 1,
-	},
+/** A 9x9 arena, one lit room: the player at (4, 4) sees all of it. */
+const litArena = (): GameState => ({
+	...buildArenaGameState(9, 9, 1),
+	stairs: { x: 7, y: 7 },
 });
 
-const armorAt = (x: number, y: number): Item => ({
-	x,
-	y,
-	kind: "armor",
-	identity: {
-		itemId: 2,
-		cursed: false,
-		armorKind: "ring-mail" as const,
-		defenseBonus: 1,
-		rustProtected: false,
-	},
-});
+/** The arena unlit and unexplored: the player sees only the tiles around it. */
+const darkArena = (): GameState => {
+	const arena = litArena();
+	return deriveExploredState({
+		...arena,
+		rooms: [{ x1: 1, y1: 1, x2: 7, y2: 7, dark: true, maze: false }],
+		explored: arena.explored.map((column) => column.map(() => false)),
+	});
+};
 
-const foodAt = (x: number, y: number): Item => ({ x, y, kind: "food-ration" });
+const observe = (state: GameState): BotKnowledge =>
+	deriveNextBotKnowledge(state, buildInitialBotKnowledge(), undefined);
 
 describe("chooseGoal", () => {
-	it("targets the nearest item when loot is present", () => {
-		const state = { ...baseState(), items: [weaponAt(6, 4)] };
-		expect(chooseGoal(state, new Set())).toEqual({
+	it("heads for the nearest loot it has seen", () => {
+		const state = {
+			...litArena(),
+			goldPiles: [{ x: 6, y: 4, amount: 5 }],
+		};
+		expect(chooseGoal(state, observe(state), new Set())).toEqual({
 			kind: "loot",
 			x: 6,
 			y: 4,
 		});
 	});
 
-	it("targets the nearest gold pile when there is no item closer", () => {
-		const state = {
-			...baseState(),
-			goldPiles: [{ x: 3, y: 4, amount: 5 }],
-		};
-		expect(chooseGoal(state, new Set())).toEqual({
-			kind: "loot",
-			x: 3,
-			y: 4,
-		});
+	it("explores the edge of what it has seen before the stairs", () => {
+		const state = darkArena();
+		expect(chooseGoal(state, observe(state), new Set())?.kind).toBe("explore");
 	});
 
-	it("targets the amulet when present", () => {
-		const state = { ...baseState(), amulet: { x: 7, y: 7 } };
-		expect(chooseGoal(state, new Set())).toEqual({
-			kind: "loot",
+	it("below the fully explored floors, takes the stairs as soon as they are found", () => {
+		const state = { ...darkArena(), floor: FULLY_EXPLORED_FLOORS + 1 };
+		const knowledge = { ...observe(state), stairs: { x: 5, y: 5 } };
+		expect(chooseGoal(state, knowledge, new Set())?.kind).toBe("stairs");
+	});
+
+	it("takes the stairs once the floor is seen out", () => {
+		const state = litArena();
+		expect(chooseGoal(state, observe(state), new Set())).toEqual({
+			kind: "stairs",
 			x: 7,
 			y: 7,
 		});
 	});
 
-	it("falls back to the staircase once there is nothing left to collect", () => {
-		const state = baseState();
-		expect(chooseGoal(state, new Set())).toEqual({
-			kind: "stairs",
-			x: state.stairs.x,
-			y: state.stairs.y,
-		});
+	it("looks for a spot to search when the stairs have not been found", () => {
+		/* a wider arena walled off at x = 8, with the ground past the wall never seen */
+		const wide = buildArenaGameState(15, 9, 1);
+		const state = {
+			...wide,
+			player: { x: 4, y: 4 },
+			terrain: wide.terrain.map((column, x) =>
+				x >= 8 ? column.map(() => 1) : column,
+			),
+		};
+		const observed = observe(state);
+		const knowledge = {
+			...observed,
+			stairs: undefined,
+			seen: observed.seen.map((column, x) =>
+				column.map((seen) => seen && x <= 8),
+			),
+		};
+		expect(chooseGoal(state, knowledge, new Set())?.kind).toBe("search");
 	});
 
-	it("excludes blacklisted tiles from consideration", () => {
+	it("does not head for stairs it cannot walk to", () => {
+		/* the stairs were seen, but a wall now stands between them and the player */
+		const arena = litArena();
 		const state = {
-			...baseState(),
-			items: [weaponAt(6, 4), armorAt(5, 3)],
+			...arena,
+			terrain: arena.terrain.map((column, x) =>
+				x === 6 ? column.map(() => 1) : column,
+			),
 		};
-		const blacklist = new Set(["6,4"]);
-		expect(chooseGoal(state, blacklist)).toEqual({
-			kind: "loot",
-			x: 5,
-			y: 3,
-		});
+		expect(chooseGoal(state, observe(state), new Set())?.kind).not.toBe(
+			"stairs",
+		);
 	});
 
-	it("prioritizes a food item over closer non-food loot once hungry with none held", () => {
+	it("skips blacklisted loot", () => {
 		const state = {
-			...baseState(),
-			playerFood: PLAYER_HUNGER_WARNING_THRESHOLD,
-			items: [weaponAt(3, 3), foodAt(7, 7)],
+			...litArena(),
+			goldPiles: [{ x: 6, y: 4, amount: 5 }],
 		};
-		expect(chooseGoal(state, new Set())).toEqual({
-			kind: "loot",
-			x: 7,
-			y: 7,
-		});
-	});
-
-	it("does not prioritize food when some is already held", () => {
-		const state = {
-			...baseState(),
-			playerFood: PLAYER_HUNGER_WARNING_THRESHOLD,
-			inventory: [{ itemId: 10, kind: "food-ration" as const }],
-			items: [weaponAt(3, 3), foodAt(7, 7)],
-		};
-		expect(chooseGoal(state, new Set())).toEqual({
-			kind: "loot",
-			x: 3,
-			y: 3,
-		});
-	});
-
-	it("does not prioritize food while satiety is above the warning threshold", () => {
-		const state = {
-			...baseState(),
-			playerFood: PLAYER_HUNGER_WARNING_THRESHOLD + 1,
-			items: [weaponAt(3, 3), foodAt(7, 7)],
-		};
-		expect(chooseGoal(state, new Set())).toEqual({
-			kind: "loot",
-			x: 3,
-			y: 3,
-		});
-	});
-
-	it("does not target a loot item once the inventory is already full", () => {
-		const state = {
-			...baseState(),
-			inventory: Array.from({ length: INVENTORY_CAPACITY }, (_, index) => ({
-				itemId: index,
-				kind: "food-ration" as const,
-			})),
-			items: [weaponAt(6, 4)],
-		};
-		expect(chooseGoal(state, new Set())).toEqual({
-			kind: "stairs",
-			x: state.stairs.x,
-			y: state.stairs.y,
-		});
+		expect(
+			chooseGoal(state, observe(state), new Set([encodePointKey(6, 4)]))?.kind,
+		).toBe("stairs");
 	});
 });
 
 describe("isGoalStillValid", () => {
-	it("is true for a loot goal whose tile still has loot", () => {
-		const state = { ...baseState(), items: [weaponAt(6, 4)] };
-		expect(isGoalStillValid(state, { kind: "loot", x: 6, y: 4 })).toBe(true);
+	it("drops loot no longer remembered", () => {
+		const state = litArena();
+		expect(
+			isGoalStillValid(state, observe(state), { kind: "loot", x: 6, y: 4 }),
+		).toBe(false);
 	});
 
-	it("is false for a loot goal whose item was already collected", () => {
-		const state = baseState();
-		expect(isGoalStillValid(state, { kind: "loot", x: 6, y: 4 })).toBe(false);
-	});
-
-	it("is always true for a stairs goal", () => {
-		const state = baseState();
-		expect(isGoalStillValid(state, { kind: "stairs", x: 0, y: 0 })).toBe(true);
-	});
-});
-
-describe("findSecretSearchStep", () => {
-	/* a 9x5 arena, the player at (4,2) */
-	it("searches next to a secret tile, walks toward a farther one, and gives up with none", () => {
-		const arena = buildArenaGameState(9, 5, 1);
-		const near = {
-			...arena,
-			hiddenTiles: [{ x: 4, y: 0, kind: "door" as const }],
+	it("drops a search spot once this round's searches are spent", () => {
+		const state = litArena();
+		const knowledge = {
+			...observe(state),
+			searchCounts: new Map([[encodePointKey(4, 4), SEARCHES_PER_SPOT]]),
 		};
-		/* (4,0) is two rows up: step north first */
-		expect(findSecretSearchStep(near)).toEqual({ x: 4, y: 1 });
-		expect(findSecretSearchStep({ ...near, player: { x: 4, y: 1 } })).toBe(
-			"search",
-		);
-		expect(findSecretSearchStep(arena)).toBeUndefined();
+		expect(
+			isGoalStillValid(state, knowledge, { kind: "search", x: 4, y: 4 }),
+		).toBe(false);
+	});
+
+	it("always keeps the stairs", () => {
+		const state = litArena();
+		expect(
+			isGoalStillValid(state, observe(state), { kind: "stairs", x: 7, y: 7 }),
+		).toBe(true);
 	});
 });

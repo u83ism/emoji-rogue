@@ -7,17 +7,17 @@ import {
 	buildSaveFileContent,
 	parseSaveFileContent,
 } from "../src/game/format/saveFormat.ts";
-import { parseSeedArgument } from "../src/shell/cliArgs.ts";
 import {
 	FALLBACK_LANGUAGE,
 	findLanguage,
 	toLanguage,
 } from "../src/shell/i18n/language.ts";
+import { parseSeedArgument } from "../src/shell/platform/cliArgs.ts";
+import type { Platform } from "../src/shell/platform/platform.ts";
 import {
 	buildRankingContent,
 	parseRankingContent,
 } from "../src/shell/ranking/rankingFormat.ts";
-import type { Platform } from "../src/shell/screens/platform.ts";
 
 // The browser's Platform: the same save and replay formats as the CLI's
 // files, kept in localStorage; the seed comes from `?seed=`; and leaving

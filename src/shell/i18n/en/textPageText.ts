@@ -1,5 +1,6 @@
 import {
 	CATALOG_KEY,
+	DISCOVERIES_KEY,
 	LOG_KEY,
 	MANUAL_KEY,
 	QUIT_KEY,
@@ -40,8 +41,16 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 				"Search",
 				"s (hidden traps, doors and passages in the 8 squares around)",
 			],
+			[
+				"Run",
+				"Shift + h j k l / y u b n / Shift + arrows or keypad (stops at turnings, forks, things and monsters)",
+			],
 			["Go down the stairs", "> (Shift + .)"],
 			["Go up the stairs", "< (Shift + ,), with the Amulet"],
+			[
+				"On the stairs",
+				"Walking onto them asks: ←→ to choose, Enter to take, Esc to stay",
+			],
 		],
 	},
 	{
@@ -49,8 +58,16 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["Open / close", "i"],
 			["Move the cursor", "↑↓ / j k / keypad 8 2 (←→ for the other column)"],
-			["Choose", "Enter (item → use, throw, drop)"],
+			["Choose", "Enter (item → use, throw, drop, name)"],
+			[
+				"Name",
+				"Name (an unidentified potion, scroll, ring or wand; blank removes it)",
+			],
 			["Aim a wand or a throw", "a direction key after choosing"],
+			[
+				"Throw with t",
+				"Set a weapon on t, then press t on the map to choose a direction and throw it",
+			],
 			["Back / close", "Esc"],
 		],
 	},
@@ -59,7 +76,11 @@ export const MANUAL_SECTIONS: readonly ManualSection[] = [
 		rows: [
 			["Controls", `${MANUAL_KEY} (this screen)`],
 			["Encyclopedia", `${CATALOG_KEY} (monsters, items, traps)`],
-			["Message history", `${LOG_KEY} (Shift + l, the last 20)`],
+			["Message history", `${LOG_KEY} (Shift + m, the last 20)`],
+			[
+				"Discoveries",
+				`${DISCOVERIES_KEY} (Shift + d, what is identified and what is named)`,
+			],
 			["Save and stop", "S (pick it up with Continue next time)"],
 			["Quit", `${QUIT_KEY} (asks first; the game is not saved)`],
 		],

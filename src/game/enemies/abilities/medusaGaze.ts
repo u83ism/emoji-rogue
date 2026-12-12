@@ -1,4 +1,4 @@
-import { stepUniform } from "../../../rng.ts";
+import { rollIsWithinPercent, stepUniform } from "../../../rng.ts";
 import {
 	CONFUSION_POTION_DURATION,
 	calculatePlayerMagicSaveChancePercent,
@@ -6,7 +6,7 @@ import {
 import { buildEventLog } from "../../events.ts";
 import { sumRingBonus } from "../../items/equipment/equipmentStats.ts";
 import type { Enemy, GameState } from "../../state.ts";
-import { findPlayerRoom } from "../../vision.ts";
+import { findPlayerRoom, toEnemyName } from "../../vision.ts";
 
 /** Original Rogue's LAMPDIST: how near (squared distance below this) a medusa must be to gaze from the dark. */
 const LAMP_DISTANCE_SQUARED = 3;
@@ -45,14 +45,14 @@ export const deriveMedusaGazeResult = (
 		return { state, enemy };
 	}
 	const looked = { ...enemy, gazeUsed: true };
-	const save = stepUniform(state.rng);
-	if (
-		save.value * 100 <
+	const save = rollIsWithinPercent(
+		state.rng,
 		calculatePlayerMagicSaveChancePercent(
 			state.playerLevel,
 			sumRingBonus(state.inventory, "protection-ring"),
-		)
-	) {
+		),
+	);
+	if (save.isWithin) {
 		return { state: { ...state, rng: save.state }, enemy: looked };
 	}
 	/* spread(HUHDURATION): 20 - 20/20 + rnd(20/10) */
@@ -68,7 +68,10 @@ export const deriveMedusaGazeResult = (
 			rng: spread.state,
 			confusedTurnsRemaining: state.confusedTurnsRemaining + turns,
 			events: buildEventLog(state.events, [
-				{ type: "player-gazed", payload: { turns } },
+				{
+					type: "player-gazed",
+					payload: { turns, by: toEnemyName(state, enemy) },
+				},
 			]),
 		},
 		enemy: looked,

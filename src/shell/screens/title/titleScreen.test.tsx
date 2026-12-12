@@ -85,8 +85,11 @@ describe("TitleScreen", () => {
 		const view = render(
 			<TitleScreen wording={JA_WORDING} cursor={0} {...props} />,
 		);
+		const framesBefore = view.frames.length;
 		view.rerender(<TitleScreen wording={JA_WORDING} cursor={1} {...props} />);
 		await vi.waitFor(() => expect(view.lastFrame()).toContain(BUILT_LAST_ROW));
+		/* already whole in the first frame drawn with the moved cursor, not a frame later */
+		expect(view.frames.slice(framesBefore)[0]).toContain(BUILT_LAST_ROW);
 		view.unmount();
 	});
 

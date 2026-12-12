@@ -52,11 +52,28 @@ describe("deriveMedusaGazeResult", () => {
 		expect(gazed.enemy.gazeUsed).toBe(true);
 		expect(gazed.state.confusedTurnsRemaining).toBeGreaterThanOrEqual(19);
 		expect(gazed.state.confusedTurnsRemaining).toBeLessThanOrEqual(20);
-		expect(gazed.state.events.at(-1)?.type).toBe("player-gazed");
+		expect(gazed.state.events.at(-1)).toEqual({
+			type: "player-gazed",
+			payload: {
+				turns: gazed.state.confusedTurnsRemaining,
+				by: "medusa",
+			},
+		});
 		/* spent: the next look does nothing */
 		expect(deriveMedusaGazeResult(gazed.state, gazed.enemy).state).toBe(
 			gazed.state,
 		);
+	});
+
+	it("names a medusa the player cannot see as something, as set_mname()", () => {
+		const unseen = { ...medusa(7, 3), invisible: true };
+		const base = arena();
+		const rng = findRng(confuses(base, unseen));
+		const gazed = deriveMedusaGazeResult({ ...base, rng }, unseen);
+		expect(gazed.state.events.at(-1)).toMatchObject({
+			type: "player-gazed",
+			payload: { by: "something" },
+		});
 	});
 
 	it("can be resisted with a save against magic, the gaze still spent", () => {

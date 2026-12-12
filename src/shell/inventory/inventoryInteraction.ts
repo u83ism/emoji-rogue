@@ -1,12 +1,14 @@
 import { useState } from "react";
-import type { Action, HeldItem } from "../../game/state.ts";
+import type { Action } from "../../game/state.ts";
 import {
 	CLOSED_INVENTORY,
 	type InventoryKeypress,
+	type InventoryPack,
 	type InventoryPhase,
 	OPENED_INVENTORY,
 } from "./inventoryPhase.ts";
 import { toInventoryStep } from "./inventorySteps.ts";
+import { toThrowShortcutPhase } from "./throwShortcutSteps.ts";
 
 /**
  * The inventory overlay's state, held for the app (app.tsx): which cursor
@@ -18,14 +20,16 @@ export interface InventoryInteraction {
 	readonly phase: InventoryPhase;
 	readonly isOpen: boolean;
 	readonly open: () => void;
+	/** The `t` key on the map: the registered weapon's direction prompt, or the list to pick one (throwShortcutSteps.ts). */
+	readonly openThrowShortcut: (pack: InventoryPack) => void;
 	/**
 	 * Handles one keypress while the overlay is open, against the current
-	 * inventory. Returns the Action to dispatch, if the keypress completed
+	 * pack. Returns the Action to dispatch, if the keypress completed
 	 * one; the caller is responsible for dispatching it.
 	 */
 	readonly handleInput: (
 		keypress: InventoryKeypress,
-		inventory: readonly HeldItem[],
+		pack: InventoryPack,
 	) => Action | undefined;
 }
 
@@ -35,8 +39,9 @@ export const useInventoryInteraction = (): InventoryInteraction => {
 		phase,
 		isOpen: phase.kind !== "closed",
 		open: () => setPhase(OPENED_INVENTORY),
-		handleInput: (keypress, inventory) => {
-			const step = toInventoryStep(phase, keypress, inventory);
+		openThrowShortcut: (pack) => setPhase(toThrowShortcutPhase(pack)),
+		handleInput: (keypress, pack) => {
+			const step = toInventoryStep(phase, keypress, pack);
 			setPhase(step.phase);
 			return step.action;
 		},

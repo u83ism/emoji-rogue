@@ -1,4 +1,5 @@
 import { encodePointKey } from "../pointkey.ts";
+import { pickHallucinatedEnemyKind } from "./enemies/hallucination.ts";
 import type { EnemyName } from "./events.ts";
 import type { DungeonRoom, Enemy, GameState, Position } from "./state.ts";
 
@@ -86,9 +87,8 @@ export const deriveExploredState = (state: GameState): GameState => {
 };
 
 /**
- * Every enemy currently in the player's field of view — the shared basis for
- * both the single-target wands/scrolls (see findNearestVisibleEnemy) and the
- * area-effect hold monster scroll (items/scrolls/scrolls.ts).
+ * Every enemy currently in the player's field of view — its tile in sight
+ * (computePlayerVisiblePoints), or anywhere in the maze the player is in.
  */
 export const findVisibleEnemies = (state: GameState): readonly Enemy[] => {
 	const visiblePoints = computePlayerVisiblePoints(state);
@@ -115,30 +115,6 @@ const isInPlayerMaze = (state: GameState, position: Position): boolean => {
 };
 
 /**
- * The closest (Manhattan distance) enemy currently in the player's field of
- * view, or undefined if none are visible — what the bot aims its missiles at
- * (bot/combatPolicy.ts). The player's own wands and missiles are aimed by
- * direction (throw.ts's traceFlightStop).
- */
-export const findNearestVisibleEnemy = (
-	state: GameState,
-): Enemy | undefined => {
-	const visibleEnemies = findVisibleEnemies(state);
-	return visibleEnemies.reduce<Enemy | undefined>((closest, candidate) => {
-		if (closest === undefined) {
-			return candidate;
-		}
-		const candidateDistance =
-			Math.abs(candidate.x - state.player.x) +
-			Math.abs(candidate.y - state.player.y);
-		const closestDistance =
-			Math.abs(closest.x - state.player.x) +
-			Math.abs(closest.y - state.player.y);
-		return candidateDistance < closestDistance ? candidate : closest;
-	}, undefined);
-};
-
-/**
  * Whether invisible monsters (the phantom — original Rogue's ISINVIS) show:
  * only with a see invisible potion running or the ring worn (CANSEE).
  * Detecting monsters shows them regardless (frame.ts).
@@ -153,12 +129,18 @@ export const canSeeInvisible = (state: GameState): boolean =>
  * How the log names `enemy`, as original Rogue's set_mname(): by its kind
  * when the player can see it (in sight, and a phantom only with see
  * invisible) or monsters are being detected — "something" otherwise, as
- * when blind.
+ * when blind. While hallucinating, by the false monster the map draws there
+ * (set_mname() reads the screen; a disguised xeroc, drawn as a thing, gets a
+ * random monster's name there too).
  */
-export const toEnemyName = (state: GameState, enemy: Enemy): EnemyName =>
-	state.detectMonstersTurnsRemaining > 0 || canSeeEnemy(state, enemy)
-		? enemy.kind
-		: "something";
+export const toEnemyName = (state: GameState, enemy: Enemy): EnemyName => {
+	if (state.detectMonstersTurnsRemaining === 0 && !canSeeEnemy(state, enemy)) {
+		return "something";
+	}
+	return state.hallucinatingTurnsRemaining > 0
+		? pickHallucinatedEnemyKind(enemy, state.turnsOnCurrentFloor)
+		: enemy.kind;
+};
 
 /** Whether the player sees `enemy` — original Rogue's see_monst(): in sight, and a phantom only with see invisible. */
 export const canSeeEnemy = (state: GameState, enemy: Enemy): boolean =>

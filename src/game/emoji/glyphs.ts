@@ -144,7 +144,7 @@ export const ITEM_GLYPHS: Readonly<Record<ItemKind, Cell>> = {
 /* Money bag: single-codepoint, Unicode 6.0. */
 export const GOLD_CELL: Cell = { glyph: "💰" };
 
-/* Status-effect chip glyphs shown in chrome (src/shell/statusBar.tsx) —
+/* Status-effect chip glyphs shown in chrome (src/shell/screens/playing/statusBar.tsx) —
  * exported here (not just inline in statusBar.tsx) so every consumer
  * shares one definition instead of hand-copying the emoji and silently
  * drifting (see docs/tasks/game.md milestone 78). Selection

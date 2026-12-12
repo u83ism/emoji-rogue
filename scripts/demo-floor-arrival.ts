@@ -48,7 +48,7 @@ import {
 	parseTerminalProfile,
 } from "../src/renderer/index.ts";
 import { JA_WORDING } from "../src/shell/i18n/wording.ts";
-import { GameView } from "../src/shell/screens/gameView.tsx";
+import { GameView } from "../src/shell/screens/playing/gameView.tsx";
 
 const terminalProfile = parseTerminalProfile(process.env.TERM_PROGRAM);
 const MAP_COLUMNS = DUNGEON_WIDTH * 2;

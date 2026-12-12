@@ -6,7 +6,7 @@
 // see the rule file for the proposal/approval flow.
 //
 // Checks:
-// 1. File size — game/shell layer source files. hint > HINT_LINES (only for
+// 1. File size — every source file under src/. hint > HINT_LINES (only for
 //    files being changed — see readChangedPaths), error > MAX_LINES. Justify inline: put a comment containing
 //    `file-size-exception: <reason>` in the file's first few lines.
 // 2. Folder granularity — every folder under src/. hint > HINT_FILES,
@@ -21,10 +21,6 @@
 //    since scripts/structure-audit-state.json's recorded checkpoint.
 //
 // Scope notes (deliberate):
-// - The modernized rot.js fork layer (src/map/, src/fov/, src/color.ts, ...)
-//   is size-exempt: ported algorithm code with its own history
-//   (docs/tasks/modernization.md). Its folders ARE counted — folder bloat is
-//   a project-wide concern.
 // - *.test.ts files are exempt from both checks: the one-test-file-per-source
 //   rule pins their granularity to the source's.
 
@@ -112,18 +108,14 @@ const isFolderBeingChanged = (folder: string): boolean =>
 	);
 const errors: string[] = [];
 
-/* --- Check 1: file sizes (game + shell layers only) --- */
-const sizeCheckedFolders = [
-	...collectFolders("src/game"),
-	...collectFolders("src/shell"),
-];
-const sizeCheckedFiles = sizeCheckedFolders
-	.flatMap((folder) =>
-		readdirSync(folder)
-			.filter(isSourceFile)
-			.map((name) => join(folder, name)),
-	)
-	.concat(["src/main.tsx"]);
+/* --- Check 1: file sizes (all of src/ — until 2026-12-12 only game/ and
+   shell/, a leftover of the rot.js fork layer's exemption that let src/bot/
+   grow past the limit unseen) --- */
+const sizeCheckedFiles = collectFolders("src").flatMap((folder) =>
+	readdirSync(folder)
+		.filter(isSourceFile)
+		.map((name) => join(folder, name)),
+);
 
 for (const path of sizeCheckedFiles) {
 	const normalized = path.replaceAll("\\", "/");

@@ -7,7 +7,6 @@ import {
 } from "../events.ts";
 import {
 	isBooleanValue,
-	isEnemyKind,
 	isInteger,
 	isItemKind,
 	isNonNegativeInteger,
@@ -66,8 +65,7 @@ export const ITEM_EVENT_PAYLOAD_VALIDATORS = {
 	"player-exhausted": (payload) => isNonNegativeInteger(payload.turns),
 	"player-sees-invisible": (payload) => isPositiveInteger(payload.turns),
 	"player-fell-asleep": (payload) => isPositiveInteger(payload.turns),
-	"monster-created": (payload) =>
-		payload.target === undefined || isEnemyKind(payload.target),
+	"monster-creation-failed": emptyPayload,
 	"monsters-aggravated": emptyPayload,
 	"ring-equipped": (payload) => isItemKind(payload.kind),
 	"weapon-enchanted": (payload) =>

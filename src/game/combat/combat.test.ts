@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type RngState, stepUniform, toRngState } from "../../rng.ts";
-import {
-	calculateGoldAmountMax,
-	GOLD_AMOUNT_MIN,
-	PLAYER_START_STRENGTH,
-	THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
-} from "../balance.ts";
+import { PLAYER_START_STRENGTH } from "../balance.ts";
 import { calculateEnemyExperienceReward } from "../enemies/enemyStats.ts";
 import type { EnemyKind } from "../events.ts";
 import { buildArenaGameState } from "../initialState.ts";
@@ -270,123 +265,57 @@ describe("derivePlayerAttackState", () => {
 	});
 });
 
-describe("enemy gold drop", () => {
+describe("what a killed monster leaves", () => {
 	const state = {
 		...buildArenaGameState(9, 9, 1),
 		playerLevel: SURE_HIT_LEVEL,
 	};
 
-	/* the arena fixture is floor 1 */
-	const GOLD_AMOUNT_MAX = calculateGoldAmountMax(1);
-
-	/** A kill that consumes no rng of its own — so every seed of a spread is one. */
+	/** A kill that consumes no rng of its own. */
 	const killOutright = (from: typeof state, target: Enemy): typeof state =>
 		deriveEnemyHitState(from, target, target.hp, {
 			type: "enemy-hit",
 			payload: { target: target.kind, damage: target.hp },
 		});
 
-	it("an orc drops no gold — original Rogue's orc only guards the room's gold", () => {
-		const target = orc(5, 4, 1);
-		const next = derivePlayerAttackState(
-			{ ...state, enemies: [target] },
-			target,
-		);
-		expect(next.goldCollected).toBe(state.goldCollected);
-		expect(next.events.some((event) => event.type === "enemy-gold-drop")).toBe(
-			false,
-		);
-	});
-
-	it("a killed monster drops what it carried where it died, or next to it", () => {
+	it("a killed monster's pack falls around where it died (enemies/deathDrops.ts)", () => {
 		const potion = { x: 0, y: 0, kind: "heal-potion" as const };
 		const target = { ...orc(5, 4, 1), carried: [potion, potion] };
 		const next = killOutright({ ...state, enemies: [target] }, target);
 		expect(next.items).toHaveLength(2);
-		expect(next.items[0]).toEqual({ ...potion, x: 5, y: 4 });
-		const second = next.items[1];
-		expect(second?.kind).toBe("heal-potion");
-		expect(Math.abs((second?.x ?? 0) - 5)).toBeLessThanOrEqual(1);
-		expect(Math.abs((second?.y ?? 0) - 4)).toBeLessThanOrEqual(1);
-	});
-
-	it("a killed thief drops one gold pile's worth, or five on a passed magic save — more often at a higher level", () => {
-		const dropsAtLevel = (playerLevel: number): readonly number[] =>
-			buildSpreadRngStates().map((rng) => {
-				const target = thief(5, 4);
-				const seeded = {
-					...state,
-					rng,
-					playerLevel,
-					enemies: [target],
-				};
-				const next = killOutright(seeded, target);
-				const dropped = next.goldCollected - seeded.goldCollected;
-				expect(next.events).toContainEqual({
-					type: "enemy-gold-drop",
-					payload: { by: "thief", amount: dropped },
-				});
-				return dropped;
-			});
-		const isBigDrop = (dropped: number): boolean => dropped > GOLD_AMOUNT_MAX;
-		const lowLevelDrops = dropsAtLevel(1);
-		for (const dropped of lowLevelDrops) {
-			expect(dropped).toBeGreaterThanOrEqual(GOLD_AMOUNT_MIN);
-			expect(dropped).toBeLessThanOrEqual(
-				GOLD_AMOUNT_MAX * THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME,
-			);
+		for (const item of next.items) {
+			expect(Math.abs(item.x - 5)).toBeLessThanOrEqual(1);
+			expect(Math.abs(item.y - 4)).toBeLessThanOrEqual(1);
 		}
-		const lowLevelBigDrops = lowLevelDrops.filter(isBigDrop).length;
-		expect(lowLevelBigDrops).toBeGreaterThan(0);
-		expect(lowLevelBigDrops).toBeLessThan(lowLevelDrops.length / 2);
-		expect(dropsAtLevel(10).filter(isBigDrop).length).toBeGreaterThan(
-			lowLevelBigDrops,
-		);
 	});
 
-	it("a thief killed above the deepest floor reached drops nothing", () => {
+	it("a killed thief's gold falls beside it, not into the purse, and nothing is said of it", () => {
 		const target = thief(5, 4);
-		const climbing = { ...state, floor: 3, deepestFloor: 5, enemies: [target] };
-		const next = killOutright(climbing, target);
-		expect(next.enemies).toEqual([]);
-		expect(next.goldCollected).toBe(climbing.goldCollected);
-		expect(next.events.some((event) => event.type === "enemy-gold-drop")).toBe(
-			false,
-		);
+		const next = killOutright({ ...state, enemies: [target] }, target);
+		expect(next.goldCollected).toBe(state.goldCollected);
+		expect(next.goldPiles).toHaveLength(state.goldPiles.length + 1);
+		expect(next.events.map((event) => event.type)).toEqual([
+			"enemy-hit",
+			"enemy-defeated",
+		]);
 	});
 
-	it("is deterministic for a given rng state", () => {
+	it("an orc, or any kind but the thief, leaves no gold — original Rogue's orc only guards the room's gold", () => {
+		for (const target of [orc(5, 4, 1), zombie(5, 4, 1)]) {
+			const next = killOutright({ ...state, enemies: [target] }, target);
+			expect(next.goldPiles).toEqual(state.goldPiles);
+		}
+	});
+
+	it("leaves no gold on a hit that does not kill", () => {
 		const target = thief(5, 4);
-		const first = derivePlayerAttackState(
-			{ ...state, enemies: [target] },
-			target,
+		const next = deriveEnemyHitState(
+			{ ...state, enemies: [{ ...target, hp: 5 }] },
+			{ ...target, hp: 5 },
+			1,
+			{ type: "enemy-hit", payload: { target: "thief", damage: 1 } },
 		);
-		const second = derivePlayerAttackState(
-			{ ...state, enemies: [target] },
-			target,
-		);
-		expect(first.goldCollected).toBe(second.goldCollected);
-	});
-
-	it("does not drop gold when a kind other than the thief is killed", () => {
-		const target = zombie(5, 4, 1);
-		const next = derivePlayerAttackState(
-			{ ...state, enemies: [target] },
-			target,
-		);
-		expect(next.goldCollected).toBe(state.goldCollected);
-		expect(next.events.some((event) => event.type === "enemy-gold-drop")).toBe(
-			false,
-		);
-	});
-
-	it("does not drop gold on a non-lethal hit", () => {
-		const target = orc(5, 4);
-		const next = derivePlayerAttackState(
-			{ ...state, enemies: [target] },
-			target,
-		);
-		expect(next.goldCollected).toBe(state.goldCollected);
+		expect(next.goldPiles).toEqual(state.goldPiles);
 	});
 });
 

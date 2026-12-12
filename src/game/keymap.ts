@@ -71,6 +71,18 @@ export const toDirection = (
 	return DIRECTION_KEYS[input];
 };
 
+/** The run keys: original Rogue's HJKL/YUBN, Shift and a direction letter. */
+const DASH_KEYS: Readonly<Record<string, Direction>> = {
+	K: "north",
+	J: "south",
+	H: "west",
+	L: "east",
+	Y: "northwest",
+	U: "northeast",
+	B: "southwest",
+	N: "southeast",
+};
+
 /**
  * Maps one keypress (as Ink's `useInput` reports it) to an `Action`.
  * Arrow keys, vi keys (hjkl, yubn for the diagonals) and the number pad all move; `.` or space waits one turn;
@@ -101,6 +113,28 @@ export const toAction = (input: string, key: Key): Action | undefined => {
 		return { type: "save" };
 	}
 	return undefined;
+};
+
+/** Running (走る): played by the shell as a string of moves (shell/dash.ts), never an Action itself. */
+export type DashCommand = {
+	readonly type: "dash";
+	readonly payload: { readonly direction: Direction };
+};
+
+/** What a keypress on the map asks for: one action, or a run. */
+export type Command = Action | DashCommand;
+
+/**
+ * toAction, plus running: Shift and hjkl/yubn (original Rogue's HJKL/YUBN),
+ * or Shift and an arrow key — the number pad's too, which with NumLock off
+ * sends the arrows and Home/PageUp/End/PageDown.
+ */
+export const toCommand = (input: string, key: Key): Command | undefined => {
+	const dashDirection =
+		DASH_KEYS[input] ?? (key.shift ? toDirection(input, key) : undefined);
+	return dashDirection === undefined
+		? toAction(input, key)
+		: { type: "dash", payload: { direction: dashDirection } };
 };
 
 /* Kana, kanji, CJK punctuation (incl. the U+3000 full-width space the space

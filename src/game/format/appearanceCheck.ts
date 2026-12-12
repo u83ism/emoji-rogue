@@ -1,4 +1,6 @@
 import {
+	IDENTIFIABLE_ITEM_KINDS,
+	type ItemKind,
 	POTION_KIND_VALUES,
 	RING_KIND_VALUES,
 	SCROLL_KIND_VALUES,
@@ -12,9 +14,35 @@ import {
 	WAND_METAL_COUNT,
 	WAND_WOOD_COUNT,
 } from "../items/appearances.ts";
-import { isNonNegativeInteger, isRecord } from "./primitives.ts";
+import type { ItemNickname } from "../items/nicknames.ts";
+import {
+	isItemKind,
+	isNonNegativeInteger,
+	isRecord,
+	isText,
+} from "./primitives.ts";
+import { arrayOf, type Check, guarded, objectOf, refine } from "./schema.ts";
 
-// The save-file check for a run's rolled item appearances (appearances.ts).
+// The save-file checks for how the run's unidentified kinds look to the
+// player: their rolled appearances (appearances.ts) and the names the
+// player gave them (nicknames.ts).
+
+/** The player's nicknames: kinds with a hidden name, each named once, never blank. */
+export const checkItemNicknames: Check<readonly ItemNickname[]> = refine(
+	arrayOf(
+		objectOf<ItemNickname>({
+			kind: guarded(
+				(value): value is ItemKind =>
+					isItemKind(value) && IDENTIFIABLE_ITEM_KINDS.includes(value),
+			),
+			nickname: guarded(
+				(value): value is string => isText(value) && value.trim() !== "",
+			),
+		}),
+	),
+	(nicknames) =>
+		new Set(nicknames.map((entry) => entry.kind)).size === nicknames.length,
+);
 
 /** An index map over `kinds`, every value an integer in 0..count-1. */
 const isIndexRecord = (

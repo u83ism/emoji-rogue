@@ -71,9 +71,29 @@ describe("filterScrollTargets", () => {
 
 describe("listItemVerbs", () => {
 	it("offers use and drop for anything, throw only for an unwielded weapon", () => {
-		expect(listItemVerbs(potion(1))).toEqual(["use", "drop"]);
-		expect(listItemVerbs(weapon(2))).toEqual(["use", "throw", "drop"]);
-		expect(listItemVerbs(weapon(2, true))).toEqual(["use", "drop"]);
+		expect(listItemVerbs(potion(1), ["heal-potion"], undefined)).toEqual([
+			"use",
+			"drop",
+		]);
+		expect(listItemVerbs(weapon(2), [], undefined)).toEqual([
+			"use",
+			"throw",
+			"register-throw-shortcut",
+			"drop",
+		]);
+		expect(listItemVerbs(weapon(2), [], 2)).toEqual([
+			"use",
+			"throw",
+			"clear-throw-shortcut",
+			"drop",
+		]);
+		expect(listItemVerbs(weapon(2, true), [], 2)).toEqual(["use", "drop"]);
+		/* a kind still unknown can be given a nickname */
+		expect(listItemVerbs(potion(1), [], undefined)).toEqual([
+			"use",
+			"drop",
+			"name",
+		]);
 	});
 });
 

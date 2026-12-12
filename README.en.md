@@ -67,12 +67,14 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 | Move diagonally | `y` `u` `b` `n` / keypad `7` `9` `1` `3` | The keypad works with NumLock on or off |
 | Rest | `.` / Space | Adjacent monsters still attack. Hold to keep resting; it stops while a monster is in view or after you lose HP; then each press rests for one turn only |
 | Search | `s` | Searches the 8 squares around you for hidden traps, doors and passages; one search may not find them. Deeper levels hide more. Held down, it stops like resting while a monster is in view |
-| Go down stairs | `>` (Shift+`.`) | On the stairs 🔽 |
+| Run | Shift+`h` `j` `k` `l` / `y` `u` `b` `n` / Shift+arrow keys or keypad | Keeps walking that way. With NumLock on, Shift and the keypad cannot run (Windows sends a plain arrow, Shift taken off). Stops at turnings, forks, doors, stairs and things, when a monster comes into view and when you lose HP. The same as walking step by step: the rules do not change |
+| Go down stairs | `>` (Shift+`.`) | On the stairs 🔽. Walking onto them asks whether to go down: ←→ to choose, Enter to take, Esc to stay |
 | Go up stairs | `<` (Shift+`,`) | Only while carrying the Amulet 🧿 |
 | Save | `S` | Save and quit; resume from Continue next time |
 | Controls | `?` | Takes no turn |
 | Encyclopedia | `/` | Monsters, items and traps. Takes no turn |
-| Message log | `L` (Shift+`l`) | The last 20 messages. Takes no turn |
+| Message log | `M` (Shift+`m`) | The last 20 messages. Takes no turn |
+| Discoveries | `D` (Shift+`d`) | The potions, scrolls, rings and wands you have identified, and the kinds you have named. Takes no turn |
 | Quit | `Q` | Confirm with `y` to quit to the title (nothing is saved) |
 
 **🎒 Inventory** (up to 26 items, as in the original)
@@ -81,8 +83,9 @@ The keys are the original Rogue's (the numeric keypad and arrow keys are additio
 |---|---|---|
 | Open / close | `i` | |
 | Move the cursor | ↑↓ / `j` `k` / keypad `8` `2` | ←→ (`h` `l`) switch columns |
-| Choose | `Enter` | Choosing an item offers Use, Throw and Drop. Only unequipped weapons can be thrown. An identify scroll then asks for its target |
-| Wand / throw direction | Direction keys | After using a wand or throwing a weapon, choose the direction |
+| Choose | `Enter` | Choosing an item offers Use, Throw and Drop. Only unequipped weapons can be thrown. An identify scroll then asks for its target. An unidentified potion, scroll, ring or wand also offers Name (a name for its kind; takes no turn) |
+| Wand / throw direction | Direction keys | After using a wand or throwing a weapon, the inventory closes back to the map; choose the direction |
+| Set on `t` | `Enter` | An unequipped weapon also offers "Set on t" (its row then reads "(t to throw)"; takes no turn). Pressing `t` on the map then goes straight to choosing the direction to throw it (emoji-rogue's addition, not in the original) |
 | Back / close | `Esc` | Back one step |
 
 Traps you've found are shown as 🪤 and go off every time you step on them.
@@ -120,6 +123,7 @@ The catalog of monsters, items and traps is at `catalog.en.html` beside the game
 
 Developer documents are in Japanese.
 
+- [CHANGELOG.md](CHANGELOG.md) — what changed in each release (Japanese and English)
 - [docs/architecture.md](docs/architecture.md) — how to read the codebase
 - [docs/design.md](docs/design.md) — product concept and emoji policy
 - [docs/rogue-5.4-differences.md](docs/rogue-5.4-differences.md) — differences from Rogue 5.4 (for players)

@@ -49,12 +49,6 @@ export const deriveUseSlowWandState = (
 					}
 				: enemy,
 		),
-		events: buildEventLog(state.events, [
-			{
-				type: wasHasted ? "enemy-slowed-removed" : "enemy-slowed",
-				payload: { target: target.kind },
-			},
-		]),
 	};
 };
 
@@ -159,12 +153,6 @@ export const deriveUseHasteMonsterWandState = (
 					}
 				: enemy,
 		),
-		events: buildEventLog(state.events, [
-			{
-				type: wasSlowed ? "enemy-unslowed" : "enemy-hasted",
-				payload: { target: target.kind },
-			},
-		]),
 	};
 };
 

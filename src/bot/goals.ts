@@ -1,13 +1,15 @@
-import {
-	INVENTORY_CAPACITY,
-	PLAYER_HUNGER_WARNING_THRESHOLD,
-} from "../game/balance.ts";
-import { isFoodKind } from "../game/events.ts";
+import { INVENTORY_CAPACITY } from "../game/balance.ts";
 import type { GameState, Position } from "../game/state.ts";
 import { encodePointKey } from "../pointkey.ts";
 import { findNearestReachableTarget } from "./pathfinding.ts";
+import type { BotKnowledge } from "./perception/knowledge.ts";
+import {
+	findSearchSpot,
+	isFrontier,
+	SEARCHES_PER_SPOT,
+} from "./searchSpots.ts";
 
-export type BotGoalKind = "loot" | "stairs";
+export type BotGoalKind = "loot" | "explore" | "stairs" | "search";
 
 /** A committed destination tile the bot is currently walking toward. */
 export interface BotGoal {
@@ -16,115 +18,96 @@ export interface BotGoal {
 	readonly y: number;
 }
 
-/** Whether picking up one more item (gold and the amulet never take a slot) would even fit. */
-const hasInventorySpace = (state: GameState): boolean =>
-	state.inventory.length < INVENTORY_CAPACITY;
-
-const isLootTile = (state: GameState, x: number, y: number): boolean => {
-	if (
-		hasInventorySpace(state) &&
-		state.items.some((item) => item.x === x && item.y === y)
-	) {
-		return true;
-	}
-	if (state.goldPiles.some((pile) => pile.x === x && pile.y === y)) {
-		return true;
-	}
+const isLootGoal = (
+	state: GameState,
+	knowledge: BotKnowledge,
+	x: number,
+	y: number,
+): boolean => {
+	const loot = knowledge.loot.get(encodePointKey(x, y));
 	return (
-		state.amulet !== undefined && state.amulet.x === x && state.amulet.y === y
+		loot === "gold" ||
+		(loot === "item" && state.inventory.length < INVENTORY_CAPACITY)
 	);
 };
 
-const isFoodTile = (state: GameState, x: number, y: number): boolean =>
-	hasInventorySpace(state) &&
-	state.items.some(
-		(item) => isFoodKind(item.kind) && item.x === x && item.y === y,
-	);
+/**
+ * The floors the bot explores to the last corner before taking the stairs;
+ * below them it goes down as soon as it has found the stairs (and picked up
+ * the loot in sight). Walking every floor out costs food and meets the
+ * wandering monsters — over 400 seeds (and again over 400 others) going down
+ * early from the third floor on reached about 0.7 floors deeper on average
+ * than exploring every floor, and more than going down early everywhere.
+ */
+export const FULLY_EXPLORED_FLOORS = 2;
 
 /**
- * Picks the next destination tile: a food item takes priority the moment
- * none is held and hunger has crossed the warning threshold (a starvation
- * death is fatal and a run measurement found the plain nearest-loot search
- * repeatedly visiting closer non-food loot while an unreached food ration
- * sat further away, running out the clock) — then the nearest uncollected
- * item/gold/amulet ("explore until picking up everything"), then the
- * staircase once nothing is left to collect. Always returns a goal — the
- * staircase fallback is unconditional, since there is always exactly one on
- * the floor.
- *
- * Deliberately does *not* chase down unexplored-but-empty tiles once loot
- * runs out: the bot reads loot positions straight from GameState, which
- * (unlike a human player's fog of war) is never gated on having seen the
- * tile, so a dedicated "visit every remaining dark corner" pass would not
- * find anything more — only burn turns and food for a cosmetic, not
- * mission-relevant, notion of "fully seen" (an initial-run measurement
- * found roughly a third of a floor's turns going to exactly this, which the
- * food economy across a full clear could not afford at the time).
+ * Picks the next destination from what the bot has seen: the nearest
+ * remembered loot (gold always, an item while the pack has room), then —
+ * below the FULLY_EXPLORED_FLOORS — the stairs once seen and walkable to,
+ * then the nearest edge of the seen map, then the stairs anyway,
+ * and with the floor seen out and no way to the stairs (not found, or cut
+ * off — after a teleport, say), a spot to search for a secret door or
+ * passage. Undefined when there is nothing left to do at all.
  *
  * `blacklist` excludes tiles a previous goal got stuck oscillating around
- * (see memory.ts's cycle detection) so the same bad target is not picked
- * again immediately; it never excludes the staircase, which is the last
- * resort regardless.
+ * (see memory.ts's cycle detection); it never excludes the stairs.
  */
 export const chooseGoal = (
 	state: GameState,
+	knowledge: BotKnowledge,
 	blacklist: ReadonlySet<string>,
-): BotGoal => {
-	const isNotBlacklisted = (x: number, y: number): boolean =>
+): BotGoal | undefined => {
+	const usable = (x: number, y: number): boolean =>
 		!blacklist.has(encodePointKey(x, y));
+	const find = (
+		isTarget: (x: number, y: number) => boolean,
+	): Position | undefined =>
+		findNearestReachableTarget(knowledge.knownTerrain, state.player, isTarget);
 
-	const holdsFood = state.inventory.some((entry) => isFoodKind(entry.kind));
-	if (!holdsFood && state.playerFood <= PLAYER_HUNGER_WARNING_THRESHOLD) {
-		const food = findNearestReachableTarget(
-			state.terrain,
-			state.player,
-			(x, y) => isFoodTile(state, x, y) && isNotBlacklisted(x, y),
-		);
-		if (food !== undefined) {
-			return { kind: "loot", x: food.x, y: food.y };
-		}
-	}
-
-	const loot = findNearestReachableTarget(
-		state.terrain,
-		state.player,
-		(x, y) => isLootTile(state, x, y) && isNotBlacklisted(x, y),
+	const loot = find(
+		(x, y) => usable(x, y) && isLootGoal(state, knowledge, x, y),
 	);
 	if (loot !== undefined) {
 		return { kind: "loot", x: loot.x, y: loot.y };
 	}
-
-	return { kind: "stairs", x: state.stairs.x, y: state.stairs.y };
+	const stairs = knowledge.stairs;
+	const stairsReachable =
+		stairs !== undefined &&
+		((state.player.x === stairs.x && state.player.y === stairs.y) ||
+			find((x, y) => x === stairs.x && y === stairs.y) !== undefined);
+	if (stairsReachable && state.floor > FULLY_EXPLORED_FLOORS) {
+		return { kind: "stairs", ...stairs };
+	}
+	const frontier = find((x, y) => usable(x, y) && isFrontier(knowledge, x, y));
+	if (frontier !== undefined) {
+		return { kind: "explore", x: frontier.x, y: frontier.y };
+	}
+	if (stairsReachable) {
+		return { kind: "stairs", ...stairs };
+	}
+	const spot = findSearchSpot(state.player, knowledge, blacklist);
+	return spot === undefined ? undefined : { kind: "search", ...spot };
 };
 
-/** Whether a previously chosen goal is still worth pursuing, given the current state. */
-export const isGoalStillValid = (state: GameState, goal: BotGoal): boolean => {
+/** Whether a previously chosen goal is still worth pursuing, given what the bot knows now. */
+export const isGoalStillValid = (
+	state: GameState,
+	knowledge: BotKnowledge,
+	goal: BotGoal,
+): boolean => {
 	switch (goal.kind) {
 		case "loot":
-			return isLootTile(state, goal.x, goal.y);
+			return isLootGoal(state, knowledge, goal.x, goal.y);
+		case "explore":
+			return isFrontier(knowledge, goal.x, goal.y);
 		case "stairs":
 			return true;
+		case "search": {
+			/* until this round's searches are spent */
+			const count =
+				knowledge.searchCounts.get(encodePointKey(goal.x, goal.y)) ?? 0;
+			return count === 0 || count % SEARCHES_PER_SPOT !== 0;
+		}
 	}
-};
-
-/**
- * With the stairs out of reach, where to look for the secret door or
- * passage in the way: "search" when one lies next to the bot, else the
- * first step toward the nearest floor tile next to one, or undefined when
- * no hidden tile is reachable either. The bot reads GameState.hiddenTiles
- * directly — it is a measuring tool, and already knows where the stairs
- * are (chooseGoal).
- */
-export const findSecretSearchStep = (
-	state: GameState,
-): "search" | Position | undefined => {
-	const isNextToSecret = (x: number, y: number): boolean =>
-		state.hiddenTiles.some(
-			(tile) => Math.max(Math.abs(tile.x - x), Math.abs(tile.y - y)) === 1,
-		);
-	if (isNextToSecret(state.player.x, state.player.y)) {
-		return "search";
-	}
-	return findNearestReachableTarget(state.terrain, state.player, isNextToSecret)
-		?.nextStep;
 };

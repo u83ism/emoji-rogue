@@ -4,7 +4,6 @@ import type { ItemAppearances } from "../../../game/items/appearances.ts";
 import type { ItemUseEvent } from "../eventGroups.ts";
 import {
 	capitalize,
-	ENEMY_NAMES,
 	EQUIPMENT_NAMES,
 	formatItemDisplayName,
 	formatWithArticle,
@@ -89,10 +88,8 @@ export const formatItemUseEvent = (
 			return `You drink ${formatKnownItem("see-invisible-potion")}. You can see invisible things`;
 		case "player-fell-asleep":
 			return `You read ${formatKnownItem("sleep-scroll")}. You fall asleep`;
-		case "monster-created":
-			return event.payload.target === undefined
-				? `You read ${formatKnownItem("create-monster-scroll")}. You hear a faint cry of anguish in the distance`
-				: `You read ${formatKnownItem("create-monster-scroll")}. ${capitalize(formatWithArticle(ENEMY_NAMES[event.payload.target]))} appears!`;
+		case "monster-creation-failed":
+			return `You read ${formatKnownItem("create-monster-scroll")}. You hear a faint cry of anguish in the distance`;
 		case "hands-glowing":
 			return `You read ${formatKnownItem("confuse-monster-scroll")}. Your hands begin to glow red`;
 		case "monsters-aggravated":

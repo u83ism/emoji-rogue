@@ -50,6 +50,21 @@ describe("buildTombstoneRows", () => {
 		expect(ground).toBe(`${"🌱".repeat(38)}  💐💐  ${"🌱".repeat(38)}`);
 	});
 
+	it("stands the stone from the start, the words coming in from the top-left", () => {
+		const full = buildTombstoneRows(TEXT, "standard", JA_WORDING);
+		const blank = buildTombstoneRows(TEXT, "standard", JA_WORDING, 0);
+		const halfway = buildTombstoneRows(TEXT, "standard", JA_WORDING, 0.5);
+		const countStones = (rows: readonly string[]): number =>
+			rows.join("").split("🪦").length;
+		expect(countStones(blank)).toBe(countStones(full));
+		expect(blank.join("")).not.toMatch(/[^🪦 ]/u);
+		expect(halfway.join("\n")).toContain("安らかに眠れ");
+		expect(halfway.join("\n")).not.toContain("2026");
+		for (const row of halfway) {
+			expect(calculateTextWidth(row)).toBe(TOMBSTONE_COLUMNS);
+		}
+	});
+
 	it("pads the headstone for VS Code's terminal, which counts it one column", () => {
 		const [top] = buildTombstoneRows(TEXT, "vscode", JA_WORDING);
 		expect(top).toContain("🪦 🪦 ");

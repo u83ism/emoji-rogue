@@ -27,6 +27,7 @@ import {
 } from "../src/shell/ranking/ranking.ts";
 import type { GameEndPage } from "../src/shell/screens/gameEnd/gameEndSteps.ts";
 import { GameEndView } from "../src/shell/screens/gameEnd/gameEndView.tsx";
+import { useReveal } from "../src/shell/screens/gameEnd/useReveal.ts";
 
 const seed = Number(process.argv[2] ?? Date.now());
 const baseState = buildDungeonGameState(DUNGEON_WIDTH, DUNGEON_HEIGHT, seed);
@@ -74,6 +75,7 @@ const PAGES: readonly {
 const Demo = () => {
 	const { exit } = useApp();
 	const [index, setIndex] = useState(0);
+	const reveal = useReveal({ key: String(index), durationMs: 1500 });
 	useInput(() => {
 		if (index + 1 >= PAGES.length) {
 			exit();
@@ -93,6 +95,7 @@ const Demo = () => {
 				width: DUNGEON_WIDTH * 2,
 				height: DUNGEON_HEIGHT,
 				terminalProfile,
+				revealProgress: reveal.progress,
 			});
 };
 

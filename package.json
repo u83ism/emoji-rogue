@@ -1,6 +1,6 @@
 {
 	"name": "emoji-rogue",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "絵文字で描くRogue 5.4の現代化。ルールとバランスは原作のまま / A modernization of the original Rogue 5.4, drawn in emoji — rules and balance unchanged",
 	"keywords": [
 		"roguelike",
@@ -40,14 +40,16 @@
 	"files": [
 		"dist",
 		"!dist/**/*.map",
-		"README.en.md"
+		"README.en.md",
+		"CHANGELOG.md"
 	],
 	"scripts": {
 		"build": "tsdown && vite build --config web/vite.config.ts",
 		"dev": "tsdown --watch",
 		"start": "node dist/main.mjs",
+		"prepublishOnly": "npm run check",
 		"typecheck": "tsc --noEmit && tsc -p scripts/tsconfig.json && tsc -p web/tsconfig.json",
-		"lint": "biome check . && unrun scripts/check-structure.ts && unrun scripts/check-tests.ts",
+		"lint": "biome check . && unrun scripts/check-structure.ts && unrun scripts/check-tests.ts && unrun scripts/check-format-versions.ts",
 		"docs:catalog": "unrun scripts/generate-catalog.ts",
 		"docs:glossary": "unrun scripts/generate-glossary.ts",
 		"docs:functions": "unrun scripts/inventory-functions.ts",

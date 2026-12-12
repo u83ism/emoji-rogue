@@ -1,4 +1,6 @@
+import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
+import type { StairsOption } from "../../stairsChoice.ts";
 
 // System notices (app/session concerns, never part of GameState), told
 // apart from the log by speaking to the player directly — see the
@@ -62,6 +64,14 @@ export const THROW_DIRECTION_PROMPT =
 export const ZAP_DIRECTION_PROMPT =
 	"Which direction? (arrow keys, hjkl or the keypad; yubn or 7913 for diagonals; Esc to go back)";
 
+/** Shown over the list `t` opens when no usable weapon is registered for it. */
+export const THROW_PICK_PROMPT =
+	"What do you want to throw? (Enter to choose and set it on t, Esc to go back)";
+
+/** Shown by `t` when no held weapon can be thrown. */
+export const NOTHING_TO_THROW_MESSAGE =
+	"You have nothing to throw (Esc to go back)";
+
 /** Shown while picking which held item a targeted scroll (the identify scroll) applies to. */
 export const ITEM_TARGET_PROMPT =
 	"What do you want identified? (Enter to choose, Esc to go back)";
@@ -86,3 +96,31 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "There's a staircase here. Shift+, (<) to go up (Shift+. (>) to go down)"
 		: "There's a staircase here. Shift+. (>) to go down";
 };
+
+/** The staircase prompt (shell/stairsChoice.ts), shown in the stairs hint's place after walking onto them: its lead-in, each option, and the keys. */
+export const STAIRS_CHOICE_PROMPT = "There's a staircase here.";
+export const STAIRS_OPTION_LABELS: Readonly<Record<StairsOption, string>> = {
+	descend: "Go down",
+	ascend: "Go up",
+	stay: "Stay",
+};
+export const STAIRS_CHOICE_HINT = "←→ to choose, Enter to take, Esc to stay";
+
+/** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
+export const NAME_ITEM_PROMPT =
+	"What do you want to call it? (Enter to set, Esc to go back; leave it blank to remove the name)";
+
+/** The discoveries overlay's title line (DISCOVERIES_KEY, original Rogue's `D`). */
+export const DISCOVERIES_TITLE = "Discoveries (Esc to go back)";
+
+/** Each family's heading in the discoveries overlay. */
+export const DISCOVERY_FAMILY_NAMES: Readonly<Record<DiscoveryFamily, string>> =
+	{
+		potion: "Potions",
+		scroll: "Scrolls",
+		ring: "Rings",
+		wand: "Wands and staffs",
+	};
+
+/** Under a family's heading when nothing of it is known or called yet. */
+export const DISCOVERIES_NONE_MESSAGE = "Nothing yet";

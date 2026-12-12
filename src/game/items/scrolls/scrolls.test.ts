@@ -203,9 +203,10 @@ describe("items/scrolls", () => {
 		expect(next.enemies.find((enemy) => enemy.kind === "bat")?.held).toBe(
 			false,
 		);
-		expect(next.events.filter((event) => event.type === "enemy-held")).toEqual([
-			{ type: "enemy-held", payload: { target: "zombie" } },
-		]);
+		/* one line for them all, naming none (S_HOLD) */
+		expect(
+			next.events.filter((event) => event.type === "monsters-held"),
+		).toEqual([{ type: "monsters-held", payload: { count: 1 } }]);
 	});
 
 	it("a hold monster scroll with no awake monster near is wasted", () => {
@@ -270,8 +271,8 @@ describe("items/scrolls", () => {
 		});
 		expect(cried.enemies).toEqual([]);
 		expect(cried.events[0]).toEqual({
-			type: "monster-created",
-			payload: { target: undefined },
+			type: "monster-creation-failed",
+			payload: {},
 		});
 	});
 

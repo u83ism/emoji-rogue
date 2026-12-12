@@ -1,4 +1,6 @@
+import type { DiscoveryFamily } from "../../../game/items/nicknames.ts";
 import type { GameState } from "../../../game/state.ts";
+import type { StairsOption } from "../../stairsChoice.ts";
 
 // System notices (app/session concerns, never part of GameState), in
 // Simplified Chinese — see the log/notice distinction in docs/tasks/game.md.
@@ -59,6 +61,12 @@ export const THROW_DIRECTION_PROMPT =
 export const ZAP_DIRECTION_PROMPT =
 	"往哪个方向挥动？（方向键、hjkl、小键盘，斜向用yubn或7913，Esc返回）";
 
+/** Shown over the list `t` opens when no usable weapon is registered for it. */
+export const THROW_PICK_PROMPT = "投掷哪一个？（Enter确定并设为t键，Esc返回）";
+
+/** Shown by `t` when no held weapon can be thrown. */
+export const NOTHING_TO_THROW_MESSAGE = "没有可以投掷的东西（Esc返回）";
+
 /** Shown while picking which held item a targeted scroll (the identify scroll) applies to. */
 export const ITEM_TARGET_PROMPT = "请选择对象（Enter确定，Esc返回）";
 
@@ -78,3 +86,26 @@ export const formatStairsHint = (state: GameState): string | undefined => {
 		? "这里是楼梯。按Shift+,（<）向上（按Shift+.（>）向下）"
 		: "这里是楼梯。按Shift+.（>）向下";
 };
+
+/** The staircase prompt (shell/stairsChoice.ts), shown in the stairs hint's place after walking onto them: its lead-in, each option, and the keys. */
+export const STAIRS_CHOICE_PROMPT = "这里是楼梯。";
+export const STAIRS_OPTION_LABELS: Readonly<Record<StairsOption, string>> = {
+	descend: "下楼",
+	ascend: "上楼",
+	stay: "不下楼",
+};
+export const STAIRS_CHOICE_HINT = "←→选择，Enter确定，Esc不下楼";
+
+/** Shown while a nickname is typed for the chosen item's kind (original Rogue's `c`). */
+export const NAME_ITEM_PROMPT =
+	"请输入称呼（Enter确定，Esc返回；留空则删除称呼）";
+
+/** The discoveries overlay's title line (DISCOVERIES_KEY, original Rogue's `D`). */
+export const DISCOVERIES_TITLE = "已发现的物品（Esc返回）";
+
+/** Each family's heading in the discoveries overlay. */
+export const DISCOVERY_FAMILY_NAMES: Readonly<Record<DiscoveryFamily, string>> =
+	{ potion: "药水", scroll: "卷轴", ring: "戒指", wand: "魔杖" };
+
+/** Under a family's heading when nothing of it is known or called yet. */
+export const DISCOVERIES_NONE_MESSAGE = "还没有";

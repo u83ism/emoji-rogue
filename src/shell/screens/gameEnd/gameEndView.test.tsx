@@ -27,6 +27,7 @@ describe("GameEndView", () => {
 					width={80}
 					height={24}
 					terminalProfile="vscode"
+					revealProgress={1}
 				/>,
 			).lastFrame() ?? ""
 		)

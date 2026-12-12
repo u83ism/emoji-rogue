@@ -31,6 +31,9 @@ export const isFiniteNumber = (value: unknown): value is number =>
 export const isBooleanValue = (value: unknown): value is boolean =>
 	typeof value === "boolean";
 
+export const isText = (value: unknown): value is string =>
+	typeof value === "string";
+
 /** Membership test against a literal-value catalog, doubling as a type guard. */
 export const isOneOf = <Member>(
 	values: readonly Member[],

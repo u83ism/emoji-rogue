@@ -17,10 +17,15 @@
 		"rules": {
 			"preset": "recommended",
 			"suspicious": {
-				"noExplicitAny": "error"
+				"noExplicitAny": "error",
+				"noReactForwardRef": "error"
+			},
+			"style": {
+				"useReactFunctionComponents": "error"
 			},
 			"correctness": {
-				"useImportExtensions": "error"
+				"useImportExtensions": "error",
+				"noNestedComponentDefinitions": "error"
 			}
 		}
 	},

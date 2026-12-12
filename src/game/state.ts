@@ -14,6 +14,7 @@ import type {
 	WeaponKind,
 } from "./events.ts";
 import type { ItemAppearances } from "./items/appearances.ts";
+import type { ItemNickname } from "./items/nicknames.ts";
 import type { HungerStage } from "./turnEnd/hunger.ts";
 
 export type Direction =
@@ -70,6 +71,21 @@ export type Action =
 				readonly direction: Direction;
 			};
 	  }
+	| {
+			/** Calls held item `itemId`'s kind `nickname` (original Rogue's `c`) — see items/nicknames.ts. Spends no turn; a blank one takes the name away. */
+			readonly type: "name-item";
+			readonly payload: {
+				readonly itemId: number;
+				readonly nickname: string;
+			};
+	  }
+	| {
+			/** Registers held weapon `itemId` for the `t` key's throw shortcut — see items/throwShortcut.ts. Spends no turn. */
+			readonly type: "register-throw-shortcut";
+			readonly payload: { readonly itemId: number };
+	  }
+	/** Clears the `t` key's throw shortcut. Spends no turn. */
+	| { readonly type: "clear-throw-shortcut" }
 	| { readonly type: "save" }
 	| { readonly type: "quit" };
 
@@ -404,6 +420,10 @@ export interface GameState {
 	readonly identifiedItemKinds: readonly ItemKind[];
 	/** The items (by itemId) whose own numbers the player knows — original Rogue's ISKNOW: a ring's bonus, a wand's charges, set by an identify scroll (items/scrolls/identifyScrolls.ts). */
 	readonly knownItemIds: readonly number[];
+	/** The player's names for kinds still unidentified (original Rogue's oi_guess), in the order named — see items/nicknames.ts. Shown beside the look until the kind is identified. */
+	readonly itemNicknames: readonly ItemNickname[];
+	/** The held weapon the `t` key throws (items/throwShortcut.ts) — the developer's addition, not original Rogue's. Undefined when none is registered; may name an item no longer held. */
+	readonly throwShortcutItemId: number | undefined;
 	/** What a detection showed this turn (SensedItem) — drawn over the map until the next command (deriveNextTurnState clears it). */
 	readonly sensedItems: readonly SensedItem[];
 	readonly goldPiles: readonly GoldPile[];

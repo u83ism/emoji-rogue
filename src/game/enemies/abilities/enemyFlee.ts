@@ -1,5 +1,5 @@
 import type { RngState } from "../../../rng.ts";
-import { stepUniform } from "../../../rng.ts";
+import { rollIsWithinPercent, stepUniform } from "../../../rng.ts";
 import {
 	calculateGoldAmountMax,
 	calculatePlayerMagicSaveChancePercent,
@@ -99,14 +99,14 @@ export const deriveFleeingTheftResult = (
 				event: { type: "gold-stolen", payload: { amount: 0 } },
 			};
 		}
-		const saveRoll = stepUniform(rng);
-		const savedAgainstMagic =
-			saveRoll.value * 100 <
+		const saveRoll = rollIsWithinPercent(
+			rng,
 			calculatePlayerMagicSaveChancePercent(
 				playerLevel,
 				sumRingBonus(inventory, "protection-ring"),
-			);
-		const pileCount = savedAgainstMagic ? 1 : THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME;
+			),
+		);
+		const pileCount = saveRoll.isWithin ? 1 : THIEF_GOLD_ROLLS_ON_SAVE_OUTCOME;
 		let wanted = 0;
 		let nextRng = saveRoll.state;
 		for (let i = 0; i < pileCount; i++) {

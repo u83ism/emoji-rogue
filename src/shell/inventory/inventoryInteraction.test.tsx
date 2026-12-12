@@ -8,18 +8,26 @@ import {
 import type { InventoryKeypress } from "./inventoryPhase.ts";
 
 const potion: HeldItem = { itemId: 1, kind: "heal-potion" };
-const inventory = [potion];
+/* the potion's kind is known, so its verbs are use and drop alone */
+const pack = {
+	inventory: [potion],
+	identifiedItemKinds: [potion.kind],
+	itemNicknames: [],
+	throwShortcutItemId: undefined,
+};
 
 const ENTER: InventoryKeypress = {
 	input: "\r",
 	isReturn: true,
 	isEscape: false,
+	isErase: false,
 	direction: undefined,
 };
 const SOUTH: InventoryKeypress = {
 	input: "j",
 	isReturn: false,
 	isEscape: false,
+	isErase: false,
 	direction: "south",
 };
 
@@ -45,6 +53,14 @@ const settle = (): Promise<void> =>
 	new Promise((resolve) => setTimeout(resolve, 20));
 
 describe("useInventoryInteraction", () => {
+	it("opens the `t` key's list when no weapon is registered", async () => {
+		const hook = mountHook();
+		hook.current().openThrowShortcut(pack);
+		await settle();
+		expect(hook.current().phase).toEqual({ kind: "throwables", cursor: 0 });
+		hook.unmount();
+	});
+
 	it("opens on the first row", async () => {
 		const hook = mountHook();
 		expect(hook.current().isOpen).toBe(false);
@@ -59,12 +75,12 @@ describe("useInventoryInteraction", () => {
 		const hook = mountHook();
 		hook.current().open();
 		await settle();
-		expect(hook.current().handleInput(ENTER, inventory)).toBeUndefined();
+		expect(hook.current().handleInput(ENTER, pack)).toBeUndefined();
 		await settle();
 		expect(hook.current().phase.kind).toBe("verbs");
-		hook.current().handleInput(SOUTH, inventory);
+		hook.current().handleInput(SOUTH, pack);
 		await settle();
-		expect(hook.current().handleInput(ENTER, inventory)).toEqual({
+		expect(hook.current().handleInput(ENTER, pack)).toEqual({
 			type: "drop-item",
 			payload: { itemId: 1 },
 		});

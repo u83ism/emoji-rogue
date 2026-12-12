@@ -4,7 +4,7 @@ import {
 	POTION_COLOR_COUNT,
 	rollItemAppearances,
 } from "../items/appearances.ts";
-import { isAppearances } from "./appearanceCheck.ts";
+import { checkItemNicknames, isAppearances } from "./appearanceCheck.ts";
 
 const rolled = (): Record<string, unknown> =>
 	JSON.parse(JSON.stringify(rollItemAppearances(toRng(toRngState(7)))));
@@ -40,5 +40,32 @@ describe("isAppearances", () => {
 				scrollTitles: { ...titles, [String(firstKind)]: [[]] },
 			}),
 		).toBe(false);
+	});
+});
+
+describe("checkItemNicknames", () => {
+	it("accepts kinds with a hidden name, each named once", () => {
+		const nicknames = [
+			{ kind: "heal-potion", nickname: "たぶん回復" },
+			{ kind: "slow-wand", nickname: "?" },
+		];
+		expect(checkItemNicknames(nicknames)).toEqual({
+			ok: true,
+			value: nicknames,
+		});
+	});
+
+	it("rejects a kind with no hidden name, a blank name and a kind named twice", () => {
+		for (const nicknames of [
+			[{ kind: "food-ration", nickname: "A" }],
+			[{ kind: "heal-potion", nickname: " " }],
+			[{ kind: "heal-potion", nickname: 3 }],
+			[
+				{ kind: "heal-potion", nickname: "A" },
+				{ kind: "heal-potion", nickname: "B" },
+			],
+		]) {
+			expect(checkItemNicknames(nicknames).ok).toBe(false);
+		}
 	});
 });

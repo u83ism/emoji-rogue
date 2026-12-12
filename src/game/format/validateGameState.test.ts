@@ -470,28 +470,24 @@ describe("validateGameState", () => {
 		);
 	});
 
-	it("accepts a well-formed enemy-slowed event and rejects broken ones", () => {
-		const result = validateGameState({
-			...buildValidState(),
-			events: [
-				{ type: "enemy-slowed", payload: { target: "zombie" } },
-				{ type: "enemy-slowed-removed", payload: { target: "zombie" } },
-			],
-		});
-		expect(result.ok).toBe(true);
-
-		expectRejected(
-			{
-				...buildValidState(),
-				events: [
-					{
-						type: "enemy-slowed",
-						payload: { target: "unknown-kind" },
-					},
-				],
-			},
-			"events",
-		);
+	it("rejects the removed wand events, which original Rogue's do_zap() never words", () => {
+		for (const type of [
+			"enemy-slowed",
+			"enemy-slowed-removed",
+			"enemy-hasted",
+			"enemy-unslowed",
+			"enemy-polymorphed",
+			"enemy-pulled",
+			"enemy-teleported",
+		]) {
+			expectRejected(
+				{
+					...buildValidState(),
+					events: [{ type, payload: { target: "zombie" } }],
+				},
+				"events",
+			);
+		}
 	});
 
 	it("rejects an enemy with an unknown speed or a non-boolean held", () => {
@@ -729,24 +725,6 @@ describe("validateGameState", () => {
 		);
 	});
 
-	it("accepts a well-formed enemy-teleported event and rejects broken ones", () => {
-		const result = validateGameState({
-			...buildValidState(),
-			events: [{ type: "enemy-teleported", payload: { target: "zombie" } }],
-		});
-		expect(result.ok).toBe(true);
-
-		expectRejected(
-			{
-				...buildValidState(),
-				events: [
-					{ type: "enemy-teleported", payload: { target: "unknown-kind" } },
-				],
-			},
-			"events",
-		);
-	});
-
 	it("accepts well-formed hallucination events and rejects broken ones", () => {
 		const accepted = validateGameState({
 			...buildValidState(),
@@ -819,33 +797,30 @@ describe("validateGameState", () => {
 	it("accepts a well-formed player-gazed event and rejects broken ones", () => {
 		const result = validateGameState({
 			...buildValidState(),
-			events: [{ type: "player-gazed", payload: { turns: 6 } }],
+			events: [
+				{ type: "player-gazed", payload: { turns: 6, by: "something" } },
+			],
 		});
 		expect(result.ok).toBe(true);
 
-		expectRejected(
-			{
-				...buildValidState(),
-				events: [{ type: "player-gazed", payload: { turns: 0 } }],
-			},
-			"events",
-		);
+		for (const payload of [
+			{ turns: 0, by: "medusa" },
+			{ turns: 6 },
+			{ turns: 6, by: "unknown-kind" },
+		]) {
+			expectRejected(
+				{ ...buildValidState(), events: [{ type: "player-gazed", payload }] },
+				"events",
+			);
+		}
 	});
 
-	it("accepts a well-formed player-held event and rejects broken ones", () => {
+	it("accepts a well-formed player-held event", () => {
 		const result = validateGameState({
 			...buildValidState(),
-			events: [{ type: "player-held", payload: { by: "venus-flytrap" } }],
+			events: [{ type: "player-held", payload: {} }],
 		});
 		expect(result.ok).toBe(true);
-
-		expectRejected(
-			{
-				...buildValidState(),
-				events: [{ type: "player-held", payload: { by: "unknown-kind" } }],
-			},
-			"events",
-		);
 	});
 
 	it("rejects the removed enemy-slept event", () => {
@@ -881,22 +856,19 @@ describe("validateGameState", () => {
 		);
 	});
 
-	it("accepts a well-formed enemy-held event and rejects broken ones", () => {
+	it("accepts a well-formed monsters-held event and rejects broken ones", () => {
 		const result = validateGameState({
 			...buildValidState(),
-			events: [{ type: "enemy-held", payload: { target: "zombie", turns: 5 } }],
+			events: [{ type: "monsters-held", payload: { count: 2 } }],
 		});
 		expect(result.ok).toBe(true);
 
-		expectRejected(
-			{
-				...buildValidState(),
-				events: [
-					{ type: "enemy-held", payload: { target: "unknown-kind", turns: 5 } },
-				],
-			},
-			"events",
-		);
+		for (const event of [
+			{ type: "monsters-held", payload: { count: 0 } },
+			{ type: "enemy-held", payload: { target: "zombie" } },
+		]) {
+			expectRejected({ ...buildValidState(), events: [event] }, "events");
+		}
 	});
 
 	it("accepts a well-formed enemy-confused event and rejects broken ones", () => {
@@ -922,20 +894,12 @@ describe("validateGameState", () => {
 		);
 	});
 
-	it("accepts a well-formed enemy-gold-drop event and rejects broken ones", () => {
-		const result = validateGameState({
-			...buildValidState(),
-			events: [
-				{ type: "enemy-gold-drop", payload: { by: "thief", amount: 5 } },
-			],
-		});
-		expect(result.ok).toBe(true);
-
+	it("rejects the removed enemy-gold-drop event (a thief's gold falls on the floor now)", () => {
 		expectRejected(
 			{
 				...buildValidState(),
 				events: [
-					{ type: "enemy-gold-drop", payload: { by: "orc", amount: 0 } },
+					{ type: "enemy-gold-drop", payload: { by: "thief", amount: 5 } },
 				],
 			},
 			"events",

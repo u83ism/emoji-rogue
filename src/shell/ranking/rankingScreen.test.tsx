@@ -14,6 +14,7 @@ describe("RankingScreen", () => {
 					width={100}
 					height={10}
 					terminalProfile="standard"
+					revealProgress={1}
 				/>,
 			).lastFrame() ?? "";
 		expect(frame).toContain("まだ記録がありません");
@@ -47,6 +48,7 @@ describe("RankingScreen", () => {
 					width={100}
 					height={10}
 					terminalProfile="standard"
+					revealProgress={1}
 				/>,
 			).lastFrame() ?? "";
 		expect(frame.indexOf("ゆうやみ")).toBeLessThan(frame.indexOf("名無し"));
@@ -55,5 +57,43 @@ describe("RankingScreen", () => {
 		expect(frame).toContain("🥇");
 		expect(frame).toContain("🏆 魔除けを手に生還した(最深B26F)");
 		expect(frame).toContain("🏃 B2Fでやめた");
+	});
+	it("brings the list in after a run, the run's own line last and whole", () => {
+		const renderAt = (revealProgress: number): string =>
+			render(
+				<RankingScreen
+					wording={JA_WORDING}
+					ranking={[
+						{
+							score: 500,
+							playerName: "ゆうやみ",
+							outcome: "won",
+							floor: 26,
+							deathCause: undefined,
+							endedAt: 2,
+						},
+						{
+							score: 90,
+							playerName: "名無し",
+							outcome: "quit",
+							floor: 2,
+							deathCause: undefined,
+							endedAt: 1,
+						},
+					]}
+					highlightedRank={0}
+					width={100}
+					height={10}
+					terminalProfile="standard"
+					revealProgress={revealProgress}
+				/>,
+			).lastFrame() ?? "";
+		const start = renderAt(0);
+		expect(start).toContain("🏆 ランキング");
+		expect(start).not.toContain("名無し");
+		const nearEnd = renderAt(0.75);
+		expect(nearEnd).toContain("名無し");
+		expect(nearEnd).not.toContain("ゆうやみ");
+		expect(renderAt(1)).toContain("ゆうやみ");
 	});
 });

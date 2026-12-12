@@ -1,3 +1,4 @@
+import { Box } from "ink";
 import { render } from "ink-testing-library";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
@@ -11,7 +12,8 @@ const pages = buildTextPages("Copyright (c) 2026 someone", JA_WORDING);
 const frame: PageFrame = { width: 80, height: 24, terminalProfile: "standard" };
 
 const frameOf = (node: ReactNode): string => {
-	const view = render(<>{node}</>);
+	// render() takes an element, and renderTextPage gives back any node.
+	const view = render(<Box>{node}</Box>);
 	const text = view.lastFrame() ?? "";
 	view.unmount();
 	return text;

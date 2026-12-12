@@ -53,7 +53,7 @@
 - `*-600.png` / `*-250.png` — RogueBasin用の縮小版(RogueBasinはサーバーで縮小できず、`thumb`やサイズ指定がエラーになるため)
 - `itch-cover-630x500.png` — itch.ioのカバー画像
 - `emoji-rogue-web-1.0.0.zip` — itch.ioに上げたブラウザ版
-- `emoji-rogue-web-1.1.0.zip` — 1.1.0のブラウザ版(itch.io用)
+- `emoji-rogue-web-1.1.0.zip` — itch.ioに上げた1.1.0のブラウザ版
 - `roguebasin-draft.txt` / `itch-draft.txt` — 各ページに貼った文の下書き
 
 ## 公開している場所
@@ -78,3 +78,4 @@
 | 2026-12-09 | rothgar/awesome-tuis | https://github.com/rothgar/awesome-tuis/pull/1083 | Gamesの節に1行足すPR。フォークはu83ism/awesome-tuis |
 | 2026-12-12 | npm | https://www.npmjs.com/package/emoji-rogue | 1.1.0を公開(npmのページのREADMEにGIFとitch.ioのリンクが載った) |
 | 2026-12-12 | GitHub | https://github.com/u83ism/emoji-rogue/releases/tag/v1.1.0 | 1.1.0のRelease(CHANGELOG.mdの1.1.0の項目) |
+| 2026-12-12 | itch.io | https://u83ism.itch.io/emoji-rogue | ブラウザ版を1.1.0に上げ直した(`emoji-rogue-web-1.1.0.zip`) |
